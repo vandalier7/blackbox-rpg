@@ -346,7 +346,7 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
               border_color=border_color, layout=layout)
     top = 0
     bar_kw.setdefault("show_percent", default_title)
-    bar_kw.setdefault("stages", ("·", "•", "◉", "●"))
+    bar_kw.setdefault("stages", (" ", "·", "•", "●"))
     bar_kw["framed"] = False  # one outer border, not two nested boxes
     bar = p.wait_bar(top, word, slots=slots, **bar_kw)
     line = {"text": None, "fg": "gray"}
