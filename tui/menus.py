@@ -17,7 +17,7 @@ else:
     import termios
     import tty
 
-from .core import _color_code, _sfx, read_key
+from .core import _color_code, _sfx, read_key, wrap
 from .panel import BORDERS, Panel
 
 # ---------------------------------------------------------------- info panel
@@ -31,10 +31,11 @@ class InfoPanel(Panel):
     """
 
     def __init__(self, screen, x, y, w, h, title="Info", divider_fg="gray",
-                 summary_fg=None, details_fg="gray", **panel_kw):
+                 summary_fg=None, details_fg="gray", footer=None, **panel_kw):
         self.divider_fg = divider_fg
         self.summary_fg, self.details_fg = summary_fg, details_fg
         self.summary, self.details = "", ""
+        self.footer = footer  # optional callable returning (heading, body)
         self.align = "left"             # or "center"
         panel_kw.setdefault("border", "round")
         panel_kw.setdefault("border_color", "gray")
@@ -45,17 +46,44 @@ class InfoPanel(Panel):
         self.summary, self.details = summary or "", details or ""
         self._draw_info()
 
+    def refresh(self):
+        """Redraw the current selection and any live footer."""
+        self._draw_info()
+
     def _draw_info(self):
         self.clear_content()
-        a = self.align
-        row = self.text(self.summary, fg=self.summary_fg, align=a) \
-            if self.summary else 0
+        if self.iw <= 0 or self.ih <= 0:
+            return
+
+        # Reserve the bottom rows for the footer before drawing menu info.
+        limit = self.ih
+        if self.footer:
+            heading, body = self.footer()
+            lines = [(line, "yellow", True) for line in wrap(heading, self.iw)]
+            if body:
+                lines += [(line, None, False) for line in wrap(body, self.iw)]
+            if len(lines) > self.ih:
+                lines = lines[:self.ih]
+                line, fg, bold = lines[-1]
+                lines[-1] = (line[:self.iw - 1] + "…", fg, bold)
+            top = self.ih - len(lines)
+            for i, (line, fg, bold) in enumerate(lines):
+                self.write(top + i, line, fg=fg, bold=bold)
+            if top:
+                self.write(top - 1, "─" * self.iw, fg=self.divider_fg)
+            limit = max(0, top - 1)
+
+        lines = []
+        if self.summary:
+            lines.extend((line, self.summary_fg, self.align)
+                         for line in wrap(self.summary, self.iw))
         if self.details:
             if self.summary:
-                self.write(row, "─" * self.iw, fg=self.divider_fg)
-                row += 1
-            self.text(self.details, start_row=row, fg=self.details_fg,
-                      align=a)
+                lines.append(("─" * self.iw, self.divider_fg, "left"))
+            lines.extend((line, self.details_fg, self.align)
+                         for line in wrap(self.details, self.iw))
+        for row, (line, fg, align) in enumerate(lines[:limit]):
+            self.write(row, line, fg=fg, align=align)
 
 
 # ---------------------------------------------------------------- number ticker

@@ -79,7 +79,8 @@ def spend_screen(scr, game):
                       border_color="green", layout=at("frame"))
     left = tui.Panel(scr, 0, 0, 1, 1, title="Seeker", border="round",
                      border_color="green", layout=at("left"))
-    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", layout=at("info"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
+                         footer=game.main_quest_info, layout=at("info"))
 
     rows = [_AttrOption(a, pending, base) for a in weapons.ATTRS]
 

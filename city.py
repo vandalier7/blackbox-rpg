@@ -407,7 +407,8 @@ def shop_screen(scr, game, key):
                       border_color="yellow", layout=at("frame"))
     left = tui.Panel(scr, 0, 0, 1, 1, title="Shop", border="round",
                      border_color="gray", layout=at("left"))
-    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", layout=at("info"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
+                         footer=game.main_quest_info, layout=at("info"))
 
     def buy(name, price):
         def go():
@@ -601,7 +602,8 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
                       border_color="yellow", layout=at("frame"))
     left = tui.Panel(scr, 0, 0, 1, 1, title="Here", border="round",
                      border_color="gray", layout=at("left"))
-    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", layout=at("info"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
+                         footer=game.main_quest_info, layout=at("info"))
     menu = None
     if actions:
         opts = actions()

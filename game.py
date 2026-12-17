@@ -82,6 +82,8 @@ ITEMS = {
     "Wood": ("Material", "Common", "A chunky portion of a felled tree."),
     "Grass Essence": ("Material", "Trash", "A blade of grass.\nFaintly glows in the dark."),
     "Flower Essence": ("Material", "Trash", "A flower petal.\nPulsates with pink light."),
+    "Rock Essence": ("Material", "Common", "A pebble carrying a trace of magic."),
+    "Lesser Golem Core": ("Material", "Uncommon", "A small, dense core of living stone."),
     "Muddle Residue": ("Material", "Common", "A thick brown sludge.\nIt smells kinda sweet?"),
     "Grass Sprite Bulb": ("Food", "Trash", "The bulb of a grass sprite."),
     "Toasted Radish": ("Food", "Trash", "The bulb of a grass sprite toasted "
@@ -124,7 +126,8 @@ PATCH_CONTENT = {   # PLACEHOLDER numbers
     "pond":   {"resources": {"Muddle Residue": (10, 40), "Pond Pearl": (1, 6)},
                "enemies": {"Muddle Sprite": (0.24, 0.40)}},
     "dirt":   {"resources": {"Muddle Residue": (2, 10), "Old Coin": (0, 5)},
-               "enemies": {"Muddle Sprite": (0.12, 0.20)}},
+               "enemies": {"Muddle Sprite": (0.12, 0.20),
+                           "Rock Sprite": (0.18, 0.28)}},
     "ash":    {"resources": {"Charcoal Lump": (10, 50), "Wood": (0, 6)},
                "enemies": {}},
 }
@@ -247,6 +250,16 @@ class Game:
         self.started = False                # first quest played yet?
         if world is None:
             self.start_by_city()
+        else:
+            # Add Rock Sprites to dirt patches generated before they existed.
+            # Keep existing encounter rates, resources and discoveries intact.
+            for area in world.areas.values():
+                for row in area.grid:
+                    for patch in row:
+                        if patch.kind == "dirt" and "Rock Sprite" not in patch.enemies:
+                            lo, hi = PATCH_CONTENT["dirt"]["enemies"]["Rock Sprite"]
+                            rng = random.Random(f"{patch.seed}:Rock Sprite")
+                            patch.enemies["Rock Sprite"] = round(rng.uniform(lo, hi), 3)
         self.met = set()                    # enemies ever encountered
         self.noticed = set()                # items ever spotted, not taken
 
@@ -259,6 +272,21 @@ class Game:
         self.clock = tui.game_clock
         self.clock.paused = True            # time only moves through actions
         self.clock.set(6 * 3600)            # day 1, 06:00
+
+    def main_quest_info(self):
+        """Live title and objective of the active quest in the main story."""
+        qid = story.FIRST_QUEST
+        complete = True
+        visited = set()
+        while qid and qid not in visited:
+            visited.add(qid)
+            q = self.quests[qid]
+            if q.state == "active":
+                return "Main Quest", "\n".join(filter(None, (q.title, q.now)))
+            complete = complete and q.state == "done"
+            qid = q.next
+        return "Main Quest", ("All current main quests complete."
+                              if complete else "No active main quest.")
 
     def start_by_city(self, city="The City"):
         """Begin on the edge patch whose exit leads to the city."""
@@ -610,7 +638,7 @@ class GameScreen:
                             border_color="yellow", title="Clest & Pine",
                             layout=lambda c, r: (0, 0, c, r))
         self.info = tui.InfoPanel(
-            scr, 0, 0, 1, 1, title="Info",
+            scr, 0, 0, 1, 1, title="Info", footer=game.main_quest_info,
             layout=lambda c, r: self._cols(c, r)["info"])
         self.header = tui.Panel(
             scr, 0, 0, 1, 1, border=None,
@@ -731,6 +759,7 @@ class GameScreen:
                                   (self.game.clest, self.game.pine)):
                 self.draw_member(panel, who)
             self.draw_patch(self.patch)
+            self.info.refresh()
             self.scr.render()
 
     def place_left(self, cols, rows, w, h):
@@ -1468,7 +1497,7 @@ class GameScreen:
         frame = tui.Panel(scr, 0, 0, 1, 1, title="Cook", border="double",
                           border_color="yellow",
                           layout=lambda c, r: geom(c, r)["frame"])
-        info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Recipe",
+        info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Recipe", footer=g.main_quest_info,
                              layout=lambda c, r: geom(c, r)["info"])
         fire = tui.Panel(scr, 0, 0, 1, 1, border=None,
                          layout=lambda c, r: geom(c, r)["mid"])
@@ -1745,7 +1774,7 @@ class GameScreen:
                          layout=lambda c, r: (
                              2 + geom(c, r)["bx"], 2 + geom(c, r)["by"],
                              bw, max(1, min(bh, r - 5 - geom(c, r)["by"]))))
-        winfo = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
+        winfo = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", footer=g.main_quest_info,
                               layout=lambda c, r: (
                                   2 + (c - 4) - geom(c, r)["info_w"], 2,
                                   geom(c, r)["info_w"], r - 5))

@@ -275,7 +275,8 @@ def run(scr, game, cook=None, on_progress=None):
                       border_color="magenta", layout=at("frame"))
     status = tui.Panel(scr, 0, 0, 1, 1, title="Pine", border="round",
                        border_color="magenta", layout=at("status"))
-    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", layout=at("info"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
+                         footer=game.main_quest_info, layout=at("info"))
 
     def draw_status():
         s = state(game)
