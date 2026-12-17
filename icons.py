@@ -1,0 +1,332 @@
+"""
+icons.py - small tinted pixel icons and a log that shows them.
+
+Icons are PNGs in images/icons/<name>.png (8x8 is the intended size, but
+any size works). Draw them in black and greys: the game tints them, so
+one attack.png serves both sides (green for you, red for them).
+Like the 'grey' pixel-art mode, it's inverted for dark terminals:
+black becomes the full tint colour, greys become darker shades of it,
+white fades out, transparent stays transparent.
+
+Lookup tries each name in turn, then a built-in placeholder, so
+    icon(["spark", "spell"], "green")
+uses spark.png if you drew one, else spell.png, else the placeholder.
+"""
+
+import os
+
+import tui
+
+try:
+    import pixelart
+except ImportError:          # icons are optional; the log still works
+    pixelart = None
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ICON_DIR = os.path.join(HERE, "images", "icons")
+PORTRAIT_DIR = os.path.join(HERE, "images", "portraits")
+
+# tint colours for named colours (tui's names -> rgb)
+TINTS = {
+    "green": (95, 215, 95), "red": (255, 95, 95), "yellow": (255, 215, 95),
+    "cyan": (95, 215, 255), "white": (230, 230, 230),
+    "gray": (128, 128, 128), "grey": (128, 128, 128),
+}
+
+# PLACEHOLDER art until the real icons exist. # = black (full tint),
+# + = grey (half).
+BUILTIN = {
+    "attack": ["      ##",
+               "     ###",
+               "    ### ",
+               "+  ###  ",
+               " +###   ",
+               "  ++    ",
+               " + ++   ",
+               "+       "],
+    "defend": [" ###### ",
+               "########",
+               "##++++##",
+               "##++++##",
+               " #++++# ",
+               " ##++## ",
+               "  ####  ",
+               "   ##   "],
+    "miss":   ["        ",
+               "  ++++  ",
+               " +    + ",
+               "+  ##  +",
+               "   ##   ",
+               "        ",
+               "   ##   ",
+               "        "],
+    "spell":  ["   #    ",
+               "   #    ",
+               " #+#+#  ",
+               "###+### ",
+               " #+#+#  ",
+               "   #   +",
+               "   #  +#",
+               "       +"],
+    "heal":   ["        ",
+               "   ##   ",
+               "   ##   ",
+               " ###### ",
+               " ###### ",
+               "   ##   ",
+               "   ##   ",
+               "        "],
+    "item":   ["   ##   ",
+               "   ++   ",
+               "  #  #  ",
+               " #    # ",
+               " #++++# ",
+               " ###### ",
+               "  ####  ",
+               "        "],
+    "run":    ["    ##  ",
+               "   ##   ",
+               "+ ###   ",
+               "   ##+  ",
+               "  ## ## ",
+               " ##   ##",
+               "+       ",
+               "        "],
+    "wait":   ["        ",
+               "        ",
+               "        ",
+               " #  #  #",
+               " #  #  #",
+               "        ",
+               "        ",
+               "        "],
+    "alert":  ["  ####  ",
+               "  ####  ",
+               "  ####  ",
+               "   ##   ",
+               "   ##   ",
+               "        ",
+               "   ##   ",
+               "   ##   "],
+    "win":    ["        ",
+               "#  ##  #",
+               "## ## ##",
+               "########",
+               "########",
+               "#+#++#+#",
+               "########",
+               "        "],
+    "lose":   [" ###### ",
+               "########",
+               "#  ##  #",
+               "#  ##  #",
+               "########",
+               " ##++## ",
+               " # ## # ",
+               "        "],
+}
+FALLBACK = "wait"
+
+_images = {}     # name -> PixelImage or None
+_cells = {}      # (names, color, dim) -> cell grid
+
+
+def _builtin(name):
+    art = BUILTIN.get(name)
+    if art is None or pixelart is None:
+        return None
+    px = {"#": (0, 0, 0, 255), "+": (125, 125, 125, 255)}
+    rows = [[px.get(ch, (0, 0, 0, 0)) for ch in line.ljust(8)]
+            for line in art]
+    return pixelart.PixelImage(8, len(rows), rows)
+
+
+def _image(name):
+    if name not in _images:
+        img = None
+        path = os.path.join(ICON_DIR, name.lower() + ".png")
+        if pixelart is not None and os.path.exists(path):
+            try:
+                img = pixelart.load_animation(path).frames[0]
+            except Exception:
+                img = None
+        _images[name] = img
+    return _images[name]
+
+
+def find(names):
+    """First icon that exists among names (files first, then built-ins)."""
+    if isinstance(names, str):
+        names = [names]
+    for n in names:
+        img = _image(n)
+        if img is not None:
+            return img
+    for n in list(names) + [FALLBACK]:
+        img = _builtin(n)
+        if img is not None:
+            return img
+    return None
+
+
+def tint(img, color, dim=1.0):
+    """Recolour an image: darkness of each pixel times the tint
+    (inverted like pixelart's grey mode: black = full colour)."""
+    if isinstance(color, str) and color.startswith("#"):
+        rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+    else:
+        rgb = TINTS.get(color, TINTS["white"])
+    rows = []
+    for row in img.pixels:
+        out = []
+        for r, g, b, a in row:
+            k = (1 - (0.299 * r + 0.587 * g + 0.114 * b) / 255) * dim
+            out.append((round(rgb[0] * k), round(rgb[1] * k),
+                        round(rgb[2] * k), a))
+        rows.append(out)
+    return pixelart.PixelImage(img.width, img.height, rows)
+
+
+def icon(names, color="white", dim=1.0):
+    """Cell grid for an icon, tinted. Cached. None if nothing to draw."""
+    key = (tuple([names] if isinstance(names, str) else names), color, dim)
+    if key not in _cells:
+        img = find(key[0])
+        _cells[key] = None if img is None else pixelart.to_cells(
+            tint(img, color, dim), "color", transparent_bg=tui.INHERIT)
+    return _cells[key]
+
+
+def slug(name):
+    return str(name).strip().lower().replace(" ", "_")
+
+
+def shrink(img):
+    """Half size, keeping every other pixel (for small screens)."""
+    rows = [row[::2] for row in img.pixels[::2]]
+    return pixelart.PixelImage(len(rows[0]) if rows else 0, len(rows), rows)
+
+
+_portraits = {}
+
+
+def portrait(names, half=False, dim=1.0, flip=False):
+    """Cell grid for a portrait in full colour: the first of
+    images/portraits/<name>.png that exists. half=True shrinks it to half
+    size (16x16 -> 8x8) for small screens. dim < 1 darkens it.
+    Portraits are drawn facing right; flip=True mirrors one to face left
+    (for whoever stands on the right). None if none exists."""
+    if isinstance(names, str):
+        names = [names]
+    key = (tuple(names), half, dim, flip)
+    if key not in _portraits:
+        cells = None
+        for n in names:
+            path = os.path.join(PORTRAIT_DIR, slug(n) + ".png")
+            if pixelart is not None and os.path.exists(path):
+                try:
+                    img = pixelart.load_animation(path).frames[0]
+                except Exception:
+                    continue
+                if half:
+                    img = shrink(img)
+                if flip:
+                    img = pixelart.PixelImage(img.width, img.height,
+                                              [row[::-1] for row in img.pixels])
+                if dim != 1.0:
+                    img = pixelart.PixelImage(img.width, img.height, [
+                        [(round(r * dim), round(g * dim), round(b * dim), a)
+                         for r, g, b, a in row] for row in img.pixels])
+                cells = pixelart.to_cells(img, "color",
+                                          transparent_bg=tui.INHERIT)
+                break
+        _portraits[key] = cells
+    return _portraits[key]
+
+
+def clear_cache():
+    """Forget loaded icons (e.g. after you redraw a PNG while testing)."""
+    _images.clear()
+    _cells.clear()
+    _portraits.clear()
+
+
+class IconLog:
+    """A log of (icon, colour, text) entries drawn inside part of a panel.
+    Newest at the bottom; older ones are dimmed. Each entry is the icon on
+    the left with its text beside it: the first line in the entry's colour,
+    the rest plain. Use '\\n' in text to break lines yourself.
+
+        log = IconLog()
+        log.add("Clest strikes!\\nGrass Sprite -7 HP", "attack", "green")
+        log.draw(panel, top=4, rows=8)
+    """
+
+    GAP = 1          # blank rows between entries
+    OLD_DIM = 0.45   # how bright older icons are
+
+    def __init__(self, limit=50):
+        self.entries = []
+        self.limit = limit
+        self.shown = None        # chars of the newest entry shown (None = all)
+        self.fresh_total = 0     # its full length, set when drawn
+
+    def add(self, text, icon_names="wait", color="gray"):
+        self.entries.append((icon_names, color, text))
+        del self.entries[:-self.limit]
+
+    def _block(self, entry, width, fresh):
+        names, color, text = entry
+        cells = icon(names, color, 1.0 if fresh else self.OLD_DIM)
+        iw = max((len(r) for r in cells), default=0) if cells else 0
+        tw = max(4, width - iw - (1 if iw else 0))
+        lines = []
+        for part in str(text).split("\n"):
+            lines += tui.wrap(part, tw) or [""]
+        h = max(len(cells) if cells else 0, len(lines))
+        if fresh:
+            # typing out: reveal across the wrapped lines (a line break
+            # counts as one character), the layout stays put
+            self.fresh_total = sum(len(l) + 1 for l in lines) - 1
+            if self.shown is not None:
+                left, cut = self.shown, []
+                for line in lines:
+                    cut.append(line[:max(0, left)])
+                    left -= len(line) + 1
+                lines = cut
+        return cells, iw, lines, h, color
+
+    def draw(self, panel, top, rows, col=1, width=None):
+        width = width or panel.iw - col - 1
+        for r in range(rows):
+            panel.write(top + r, " " * panel.iw)
+        # fit as many whole entries as possible, newest first
+        blocks, used = [], 0
+        for i in range(len(self.entries) - 1, -1, -1):
+            fresh = i == len(self.entries) - 1
+            b = self._block(self.entries[i], width, fresh)
+            need = b[3] + (self.GAP if blocks else 0)
+            if used + need > rows:
+                if not blocks:      # too tall even alone: cut it
+                    blocks.append((b, fresh))
+                break
+            blocks.append((b, fresh))
+            used += need
+        row = top + rows - min(used, rows)
+        for (cells, iw, lines, h, color), fresh in reversed(blocks):
+            if cells:
+                panel.blit(panel.ix + col, panel.ix + row,
+                           cells[: max(0, top + rows - row)],
+                           clip=(panel.ix, panel.ix + top,
+                                 panel.ix + panel.iw, panel.ix + top + rows))
+            tcol = col + iw + (1 if iw else 0)
+            # centre the text block against the icon
+            off = max(0, (h - len(lines)) // 2)
+            for i, line in enumerate(lines):
+                r = row + off + i
+                if r >= top + rows:
+                    break
+                fg = "gray" if not fresh else color if i == 0 else None
+                panel.write(r, line, col=tcol, fg=fg,
+                            bold=fresh and i == 0)
+            row += h + self.GAP

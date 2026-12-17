@@ -1,0 +1,548 @@
+"""tui.menus - info panel, number ticker, options and menus (vertical, side, tabbed)."""
+
+import math
+import os
+import random
+import shutil
+import sys
+import textwrap
+import threading
+import time
+
+IS_WIN = os.name == "nt"
+if IS_WIN:
+    import msvcrt
+else:
+    import select
+    import termios
+    import tty
+
+from .core import _color_code, _sfx, read_key
+from .panel import BORDERS, Panel
+
+# ---------------------------------------------------------------- info panel
+
+class InfoPanel(Panel):
+    """Summary on top, a divider, then details. Menus with this as their
+    desc_panel show the selected option's desc (summary) and details.
+
+        info = tui.InfoPanel(scr, x, y, w, h, title="Info")
+        info.show("Short summary.", "Longer details...\nMore lines.")
+    """
+
+    def __init__(self, screen, x, y, w, h, title="Info", divider_fg="gray",
+                 summary_fg=None, details_fg="gray", **panel_kw):
+        self.divider_fg = divider_fg
+        self.summary_fg, self.details_fg = summary_fg, details_fg
+        self.summary, self.details = "", ""
+        self.align = "left"             # or "center"
+        panel_kw.setdefault("border", "round")
+        panel_kw.setdefault("border_color", "gray")
+        super().__init__(screen, x, y, w, h, title=title,
+                         on_draw=lambda p: p._draw_info(), **panel_kw)
+
+    def show(self, summary="", details=""):
+        self.summary, self.details = summary or "", details or ""
+        self._draw_info()
+
+    def _draw_info(self):
+        self.clear_content()
+        a = self.align
+        row = self.text(self.summary, fg=self.summary_fg, align=a) \
+            if self.summary else 0
+        if self.details:
+            if self.summary:
+                self.write(row, "─" * self.iw, fg=self.divider_fg)
+                row += 1
+            self.text(self.details, start_row=row, fg=self.details_fg,
+                      align=a)
+
+
+# ---------------------------------------------------------------- number ticker
+
+class NumberTicker(Panel):
+    """Pick a number with up/down. Wraps around both ways.
+
+        ▲
+      x  3
+        ▼
+
+    up/w adds one, down/s takes one, enter picks, esc backs out.
+        n = tui.NumberTicker(scr, x, y, w, h, 1, 10, label="How many?").run()
+    run() returns the number, or None on esc."""
+
+    def __init__(self, screen, x, y, w, h, lo, hi, value=None, label="",
+                 fg="yellow", **panel_kw):
+        self.lo, self.hi = lo, max(lo, hi)
+        self.value = self.hi if value is None else min(self.hi,
+                                                       max(lo, value))
+        self.label = label
+        self.num_fg = fg
+        panel_kw.setdefault("border", None)
+        super().__init__(screen, x, y, w, h,
+                         on_draw=lambda p: p.draw_ticker(), **panel_kw)
+
+    def draw_ticker(self):
+        self.clear_content()
+        top = max(0, (self.ih - 4) // 2)
+        self.write(top, self.label, align="center")
+        self.write(top + 1, "▲", fg="gray", align="center")
+        self.write(top + 2, f"x {self.value}", fg=self.num_fg, bold=True,
+                   align="center")
+        self.write(top + 3, "▼", fg="gray", align="center")
+
+    def step(self, d):
+        span = self.hi - self.lo + 1
+        self.value = self.lo + (self.value - self.lo + d) % span
+
+    def run(self):
+        while True:
+            with self.screen.lock:
+                self.draw_ticker()
+                self.screen.render()
+            key = read_key()
+            k = key.lower() if len(key) == 1 else key
+            if k == "resize":
+                continue
+            if k in ("up", "w"):
+                self.step(1)
+                _sfx("move")
+            elif k in ("down", "s"):
+                self.step(-1)
+                _sfx("move")
+            elif k in ("enter", " "):
+                _sfx("select")
+                self.close()
+                return self.value
+            elif k in ("esc", "q"):
+                _sfx("back")
+                self.close()
+                return None
+
+
+# ---------------------------------------------------------------- menu
+
+class Option:
+    """A menu entry. fn is any callable with no arguments (def or lambda).
+    Return a negative number from fn to close the menu.
+    desc is the short summary; details is the longer text an InfoPanel
+    shows under a divider."""
+
+    selectable = True
+
+    def __init__(self, label, fn=None, desc="", enabled=True, details=""):
+        self.label = label
+        self.fn = fn
+        self.desc = desc
+        self.details = details
+        self.enabled = enabled
+
+
+    def segments(self, width, name_w, amount_w=0):
+        """(column, text, color) pieces for this row. Override for
+        custom row layouts. name_w/amount_w are column hints from the menu
+        (longest item name / longest amount in the list)."""
+        return [(0, self.label, None)]
+
+
+# rarity -> color. Pass one of these names as an item's rarity, or pass
+# any color directly ("#ff9f43", "red", 208...).
+RARITY_COLORS = {
+    "trash": "gray", "common": None, "uncommon": "bright_green",
+    "rare": "cyan", "epic": "magenta", "legendary": "yellow",
+}
+
+
+def rarity_color(rarity):
+    if rarity is None:
+        return None
+    key = str(rarity).lower()
+    if key in RARITY_COLORS:
+        return RARITY_COLORS[key]
+    _color_code(rarity)          # raises if it's not a valid color either
+    return rarity
+
+
+class ItemOption(Option):
+    """An inventory row: name, class and amount, lined up in columns.
+
+        tui.ItemOption("Toasted Radish", "Food", 3, fn,
+                       rarity="Trash", desc="...")
+        ->   Toasted Radish    Food          x 3
+
+    kind:    what the item is for (Food, Material, Weapon...). Any string.
+    amount:  a number, or None to leave it blank (gear that doesn't stack).
+    rarity:  shown only as color: the name is drawn in it, and the
+             selected row gets a ● in that color at its right end.
+             A name from RARITY_COLORS or any color.
+    Works in Menu and TabbedMenu."""
+
+    def __init__(self, name, kind="", amount=None, fn=None, desc="",
+                 enabled=True, rarity=None, kind_fg=None, details=""):
+        super().__init__(name, fn, desc, enabled, details)
+        self.name = name
+        self.kind = str(kind)
+        self.amount = amount
+        self.rarity = rarity
+        self.rarity_fg = rarity_color(rarity)
+        self.kind_fg = kind_fg
+
+    def segments(self, width, name_w, amount_w=0):
+        amount = "" if self.amount is None else \
+            f"x {str(self.amount).rjust(amount_w)}"
+        amount_x = width - len(amount)
+        kind_x = min(name_w + 2, max(0, amount_x - len(self.kind) - 1))
+        if not self.kind:              # no class column: the name can use it
+            kind_x = max(0, amount_x - 1)
+        name = self.name[:max(0, kind_x - 1)] if kind_x < len(self.name) + 1 \
+            else self.name
+        out = [(0, name, self.rarity_fg)]
+        if self.kind:
+            out.append((kind_x, self.kind[:max(0, amount_x - kind_x - 1)],
+                        self.kind_fg))
+        if amount:
+            out.append((amount_x, amount, None))
+        return out
+
+
+class Separator(Option):
+    """A non-selectable row: blank, a line, or a small header."""
+
+    selectable = False
+
+    def __init__(self, label=""):
+        super().__init__(label)
+
+
+class Menu(Panel):
+    """Vertical list of Options. up/down (w/s) to move, enter/space to pick,
+    esc/q to back out. Moving past either end wraps around (wrap=False to
+    stop at the ends)."""
+
+    prev_keys = ("up", "w")
+    next_keys = ("down", "s")
+
+    show_cursor = True      # False: no highlighted row (menu not in use)
+
+    def __init__(self, screen, x, y, w, h, options, title=None,
+                 hl_fg="black", hl_bg="yellow", marker="›",
+                 desc_panel=None, close_on_select=False, escape_returns=-1,
+                 close_on_exit=True, wrap=True, **panel_kw):
+        self.options = list(options)
+        self.hl_fg, self.hl_bg = hl_fg, hl_bg
+        self.marker = marker
+        self.desc_panel = desc_panel
+        self.close_on_select = close_on_select
+        self.escape_returns = escape_returns
+        self.close_on_exit = close_on_exit
+        self.wrap = wrap
+        self.index = self._first_selectable()
+        self.top = 0
+        self.list_row = getattr(self, "list_row", 0)   # rows reserved on top
+        super().__init__(screen, x, y, w, h, title=title, **panel_kw)
+        self.draw()
+
+    def resize(self, x, y, w, h):
+        super().resize(x, y, w, h)
+        self.draw()
+
+    def _first_selectable(self):
+        for i, o in enumerate(self.options):
+            if o.selectable:
+                return i
+        return 0
+
+    @property
+    def selected(self):
+        if not self.options:
+            return None
+        return self.options[self.index]
+
+    # dynamic options
+    def add_option(self, option, index=None):
+        if index is None:
+            self.options.append(option)
+        else:
+            self.options.insert(index, option)
+        if not self.selected or not self.selected.selectable:
+            self.index = self._first_selectable()
+        self.draw()
+
+    def remove_option(self, index):
+        if 0 <= index < len(self.options):
+            del self.options[index]
+        self.index = min(self.index, max(0, len(self.options) - 1))
+        if self.options and not self.options[self.index].selectable:
+            self.move(1)
+        self.draw()
+
+    def move(self, step):
+        """Go to the next selectable option in that direction."""
+        n = len(self.options)
+        i = self.index
+        for _ in range(n):
+            i += step
+            if not 0 <= i < n:
+                if not self.wrap:
+                    return
+                i %= n
+            if self.options[i].selectable:
+                self.index = i
+                return
+
+    # drawing
+    def draw_list(self):
+        """The vertical option list (below any reserved rows)."""
+        for r in range(self.list_row, self.ih):
+            self.write(r, " " * self.iw)
+        rows = max(1, self.ih - self.list_row)
+        if self.index < self.top:
+            self.top = self.index
+        elif self.index >= self.top + rows:
+            self.top = self.index - rows + 1
+        self.top = max(0, min(self.top, max(0, len(self.options) - rows)))
+
+        # longest item name, so item classes line up in one column
+        items = [o for o in self.options if isinstance(o, ItemOption)]
+        # lists with items keep the last 2 columns for the rarity dot
+        dot_w = 2 if items else 0
+        name_w = max((len(o.name) for o in items), default=0)
+        amount_w = max((len(str(o.amount)) for o in items
+                        if o.amount is not None), default=0)
+        for r in range(rows):
+            i = self.top + r
+            if i >= len(self.options):
+                break
+            opt = self.options[i]
+            row = self.list_row + r
+            if not opt.selectable:
+                if opt.label:
+                    self.write(row, opt.label, fg="gray", bold=True)
+                continue
+            segs = opt.segments(self.iw - 3 - dot_w, name_w, amount_w)
+            if i == self.index and self.show_cursor:
+                fg = self.hl_fg if opt.enabled else "gray"
+                # no bold here: many terminals turn bold black into gray
+                self.write(row, f"{self.marker} ".ljust(self.iw - dot_w),
+                           fg=fg, bg=self.hl_bg)
+                for col, text, _ in segs:
+                    self.write(row, text, fg=fg, bg=self.hl_bg, col=2 + col)
+                if isinstance(opt, ItemOption):
+                    # rarity dot outside the highlight, in full color
+                    self.write(row, "●", fg=opt.rarity_fg, col=self.iw - 1)
+            else:
+                for col, text, color in segs:
+                    if not opt.enabled:
+                        color = "gray"
+                    self.write(row, text, fg=color, col=2 + col)
+
+        # scroll arrows on the right border
+        if self.border and self.h > 3:
+            vt = BORDERS[self.border][5]
+            first, last = 1 + self.list_row, self.h - 2
+            self.put(self.w - 1, first, "▲" if self.top > 0 else vt,
+                     self.border_color, self.bg)
+            self.put(self.w - 1, last,
+                     "▼" if self.top + rows < len(self.options) else vt,
+                     self.border_color, self.bg)
+
+    def draw_desc(self):
+        if self.desc_panel is None:
+            return
+        opt = self.selected
+        if isinstance(self.desc_panel, InfoPanel):
+            self.desc_panel.show(opt.desc if opt else "",
+                                 opt.details if opt else "")
+        else:
+            self.desc_panel.clear_content()
+            if opt is not None:
+                self.desc_panel.text(opt.desc)
+
+    def draw(self):
+        self.draw_list()
+        self.draw_desc()
+
+    # input
+    def handle_key(self, k):
+        """Extra keys for subclasses. Return True if the key was used."""
+        return False
+
+    def _close(self):
+        if self.close_on_exit:
+            self.close()
+            self.screen.render()
+
+    def run(self):
+        """Loop until an option returns a negative number (or esc/q).
+        Returns that value."""
+        while True:
+            with self.screen.lock:
+                self.draw()
+                self.screen.render()
+            key = read_key()
+            k = key.lower() if len(key) == 1 else key
+
+            if k == "resize" or self.handle_key(k):
+                continue
+            if k in self.prev_keys or k in self.next_keys:
+                before = self.index
+                self.move(-1 if k in self.prev_keys else 1)
+                if self.index != before:
+                    _sfx("move")
+            elif k in ("enter", " "):
+                opt = self.selected
+                if opt is None or not opt.selectable:
+                    continue
+                if not opt.enabled:
+                    _sfx("error")
+                    continue
+                _sfx("select")
+                result = opt.fn() if opt.fn else None
+                closing = isinstance(result, (int, float)) and result < 0
+                if closing or self.close_on_select:
+                    self._close()
+                    return result if result is not None else self.index
+            elif k in ("esc", "q") and self.escape_returns is not None:
+                _sfx("back")
+                self._close()
+                return self.escape_returns
+
+
+class HMenu(Menu):
+    """Options side by side in a row. left/right (a/d) to move, wraps
+    around. Same Options, same rules as Menu.
+
+        tui.HMenu(scr, x, y, w, 3, [Option("Fight", ...), Option("Run", ...)])
+
+    gap = spaces between options. Shows ‹ › when there are more than fit."""
+
+    prev_keys = ("left", "a")
+    next_keys = ("right", "d")
+
+    def __init__(self, screen, x, y, w, h, options, gap=2, align="center",
+                 **kw):
+        self.gap = gap
+        self.align = align
+        super().__init__(screen, x, y, w, h, options, **kw)
+
+    def draw_list(self):
+        for r in range(self.ih):
+            self.write(r, " " * self.iw)
+        row = (self.ih - 1) // 2
+        items = [f" {o.label} " if o.selectable else f"{o.label}"
+                 for o in self.options]
+        widths = [len(s) for s in items]
+
+        # pick the window of options that fits, keeping the selected one in
+        avail = self.iw - 2                      # room for the ‹ › markers
+        if self.index < self.top:
+            self.top = self.index
+        while True:
+            used = sum(widths[self.top:self.index + 1]) + \
+                self.gap * (self.index - self.top)
+            if used <= avail or self.top >= self.index:
+                break
+            self.top += 1
+        end = self.top
+        used = 0
+        while end < len(items):
+            extra = widths[end] + (self.gap if end > self.top else 0)
+            if used + extra > avail:
+                break
+            used += extra
+            end += 1
+
+        x = 1
+        if self.align == "center":
+            x = max(1, (self.iw - used) // 2)
+        for i in range(self.top, end):
+            opt = self.options[i]
+            if not opt.selectable:
+                self.write(row, items[i], fg="gray", col=x)
+            elif i == self.index:
+                self.write(row, items[i], col=x, bg=self.hl_bg,
+                           fg=self.hl_fg if opt.enabled else "gray")
+            else:
+                self.write(row, items[i], col=x,
+                           fg=None if opt.enabled else "gray")
+            x += widths[i] + self.gap
+        if self.top > 0:
+            self.write(row, "‹", fg="gray", col=0)
+        if end < len(items):
+            self.write(row, "›", fg="gray", col=self.iw - 1)
+
+
+class Tab:
+    """One tab of a TabbedMenu: a name and its options."""
+
+    def __init__(self, name, options):
+        self.name = name
+        self.options = list(options)
+        self.index = 0
+        self.top = 0
+
+
+class TabbedMenu(Menu):
+    """Tabs across the top. left/right (a/d) switch tabs, up/down (w/s)
+    move inside the current tab. Both wrap around.
+
+        tui.TabbedMenu(scr, x, y, w, h, [
+            tui.Tab("Items", [Option(...), ...]),
+            tui.Tab("Gear",  [Option(...), ...]),
+        ], title="Bag")
+
+    on_tab: optional fn(tab) called when the tab changes."""
+
+    def __init__(self, screen, x, y, w, h, tabs, on_tab=None, **kw):
+        self.tabs = list(tabs)
+        self.tab = 0
+        self.on_tab = on_tab
+        self.list_row = 2                       # tab bar + divider
+        for tab in self.tabs:
+            tab.index = next((i for i, o in enumerate(tab.options)
+                              if o.selectable), 0)
+        super().__init__(screen, x, y, w, h, self.tabs[0].options, **kw)
+        self.index = self.tabs[0].index
+
+    @property
+    def current(self):
+        return self.tabs[self.tab]
+
+    def switch(self, step):
+        cur = self.current
+        cur.index, cur.top = self.index, self.top
+        self.tab = (self.tab + step) % len(self.tabs)
+        cur = self.current
+        self.options, self.index, self.top = cur.options, cur.index, cur.top
+        if self.on_tab:
+            self.on_tab(cur)
+
+    def handle_key(self, k):
+        if len(self.tabs) > 1 and k in ("left", "a", "right", "d"):
+            self.switch(-1 if k in ("left", "a") else 1)
+            _sfx("tab")
+            return True
+        return False
+
+    def draw_tabs(self):
+        self.write(0, " " * self.iw)
+        x = 0
+        for i, tab in enumerate(self.tabs):
+            label = f" {tab.name} "
+            if i == self.tab:
+                self.write(0, label, fg=self.hl_fg, bg=self.hl_bg, col=x)
+            else:
+                self.write(0, label, fg="gray", col=x)
+            x += len(label) + 1
+        hz = BORDERS[self.border][4] if self.border else "─"
+        self.write(1, hz * self.iw, fg=self.border_color)
+        if self.border:   # join the divider to the side borders
+            tees = {"single": "├┤", "round": "├┤", "heavy": "┣┫",
+                    "double": "╟╢", "ascii": "++"}[self.border]
+            self.put(0, 2, tees[0], self.border_color, self.bg)
+            self.put(self.w - 1, 2, tees[1], self.border_color, self.bg)
+
+    def draw(self):
+        self.draw_tabs()
+        self.draw_list()
+        self.draw_desc()

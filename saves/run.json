@@ -1,0 +1,589 @@
+{
+ "version": 1,
+ "world": {
+  "seed": 1017201120,
+  "areas": {
+   "Lush Expanse": {
+    "w": 7,
+    "h": 7,
+    "holes": [
+     [
+      1,
+      6
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      6,
+      6
+     ]
+    ],
+    "exits": [
+     [
+      0,
+      3,
+      "west",
+      "The City"
+     ],
+     [
+      6,
+      4,
+      "east",
+      "Looming Forest"
+     ]
+    ],
+    "grid": [
+     [
+      {
+       "kind": "meadow",
+       "seed": 0.22271281123962705,
+       "max_resources": {
+        "Flower Essence": 26,
+        "Grass Essence": 6,
+        "Glowing Moss": 9
+       },
+       "enemies": {
+        "Flower Sprite": 0.186
+       }
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.042993597188918375,
+       "max_resources": {
+        "Muddle Residue": 3,
+        "Old Coin": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.193
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.5016974535177352,
+       "max_resources": {
+        "Wood": 3,
+        "Grass Essence": 51,
+        "Glowing Moss": 11
+       },
+       "enemies": {
+        "Grass Sprite": 0.342
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.11935572105834102,
+       "max_resources": {
+        "Wood": 121,
+        "Amber Resin": 16
+       },
+       "enemies": {
+        "Grass Sprite": 0.178
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.9556759270969688,
+       "max_resources": {
+        "Wood": 118,
+        "Amber Resin": 16
+       },
+       "enemies": {
+        "Grass Sprite": 0.177
+       }
+      },
+      {
+       "kind": "void",
+       "seed": 0.20014593350556686,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.782165743243836,
+       "max_resources": {},
+       "enemies": {}
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.5839551132575367,
+       "max_resources": {
+        "Wood": 128,
+        "Amber Resin": 11
+       },
+       "enemies": {
+        "Grass Sprite": 0.158
+       }
+      },
+      {
+       "kind": "pond",
+       "seed": 0.27837692498587363,
+       "max_resources": {
+        "Muddle Residue": 29,
+        "Pond Pearl": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.386
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.4138410966914541,
+       "max_resources": {
+        "Wood": 116,
+        "Amber Resin": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.177
+       }
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.13899545682550252,
+       "max_resources": {
+        "Muddle Residue": 3,
+        "Old Coin": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.132
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.5030989497298013,
+       "max_resources": {
+        "Wood": 136,
+        "Amber Resin": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.162
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.4265155104402898,
+       "max_resources": {
+        "Wood": 111,
+        "Amber Resin": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.186
+       }
+      },
+      {
+       "kind": "void",
+       "seed": 0.2972166686866887,
+       "max_resources": {},
+       "enemies": {}
+      }
+     ],
+     [
+      {
+       "kind": "grass",
+       "seed": 0.4960000680805037,
+       "max_resources": {
+        "Grass Essence": 45,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.35
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.5579659026909907,
+       "max_resources": {
+        "Wood": 2,
+        "Grass Essence": 37,
+        "Glowing Moss": 5
+       },
+       "enemies": {
+        "Grass Sprite": 0.249
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.8108182326482701,
+       "max_resources": {
+        "Wood": 2,
+        "Grass Essence": 36,
+        "Glowing Moss": 8
+       },
+       "enemies": {
+        "Grass Sprite": 0.349
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.34869001594469196,
+       "max_resources": {
+        "Wood": 4,
+        "Grass Essence": 60,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.259
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.9381177199480294,
+       "max_resources": {
+        "Wood": 118,
+        "Amber Resin": 7
+       },
+       "enemies": {
+        "Grass Sprite": 0.171
+       }
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.4782273803277892,
+       "max_resources": {
+        "Flower Essence": 32,
+        "Grass Essence": 11,
+        "Glowing Moss": 14
+       },
+       "enemies": {
+        "Flower Sprite": 0.265
+       }
+      },
+      {
+       "kind": "void",
+       "seed": 0.17297204608224326,
+       "max_resources": {},
+       "enemies": {}
+      }
+     ],
+     [
+      {
+       "kind": "meadow",
+       "seed": 0.2523893972106108,
+       "max_resources": {
+        "Flower Essence": 55,
+        "Grass Essence": 7,
+        "Glowing Moss": 13,
+        "Wood": 50
+       },
+       "enemies": {
+        "Flower Sprite": 0.145,
+        "Grass Sprite": 0.299
+       }
+      },
+      {
+       "kind": "pond",
+       "seed": 0.6496434062264711,
+       "max_resources": {
+        "Muddle Residue": 25,
+        "Pond Pearl": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.332
+       }
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.1465923892055242,
+       "max_resources": {
+        "Flower Essence": 21,
+        "Grass Essence": 11,
+        "Glowing Moss": 10
+       },
+       "enemies": {
+        "Flower Sprite": 0.173
+       }
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.856103931622406,
+       "max_resources": {
+        "Flower Essence": 37,
+        "Grass Essence": 14,
+        "Glowing Moss": 5
+       },
+       "enemies": {
+        "Flower Sprite": 0.294
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.7107801794859272,
+       "max_resources": {
+        "Wood": 3,
+        "Grass Essence": 34,
+        "Glowing Moss": 11
+       },
+       "enemies": {
+        "Grass Sprite": 0.346
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.8607479486208148,
+       "max_resources": {
+        "Wood": 2,
+        "Grass Essence": 40,
+        "Glowing Moss": 6
+       },
+       "enemies": {
+        "Grass Sprite": 0.318
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.811011059493214,
+       "max_resources": {
+        "Wood": 2,
+        "Grass Essence": 29,
+        "Glowing Moss": 7
+       },
+       "enemies": {
+        "Grass Sprite": 0.244
+       }
+      }
+     ],
+     [
+      {
+       "kind": "grass",
+       "seed": 0.06852772122902961,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 52,
+        "Glowing Moss": 3
+       },
+       "enemies": {
+        "Grass Sprite": 0.316
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.9069689900444585,
+       "max_resources": {
+        "Grass Essence": 35,
+        "Glowing Moss": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.264
+       }
+      },
+      {
+       "kind": "trees",
+       "seed": 0.7597501155863428,
+       "max_resources": {
+        "Wood": 117,
+        "Amber Resin": 18
+       },
+       "enemies": {
+        "Grass Sprite": 0.179
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.5589479992128613,
+       "max_resources": {
+        "Grass Essence": 53,
+        "Glowing Moss": 10
+       },
+       "enemies": {
+        "Grass Sprite": 0.341
+       }
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.13987557731437572,
+       "max_resources": {
+        "Flower Essence": 49,
+        "Grass Essence": 10,
+        "Glowing Moss": 7
+       },
+       "enemies": {
+        "Flower Sprite": 0.211
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.49754218314472975,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 32,
+        "Glowing Moss": 7
+       },
+       "enemies": {
+        "Grass Sprite": 0.241
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.10613259186524804,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 39,
+        "Glowing Moss": 3
+       },
+       "enemies": {
+        "Grass Sprite": 0.277
+       }
+      }
+     ],
+     [
+      {
+       "kind": "meadow",
+       "seed": 0.780201018459992,
+       "max_resources": {
+        "Flower Essence": 51,
+        "Grass Essence": 11,
+        "Glowing Moss": 13
+       },
+       "enemies": {
+        "Flower Sprite": 0.272
+       }
+      },
+      {
+       "kind": "grass",
+       "seed": 0.08384118977739174,
+       "max_resources": {
+        "Wood": 4,
+        "Grass Essence": 24,
+        "Glowing Moss": 7
+       },
+       "enemies": {
+        "Grass Sprite": 0.322
+       }
+      },
+      {
+       "kind": "pond",
+       "seed": 0.11477473011939865,
+       "max_resources": {
+        "Muddle Residue": 16,
+        "Pond Pearl": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.271
+       }
+      },
+      {
+       "kind": "void",
+       "seed": 0.23714944999628496,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.16639185122366207,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.39646686866836756,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.3979435079170751,
+       "max_resources": {},
+       "enemies": {}
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.21255086276117008,
+       "max_resources": {
+        "Wood": 123,
+        "Amber Resin": 18
+       },
+       "enemies": {
+        "Grass Sprite": 0.189
+       }
+      },
+      {
+       "kind": "void",
+       "seed": 0.2664566434233643,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.9668727893175502,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.33716166551769255,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.6376904281125702,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.8683193237828503,
+       "max_resources": {},
+       "enemies": {}
+      },
+      {
+       "kind": "void",
+       "seed": 0.29235809881299746,
+       "max_resources": {},
+       "enemies": {}
+      }
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,547 @@
+"""
+lotus.py - the Lotus: a (rented) nomadic base where Pine levels up.
+
+In a city you pay to use a lotus for a while (1 silver for 24 game hours).
+Out in the wilds Pine will build one for free; that comes later, and it
+will call the same run() below.
+
+Inside, Pine can:
+    Consume   pick materials one at a time into a window (up to 5), then
+              Consume them all at once (or Clear), 1 minute each. New materials are worth
+              the most, repeats give less and less
+    Cook      handed in by the caller (the game screen has the real
+              cooking screen); greyed out when there's none
+    ...and Upgrade Seeker / Craft / Sleep / Store, greyed out for now.
+
+Game time keeps burning while you're inside: every minute Pine spends
+(consuming, cooking, sleeping) counts against the rental.
+
+State lives in game.lotus (made on first use):
+    until     game second when the rental ends (0 = never rented)
+    xp        Pine's XP toward the next level
+    consumed  material -> how many times Pine has eaten it
+
+Mod keys used (see mods.py / README section 4):
+    lotus.rent       price in copper
+    lotus.duration   rental length in game minutes
+    keeper.xp        XP one consumed material gives (ctx: item, rarity,
+                     times)
+
+Everything marked PLACEHOLDER is a number waiting for real values.
+Entry points:
+    enter(scr, game, cook=None)   rent if needed, then go inside
+    blocked(game)                 why the Lotus can't be entered, or None
+"""
+
+import tui
+import weapons
+
+SILVER = 100                      # copper per silver
+
+RENT = {
+    "price": 1 * SILVER,          # copper (1 silver)
+    "minutes": 24 * 60,           # 24 game hours
+}
+
+MAX_SLOTS = 5                     # materials the Consume window holds
+
+CONSUME = {
+    "minutes": 1,                 # PLACEHOLDER: game time per material
+    "step": 1,                    # each time the same item is eaten, it is
+                                  # worth this much less (down to 0; an item
+                                  # worth 0 is no longer listed)
+    # XP a material is worth the first time, by rarity. PLACEHOLDER
+    "value": {"trash": 1, "common": 3, "uncommon": 7, "rare": 12,
+              "epic": 30, "legendary": 80},
+}
+
+# What a level-up gives Pine. PLACEHOLDER; later this should be stat mods
+# (README section 9, gap 1) instead of editing his pools directly.
+LEVEL_GAIN = {"HP": 5, "MP": 3}
+
+
+def xp_to_next(level):
+    """XP needed to go from `level` to the next. PLACEHOLDER curve."""
+    return 10 * level
+
+
+# ------------------------------------------------------------------ state
+
+def state(game):
+    s = getattr(game, "lotus", None)
+    if s is None:
+        s = game.lotus = {"until": 0, "xp": 0, "consumed": {}}
+    return s
+
+
+def money(copper):
+    """100 copper = 1 silver. 250 -> '2 silver 50 copper'."""
+    silver, copper = divmod(int(copper), SILVER)
+    parts = []
+    if silver:
+        parts.append(f"{silver} silver")
+    if copper or not parts:
+        parts.append(f"{copper} copper")
+    return " ".join(parts)
+
+
+def price(game):
+    return max(0, round(game.mods.apply("lotus.rent", RENT["price"], {})))
+
+
+def duration(game):
+    """Rental length in game minutes."""
+    return max(1, round(game.mods.apply("lotus.duration",
+                                        RENT["minutes"], {})))
+
+
+def time_left(game):
+    """Game seconds left on the rental (0 if none)."""
+    return max(0, state(game)["until"] - game.clock.now())
+
+
+def active(game):
+    return time_left(game) > 0
+
+
+def left_text(game):
+    mins = int(time_left(game) // 60)
+    h, m = divmod(mins, 60)
+    return f"{h}h {m:02d}m"
+
+
+def blocked(game):
+    """Why the Lotus can't be entered right now, or None if it can."""
+    if active(game) or game.copper >= price(game):
+        return None
+    hours = duration(game) / 60
+    hours = int(hours) if hours == int(hours) else round(hours, 1)
+    return (f"{money(price(game))} for {hours} hours. You have "
+            f"{money(game.copper)}.")
+
+
+# ------------------------------------------------------------------ renting
+
+def rent(scr, game):
+    """Pay for another stretch. If a rental is still running the new time
+    is added after it (nothing is wasted). Returns True if it was paid."""
+    cost, minutes = price(game), duration(game)
+    if game.copper < cost:
+        tui.sfx("error")
+        tui.notify(scr, f"Renting a lotus costs {money(cost)}. "
+                        f"You have {money(game.copper)}.", title="Lotus")
+        return False
+    hours = minutes / 60
+    shown = f"{hours:g}" if hours != int(hours) else f"{int(hours)}"
+    if not tui.confirm(scr, f"Rent a lotus for {shown} hours? It costs "
+                            f"{money(cost)}.", width=40):
+        return False
+    game.copper -= cost
+    s = state(game)
+    s["until"] = max(s["until"], game.clock.now()) + minutes * 60
+    tui.sfx("coin")
+    return True
+
+
+# ------------------------------------------------------------------ levelling
+
+def consumable(item):
+    """Pine can eat any item that isn't gear and wasn't crafted or cooked
+    (so raw materials, valuables like a Pond Pearl, uncooked bulbs...)."""
+    import game as g
+    return item in g.ITEMS and item not in g.EQUIP and item not in g.RECIPES
+
+
+def xp_for(game, item, rarity, times):
+    """XP the next `item` is worth, having eaten it `times` times."""
+    base = CONSUME["value"].get(str(rarity).lower(), 1)
+    xp = max(0, base - CONSUME["step"] * times)
+    xp = game.mods.apply("keeper.xp", xp, {"item": item, "rarity": rarity,
+                                          "times": times})
+    return max(0, round(xp, 2))
+
+
+def consume(game, item, rarity):
+    """Pine eats one material. Returns (xp gained, levels gained)."""
+    s = state(game)
+    times = s["consumed"].get(item, 0)
+    gained = xp_for(game, item, rarity, times)
+    s["consumed"][item] = times + 1
+    s["xp"] += gained
+    levels = 0
+    pine = game.pine
+    while s["xp"] >= xp_to_next(pine.level):
+        s["xp"] -= xp_to_next(pine.level)
+        pine.level += 1
+        levels += 1
+        game.clest.gain_points()          # Pine's levels give Clest her points
+        for stat, n in LEVEL_GAIN.items():
+            if stat in pine.stats:
+                pine.stats[stat][0] += n
+                pine.stats[stat][1] += n
+    s["xp"] = round(s["xp"], 2)
+    return gained, levels
+
+
+# ------------------------------------------------------------------ screens
+
+class _Done(Exception):
+    """Closes the Consume screen from inside a key handler."""
+
+
+class _MatOption(tui.ItemOption):
+    """A material row with its tag (Untried) pushed right, next to the
+    amount, instead of sitting right after the name."""
+
+    def segments(self, width, name_w, amount_w=0):
+        amount = "" if self.amount is None else \
+            f"x {str(self.amount).rjust(amount_w)}"
+        amount_x = width - len(amount)
+        out = [(0, self.name[:max(0, amount_x - 1)], self.rarity_fg)]
+        if self.kind:
+            kind_x = max(len(self.name) + 1, amount_x - len(self.kind) - 2)
+            out.append((kind_x, self.kind, self.kind_fg))
+        if amount:
+            out.append((amount_x, amount, None))
+        return out
+
+
+class _KeyMenu(tui.Menu):
+    """A Menu that lets on_key(k) use a key first (return True if it did)."""
+
+    def __init__(self, *args, on_key=None, **kw):
+        self.on_key = on_key
+        super().__init__(*args, **kw)
+
+    def handle_key(self, k):
+        return bool(self.on_key and self.on_key(k))
+
+def run(scr, game, cook=None):
+    """Inside the Lotus. cook: optional fn() that opens the cooking screen
+    (the game screen passes its own); without it Cook is greyed out."""
+    pine = game.pine
+
+    # Layout like the camp cooking screen: a double frame, a left and a
+    # right column of the same width, and the middle gets the rest.
+    #   left:   status, services     middle: the Consume panels
+    #   right:  Info
+    BTN_W = 14
+
+    def geom(c, r):
+        side = max(23, min(30, (c - 4) // 4))
+        x, y, w, h = 1, 1, c - 2, r - 2
+        mid_w = w - 2 - 2 * side
+        list_w = mid_w - 1 - BTN_W
+        mx = x + 1 + side
+        return {"frame": (x, y, w, h),
+                "status": (x + 1, y + 1, side, 9),
+                "services": (x + 1, y + 10, side, max(6, min(11, h - 11))),
+                "info": (x + w - 1 - side, y + 1, side, h - 2),
+                "list": (mx, y + 1, list_w, 12),
+                "buttons": (mx + list_w + 1, y + 1, BTN_W, 6),
+                "window": (mx, y + 13, mid_w, 9)}
+
+    def at(name):
+        return lambda c, r: geom(c, r)[name]
+
+    frame = tui.Panel(scr, 0, 0, 1, 1, title="Lotus", border="double",
+                      border_color="magenta", layout=at("frame"))
+    status = tui.Panel(scr, 0, 0, 1, 1, title="Pine", border="round",
+                       border_color="magenta", layout=at("status"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", layout=at("info"))
+
+    def draw_status():
+        s = state(game)
+        status.clear_content()
+        status.write(0, f"Level {pine.level}", fg="cyan", bold=True)
+        need = xp_to_next(pine.level)
+        filled = round(12 * min(1.0, s["xp"] / need))
+        status.write(1, "█" * filled + "░" * (12 - filled), fg="cyan")
+        status.write(1, f"{s['xp']:g}/{need} XP", fg="gray", align="right")
+        status.write(3, "Rental", fg="gray")
+        status.write(3, left_text(game) + " left", align="right",
+                     fg="green" if time_left(game) > 3600 else "yellow")
+        status.write(4, game.time_text(), fg="gray")
+        status.write(6, "Copper", fg="gray")
+        status.write(6, money(game.copper), fg="yellow", align="right")
+
+    def spend_bar(word, minutes):
+        """Game time passing, with a progress bar (not instant)."""
+        game.spend(minutes)
+        tui.wait(scr, word, seconds=min(3.0, 0.8 + 0.25 * minutes),
+                 slots=3, hold=0,
+                 status=lambda k: f"+{round(minutes * k)} min")
+
+    def sleep():
+        hours = game.rng.randint(*game.REST_HOURS)
+        game.resting = True
+        try:
+            spend_bar("sleeping", hours * 60)
+        finally:
+            game.resting = False
+        tui.report(scr, [f"Slept for {hours} hours"] + game.rest_lines(),
+                   title="Sleep")
+        return None
+
+    def expired():
+        tui.sfx("error")
+        tui.report(scr, ["The Lotus folds its petals shut.",
+                         "The rental has run out."], title="Lotus",
+                   border_color="yellow")
+
+    def guard(fn):
+        """Run a service, then refresh and see if the rental ran out."""
+        def wrapped():
+            result = fn()
+            game.save_now()
+            draw_status()
+            if not active(game):
+                expired()
+                return -1
+            return result
+        return wrapped
+
+    def consume_screen():
+        """Centre column: the materials (top, buttons beside them) and
+        the Consumption window below. Pressing a material puts ONE into
+        the window (up to MAX_SLOTS). Right moves to the buttons (only
+        once something is queued): Consume eats everything in the window,
+        Clear puts it all back. Nothing leaves the bag until Consume."""
+        owned = [o for o in game.bag.options() if consumable(o.name)]
+        # an item eaten until it's worth nothing is no longer listed
+        mats = [_MatOption(o.name, "", o.amount, rarity=o.rarity)
+                for o in owned
+                if xp_for(game, o.name, o.rarity,
+                          state(game)["consumed"].get(o.name, 0)) > 0]
+        if not mats:
+            tui.notify(scr, "You have nothing to consume." if not owned
+                       else "Nothing you carry has anything left to give.",
+                       title="Consume")
+            return
+        by_name = {o.name: o for o in mats}
+        queue = []                       # names waiting in the window
+        focus = {"on": "list", "btn": 0}
+        buttons = tui.Panel(scr, 0, 0, 1, 1, border="round",
+                            border_color="cyan", layout=at("buttons"))
+        win = tui.Panel(scr, 0, 0, 1, 1, title="Consumption",
+                        border="round", border_color="cyan",
+                        layout=at("window"))
+
+        def times_eaten(name, extra=0):
+            return state(game)["consumed"].get(name, 0) + extra
+
+        def batch_xp():
+            """XP the window is worth, counting the decay within it."""
+            total, seen = 0, {}
+            for name in queue:
+                total += xp_for(game, name, by_name[name].rarity,
+                                times_eaten(name, seen.get(name, 0)))
+                seen[name] = seen.get(name, 0) + 1
+            return round(total, 2)
+
+        def draw_window():
+            win.clear_content()
+            for i in range(MAX_SLOTS):
+                if i < len(queue):
+                    o = by_name[queue[i]]
+                    win.write(i, f"{i + 1}. {queue[i]}",
+                              fg=tui.rarity_color(o.rarity))
+                else:
+                    win.write(i, f"{i + 1}. ·", fg="gray")
+            if queue:
+                win.write(6, f"Worth {batch_xp():g} XP", fg="cyan")
+                win.write(6, f"{len(queue) * CONSUME['minutes']} min",
+                          fg="gray", align="right")
+            else:
+                win.write(6, "Pick materials from the list.", fg="gray")
+            buttons.clear_content()
+            for i, label in enumerate(("Consume", "Clear")):
+                on = focus["on"] == "buttons" and focus["btn"] == i
+                buttons.write(1 + i, f" {label} ".center(buttons.iw),
+                              fg="black" if on else None if queue else "gray",
+                              bg="yellow" if on else None)
+
+        def refresh():
+            for o in menu.options:
+                if isinstance(o, tui.ItemOption):
+                    queued = queue.count(o.name)
+                    left = game.bag.count(o.name) - queued
+                    o.amount, o.enabled = left, left > 0
+                    n = times_eaten(o.name)
+                    o.kind = "" if n else "Untried"   # never eaten before
+                    worth = xp_for(game, o.name, o.rarity,
+                                   times_eaten(o.name, queued))
+                    seen = ("Never eaten before." if not n else
+                            f"Eaten {n} time{'s' if n != 1 else ''} before.")
+                    o.details = (f"Worth {worth:g} XP next. {seen}\n"
+                                 f"{CONSUME['minutes']} min each.")
+            draw_window()
+
+        def add(name):
+            def fn():
+                if len(queue) >= MAX_SLOTS:
+                    tui.sfx("error")
+                    tui.toast(scr, f"The window holds {MAX_SLOTS}.",
+                              border_color="yellow")
+                    return None
+                if xp_for(game, name, by_name[name].rarity,
+                          times_eaten(name, queue.count(name))) <= 0:
+                    tui.sfx("error")
+                    tui.toast(scr, "That has nothing left to give.",
+                              border_color="yellow")
+                    return None
+                queue.append(name)
+                refresh()
+                return None
+            return fn
+
+        def do_clear():
+            if queue:
+                queue.clear()
+                tui.sfx("delete")
+            focus["on"] = "list"
+            refresh()
+
+        def do_consume():
+            if not queue:
+                tui.sfx("error")
+                return
+            gained, levels, n = 0, 0, len(queue)
+            for name in queue:
+                if game.bag.take(name):
+                    g, lv = consume(game, name, by_name[name].rarity)
+                    gained, levels = gained + g, levels + lv
+            queue.clear()
+            spend_bar("consuming", CONSUME["minutes"] * n)
+            game.save_now()
+            focus["on"] = "list"
+            for i in reversed(range(len(menu.options))):
+                o = menu.options[i]
+                if isinstance(o, tui.ItemOption) and not game.bag.count(o.name):
+                    menu.remove_option(i)
+            refresh()
+            draw_status()
+            tui.sfx("heal")
+            tui.toast(scr, f"Consumed {n}: +{gained:g} XP",
+                      border_color="cyan")
+            if levels:
+                tui.sfx("quest")
+                gain = ", ".join(f"{stat} +{v * levels}"
+                                 for stat, v in LEVEL_GAIN.items()
+                                 if stat in pine.stats)
+                pts = levels * weapons.POINTS_PER_LEVEL
+                tui.report(scr, [f"Pine reached level {pine.level}!",
+                                 gain + "  (PLACEHOLDER)",
+                                 f"Clest gets {pts} attribute points."],
+                           title="Level up", border_color="cyan")
+                draw_status()
+            if not active(game):
+                menu._close()
+                raise _Done()
+
+        def on_key(k):
+            """Keys for moving between the list and the buttons."""
+            if focus["on"] == "list":
+                if k in ("right", "d"):
+                    if not queue:                 # nothing picked yet
+                        tui.sfx("error")
+                        return True
+                    focus["on"], focus["btn"] = "buttons", 0
+                    tui.sfx("tab")
+                    draw_window()
+                    return True
+                return False
+            if k in ("up", "w", "down", "s"):
+                focus["btn"] = 1 - focus["btn"]
+                tui.sfx("move")
+            elif k in ("enter", " "):
+                (do_consume, do_clear)[focus["btn"]]()
+                return True
+            elif k in ("left", "a", "esc", "q"):
+                focus["on"] = "list"
+                tui.sfx("tab")
+            draw_window()
+            return True
+
+        for o in mats:
+            o.fn = add(o.name)
+            o.desc = "Adds one to the window."
+            o.kind_fg = "yellow"
+        menu = _KeyMenu(scr, 0, 0, 1, 1, on_key=on_key, layout=at("list"),
+                        options=mats + [tui.Option(
+                            "Back", lambda: -1,
+                            desc="Leave the Consume list.")],
+                        title="Materials", border_color="cyan",
+                        desc_panel=info)
+        refresh()
+        try:
+            menu.run()
+        except _Done:
+            pass
+        finally:
+            win.close()
+            buttons.close()
+            scr.render()
+
+    def cook_option():
+        if cook is None:
+            return tui.Option("Cook", enabled=False,
+                              desc="Pine cooks with what you have.",
+                              details="Open the Lotus from the game to use "
+                                      "the cooking screen.")
+        return tui.Option("Cook", guard(lambda: (cook(), None)[1]),
+                          desc="Pine cooks with what you have.",
+                          details="Raw things in, food out. Cooking time "
+                                  "counts against the rental.")
+
+    def attributes_option():
+        import attributes
+        return tui.Option(
+            "Attributes", guard(lambda: (attributes.spend_screen(scr, game),
+                                         None)[1]),
+            desc="Clest spends her attribute points.",
+            details="Pine's level-ups give Clest points. Spend them here, "
+                    "and only here.")
+
+    def soon(label, desc):
+        return tui.Option(label, enabled=False, desc=desc,
+                          details="Coming later.")
+
+    options = [
+        tui.Option("Consume", guard(consume_screen),
+                   desc="Pine eats items to level up.",
+                   details="Anything that isn't gear or cooked or crafted works. New ones give the most XP. Eating the same "
+                           "one again gives 1 less each time, down to nothing. Only Pine "
+                           "consumes."),
+        attributes_option(),
+        soon("Upgrade Seeker", "Grant Clest system skills."),
+        cook_option(),
+        soon("Craft", "Make things from materials."),
+        tui.Option("Sleep", guard(sleep),
+                   desc="Rest in the Lotus.",
+                   details="Takes 3 to 5 hours, and the rental keeps "
+                           "running. Both of you recover 5% of every bar "
+                           "per hour."),
+        soon("Store", "Leave things you don't want to carry."),
+        tui.Separator(),
+        tui.Option("Leave", lambda: -1, desc="Step out. The rental keeps "
+                   "running.", details="You can come back until it ends."),
+    ]
+    menu = tui.Menu(scr, 0, 0, 1, 1, options=options, title="Services",
+                    border_color="magenta", desc_panel=info,
+                    layout=at("services"))
+    try:
+        draw_status()
+        menu.run()
+    finally:
+        for p in (status, info, frame):
+            p.close()
+        scr.invalidate()
+        scr.render()
+
+
+def enter(scr, game, cook=None):
+    """The Lotus option: pay if there's no rental running, then go in."""
+    if not active(game) and not rent(scr, game):
+        return
+    run(scr, game, cook)
