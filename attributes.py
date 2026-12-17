@@ -38,9 +38,9 @@ class _AttrOption(tui.Option):
     def segments(self, width, name_w, amount_w=0):
         add = self.pending[self.key]
         now = self.base[self.key] + add
-        out = [(0, self.label[:max(0, width - 12)], None)]
+        out = [(0, self.label[:max(0, width - 12)], weapons.ATTR_COLORS[self.key])]
         text = f"{now}"
-        out.append((width - len(text), text, "yellow" if add else None))
+        out.append((width - len(text), text, weapons.ATTR_COLORS[self.key]))
         if add:
             plus = f"+{add} "
             out.append((width - len(text) - len(plus), plus, "green"))
@@ -160,7 +160,8 @@ def spend_screen(scr, game):
                    details="Nothing changes."),
     ]
     menu = _Menu(scr, 0, 0, 1, 1, options=options, title="Attributes",
-                 border_color="green", desc_panel=info, layout=at("list"))
+                 border_color="green", desc_panel=info, layout=at("list"),
+                 hl_bg="black", hl_fg="white")
     try:
         menu.run()
     finally:

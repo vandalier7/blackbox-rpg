@@ -36,8 +36,8 @@ Section 9 lists the places that don't follow this rule yet.
 - Pine levels up **only by consuming materials**. This happens in a city or on a **lotus** (a nomadic base).
 - **Skills are synthesized from materials.**
 - **Bestowal**: Pine gives skills to Clest, and it costs materials.
-- Next quest idea: return to the city, borrow money (creating debt), which grants access to a lotus. There Pine consumes materials and levels up. (Lotus rental is 1 silver = 100 copper for 24 game hours; see `lotus.py`.)
-- The money is lent by a quest (no bank). Still open: who lends it, how bestowal works in detail, and whether materials give different things when eaten vs. used as ingredients.
+- Quest 3, **A Silver in Debt**: after The Bet, return to the city, borrow 1 silver from the Merchandise Trader (saved as outstanding debt), rent a Lotus, level Pine to 2 through consumption, then spend Clest’s first 3 attribute points. The loan is granted once; repayment is not yet implemented. The tutorial rental cannot expire, and the available Lotus services follow the quest step. A full 24-hour rental starts after completion. Dialogue reads the current balance; the loan remains part of the quest even if the party already has enough. Existing completed Bet saves can continue into Quest 3.
+- The money is lent by a quest (no bank). Still open: how bestowal works in detail, and whether materials give different things when eaten vs. used as ingredients.
 
 ### Combat and weapons (owner's design doc)
 
@@ -141,6 +141,9 @@ game.mods.remove_source("skill:keen_eye")                # all of its mods go
 | `combat.drops` | dict item → n | `enemy` | Loot after a win |
 | `lotus.rent` | number (copper) | | Price of renting a lotus |
 | `lotus.duration` | number (game minutes) | | Length of one rental |
+| `lotus.pause_on_rent` | bool | | Pause rental expiry when paid |
+| `lotus.service.allowed` | bool | `service` | Gate Lotus services |
+| `city.place.allowed` | bool | `place` | Gate entry to city services |
 | `shop.buy` | number | `place`, `item` | Price (copper) of something a shop sells. Read when you try to buy; buying itself isn't built yet |
 | `stat.max_hp`, `stat.max_sp`, `stat.spd` | number | `who` | Clest's max HP, max SP and base SPD (before the weapon's SPD modifier) |
 | `weapon.atk`, `weapon.accuracy` | number | `who`, `weapon` | Clest's weapon ATK and accuracy percent (before the 100% cap). Damage floors after `combat.damage` |

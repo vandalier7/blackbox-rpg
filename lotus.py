@@ -18,6 +18,8 @@ Game time keeps burning while you're inside: every minute Pine spends
 
 State lives in game.lotus (made on first use):
     until     game second when the rental ends (0 = never rented)
+    paused    optional: expiry is suspended until the rental resumes
+    visits    number of times the Lotus was entered
     xp        Pine's XP toward the next level
     consumed  material -> how many times Pine has eaten it
 
@@ -95,8 +97,26 @@ def duration(game):
                                         RENT["minutes"], {})))
 
 
+def expiry_paused(game):
+    return bool(state(game).get("paused", False))
+
+
+def pause_rental(game):
+    """Freeze a currently active rental (or leave an unrented Lotus alone)."""
+    if time_left(game) > 0:
+        state(game)["paused"] = True
+
+
+def resume_rental(game):
+    """Resume with a full rental period after a special paused rental."""
+    s = state(game)
+    if s.pop("paused", False):
+        s["until"] = game.clock.now() + duration(game) * 60
+
+
 def time_left(game):
-    """Game seconds left on the rental (0 if none)."""
+    if expiry_paused(game):
+        return duration(game) * 60
     return max(0, state(game)["until"] - game.clock.now())
 
 
@@ -105,6 +125,8 @@ def active(game):
 
 
 def left_text(game):
+    if expiry_paused(game):
+        return "Expiry paused"
     mins = int(time_left(game) // 60)
     h, m = divmod(mins, 60)
     return f"{h}h {m:02d}m"
@@ -133,12 +155,17 @@ def rent(scr, game):
         return False
     hours = minutes / 60
     shown = f"{hours:g}" if hours != int(hours) else f"{int(hours)}"
-    if not tui.confirm(scr, f"Rent a lotus for {shown} hours? It costs "
-                            f"{money(cost)}.", width=40):
+    paused = game.mods.apply("lotus.pause_on_rent", False, {})
+    prompt = (f"Rent a lotus for {money(cost)}? The rental will not expire until your tutorial ends."
+              if paused else f"Rent a lotus for {shown} hours? It costs {money(cost)}.")
+    if not tui.confirm(scr, prompt, width=40):
         return False
     game.copper -= cost
     s = state(game)
     s["until"] = max(s["until"], game.clock.now()) + minutes * 60
+    if paused:
+        pause_rental(game)
+    game.save_now()
     tui.sfx("coin")
     return True
 
@@ -216,7 +243,7 @@ class _KeyMenu(tui.Menu):
     def handle_key(self, k):
         return bool(self.on_key and self.on_key(k))
 
-def run(scr, game, cook=None):
+def run(scr, game, cook=None, on_progress=None):
     """Inside the Lotus. cook: optional fn() that opens the cooking screen
     (the game screen passes its own); without it Cook is greyed out."""
     pine = game.pine
@@ -259,7 +286,7 @@ def run(scr, game, cook=None):
         status.write(1, "█" * filled + "░" * (12 - filled), fg="cyan")
         status.write(1, f"{s['xp']:g}/{need} XP", fg="gray", align="right")
         status.write(3, "Rental", fg="gray")
-        status.write(3, left_text(game) + " left", align="right",
+        status.write(3, left_text(game) + ("" if expiry_paused(game) else " left"), align="right",
                      fg="green" if time_left(game) > 3600 else "yellow")
         status.write(4, game.time_text(), fg="gray")
         status.write(6, "Copper", fg="gray")
@@ -293,6 +320,9 @@ def run(scr, game, cook=None):
         """Run a service, then refresh and see if the rental ran out."""
         def wrapped():
             result = fn()
+            if on_progress:
+                on_progress()
+            refresh_services()
             game.save_now()
             draw_status()
             if not active(game):
@@ -435,7 +465,10 @@ def run(scr, game, cook=None):
                                  f"Clest gets {pts} attribute points."],
                            title="Level up", border_color="cyan")
                 draw_status()
-            if not active(game):
+            # Let a quest advance immediately at the point of consumption;
+            # return to the services list if its permissions changed.
+            moved = on_progress() if on_progress else False
+            if moved or not active(game):
                 menu._close()
                 raise _Done()
 
@@ -527,6 +560,21 @@ def run(scr, game, cook=None):
         tui.Option("Leave", lambda: -1, desc="Step out. The rental keeps "
                    "running.", details="You can come back until it ends."),
     ]
+    native_enabled = {o: o.enabled for o in options}
+    native_details = {o: getattr(o, "details", "") for o in options}
+
+    def refresh_services():
+        for o in options:
+            if not o.selectable:
+                continue
+            allowed = game.mods.apply("lotus.service.allowed", True,
+                                      {"service": o.label})
+            o.enabled = native_enabled[o] and allowed
+            o.details = native_details[o] if allowed else "Not now. Check your current objective."
+            if o.label == "Leave" and expiry_paused(game):
+                o.details = "You can gather more materials and return without paying again while expiry is paused."
+
+    refresh_services()
     menu = tui.Menu(scr, 0, 0, 1, 1, options=options, title="Services",
                     border_color="magenta", desc_panel=info,
                     layout=at("services"))
@@ -540,8 +588,13 @@ def run(scr, game, cook=None):
         scr.render()
 
 
-def enter(scr, game, cook=None):
+def enter(scr, game, cook=None, on_progress=None):
     """The Lotus option: pay if there's no rental running, then go in."""
     if not active(game) and not rent(scr, game):
         return
-    run(scr, game, cook)
+    s = state(game)
+    s["visits"] = s.get("visits", 0) + 1
+    if on_progress:
+        on_progress()
+    game.save_now()
+    run(scr, game, cook, on_progress=on_progress)

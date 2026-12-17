@@ -581,7 +581,7 @@ class _MapPanel(tui.Panel):
 
 
 def run(scr, game, on_leave=None, hotkeys=None, places=None,
-        actions=None, stop=None):
+        actions=None, stop=None, on_visit=None):
     """The city screen. Returns when you leave (esc, or the gate).
     on_leave(): called when you leave through the gate.
     hotkeys: {key: fn(game)} for testing (e.g. skip time).
@@ -590,7 +590,9 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
     actions: fn() -> [Option], the game's own actions (Inventory, Status..).
     They sit in a panel left of the map. Walk off the map's left edge to
     reach them; right or esc comes back. Nothing wraps past the leftmost.
-    stop: fn() -> bool, checked after the Actions panel; True ends the screen."""
+    stop: fn() -> bool, checked after the Actions panel; True ends the screen.
+    on_visit: fn(key) -> bool, called for an open place before its service.
+    True means the visit was handled (such as a quest conversation)."""
     places = places or {}
     area = CityArea()
     hotkeys = hotkeys or {}
@@ -706,6 +708,12 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             tui.report(scr, ["Closed.",
                              f"Opens at {hour_text(PLACES[key]['hours'][0])}."],
                        title=PLACES[key]["name"], border_color="yellow")
+            return False
+        if not game.mods.apply("city.place.allowed", True, {"place": key}):
+            tui.report(scr, ["Not now. Check your current objective."], title=PLACES[key]["name"])
+            return False
+        if on_visit and on_visit(key):
+            getattr(game, "save_now", lambda: None)()
             return False
         if key in places:
             places[key](scr, game, key)

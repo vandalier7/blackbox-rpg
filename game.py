@@ -22,6 +22,10 @@ import tui
 import worldmap
 from worldmap import AreaRule
 
+tui.set_word_colors({word: weapons.ATTR_COLORS[key]
+                     for key in weapons.ATTRS
+                     for word in (key, weapons.ATTR_NAMES[key])})
+
 # ================================================================ content
 
 PATCH_COLORS = {
@@ -237,6 +241,8 @@ class Game:
         self.bet = None                     # the bet with Kroy & Mia
         self.camps = set()                  # (area name, x, y)
         self.city = None                    # name of the city you're in
+        self.city_visits = {}               # place -> number of successful visits
+        self.debts = {}                     # lender -> outstanding copper
         self.quests = quests.QuestLog(story.QUESTS)
         self.started = False                # first quest played yet?
         if world is None:
@@ -816,6 +822,12 @@ class GameScreen:
             self.game.started = True
             self.refresh()
             self.start_quest(story.FIRST_QUEST)
+        # Existing saves may predate a newly appended quest.
+        if not self.game.quests.active():
+            for q in self.game.quests.done():
+                if q.next and self.game.quests[q.next].state == "locked":
+                    self.start_quest(q.next)
+                    break
         while True:
             self.refresh()
             self.check_quests()
@@ -1149,6 +1161,15 @@ class GameScreen:
         left = []
         quit_ = []
 
+        def progress():
+            moved = self.check_quests()
+            self.autosave()
+            return bool(moved)
+
+        def visit(key):
+            g.city_visits[key] = g.city_visits.get(key, 0) + 1
+            return progress()
+
         def lotus_place(scr, game, key):
             why = lotus.blocked(game)
             if not lotus.active(game) and why:
@@ -1156,7 +1177,7 @@ class GameScreen:
                 tui.report(scr, [why], title="Lotus", border_color="yellow")
                 return
             tui.sfx("open")
-            lotus.enter(scr, game, cook=self.cook)
+            lotus.enter(scr, game, cook=self.cook, on_progress=progress)
 
         def silver(game):
             "F7: +1 silver"
@@ -1172,7 +1193,7 @@ class GameScreen:
 
         city.run(self.scr, g, on_leave=lambda: left.append(1),
                  places={"lotus": lotus_place}, actions=actions,
-                 hotkeys={"f7": silver}, stop=lambda: bool(quit_))
+                 hotkeys={"f7": silver}, stop=lambda: bool(quit_), on_visit=visit)
         if left:
             g.city = None
             g.city_pos = None                  # next time: at the gate
@@ -1188,7 +1209,7 @@ class GameScreen:
         desc, details = CITIES[g.city]["Lotus"]
         why = lotus.blocked(g)
         if lotus.active(g):
-            details = (f"Rented. {lotus.left_text(g)} left.\n"
+            details = (f"Rented. {lotus.left_text(g)}{'' if lotus.expiry_paused(g) else ' left'}.\n"
                        "Step back in any time until it ends.")
         elif why:
             details = why
@@ -1199,7 +1220,8 @@ class GameScreen:
     def visit_lotus(self):
         """Pay if needed, then go inside. Cooking there is the camp's
         cooking screen."""
-        lotus.enter(self.scr, self.game, cook=self.cook)
+        lotus.enter(self.scr, self.game, cook=self.cook,
+                    on_progress=self.check_quests)
         self.refresh()
         return REBUILD
 
@@ -1779,8 +1801,9 @@ class GameScreen:
             row += 1
             if hasattr(who, "attrs"):                # Clest: attributes
                 for a, v in who.attrs.items():
-                    p.write(row, a, fg="gray", col=1)
-                    p.write(row, str(v), col=max(1, w - 1 - len(str(v))))
+                    p.write(row, a, fg=weapons.ATTR_COLORS[a], col=1)
+                    p.write(row, str(v), fg=weapons.ATTR_COLORS[a],
+                            col=max(1, w - 1 - len(str(v))))
                     row += 1
                 row += 1
                 p.write(row, "Weapon", fg="gray", col=1)

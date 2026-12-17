@@ -1,6 +1,7 @@
 """tui.panel - Panel (bordered layer with content helpers), bars and wait bars."""
 
 import math
+import re
 import os
 import random
 import shutil
@@ -18,6 +19,19 @@ else:
     import tty
 
 from .core import Layer, _sfx, wrap
+
+# Optional application-defined word highlighting. Keep this toolkit generic.
+_word_colors = {}
+_word_pattern = None
+
+
+def set_word_colors(colors):
+    global _word_pattern
+    _word_colors.clear()
+    _word_colors.update(colors)
+    _word_pattern = (re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(colors, key=len, reverse=True))) + r")\b")
+                     if colors else None)
+
 
 # ---------------------------------------------------------------- panel
 
@@ -119,9 +133,14 @@ class Panel(Layer):
             col = max(0, (self.iw - len(text)) // 2)
         elif align == "right":
             col = max(0, self.iw - len(text))
-        self.put(self.ix + col, self.ix + row, text,
-                 self.fg if fg is None else fg,
-                 self.bg if bg is None else bg, bold)
+        foreground = self.fg if fg is None else fg
+        background = self.bg if bg is None else bg
+        self.put(self.ix + col, self.ix + row, text, foreground, background, bold)
+        # Preserve the menu's selection contrast on highlighted backgrounds.
+        if _word_pattern and background in (None, "black"):
+            for match in _word_pattern.finditer(text):
+                self.put(self.ix + col + match.start(), self.ix + row, match.group(),
+                         _word_colors[match.group()], background, bold)
 
     def text(self, text, start_row=0, fg=None, bg=None, bold=False,
              align="left"):

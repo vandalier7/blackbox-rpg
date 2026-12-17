@@ -22,6 +22,8 @@ To add a weapon: add a Weapon(...) to WEAPONS under the item's name.
 import math
 
 ATTRS = ("BRU", "DEX", "VIT", "TEN")
+ATTR_NAMES = dict(zip(ATTRS, ("Brutality", "Dexterity", "Vitality", "Tenacity")))
+ATTR_COLORS = dict(zip(ATTRS, ("bright_red", "bright_yellow", "bright_green", "bright_blue")))
 START_ATTR = 10
 POINTS_PER_LEVEL = 3
 ACCURACY_CAP = 100

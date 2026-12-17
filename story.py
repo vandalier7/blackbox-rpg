@@ -311,6 +311,152 @@ BET_EATEN = [
     (CLEST, "...Well, you're right."),
 ]
 
+# ------------------------------------------------ A Silver in Debt
+TRADER = tui.Speaker("Trader", side="left", color="yellow")
+
+
+def silver_start(g):
+    import lotus
+    q = g.quests["silver_debt"]
+    q.convo.add([
+        "Clest finishes the last of her mud cake.",
+        (CLEST, "Pine."), (PINE, "Mm?"),
+        (CLEST, "How much money do we have now?"),
+        (PINE, lotus.money(g.copper) + "."),
+        (CLEST, "..."),
+        (CLEST, "STILL?!" if g.copper == 5 else
+                 "THAT'S IT?!" if g.copper < 5 else
+                 "Oh. That's more than I thought."),
+        (PINE, "What exactly have we done that would have made us richer?"
+               if g.copper <= 5 else "Don't spend it all in your head just yet."),
+        (CLEST, "I've been risking my life out here!"),
+        (PINE, "Very charitable of you."), (CLEST, "UGH."),
+        (PINE, "Speaking of which, we should probably get stronger before you start risking it against something bigger."),
+        (CLEST, "Oh! Finally! Are you getting me a better weapon?"),
+        (PINE, "No. We're getting me a Lotus."),
+        (CLEST, "...How come YOU get something?"),
+        (PINE, "Do you even know what a Lotus is?"),
+        (CLEST, "..."), (PINE, "Right. Let's head back to the city."),
+    ])
+
+
+def silver_arrival(g):
+    import lotus
+    return [
+        (CLEST, "So how much does a Lotus cost?"),
+        (PINE, f"{lotus.money(lotus.price(g)).capitalize()} for a day."),
+        (CLEST, f"And we have {lotus.money(g.copper)}."),
+        (PINE, "Very good."),
+        (CLEST, "Pine, seriously. How are we going to afford that?"
+                if g.copper < lotus.price(g) else "So we can afford that."),
+        (PINE, "We'll borrow some. Come on." if g.copper < lotus.price(g)
+               else "I'd rather keep our own money for supplies. Let's borrow the rent."),
+    ]
+
+
+SILVER_TRADER = [
+    (TRADER, "Welcome! Buying or selling?"),
+    (PINE_R, "Neither, actually. We were hoping to borrow a silver."),
+    (TRADER, "..."), (TRADER, "You're adventurers?"), (PINE_R, "Yes."),
+    "The trader looks at Clest, then at Pine.",
+    (TRADER, "And she's the Seeker?"), (CLEST, "Yup!"),
+    (TRADER, "...Huh."), (PINE_R, "Anyway. The silver?"),
+    (TRADER, "Tell you what. Bring me whatever you find out there. I'll buy anything of decent value."),
+    (PINE_R, "And you'll lend us the silver?"),
+    (TRADER, "Sure. Just don't make me regret it."),
+    (CLEST, "THANK YOU!"),
+    (PINE_R, "You're thanking him like he gave it to us."),
+    (TRADER, "I don't normally lend money to strangers, you know."),
+    (PINE_R, "Ah. Then your generosity is greatly appreciated."),
+    "The trader looks at Pine for a moment, unsure whether he's being sarcastic.",
+    (TRADER, "...Just make sure you pay me back."),
+    (CLEST, "WE WILL!"),
+]
+
+
+def silver_visit_start(g):
+    g.silver_trader_visits = g.city_visits.get("trader", 0)
+
+
+def silver_loan(g):
+    import lotus
+    g.copper += lotus.SILVER
+    g.debts["Merchandise Trader"] = g.debts.get("Merchandise Trader", 0) + lotus.SILVER
+
+
+def silver_pause(g):
+    import lotus
+    lotus.pause_rental(g)
+    g.silver_lotus_visits = lotus.state(g).get("visits", 0)
+
+
+def silver_rented(g):
+    import lotus
+    return bool(g.city and lotus.active(g) and
+                lotus.state(g).get("visits", 0) > g.silver_lotus_visits)
+
+
+def silver_finish(g):
+    import lotus
+    lotus.resume_rental(g)
+
+
+def lotus_only(*services):
+    return QuestMod("lotus only " + "/".join(services), "lotus.service.allowed",
+                    fn=lambda ok, ctx: ok and ctx.get("service") in services)
+
+
+def no_lotus():
+    return QuestMod("lotus locked", "city.place.allowed",
+                    fn=lambda ok, ctx: ok and ctx.get("place") != "lotus")
+
+
+def spent_first_points(g):
+    import weapons
+    return sum(g.clest.attrs.values()) >= (len(weapons.ATTRS) * weapons.START_ATTR
+                                         + weapons.POINTS_PER_LEVEL)
+
+
+SILVER_INSIDE = [
+    "Clest looks around while Pine sets down their belongings.",
+    (CLEST, "So... what now?"), (PINE, "Hand me some of the things we've gathered."),
+    (CLEST, "What for?"), (PINE, "I'm going to consume them."),
+    (CLEST, "..."), (CLEST, "You're going to eat a piece of WOOD?"),
+    (PINE, "Consume. Not eat."), (CLEST, "What's the difference?"),
+    (PINE, "Quite a lot, actually."),
+    (PINE, "Materials help Keepers grow stronger. The ones I haven't consumed before are particularly useful."),
+    (CLEST, "So we just gather a bunch of wood and give it all to you?"),
+    (PINE, "No. The more I consume of the same thing, the less I get out of it."),
+    (PINE, "Eventually, it won't help me at all."),
+    (CLEST, "Ohhh. So we need to find different things."),
+    (PINE, "Look at you. Learning."), (CLEST, "I am going to hit you."),
+]
+
+
+SILVER_LEVEL = [
+    (PINE, "There we go."), (CLEST, "Do you feel stronger?"),
+    (PINE, "A bit."), (CLEST, "Good for you."), (PINE, "And you."),
+    (CLEST, "Huh?"), (PINE, "Come here."),
+    (CLEST, "Am I getting something?"), (PINE, "Yes."), (CLEST, "FINALLY."),
+    (PINE, "There are four things we can work on for you. Brutality, Dexterity--"),
+    (CLEST, "Brutality."), (PINE, "I haven't explained them all yet."),
+    (CLEST, "I like that one."), (PINE, "Of course you do."),
+    (PINE, "Anyway, Brutality is force. Dexterity is precision and quickness. Vitality lets you take more punishment, and Tenacity lets you keep fighting longer."),
+    (PINE, "What we develop should depend on how you want to fight."),
+    (CLEST, "So I get to choose?"), (PINE, "Unfortunately, yes."),
+]
+
+
+SILVER_END = [
+    (CLEST, "Hehehe."), (PINE, "What?"),
+    (CLEST, "So if YOU get stronger, I get stronger?"),
+    (PINE, "That's the idea."),
+    (CLEST, "Then we're going to make you consume EVERYTHING."),
+    (PINE, "Within reason."), (CLEST, "EVERYTHING, PINE."),
+    (PINE, "Wonderful."), (PINE, "Now, about that silver we owe..."),
+]
+
+
 QUESTS = [
     Quest("opening", "Starting Out", OPENING, next="bet",
           desc="A new dagger, five copper, and nothing to eat.",
@@ -360,7 +506,7 @@ QUESTS = [
                    ], mods=[only("inventory")]),
           ]),
     # ------------------------------------------------ A Bet in the Lush Expanse
-    Quest("bet", "The Bet", BET_START,
+    Quest("bet", "The Bet", BET_START, next="silver_debt",
           desc="Mud cake, and a bet with Kroy and Mia.",
           steps=[
               Step("Travel to the pond next door.",
@@ -379,6 +525,27 @@ QUESTS = [
                    lambda g: g.cooked.get("Mud Cake", 0) > 0, BET_COOKED),
               Step("Feed Clest the Mud Cake (Inventory).",
                    lambda g: g.ate("Clest", "Mud Cake") > 0, BET_EATEN),
+          ]),
+    Quest("silver_debt", "A Silver in Debt", tui.Conversation([]),
+          desc="Borrow a silver and learn how to grow stronger together.",
+          on_start=silver_start, on_finish=silver_finish,
+          mods=[QuestMod("tutorial rental pause", "lotus.pause_on_rent",
+                         fn=lambda value, ctx: True)],
+          steps=[
+              Step("Return to the City.", lambda g: g.city == "The City",
+                   silver_arrival, mods=[no_lotus()]),
+              Step("Visit the Merchandise Trader to borrow 1 silver.",
+                   lambda g: g.city_visits.get("trader", 0) > g.silver_trader_visits,
+                   SILVER_TRADER, mods=[no_lotus()], on_start=silver_visit_start,
+                   on_done=silver_loan),
+              Step("Rent a Lotus.", silver_rented, SILVER_INSIDE,
+                   on_start=silver_pause, mods=[lotus_only("Consume", "Leave")]),
+              Step("Consume materials until Pine reaches Level 2.",
+                   lambda g: g.pine.level >= 2, SILVER_LEVEL,
+                   mods=[lotus_only("Consume", "Leave")]),
+              Step("Allocate Clest's first 3 attribute points (Lotus: Attributes).",
+                   spent_first_points, SILVER_END,
+                   mods=[lotus_only("Attributes", "Leave")]),
           ]),
 ]
 
