@@ -504,12 +504,16 @@ class MapPanel(tui.Panel):
     """
 
     def __init__(self, screen, world, painter=None, on_travel=None,
-                 blink=0.45, place=None, **panel_kw):
-        """place: optional fn(cols, rows, w, h) -> (x, y) to position the
-        panel (default: centered)."""
-        self.place = place
+                 blink=0.45, place=None, bounds=None, describe=None,
+                 info=None, **panel_kw):
+        """bounds: optional fn(cols, rows) -> (x, y, w, h) for a map
+        embedded in an existing layout. With no custom painter, the map
+        scales to fit that space. place is for the legacy floating view."""
+        self.place, self.bounds = place, bounds
         self.world = world
         self.painter = painter or MapPainter(world.colors)
+        self.auto_scale = painter is None and bounds is not None
+        self.describe, self.info = describe, info
         self.on_travel = on_travel
         self.pick = None
         self.blink = blink
@@ -527,15 +531,27 @@ class MapPanel(tui.Panel):
         return w, (h + 1) // 2
 
     def _layout(self, cols, rows):
+        if self.bounds:
+            return self.bounds(cols, rows)
         iw, ih = self._img_size()
         w, h = iw + 8, ih + 6
         if self.place:
             return (*self.place(cols, rows, w, h), w, h)
         return (cols - w) // 2, (rows - h) // 2, w, h
 
+    def _scale_map(self):
+        if not self.auto_scale:
+            return
+        # Reserve two columns on either side and a row above/below for
+        # exit arrows, plus two rows for the controls.
+        area, gap = self.world.area, self.painter.gap_px
+        by_width = (self.iw - 4 - gap) // area.w - gap
+        by_height = (2 * (self.ih - 4) - gap) // area.h - gap
+        self.painter.patch_px = max(1, min(by_width, by_height))
+
     def _origin(self):
-        iw, _ = self._img_size()
-        return (self.iw - iw) // 2, 1
+        iw, ih = self._img_size()
+        return (self.iw - iw) // 2, max(1, (self.ih - 2 - ih) // 2)
 
     def _fit(self):
         """Resize the panel if the area size changed."""
@@ -568,10 +584,31 @@ class MapPanel(tui.Panel):
     def draw_map(self):
         w = self.world
         area = w.area
-        self.title = area.name
+        self.title = "Travel · " + area.name if self.bounds else area.name
         self.redraw_frame()
         tgt = self.target()
         picked = tgt[1] if tgt and tgt[0] == "patch" else None
+        self._draw_area(picked, tgt)
+        line = self.ih - 2
+        if tgt is None:
+            text, fg = "Pick a direction", "gray"
+        elif tgt[0] == "patch":
+            text, fg = f"Travel {self.pick.title()}", "yellow"
+        else:
+            text, fg = f"To {tgt[1]}", "cyan"
+        self.write(line, text, fg=fg, align="center")
+        self.write(line + 1, "enter: go   esc: back", fg="gray",
+                   align="center")
+        if self.info is not None and self.describe is not None:
+            if tgt and tgt[0] == "exit":
+                self.info.show(tgt[1], "Travel to the neighboring area.")
+            else:
+                x, y = picked if picked else (w.x, w.y)
+                self.info.show(*self.describe(area, x, y))
+
+    def _draw_area(self, picked, tgt=None):
+        w, area = self.world, self.world.area
+        self._scale_map()
         img = self.painter.paint(area, (w.x, w.y), picked, self._blink_on)
         cells = tui.load_frames(img, mode="color")[0]
         ox, oy = self._origin()
@@ -599,17 +636,6 @@ class MapPanel(tui.Panel):
             self.write(cy, ARROWS[side], col=cx,
                        fg="black" if picked_exit else "gray",
                        bg="yellow" if picked_exit else None)
-
-        line = self.ih - 2
-        if tgt is None:
-            text, fg = "pick a direction", "gray"
-        elif tgt[0] == "patch":
-            text, fg = f"Travel {self.pick.title()}", "yellow"
-        else:
-            text, fg = f"To {tgt[1]}", "cyan"
-        self.write(line, text, fg=fg, align="center")
-        self.write(line + 1, "enter: go   esc: back", fg="gray",
-                   align="center")
 
     # travelling ----------------------------------------------------
     def travel(self, kind, value):
@@ -673,10 +699,8 @@ class MapBrowser(MapPanel):
     """
 
     def __init__(self, screen, world, describe, info=None, **kw):
-        self.describe = describe
-        self.info = info
         self.cx, self.cy = world.x, world.y
-        super().__init__(screen, world, **kw)
+        super().__init__(screen, world, describe=describe, info=info, **kw)
 
     def target(self):
         return None
@@ -684,15 +708,10 @@ class MapBrowser(MapPanel):
     def draw_map(self):
         w = self.world
         area = w.area
-        self.title = area.name
+        self.title = "Map · " + area.name if self.bounds else area.name
         self.redraw_frame()
         cursor = (self.cx, self.cy)
-        img = self.painter.paint(area, (w.x, w.y),
-                                 None if cursor == (w.x, w.y) else cursor,
-                                 self._blink_on)
-        cells = tui.load_frames(img, mode="color")[0]
-        ox, oy = self._origin()
-        self.image(cells, row=oy, col=ox)
+        self._draw_area(None if cursor == (w.x, w.y) else cursor)
         summary, details = self.describe(area, self.cx, self.cy)
         line = self.ih - 2
         self.write(line, summary[:self.iw], fg="yellow", align="center")

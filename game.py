@@ -558,42 +558,48 @@ class Game:
 
 
 def stars(n, slots=5):
-    return " ".join(["●"] * n + ["·"] * (slots - n))
+    return "●" * n + "·" * (slots - n)
 
 
-def describe_patch(game, area, x, y):
-    """(summary, details) for a patch. Stars stand in for exact numbers.
-    An entry is listed once the patch is explored enough for its stars
-    (rules.REVEAL), and named once you've ever acquired/met it.
-    Something found or met here before that shows up early: name only,
-    its stars stay "? ? ? ? ?" until the exploration threshold."""
+def describe_patch(game, area, x, y, styled=False, show_explored=True):
+    """(summary, details) for a patch. Only known names show rarity.
+    Discovery and abundance still obey the existing reveal thresholds.
+    styled=True returns color-aware lines for the terminal panels."""
     patch = area.patch(x, y)
+    if not patch.seen:
+        lines = [tui.DetailLine("Not discovered yet.", "gray")]
+        return "Unexplored patch", lines if styled else lines[0].text
     if area.civilized:
-        return f"{area.name}", "A town. Services come later."
+        lines = [tui.DetailLine("A town. Services come later.", "gray")]
+        return area.name, lines if styled else lines[0].text
     rules.regrow(patch, game.clock.now(), game.mods)
     summary = f"{patch.kind.title()} patch"
     if (area.name, x, y) in game.camps:
         summary += " · camp"
     explored = patch.explored
 
-    hidden = "? ? ? ? ?"       # found here, but abundance not revealed yet
-    lines = [f"Explored: {round(explored * 100)}%", "Resources:"]
+    hidden = "?????"       # found here, but abundance not revealed yet
+    lines = []
+    if show_explored:
+        lines.append(tui.DetailLine(f"Explored: {round(explored * 100)}%", "gray"))
+        lines.append(tui.DetailLine(""))
+    lines.append(tui.DetailLine("Resources", "yellow", bold=True))
     shown = 0
     for item, most in patch.max_resources.items():
         open_ = rules.revealed(rules.resource_stars(most), explored, game.mods)
         if not open_ and item not in patch.known_resources:
             continue
         shown += 1
+        known = game.knows_item(item)
         n = rules.resource_stars(patch.resources.get(item, 0))
-        lines.append(f"  {item if game.knows_item(item) else '???'}")
-        if not open_:
-            lines.append(f"    {hidden}")
-        else:
-            lines.append(f"    {stars(n)}" if n else "    depleted")
+        value = (stars(n) if n else "depleted") if open_ else hidden
+        color = tui.rarity_color(ITEMS[item][1]) if known else "gray"
+        lines.append(tui.DetailLine(item if known else "???", color, value=value))
     if not shown:
-        lines.append("  nothing found yet")
+        lines.append(tui.DetailLine("Nothing found yet", "gray"))
 
-    lines.append("Creatures:")
+    lines.append(tui.DetailLine(""))
+    lines.append(tui.DetailLine("Enemies", "bright_red", bold=True))
     shown = 0
     for enemy, rate in patch.enemies.items():
         n = rules.enemy_stars(rate)
@@ -601,14 +607,20 @@ def describe_patch(game, area, x, y):
         if not open_ and enemy not in patch.known_enemies:
             continue
         shown += 1
-        lines.append(f"  {enemy if enemy in game.met else '???'}")
-        lines.append(f"    {stars(n) if open_ else hidden}")
+        known = enemy in game.met
+        rarity = combat.ENEMIES[enemy].get("rarity", "Common")
+        color = tui.rarity_color(rarity) if known else "gray"
+        lines.append(tui.DetailLine(enemy if known else "???", color,
+                                    value=stars(n) if open_ else hidden))
     if not shown:
-        lines.append("  nothing seen yet")
+        lines.append(tui.DetailLine("Nothing seen yet", "gray"))
     for (ex, ey, side), target in area.exits.items():
         if (ex, ey) == (x, y):
-            lines.append(f"Exit {side} to {target}")
-    return summary, "\n".join(lines)
+            lines.append(tui.DetailLine(f"Exit {side} to {target}", "cyan"))
+    if styled:
+        return summary, lines
+    return summary, "\n".join(line.text + ("  " + line.value if line.value else "")
+                               for line in lines)
 
 
 def new_world(seed=None):
@@ -674,11 +686,13 @@ class GameScreen:
         iw = self.info_w(c)
         info_x = c - iw - 2
         mid_x = 2 + self.ACT_W + 1
-        mid_w = max(20, info_x - 1 - mid_x)
-        party_w = mid_w // 2
+        mid_w = max(2, info_x - 1 - mid_x)
+        # Leave a little more room for resource/enemy names than stat bars.
+        party_w = min(mid_w - 1, max(14, round(mid_w * 0.42)))
         return {
             "info": (info_x, 1, iw, r - 2),
             "header": (2, 1, info_x - 3, 2),
+            "map": (mid_x, 3, mid_w, r - 4),
             "party": (mid_x, 3, party_w, r - 4),
             "patch": (mid_x + party_w, 3, mid_w - party_w, r - 4),
         }
@@ -739,17 +753,16 @@ class GameScreen:
             p.write(row, pct, fg="gray", col=max(9, width - len(pct)))
             p.bar(row + 1, w.here.explored * 100, 100, fg="green",
                   show_value=False, width=width)
-            row += 3
-        summary, details = describe_patch(g, w.area, w.x, w.y)
-        row += p.text(summary, start_row=row)
-        for line in details.split("\n"):
-            if line.startswith("Explored:"):
-                continue              # the bar above already shows it
-            indent = len(line) - len(line.lstrip())
-            for part in tui.wrap(line.strip(), p.iw - indent):
+            row += 2
+        # The header already names the current patch and marks the camp.
+        # Don't repeat it here: use the height for the actual discoveries.
+        _, details = describe_patch(g, w.area, w.x, w.y,
+                                    styled=True, show_explored=False)
+        for line in details:
+            for part in line.wrap(p.iw):
                 if row >= p.ih:
-                    break
-                p.write(row, " " * indent + part, fg="gray")
+                    return
+                part.draw(p, row)
                 row += 1
 
     def refresh(self):
@@ -1170,6 +1183,8 @@ class GameScreen:
                 else:
                     g.world.change_area(value)
                 with self.scr.lock:
+                    panel.pick = None
+                    panel._fit()
                     panel.draw_map()
 
             self.timed("traveling", COST["travel"], 0.8, report=[where],
@@ -1177,8 +1192,11 @@ class GameScreen:
             if self.check_quests():          # the story caught up: close the
                 panel.done = True            # map so the talk can be seen
 
-        worldmap.MapPanel(self.scr, g.world, on_travel=on_travel,
-                          place=self.place_left).run()
+        worldmap.MapPanel(
+            self.scr, g.world, on_travel=on_travel, info=self.info,
+            bounds=lambda c, r: self._cols(c, r)["map"],
+            describe=lambda area, x, y: describe_patch(g, area, x, y,
+                                                       styled=True)).run()
         return REBUILD
 
     def walk_city(self):
@@ -1407,8 +1425,10 @@ class GameScreen:
     def look_map(self):
         g = self.game
         worldmap.MapBrowser(
-            self.scr, g.world, info=self.info, place=self.place_left,
-            describe=lambda area, x, y: describe_patch(g, area, x, y)).run()
+            self.scr, g.world, info=self.info,
+            bounds=lambda c, r: self._cols(c, r)["map"],
+            describe=lambda area, x, y: describe_patch(g, area, x, y,
+                                                       styled=True)).run()
 
     def camp(self):
         g = self.game

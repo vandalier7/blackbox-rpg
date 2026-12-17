@@ -22,6 +22,28 @@ from .panel import BORDERS, Panel
 
 # ---------------------------------------------------------------- info panel
 
+class DetailLine:
+    """A styled label with an optional right-aligned value (e.g. stars)."""
+
+    def __init__(self, text, fg=None, bold=False, value=""):
+        self.text, self.fg, self.bold, self.value = text, fg, bold, value
+
+    def wrap(self, width):
+        if self.value and len(self.text) + 1 + len(self.value) <= width:
+            return [self]
+        rows = [DetailLine(line, self.fg, self.bold)
+                for line in wrap(self.text, width)]
+        if self.value:
+            rows.extend(DetailLine("", value=line)
+                        for line in wrap(self.value, width))
+        return rows
+
+    def draw(self, panel, row, align="left"):
+        panel.write(row, self.text, fg=self.fg, bold=self.bold, align=align)
+        if self.value:
+            panel.write(row, self.value, fg="gray", align="right")
+
+
 class InfoPanel(Panel):
     """Summary on top, a divider, then details. Menus with this as their
     desc_panel show the selected option's desc (summary) and details.
@@ -75,15 +97,19 @@ class InfoPanel(Panel):
 
         lines = []
         if self.summary:
-            lines.extend((line, self.summary_fg, self.align)
+            lines.extend((DetailLine(line, self.summary_fg), self.align)
                          for line in wrap(self.summary, self.iw))
         if self.details:
             if self.summary:
-                lines.append(("─" * self.iw, self.divider_fg, "left"))
-            lines.extend((line, self.details_fg, self.align)
-                         for line in wrap(self.details, self.iw))
-        for row, (line, fg, align) in enumerate(lines[:limit]):
-            self.write(row, line, fg=fg, align=align)
+                lines.append((DetailLine("─" * self.iw, self.divider_fg), "left"))
+            if isinstance(self.details, str):
+                lines.extend((DetailLine(line, self.details_fg), self.align)
+                             for line in wrap(self.details, self.iw))
+            else:
+                lines.extend((row, "left") for line in self.details
+                             for row in line.wrap(self.iw))
+        for row, (line, align) in enumerate(lines[:limit]):
+            line.draw(self, row, align)
 
 
 # ---------------------------------------------------------------- number ticker
