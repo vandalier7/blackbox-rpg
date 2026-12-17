@@ -38,10 +38,19 @@ class DetailLine:
                         for line in wrap(self.value, width))
         return rows
 
-    def draw(self, panel, row, align="left"):
-        panel.write(row, self.text, fg=self.fg, bold=self.bold, align=align)
+    def draw(self, panel, row, align="left", col=0, width=None):
+        width = panel.iw - col if width is None else width
+        text = self.text[:width]
+        if align == "center":
+            offset = (width - len(text) + 1) // 2
+        elif align == "right":
+            offset = width - len(text)
+        else:
+            offset = 0
+        panel.write(row, text, fg=self.fg, bold=self.bold, col=col + offset)
         if self.value:
-            panel.write(row, self.value, fg="gray", align="right")
+            value = self.value[:width]
+            panel.write(row, value, fg="gray", col=col + width - len(value))
 
 
 class InfoPanel(Panel):
@@ -53,11 +62,13 @@ class InfoPanel(Panel):
     """
 
     def __init__(self, screen, x, y, w, h, title="Info", divider_fg="gray",
-                 summary_fg=None, details_fg="gray", footer=None, **panel_kw):
+                 summary_fg=None, details_fg="gray", footer=None,
+                 padding=0, center_headings=False, **panel_kw):
         self.divider_fg = divider_fg
         self.summary_fg, self.details_fg = summary_fg, details_fg
         self.summary, self.details = "", ""
         self.footer = footer  # optional callable returning (heading, body)
+        self.padding, self.center_headings = padding, center_headings
         self.align = "left"             # or "center"
         panel_kw.setdefault("border", "round")
         panel_kw.setdefault("border_color", "gray")
@@ -77,39 +88,52 @@ class InfoPanel(Panel):
         if self.iw <= 0 or self.ih <= 0:
             return
 
+        pad = min(self.padding, max(0, (self.iw - 12) // 2))
+        width = self.iw - 2 * pad
+        heading_align = "center" if self.center_headings else "left"
+
         # Reserve the bottom rows for the footer before drawing menu info.
         limit = self.ih
         if self.footer:
             heading, body = self.footer()
-            lines = [(line, "yellow", True) for line in wrap(heading, self.iw)]
+            rows = [(DetailLine(line, "yellow", True), heading_align)
+                    for line in wrap(heading, width)]
             if body:
-                lines += [(line, None, False) for line in wrap(body, self.iw)]
-            if len(lines) > self.ih:
-                lines = lines[:self.ih]
-                line, fg, bold = lines[-1]
-                lines[-1] = (line[:self.iw - 1] + "…", fg, bold)
-            top = self.ih - len(lines)
-            for i, (line, fg, bold) in enumerate(lines):
-                self.write(top + i, line, fg=fg, bold=bold)
+                # The quest title is the first line; its objective stays
+                # left-aligned for readable multi-line instructions.
+                parts = body.split("\n", 1)
+                rows += [(DetailLine(line, None, self.center_headings and len(parts) > 1),
+                          heading_align)
+                         for line in wrap(parts[0], width)]
+                if len(parts) > 1:
+                    rows += [(DetailLine(line), "left") for line in wrap(parts[1], width)]
+            if len(rows) > self.ih:
+                rows = rows[:self.ih]
+                line, align = rows[-1]
+                rows[-1] = (DetailLine(line.text[:width - 1] + "…", line.fg, line.bold), align)
+            top = self.ih - len(rows)
+            for i, (line, align) in enumerate(rows):
+                line.draw(self, top + i, align, pad, width)
             if top:
-                self.write(top - 1, "─" * self.iw, fg=self.divider_fg)
+                self.write(top - 1, "─" * width, fg=self.divider_fg, col=pad)
             limit = max(0, top - 1)
 
         lines = []
         if self.summary:
-            lines.extend((DetailLine(line, self.summary_fg), self.align)
-                         for line in wrap(self.summary, self.iw))
+            lines.extend((DetailLine(line, self.summary_fg, self.center_headings),
+                          heading_align if self.center_headings else self.align)
+                         for line in wrap(self.summary, width))
         if self.details:
             if self.summary:
-                lines.append((DetailLine("─" * self.iw, self.divider_fg), "left"))
+                lines.append((DetailLine("─" * width, self.divider_fg), "left"))
             if isinstance(self.details, str):
                 lines.extend((DetailLine(line, self.details_fg), self.align)
-                             for line in wrap(self.details, self.iw))
+                             for line in wrap(self.details, width))
             else:
-                lines.extend((row, "left") for line in self.details
-                             for row in line.wrap(self.iw))
+                lines.extend((row, heading_align if row.bold else "left")
+                             for line in self.details for row in line.wrap(width))
         for row, (line, align) in enumerate(lines[:limit]):
-            line.draw(self, row, align)
+            line.draw(self, row, align, pad, width)
 
 
 # ---------------------------------------------------------------- number ticker

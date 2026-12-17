@@ -641,6 +641,8 @@ class GameScreen:
     """
 
     ACT_W = 18          # actions menu width
+    MAX_W = 132         # don't stretch small text across ultrawide terminals
+    MAX_H = 38          # keep the HUD cohesive on very tall terminals
 
     def __init__(self, scr, game):
         self.scr = scr
@@ -648,9 +650,10 @@ class GameScreen:
         game._autosave = self.autosave
         self.bg = tui.Panel(scr, 0, 0, 1, 1, border="double",
                             border_color="yellow", title="Clest & Pine",
-                            layout=lambda c, r: (0, 0, c, r))
+                            layout=lambda c, r: self._cols(c, r)["frame"])
         self.info = tui.InfoPanel(
             scr, 0, 0, 1, 1, title="Info", footer=game.main_quest_info,
+            padding=1, center_headings=True,
             layout=lambda c, r: self._cols(c, r)["info"])
         self.header = tui.Panel(
             scr, 0, 0, 1, 1, border=None,
@@ -671,68 +674,100 @@ class GameScreen:
             layout=lambda c, r: self._cols(c, r)["patch"],
             on_draw=lambda p: self.draw_patch(p))
 
-    BAR_FRAC = 0.7      # bars take 70% of their panel's width
-
     def _member_box(self, c, r, i):
         x, y, w, h = self._cols(c, r)["party"]
-        top = h // 2
-        return (x, y, w, top) if i == 0 else (x, y + top, w, h - top)
+        top = (h - 1) // 2
+        return (x, y, w, top) if i == 0 else (x, y + top + 1, w, h - top - 1)
 
     def info_w(self, cols):
-        return max(24, min(36, int(cols * 0.3)))
+        return max(24, min(36, int(min(cols, self.MAX_W) * 0.3)))
 
     def _cols(self, c, r):
-        """Columns: actions | party | patch | info (sizes follow the window)."""
-        iw = self.info_w(c)
-        info_x = c - iw - 2
-        mid_x = 2 + self.ACT_W + 1
+        """A centered, bounded dashboard with consistent one-cell gutters."""
+        fw, fh = min(c, self.MAX_W), min(r, self.MAX_H)
+        fx, fy = (c - fw) // 2, (r - fh) // 2
+        iw = self.info_w(fw)
+        info_x = fx + fw - iw - 2
+        ax, ay = fx + 2, fy + 3
+        mid_x = ax + self.ACT_W + 1
         mid_w = max(2, info_x - 1 - mid_x)
-        # Leave a little more room for resource/enemy names than stat bars.
-        party_w = min(mid_w - 1, max(14, round(mid_w * 0.42)))
+        party_w = max(1, min(mid_w - 2, max(14, min(28, round(mid_w * 0.42)))))
         return {
-            "info": (info_x, 1, iw, r - 2),
-            "header": (2, 1, info_x - 3, 2),
-            "map": (mid_x, 3, mid_w, r - 4),
-            "party": (mid_x, 3, party_w, r - 4),
-            "patch": (mid_x + party_w, 3, mid_w - party_w, r - 4),
+            "frame": (fx, fy, fw, fh),
+            "info": (info_x, fy + 1, iw, fh - 2),
+            "header": (ax, fy + 1, info_x - ax - 1, 2),
+            "actions": (ax, ay, self.ACT_W, fh - 4),
+            "map": (mid_x, ay, mid_w, fh - 4),
+            "party": (mid_x, ay, party_w, fh - 4),
+            "patch": (mid_x + party_w + 1, ay, mid_w - party_w - 1, fh - 4),
+            "left": (ax, ay, info_x - ax - 1, fh - 4),
         }
+
+    def action_layout(self, count):
+        def layout(c, r):
+            x, y, w, h = self._cols(c, r)["actions"]
+            return x, y, w, min(h, count + 2)
+        return layout
+
+    def popup_layout(self, x, y, w, h):
+        """Position a small menu relative to the centered dashboard."""
+        def layout(c, r):
+            fx, fy, fw, fh = self._cols(c, r)["frame"]
+            return fx + min(x, max(1, fw - w - 1)), fy + min(y, max(1, fh - h - 1)), w, h
+        return layout
 
     # ---- drawing
     def draw_header(self, p):
         g, w = self.game, self.game.world
         p.clear_content()
-        if g.city:
-            p.write(0, f"{g.city}  ·  city", fg="yellow", bold=True)
-        else:
-            kind = "town" if w.area.civilized else f"{w.here.kind} patch"
-            p.write(0, f"{w.area.name}  ·  {kind}", fg="yellow", bold=True)
-        p.write(1, g.time_text(), fg="gray")
+        kind = "city" if g.city else "town" if w.area.civilized else f"{w.here.kind} patch"
+        title = f"{g.city or w.area.name}  ·  {kind}"
         if g.camped:
-            p.write(1, "camp here", fg="cyan", align="right")
+            title += "  ·  camp here"
+        p.write(0, title, fg="yellow", bold=True, align="center")
+        status = g.time_text()
         if g.bet and not g.bet.get("done"):
-            p.write(0, "Bet: " + g.bet_tally(), fg="magenta", align="right")
+            status += "  ·  Bet: " + g.bet_tally()
+        p.write(1, status, fg="gray", align="center")
 
     def draw_member(self, p, who):
         p.clear_content()
         p.bars = []
-        p.write(0, who.role, fg="gray")
+        width = min(24, p.iw - 2) if p.iw >= 16 else p.iw
+        col = max(0, (p.iw - width) // 2)
+        if width <= 0:
+            return
         tags = self.game.buff_tags(who.name)
-        if tags:
-            p.write(1, " · ".join(tags), fg="green")
-        row = 2
-        for i, (stat, (now, most)) in enumerate(who.stats.items()):
-            if i:
-                row += 1                      # always a gap between bars
+        tag_lines = tui.wrap(" · ".join(tags), width) if tags else []
+        stats = list(who.stats.items())
+        # Keep gauges visible even when a very narrow panel has many buffs.
+        tag_budget = max(0, p.ih - 1 - 2 * len(stats))
+        if len(tag_lines) > tag_budget:
+            tag_lines = tag_lines[:tag_budget]
+            if tag_lines:
+                tag_lines[-1] = tag_lines[-1][:width - 1] + "…"
+        # Keep the role, buffs and gauges together as one block.
+        gap = 1 if p.ih >= 1 + len(tag_lines) + 3 * len(stats) else 0
+        used = 1 + len(tag_lines) + gap + 2 * len(stats) + gap * max(0, len(stats) - 1)
+        row = max(0, (p.ih - used) // 2)
+        role = f"{who.role} · Lv {who.level}"
+        if len(role) > width:
+            role = f"{who.role} L{who.level}"
+        tui.DetailLine(role, "gray").draw(p, row, "center", col, width)
+        row += 1
+        for tag in tag_lines:
+            tui.DetailLine(tag, "green").draw(p, row, "center", col, width)
+            row += 1
+        row += gap
+        for i, (stat, (now, most)) in enumerate(stats):
             if row + 1 >= p.ih:
                 break
             fg = {"HP": "green", "SP": "yellow", "MP": "cyan"}[stat]
-            width = max(6, round(p.iw * self.BAR_FRAC))
-            p.write(row, stat, fg="gray")
-            nums = f"{now}/{most}"
-            p.write(row, nums, fg="gray",
-                    col=max(len(stat) + 1, width - len(nums)))
-            p.bar(row + 1, now, most, fg=fg, show_value=False, width=width)
-            row += 2
+            tui.DetailLine(stat, fg, bold=True, value=f"{now}/{most}").draw(
+                p, row, col=col, width=width)
+            p.bar(row + 1, now, most, fg=fg, show_value=False,
+                  col=col, width=width)
+            row += 2 + gap
 
     def draw_patch(self, p):
         g, w = self.game, self.game.world
@@ -741,29 +776,40 @@ class GameScreen:
             p.set_title(title)
         p.clear_content()
         p.bars = []
-        row = 0
         if g.city:
-            row += p.text("Streets, stalls and people. Pick a service "
-                          "from the menu.", start_row=row)
+            p.text("Streets, stalls and people.", fg="gray", align="center")
             return
-        if not w.area.civilized:
-            width = max(6, round(p.iw * self.BAR_FRAC))
-            pct = f"{round(w.here.explored * 100)}%"
-            p.write(row, "Explored", fg="gray")
-            p.write(row, pct, fg="gray", col=max(9, width - len(pct)))
-            p.bar(row + 1, w.here.explored * 100, 100, fg="green",
-                  show_value=False, width=width)
-            row += 2
-        # The header already names the current patch and marks the camp.
-        # Don't repeat it here: use the height for the actual discoveries.
+        # The label and its dots share a readable, bounded measure rather
+        # than being pushed to opposite ends of a very wide card.
+        width = min(38, p.iw - 2) if p.iw >= 23 else p.iw
+        col = max(0, (p.iw - width) // 2)
         _, details = describe_patch(g, w.area, w.x, w.y,
                                     styled=True, show_explored=False)
-        for line in details:
-            for part in line.wrap(p.iw):
-                if row >= p.ih:
-                    return
-                part.draw(p, row)
+        rows = [part for line in details for part in line.wrap(width)]
+        # Top-align the content so new discoveries do not move the headings.
+        # Add breathing room only when it won't hide an enemy or exit.
+        row = 1 if len(rows) + 3 < p.ih else 0
+        if not w.area.civilized:
+            pct = f"{round(w.here.explored * 100)}%"
+            tui.DetailLine("Explored", "gray", value=pct).draw(p, row, col=col, width=width)
+            p.bar(row + 1, w.here.explored * 100, 100, fg="green",
+                  show_value=False, col=col, width=width)
+            row += 2
+            if row + len(rows) < p.ih:
                 row += 1
+        for i, part in enumerate(rows):
+            if part.text.startswith("Exit ") and row + len(rows) - i < p.ih:
+                row += 1
+            if row >= p.ih:
+                break
+            if part.bold and width >= len(part.text) + 6:
+                # Subtle rules define distinct sections without new boxes.
+                gap = (width - len(part.text) - 2) // 2
+                p.write(row, "─" * gap, fg="#555555", col=col)
+                p.write(row, "─" * (width - gap - len(part.text) - 2),
+                        fg="#555555", col=col + gap + len(part.text) + 2)
+            part.draw(p, row, "center" if part.bold else "left", col, width)
+            row += 1
 
     def refresh(self):
         with self.scr.lock:
@@ -777,8 +823,8 @@ class GameScreen:
 
     def place_left(self, cols, rows, w, h):
         """Center popups in the space left of the info panel."""
-        room = cols - self.info_w(cols) - 2
-        return max(1, (room - w) // 2), max(1, (rows - h) // 2)
+        x, y, room, height = self._cols(cols, rows)["left"]
+        return x + max(0, (room - w) // 2), y + max(0, (height - h) // 2)
 
     # ---- menus
     def allowed(self, action):
@@ -883,8 +929,9 @@ class GameScreen:
                 if getattr(o, "fn", None):
                     o.fn = self._then_check(o.fn)
             menu = tui.Menu(self.scr, 2, 3, self.ACT_W, len(opts) + 2, opts,
-                            title="Actions", border_color="yellow",
-                            desc_panel=self.info, escape_returns=-1)
+                            title="Actions", border="round", border_color="yellow",
+                            desc_panel=self.info, escape_returns=-1,
+                            layout=self.action_layout(len(opts)))
             self.menu = menu
             menu.handle_key = lambda k, menu=menu: self.hotkey(k, menu)
             # stay on the same option after the menu is rebuilt
@@ -1130,6 +1177,7 @@ class GameScreen:
                     f"forage.{k.lower()}")       # quests can lock a class
                 for k in classes]
         tui.Menu(self.scr, 6, 6, 18, len(opts) + 3, title="Forage",
+                 layout=self.popup_layout(6, 6, 18, len(opts) + 3),
                  border_color="green", desc_panel=self.info,
                  options=opts + [tui.Option("Back", lambda: -1,
                                             desc="Never mind.")]).run()
@@ -1146,6 +1194,7 @@ class GameScreen:
             return run
 
         tui.Menu(self.scr, 6, 7, 20, len(names) + 3, title="Hunt",
+                 layout=self.popup_layout(6, 7, 20, len(names) + 3),
                  border_color="red", desc_panel=self.info,
                  options=[tui.Option(
                      n, pick(n),
@@ -1411,13 +1460,18 @@ class GameScreen:
                      for title, c in log.talks] or \
             [tui.Option("(nothing yet)", enabled=False)]
         cols, rows = self.scr.size()
-        w = min(40, cols - self.info_w(cols) - 6)
+        x, y, left_w, left_h = self._cols(cols, rows)["left"]
+        w = min(40, left_w)
         self.info.align = "center"          # the journal's info is centered
         try:
-            tui.TabbedMenu(self.scr, 3, 3, w, rows - 6,
+            tui.TabbedMenu(self.scr, x, y, w, left_h,
                            [tui.Tab("Quests", quest_opts),
                             tui.Tab("Convos", talk_opts)],
                            title="Journal", border_color="yellow",
+                           layout=lambda c, r: (self._cols(c, r)["left"][0],
+                                                self._cols(c, r)["left"][1],
+                                                min(40, self._cols(c, r)["left"][2]),
+                                                self._cols(c, r)["left"][3]),
                            desc_panel=self.info).run()
         finally:
             self.info.align = "left"
@@ -1639,7 +1693,7 @@ class GameScreen:
                          and BUFFS[buff]["max"] > 1 else
                          "\n(already on: eating restarts it)" if full
                          else "")))
-                tui.Menu(self.scr, 12, 9, 14, 4, opts, title="Feed",
+                tui.Menu(self.scr, 12, 9, 14, 4, opts, title="Feed", layout=self.popup_layout(12, 9, 14, 4),
                          border_color="green", desc_panel=self.info).run()
                 return -1 if fed else None      # fed: close this menu too
 
@@ -1649,7 +1703,7 @@ class GameScreen:
                                details="Then pick Clest or Pine."),
                     tui.Option("Back", lambda: -1, desc="Never mind."),
                 ], title="Use", border_color="cyan",
-                    desc_panel=self.info).run()
+                    layout=self.popup_layout(10, 7, 14, 4), desc_panel=self.info).run()
                 return -1 if fed else None      # the bag changed: close it
             return run
 
@@ -1666,8 +1720,9 @@ class GameScreen:
                         [tui.Option("(empty)", desc="Nothing yet.")])]
         tabs += [tui.Tab(k, with_eat(bag.options(k))) for k in kinds]
         cols, rows = self.scr.size()
-        w = cols - self.info_w(cols) - 6
-        tui.TabbedMenu(self.scr, 3, 3, w, rows - 6, tabs, title="Bag",
+        x, y, w, h = self._cols(cols, rows)["left"]
+        tui.TabbedMenu(self.scr, x, y, w, h, tabs, title="Bag",
+                       layout=lambda c, r: self._cols(c, r)["left"],
                        border_color="cyan", desc_panel=self.info).run()
 
     # full-body art per member (animated name-N.png sheets work too)
@@ -1692,6 +1747,7 @@ class GameScreen:
                 "status.pine"),
             tui.Option("Back", lambda: -1, desc="Never mind."),
         ], title="Status", border_color="yellow", desc_panel=self.info,
+            layout=self.popup_layout(6, 10, 14, 5),
             close_on_select=True).run()
 
     def _body_frames(self, name):

@@ -774,6 +774,7 @@ class BattleScreen:
                     return -1
                 return run
             tui.Menu(self.scr, 6, 9, 20, len(SPELLS) + 3, title="Spell",
+                     layout=self.gs.popup_layout(6, 9, 20, len(SPELLS) + 3),
                      border_color="cyan", desc_panel=self.gs.info,
                      options=[tui.Option(f"{n}  {s['mp']} MP", pick(n),
                                          desc=s["desc"],
@@ -797,12 +798,14 @@ class BattleScreen:
                                                     desc="No food or potions.",
                                                     enabled=False)]
             tui.Menu(self.scr, 6, 9, 24, len(opts) + 3, title="Item",
+                     layout=self.gs.popup_layout(6, 9, 24, len(opts) + 3),
                      border_color="cyan", desc_panel=self.gs.info,
                      options=opts + [tui.Option("Back", lambda: -1,
                                                 desc="Never mind.")]).run()
             return -1 if b.order else None
 
         tui.Menu(self.scr, 4, 8, 22, 6, title="Command Pine",
+                 layout=self.gs.popup_layout(4, 8, 22, 6),
                  border_color="cyan", desc_panel=self.gs.info, options=[
                      tui.Option("Let Pine act" if b.hold else "Hold", toggle,
                                 desc="Pine stops acting on his own. He only "
@@ -855,7 +858,8 @@ class BattleScreen:
                 return False
 
         menu = _TurnMenu(self.scr, 2, 3, self.gs.ACT_W, len(opts) + 2, opts,
-                         title="Clest", border_color="yellow",
+                         title="Clest", border="round", border_color="yellow",
+                         layout=self.gs.action_layout(len(opts)),
                          desc_panel=self.gs.info, escape_returns=None)
         return menu.run()
 
