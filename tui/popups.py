@@ -18,7 +18,7 @@ else:
     import tty
 
 from .core import _centered, _sfx, read_key, wrap
-from .menus import HMenu, Option
+from .menus import HMenu, Option, DetailLine
 from .panel import Panel
 
 # ---------------------------------------------------------------- toasts
@@ -144,91 +144,175 @@ def toast(screen, message, seconds=3.0, border_color="green", width=None,
 
 # ---------------------------------------------------------------- reports
 
+class ReportLine(str):
+    """A report string with optional display styling and an aligned value.
+    It remains a string for logs, tests and automated playtest reporting."""
+    def __new__(cls, text, fg=None, *, value="", heading=False):
+        obj = super().__new__(cls, text + ("  " + value if value else ""))
+        obj.detail = DetailLine(text, fg, heading, value)
+        obj.heading = heading
+        return obj
+
+
+def report_groups(*groups):
+    """Turn (heading, rows) groups into a readable report, omitting empties."""
+    out = []
+    for title, rows in groups:
+        rows = list(rows)
+        if not rows:
+            continue
+        if out:
+            out.append("")
+        if title:
+            out.append(ReportLine(title, "yellow", heading=True))
+        out.extend(rows)
+    return out
+
+
+def _report_rows(lines, width):
+    rows = []
+    for line in lines:
+        detail = line.detail if isinstance(line, ReportLine) else DetailLine(str(line))
+        centered = isinstance(line, ReportLine) and line.heading
+        rows.extend((part, "center" if centered else "left") for part in detail.wrap(width))
+    return rows
+
+
+class _ReportPanel(Panel):
+    """A padded result card with a scrollable body and a reserved footer."""
+    def __init__(self, screen, lines, title, border_color, width, place,
+                 footer_rows=3, footer_draw=None, question=None):
+        self.question = question
+        self.lines = list(lines)
+        self.preferred_w = width or min(48, max(34, len(title or "") + 6,
+                           max((len(str(l)) + 4 for l in self.lines), default=0)))
+        self.place = place or _centered
+        self.footer_rows, self.footer_draw = footer_rows, footer_draw
+        self.scroll = 0
+        super().__init__(screen, 0, 0, 1, 1, title=title, border="round",
+                         border_color=border_color, layout=self._layout,
+                         on_draw=lambda p: p.draw_report())
+
+    def _layout(self, cols, rows):
+        w = min(self.preferred_w, max(6, cols - 2))
+        body = _report_rows(self.lines, w - 4)
+        if self.question is not None:
+            self.footer_rows = len(wrap(self.question, w - 4)) + 3
+        h = min(max(5, rows - 2), len(body) + self.footer_rows + 3)
+        x, y = self.place(cols, rows, w, h)
+        return max(0, min(x, cols - w)), max(0, min(y, rows - h)), w, h
+
+    @property
+    def body_rows(self):
+        return _report_rows(self.lines, max(1, self.iw - 2))
+
+    @property
+    def capacity(self):
+        return max(1, self.ih - self.footer_rows - 1)
+
+    @property
+    def max_scroll(self):
+        return max(0, len(self.body_rows) - self.capacity)
+
+    def move_scroll(self, step):
+        self.scroll = min(self.max_scroll, max(0, self.scroll + step))
+        self.draw_report()
+
+    def draw_report(self):
+        self.clear_content()
+        rows = self.body_rows
+        self.scroll = min(self.scroll, self.max_scroll)
+        for i, (line, align) in enumerate(rows[self.scroll:self.scroll + self.capacity]):
+            line.draw(self, i + 1, align, 1, self.iw - 2)
+        if self.footer_draw:
+            self.footer_draw(self)
+
+
 def report(screen, lines, title="Report", seconds=3.0, width=None,
            border_color="green", timer_fg="green", place=None):
-    """A popup you have to dismiss. A timer runs down over `seconds`; once
-    it's empty any key closes it. A key while it's still running empties
-    it right away, so two quick presses always get you out."""
-    lines = [str(l) for l in lines]
-    w = width or max(30, max((len(l) for l in lines), default=0) + 6,
-                     len(title or "") + 6)
-    body = []
-    for l in lines:
-        body += wrap(l, w - 4)
-    h = len(body) + 6
-    where = place or _centered            # place(cols, rows, w, h) -> x, y
-    p = Panel(screen, 0, 0, w, h, title=title, border="round",
-              border_color=border_color,
-              layout=lambda c, r: (*where(c, r, w, h), w, h))
-    state = {"start": time.monotonic(), "full": False, "drawn": -1}
+    """A scrollable result card. A key skips the timer, another closes it."""
+    state = {"start": time.monotonic(), "full": False, "drawn": None}
 
-    def draw(now):
-        # the timer runs down from full to empty
-        k = 1.0 if state["full"] else min(1.0, (now - state["start"]) / seconds)
+    def footer(p):
+        elapsed = time.monotonic() - state["start"]
+        k = 1.0 if state["full"] or seconds <= 0 else min(1.0, elapsed / seconds)
         if k >= 1.0:
             state["full"] = True
-        left = round((1 - k) * (p.iw - 2))
-        if left == state["drawn"]:
-            return False
-        state["drawn"] = left
+        w = max(0, p.iw - 2)
+        left = round((1 - k) * w)
+        marker = (left, w, p.scroll, p.max_scroll, state["full"])
+        changed = marker != state["drawn"]
+        state["drawn"] = marker
         p.write(p.ih - 2, "━" * left, fg=timer_fg, col=1)
-        p.write(p.ih - 2, "─" * (p.iw - 2 - left), fg="#444444",
-                col=1 + left)
-        return True
+        p.write(p.ih - 2, "─" * (w - left), fg="#444444", col=1 + left)
+        hint = ("↑/↓ scroll  ·  key: close" if p.max_scroll else
+                "Any key: close") if state["full"] else (
+                "↑/↓ scroll  ·  key: skip" if p.max_scroll else "Any key: skip")
+        p.write(p.ih - 1, " " * p.iw)
+        p.write(p.ih - 1, hint, fg="gray", align="center")
+        return changed
 
-    for i, line in enumerate(body):
-        p.write(i + 1, line, align="center")
-    p.write(p.ih - 1, "any key: close", fg="gray", align="center")
-    draw(time.monotonic())
-    p.add_ticker(draw)
+    p = _ReportPanel(screen, lines, title, border_color, width, place,
+                     footer_draw=footer)
+    p.add_ticker(lambda now: footer(p))
     _sfx("open")
-    while True:
-        screen.render()
-        key = read_key()
-        if key == "resize":
-            continue
-        if not state["full"]:
+    try:
+        while True:
+            screen.render()
+            key = read_key()
+            if key == "resize":
+                continue
+            if key in ("up", "down", "w", "s") and p.max_scroll:
+                p.move_scroll(-1 if key in ("up", "w") else 1)
+                continue
             with screen.lock:
-                state["full"] = True
-                draw(time.monotonic())
-            continue
-        break
-    _sfx("close")
-    p.close()
-    screen.render()
+                footer(p)
+            if not state["full"]:
+                with screen.lock:
+                    state["full"] = True
+                    footer(p)
+                continue
+            break
+    finally:
+        _sfx("close")
+        p.close()
+        screen.render()
 
 
 def report_choice(screen, lines, question, yes="Yes", no="No",
-                  title="Report", width=None, border_color="green", **_):
-    """A report and a yes/no question in one panel, answerable right away:
-    left/right picks, enter confirms. Returns True for yes, False for no
-    (esc counts as no)."""
-    lines = [str(l) for l in lines]
-    w = width or max(32, max((len(l) for l in lines + [question]),
-                             default=0) + 6, len(title or "") + 6)
-    body = []
-    for l in lines:
-        body += wrap(l, w - 4)
-    q_lines = wrap(question, w - 4)
-    h = len(body) + len(q_lines) + 6
-    p = Panel(screen, 0, 0, w, h, title=title, border="round",
-              border_color=border_color,
-              layout=lambda c, r: (*_centered(c, r, w, h), w, h))
-    for i, line in enumerate(body):
-        p.write(i + 1, line, align="center")
-    q_row = len(body) + 2
-    for i, line in enumerate(q_lines):
-        p.write(q_row + i, line, fg="yellow", align="center")
-    menu_layout = (lambda c, r: (p.x + 1, p.y + 1 + q_row + len(q_lines),
-                                 w - 2, 1))
-    menu = HMenu(screen, 0, 0, w - 2, 1, [Option(yes), Option(no)],
-                 border=None, close_on_select=True, escape_returns=1, gap=4,
-                 layout=menu_layout)
+                  title="Report", width=None, border_color="green", place=None, **_):
+    """A result card and a yes/no question; scroll longer battle reports."""
+    def footer(p):
+        p.write(p.ih - p.footer_rows, "─" * (p.iw - 2), fg="#555555", col=1)
+        q = wrap(question, p.iw - 2)
+        for i, line in enumerate(q[:p.footer_rows - 3]):
+            p.write(p.ih - p.footer_rows + 1 + i, line, fg="yellow", align="center")
+        if p.max_scroll:
+            p.write(p.ih - 2, "↑/↓ scroll", fg="gray", align="center")
+
+    lines = list(lines)
+    preferred = width or min(48, max(34, len(question) + 4,
+                       max((len(str(l)) + 4 for l in lines), default=0)))
+    p = _ReportPanel(screen, lines, title, border_color, preferred, place,
+                     footer_draw=footer, question=question)
+
+    class ChoiceMenu(HMenu):
+        def handle_key(self, k):
+            if k in ("up", "down", "w", "s") and p.max_scroll:
+                p.move_scroll(-1 if k in ("up", "w") else 1)
+                return True
+            return False
+
+    menu = ChoiceMenu(screen, 0, 0, p.iw, 1, [Option(yes), Option(no)],
+                      border=None, close_on_select=True, escape_returns=1, gap=4,
+                      layout=lambda c, r: (p.x + 1, p.y + p.h - 2, p.iw, 1))
     _sfx("open")
-    choice = menu.run()
-    p.close()
-    screen.render()
-    return choice == 0
+    try:
+        return menu.run() == 0
+    finally:
+        menu.close()
+        p.close()
+        screen.render()
 
 
 def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
@@ -245,21 +329,37 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
     until:  stop at this progress instead of full (e.g. 0.4 when something
             interrupts). With start, it shows one piece of a longer task;
             `seconds` is still the time for the whole bar."""
-    probe = len(word) + slots * 4 + 3
+    default_title = title is None
+    title = title or str(word).capitalize()
     extra = 1 if (status or after) else 0
-    w = max(probe + 4, len(title or "") + 6)
+    w = max(30, len(title) + 6, len(word) + slots * 4 + 8,
+            len(bar_kw.get("done_text") or "") + slots * 4 + 8)
     h = 5 + extra
-    where = place or _centered            # place(cols, rows, w, h) -> x, y
-    p = Panel(screen, 0, 0, w, h, title=title, border=None if not title
-              else "single", border_color=border_color,
-              layout=lambda c, r: (*where(c, r, w, h), w, h))
-    top = 0 if title else 1
+    where = place or _centered
+
+    def layout(c, r):
+        width = min(w, max(6, c - 2))
+        x, y = where(c, r, width, h)
+        return max(0, min(x, c - width)), max(0, min(y, r - h)), width, h
+
+    p = Panel(screen, 0, 0, w, h, title=title, border="round",
+              border_color=border_color, layout=layout)
+    top = 0
+    bar_kw.setdefault("show_percent", default_title)
+    bar_kw.setdefault("stages", ("·", "•", "◉", "●"))
+    bar_kw["framed"] = False  # one outer border, not two nested boxes
     bar = p.wait_bar(top, word, slots=slots, **bar_kw)
-    line = {"text": None}
+    line = {"text": None, "fg": "gray"}
+
+    def redraw(panel):
+        if line["text"] is not None:
+            panel.write(top + 3, line["text"], fg=line["fg"], align="center")
+
+    p.on_draw = redraw
 
     def show(text, fg="gray"):
-        if text != line["text"]:
-            line["text"] = text
+        if text != line["text"] or fg != line["fg"]:
+            line["text"], line["fg"] = text, fg
             p.write(top + 3, " " * p.iw)
             p.write(top + 3, text, fg=fg, align="center")
             return True
@@ -268,10 +368,10 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
     def status_tick(now):
         return show(status(bar.progress))
 
+    bar.fill(seconds, start=start, started_at=started_at, stop_at=until)
     if status:
-        show(status(0.0))
+        show(status(bar.progress))
         p.add_ticker(status_tick)
-    bar.fill(seconds, start=start, started_at=started_at)
     end = None
     while True:
         if not screen.background:
@@ -289,7 +389,7 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
                 if after:
                     show(after() if callable(after) else after, fg=None)
                 elif status:
-                    show(status(1.0))
+                    show(status(bar.progress))
             end = now + (after_hold if after else hold)
             if end <= now:
                 break            # no hold: close at once, no "done" frame

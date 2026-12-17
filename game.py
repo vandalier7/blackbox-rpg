@@ -961,12 +961,14 @@ class GameScreen:
                           border_color="red")
 
     def time_lines(self, minutes, stage_before):
-        """Report lines: how long it took is said by the caller; this says
-        what time it is now, and if the part of the day changed."""
+        """Compact time summary for any completed or interrupted action."""
         g = self.game
-        out = [f"It's {g.clock_text()}."]
+        mins = int(round(minutes))
+        duration = f"{mins // 60}h {mins % 60:02d}m" if mins >= 60 else f"{mins} min"
+        out = [tui.ReportLine("Time spent", "gray", value=duration),
+               tui.ReportLine("Now", "gray", value=f"Day {int(g.clock.now()) // 86400 + 1}, {g.clock_text()}")]
         if g.stage() != stage_before:
-            out.append(f"It is now {g.stage()}.")
+            out.append(tui.ReportLine("Time of day", "gray", value=g.stage()))
         return out
 
     def timed(self, word, minutes, seconds=1.0, start=0, stop=None,
@@ -987,16 +989,18 @@ class GameScreen:
         tui.wait(self.scr, word, seconds=seconds, slots=3,
                  start=start / minutes, until=stop / minutes,
                  status=lambda k: f"+{round(minutes * k)} min", hold=0,
-                 place=place)
+                 place=place or self.place_left)
         if then:
             then()
         g.save_now()
         self.refresh()                 # header shows the new time
         if report is not None:
-            lines = [f"{word.title()} for {stop - start} min"] + \
-                list(report) + g.heal_lines() + \
-                self.time_lines(stop - start, stage_before)
-            tui.report(self.scr, lines, title=word.title(), place=place)
+            lines = tui.report_groups(
+                ("Result", report),
+                ("Recovery", g.heal_lines()),
+                ("Time", self.time_lines(stop - start, stage_before)))
+            tui.report(self.scr, lines, title=word.title(),
+                       place=place or self.place_left)
             self.refresh()
 
     # ---- wilds actions
@@ -1072,7 +1076,7 @@ class GameScreen:
             keep_going = tui.report_choice(
                 self.scr, lines, f"Keep {word}? ({total - hit} min left)",
                 yes="Continue", no="Return", title=title,
-                border_color=color, timer_fg=color)
+                border_color=color, timer_fg=color, place=self.place_left)
             if not keep_going:
                 break
 
@@ -1083,33 +1087,51 @@ class GameScreen:
         for item, n in found.items():
             g.bag.add(item, n)
         pct = round(gain * share * 100)
-        lines = [f"{word.title()} for {done_at} min",
-                 f"+{pct}% explored" if pct else "Nothing new mapped."]
-        lines += [f"Found {n} {item}" for item, n in found.items()]
-        lines += [f"Spotted {item}" for item in sorted(spotted - set(found))]
-        for enemy, (outcome, drops) in zip(met, outcomes):
-            lines += self.battle_lines(enemy, outcome, drops)[2]
+        mapped = [tui.ReportLine("Mapped", "green" if pct else "gray",
+                                 value=f"+{pct}%")]
+        gained = [tui.ReportLine(item, tui.rarity_color(ITEMS[item][1]),
+                                 value=f"+{n}") for item, n in found.items()]
         if kind == "forage" and not found:
-            lines.append(f"No {target.lower()} found.")
+            gained.append(f"No {target.lower()} found.")
+        discoveries = [tui.ReportLine(item, tui.rarity_color(ITEMS[item][1]))
+                       for item in sorted(spotted - set(found))]
+        encounters = []
+        loot = {}
+        for enemy, (outcome, drops) in zip(met, outcomes):
+            result, color, _ = self.battle_lines(enemy, outcome, drops)
+            encounters.append(tui.ReportLine(enemy, color, value=result))
+            if outcome == "lose":
+                encounters.append("Clest collapsed. Pine hauled her somewhere safe.")
+            for item, n in drops.items():
+                loot[item] = loot.get(item, 0) + n
         if kind == "hunt" and not met:
-            lines.append(f"No sign of {'anything' if target == '???' else target}.")
-        lines += g.heal_lines()
-        lines += [""] + self.time_lines(done_at, stage_before)
+            encounters.append(f"No sign of {'anything' if target == '???' else target}.")
+        loot_lines = [tui.ReportLine(item, tui.rarity_color(ITEMS[item][1]),
+                                    value=f"+{n}") for item, n in loot.items()]
+        if any(outcome == "win" for outcome, _ in outcomes) and not loot_lines:
+            loot_lines.append("Nothing dropped.")
+        lines = tui.report_groups(
+            ("Exploration", mapped), ("Gathered", gained),
+            ("Spotted", discoveries), ("Encounters", encounters),
+            ("Loot", loot_lines), ("Recovery", g.heal_lines()),
+            ("Time", self.time_lines(done_at, stage_before)))
         title, color = word.title(), "green"
         if kind == "hunt" and outcomes:
             # a hunt's report is titled by how the fight went
             title, color, _ = self.battle_lines(met[-1], *outcomes[-1])
         tui.report(self.scr, lines, title=title, border_color=color,
-                   timer_fg=color)
+                   timer_fg=color, place=self.place_left)
         self.refresh()
 
     @staticmethod
     def battle_lines(enemy, outcome, drops):
         """(title, color, lines) describing one fight."""
         if outcome == "win":
-            got = [f"Got {n} {item}" for item, n in drops.items()]
-            return "Victory", "green", [f"Beat a {enemy}"] + (
-                got or ["It dropped nothing."])
+            got = [tui.ReportLine(item, tui.rarity_color(ITEMS[item][1]),
+                                  value=f"+{n}") for item, n in drops.items()]
+            return "Victory", "green", tui.report_groups(
+                ("Encounter", [tui.ReportLine(enemy, "green", value="Defeated")]),
+                ("Loot", got or ["Nothing dropped."]))
         if outcome == "run":
             return "Escaped", "yellow", [f"Ran from a {enemy}"]
         return "Defeat", "red", [f"Lost to a {enemy}",
@@ -1532,9 +1554,10 @@ class GameScreen:
             self.timed("resting", hours * 60, 2.0)
         finally:
             g.resting = False
-        lines = [f"Rested for {hours} hours"] + g.rest_lines() + \
-            g.heal_lines() + self.time_lines(hours * 60, stage_before)
-        tui.report(self.scr, lines, title="Rest")
+        lines = tui.report_groups(
+            ("Recovery", g.rest_lines() + g.heal_lines() or ["No recovery needed."]),
+            ("Time", self.time_lines(hours * 60, stage_before)))
+        tui.report(self.scr, lines, title="Rest", place=self.place_left)
         self.refresh()
         return REBUILD
 
@@ -1638,7 +1661,8 @@ class GameScreen:
             tui.sfx("coin")
             each = RECIPES[food].get("minutes", COST["cook"])
             self.timed("cooking", each * n, 1.0 + 0.3 * n,
-                       report=[f"Cooked {n} {food}."], place=above_fire)
+                       report=[tui.ReportLine(food, tui.rarity_color(ITEMS[food][1]),
+                                              value=f"+{n}")], place=above_fire)
             # amounts changed: rebuild the rows
             menu.options = [option(f) for f in RECIPES]
             menu.draw()

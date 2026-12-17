@@ -307,7 +307,11 @@ def run(scr, game, cook=None, on_progress=None):
             spend_bar("sleeping", hours * 60)
         finally:
             game.resting = False
-        tui.report(scr, [f"Slept for {hours} hours"] + game.rest_lines(),
+        tui.report(scr, tui.report_groups(
+            ("Recovery", game.rest_lines() + game.heal_lines() or
+                         ["No recovery needed."]),
+            ("Time", [tui.ReportLine("Time spent", "gray", value=f"{hours}h"),
+                      tui.ReportLine("Now", "gray", value=game.clock_text())])),
                    title="Sleep")
         return None
 

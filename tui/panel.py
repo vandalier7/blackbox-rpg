@@ -446,7 +446,7 @@ class WaitBar:
                  stages=(" ", "·", "•", "●"), fg="gray", fill_fg="yellow",
                  word_fg=None, done_fg="green", done_text=None,
                  line_fg="gray", line="─", align="center", on_done=None,
-                 job=None):
+                 job=None, framed=True, show_percent=False):
         self.panel = panel
         self.row = row
         self.word = str(word)
@@ -456,9 +456,11 @@ class WaitBar:
         self.word_fg, self.done_fg, self.done_text = word_fg, done_fg, done_text
         self.line_fg, self.line = line_fg, line
         self.align = align
+        self.framed, self.show_percent = framed, show_percent
         self.on_done = on_done
         self.progress = 0.0
         self.seconds = None          # full-bar duration of the current fill
+        self.stop_at = 1.0
         self._timer = None
         self._done_fired = False
         self.job = None
@@ -502,28 +504,29 @@ class WaitBar:
             if self.on_done:
                 self.on_done()
 
-    def fill(self, seconds, start=None, started_at=None):
+    def fill(self, seconds, start=None, started_at=None, stop_at=1.0):
         """Fill by itself at a steady speed where empty -> full takes
         `seconds`. Resume with start=fraction, or started_at=a time.time()
         stamp from when the whole wait began (works across saves)."""
         self.seconds = max(1e-6, seconds)
+        self.stop_at = max(0.0, min(1.0, stop_at))
         if started_at is not None:
             start = (time.time() - started_at) / self.seconds
         if start is not None:
-            self.set(start)
+            self.set(min(start, self.stop_at))
         self.resume()
 
     def resume(self):
         """Continue filling from the current progress at the same speed."""
-        if self.seconds is None or self.done:
+        if self.seconds is None or self.progress >= self.stop_at:
             return
         self.pause()
         p0, t0 = self.progress, time.monotonic()
 
         def tick(now):
             before = self._step()
-            self.set(p0 + (now - t0) / self.seconds)
-            if self.done:
+            self.set(min(self.stop_at, p0 + (now - t0) / self.seconds))
+            if self.progress >= self.stop_at:
                 self.pause()
                 return True
             return self._step() != before
@@ -547,41 +550,50 @@ class WaitBar:
     def _step(self):
         return int(self.progress * self.steps + 1e-9)
 
-    def _symbols(self):
+    def _symbols(self, slots=None):
         """(char, color) for every slot, left side then right side."""
+        slots = self.slots if slots is None else slots
         per = len(self.stages) - 1
-        step = self._step()
+        step = int(self.progress * slots * 2 * per + 1e-9)
         out = []
-        for i in range(self.slots * 2):
+        for i in range(slots * 2):
             level = max(0, min(per, step - i * per))
-            if level == 0:
-                out.append((self.stages[0], self.fg))
-            else:
-                out.append((self.stages[level], self.fill_fg))
+            color = self.fg if level == 0 else self.fill_fg
+            out.append((self.stages[level], color))
         return out
 
     def draw(self):
         p = self.panel
-        word = self.done_text if (self.done and self.done_text) else self.word
-        syms = self._symbols()
-        left, right = syms[:self.slots], syms[self.slots:]
-        middle_w = self.slots * 2 + len(word) + 2 + self.slots * 2 - 1
-        line_w = middle_w + 2
-        if self.align == "center":
-            x = max(0, (p.iw - line_w) // 2)
-        else:
-            x = 0
+        word = self.done_text if self.done and self.done_text else (
+            f"{round(self.progress * 100)}%" if self.show_percent else self.word)
+        # Reserve a stable label width so the bar does not jump at 10/100%
+        # or leave remnants behind when the completion text changes.
+        word_w = max(4 if self.show_percent else len(self.word),
+                     len(self.done_text or ""))
+        word_w = min(word_w, max(1, p.iw - (4 if self.framed else 2)))
+        slots = min(self.slots, max(0, (p.iw - word_w - 4) // 4))
+        syms = self._symbols(slots)
+        left, right = syms[:slots], syms[slots:]
+        middle_w = slots * 4 + word_w + 2
+        line_w = min(p.iw, middle_w + 2)
+        x = max(0, (p.iw - line_w) // 2) if self.align == "center" else 0
         for r in (self.row, self.row + 1, self.row + 2):
             p.write(r, " " * line_w, col=x)
-        p.write(self.row, self.line * line_w, fg=self.line_fg, col=x)
-        p.write(self.row + 2, self.line * line_w, fg=self.line_fg, col=x)
-        cx = x + 1
+        if self.framed and line_w >= 2:
+            p.write(self.row, "╭" + self.line * (line_w - 2) + "╮",
+                    fg=self.line_fg, col=x)
+            p.write(self.row + 2, "╰" + self.line * (line_w - 2) + "╯",
+                    fg=self.line_fg, col=x)
+            p.write(self.row + 1, "│", fg=self.line_fg, col=x)
+            p.write(self.row + 1, "│", fg=self.line_fg, col=x + line_w - 1)
+        cx = x + 2
         for ch, color in left:
             p.write(self.row + 1, ch, fg=color, col=cx)
             cx += 2
         word_color = self.done_fg if self.done else self.word_fg
-        p.write(self.row + 1, word, fg=word_color, bold=self.done, col=cx)
-        cx += len(word) + 1
+        p.write(self.row + 1, word[:word_w].center(word_w), fg=word_color,
+                bold=self.done, col=cx)
+        cx += word_w + 1
         for ch, color in right:
             p.write(self.row + 1, ch, fg=color, col=cx)
             cx += 2
