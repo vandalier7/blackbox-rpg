@@ -17,6 +17,8 @@ interface, not a web dashboard.
   Never reveal an undiscovered item's rarity by coloring a placeholder.
 - The main quest stays at the bottom of the Info panel. The map/travel view
   fills the central region while preserving the surrounding navigation.
+- Center wait bars, completion reports, and their encounter choices on the
+  outermost screen frame (both axes), not on the map, party, or Info columns.
 - Use GameScreen._cols for the main screen, map, battle and action geometry.
   Anchor floating menus to the dashboard, and keep gameplay unchanged.
 - Inspect actual composed terminal cells (Screen._compose) at 80×24,

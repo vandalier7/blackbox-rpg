@@ -71,6 +71,19 @@ class WaitReportTests(unittest.TestCase):
         p.move_scroll(100)
         self.assertTrue(any("Outcome 29" in row for row in self.rows(p)))
 
+    def test_timed_popups_center_on_outer_frame(self):
+        g = game.Game(seed=5)
+        gs = game.GameScreen(self.scr, g)
+        g._autosave = None
+        gs.refresh = Mock()
+        with patch.object(tui, "wait") as wait, patch.object(tui, "report") as report:
+            gs.timed("traveling", 20, report=["Arrived."])
+        for callback in (wait.call_args.kwargs["place"], report.call_args.kwargs["place"]):
+            for c, r in ((80, 24), (133, 39), (166, 42)):
+                fx, fy, fw, fh = gs._cols(c, r)["frame"]
+                x, y = callback(c, r, 34, 10)
+                self.assertEqual((x, y), (fx + (fw - 34) // 2, fy + (fh - 10) // 2))
+
     def test_game_battle_report_uses_rarity_and_values(self):
         title, color, rows = game.GameScreen.battle_lines(
             "Rock Sprite", "win", {"Lesser Golem Core": 1})

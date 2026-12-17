@@ -821,10 +821,14 @@ class GameScreen:
             self.info.refresh()
             self.scr.render()
 
-    def place_left(self, cols, rows, w, h):
-        """Center popups in the space left of the info panel."""
-        x, y, room, height = self._cols(cols, rows)["left"]
-        return x + max(0, (room - w) // 2), y + max(0, (height - h) // 2)
+    @staticmethod
+    def center_in_frame(frame, w, h):
+        """Center a popup on the outer frame, not its inner columns."""
+        x, y, width, height = frame
+        return x + (width - w) // 2, y + (height - h) // 2
+
+    def place_center(self, cols, rows, w, h):
+        return self.center_in_frame(self._cols(cols, rows)["frame"], w, h)
 
     # ---- menus
     def allowed(self, action):
@@ -989,7 +993,7 @@ class GameScreen:
         tui.wait(self.scr, word, seconds=seconds, slots=3,
                  start=start / minutes, until=stop / minutes,
                  status=lambda k: f"+{round(minutes * k)} min", hold=0,
-                 place=place or self.place_left)
+                 place=place or self.place_center)
         if then:
             then()
         g.save_now()
@@ -1000,7 +1004,7 @@ class GameScreen:
                 ("Recovery", g.heal_lines()),
                 ("Time", self.time_lines(stop - start, stage_before)))
             tui.report(self.scr, lines, title=word.title(),
-                       place=place or self.place_left)
+                       place=place or self.place_center)
             self.refresh()
 
     # ---- wilds actions
@@ -1076,7 +1080,7 @@ class GameScreen:
             keep_going = tui.report_choice(
                 self.scr, lines, f"Keep {word}? ({total - hit} min left)",
                 yes="Continue", no="Return", title=title,
-                border_color=color, timer_fg=color, place=self.place_left)
+                border_color=color, timer_fg=color, place=self.place_center)
             if not keep_going:
                 break
 
@@ -1120,7 +1124,7 @@ class GameScreen:
             # a hunt's report is titled by how the fight went
             title, color, _ = self.battle_lines(met[-1], *outcomes[-1])
         tui.report(self.scr, lines, title=title, border_color=color,
-                   timer_fg=color, place=self.place_left)
+                   timer_fg=color, place=self.place_center)
         self.refresh()
 
     @staticmethod
@@ -1557,7 +1561,7 @@ class GameScreen:
         lines = tui.report_groups(
             ("Recovery", g.rest_lines() + g.heal_lines() or ["No recovery needed."]),
             ("Time", self.time_lines(hours * 60, stage_before)))
-        tui.report(self.scr, lines, title="Rest", place=self.place_left)
+        tui.report(self.scr, lines, title="Rest", place=self.place_center)
         self.refresh()
         return REBUILD
 
@@ -1625,11 +1629,8 @@ class GameScreen:
                 rarity=r["rarity"], desc=food,
                 details=self.recipe_info(food))
 
-        def above_fire(c, r, w, h):
-            """Popups sit over the middle, ending where the fire starts."""
-            x, y, mw, mh = geom(c, r)["mid"]
-            fire_top = y + mh - fire_h[0]
-            return x + max(0, (mw - w) // 2), max(1, fire_top - h)
+        def center_cook_frame(c, r, w, h):
+            return self.center_in_frame(geom(c, r)["frame"], w, h)
 
         def cook_it(food):
             most = self.can_make(food)
@@ -1662,7 +1663,7 @@ class GameScreen:
             each = RECIPES[food].get("minutes", COST["cook"])
             self.timed("cooking", each * n, 1.0 + 0.3 * n,
                        report=[tui.ReportLine(food, tui.rarity_color(ITEMS[food][1]),
-                                              value=f"+{n}")], place=above_fire)
+                                              value=f"+{n}")], place=center_cook_frame)
             # amounts changed: rebuild the rows
             menu.options = [option(f) for f in RECIPES]
             menu.draw()
