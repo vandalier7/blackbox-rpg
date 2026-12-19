@@ -43,7 +43,42 @@ ENCOUNTER = {
     "every": 30,            # one roll per this many minutes
     "night": 1.5,           # PLACEHOLDER multiplier at night
     "scale": 0.75,          # every roll uses 75% of the patch's rate
+    "travel": 0.5,          # travel ambushes: half the usual rate (owner, 2026-12-18)
+    "quest_forage": 0.5,    # foraging while a quest is active: half the rate
+    # Unplanned fights (travel ambushes, foraging) get rarer as a patch is
+    # explored: rate x (1 - explored_cut x explored). 0% explored: full
+    # rate; 50%: 62.5%; 100%: 25% (owner, 2026-12-18).
+    "explored_cut": 0.75,
 }
+
+
+def explored_factor(patch):
+    return 1.0 - ENCOUNTER["explored_cut"] * min(1.0, max(0.0, patch.explored))
+
+# One camp ambush roll per rest, and one interruption roll per journey.
+# Base encounter rates are reused instead of generating a separate danger stat.
+VULNERABILITY_REVEAL = 0.60
+AMBUSH_TIMING_POWER = 3.0
+NIGHT_START_HOUR, NIGHT_END_HOUR = 19, 4
+# Independent per-patch rolls, with terrain-specific day/night profiles.
+CAMP_VULNERABILITY = {
+    "grass":  ((.08, .16), (.18, .28)),
+    "meadow": ((.03, .07), (.15, .25)),
+    "trees":  ((.10, .20), (.30, .50)),
+    "dirt":   ((.15, .25), (.07, .13)),
+    "pond":   ((.07, .13), (.20, .30)),
+    "ash":    ((0, 0), (0, 0)),
+}
+
+
+def assign_vulnerability(patch, reset=False):
+    """Seeded patch rolls keep old saves stable without rerolling the world."""
+    if reset or patch.day_vulnerability is None or patch.night_vulnerability is None:
+        day, night = CAMP_VULNERABILITY.get(patch.kind, ((0, 0), (0, 0)))
+        rng = random.Random(f"{patch.seed}:{patch.kind}:camp-vulnerability")
+        patch.day_vulnerability = round(rng.uniform(*day), 2)
+        patch.night_vulnerability = round(rng.uniform(*night), 2)
+    return patch.day_vulnerability, patch.night_vulnerability
 
 FIND = {
     "every": 6,             # one find roll per this many minutes
@@ -66,16 +101,23 @@ REGROW = {
 
 # Patch details list an entry once the patch is explored enough for its
 # stars: 5 stars right away, 4 at 40%, 3 at 60%, 2 at 75%, 1 at 95%.
-# Its name stays "???" until the player has ever met/acquired it.
+# Its name stays "???" until identified or the patch is fully explored.
 REVEAL = {5: 0.0, 4: 0.40, 3: 0.60, 2: 0.75, 1: 0.95}
 
 
 def revealed(stars, explored, mods=None, ctx=None):
     """Is an entry with this many stars listed at this exploration?"""
+    if explored >= 1.0:
+        return True
     need = REVEAL[max(1, min(5, stars))]
     if mods is not None:
         need = mods.apply("reveal.need", need, dict(ctx or {}, stars=stars))
     return explored + 1e-9 >= need
+
+
+def exploration_percent(explored):
+    """Reserve the displayed 100% for a genuinely completed patch."""
+    return 100 if explored >= 1.0 else min(99, round(explored * 100))
 
 ENEMY_STAR = 0.12
 RESOURCE_STARS = [(100, 5), (40, 4), (15, 3), (5, 2), (0, 1)]
@@ -121,6 +163,15 @@ def explore_time(patch, mods, rng, ctx=None):
     return max(10, round(minutes))
 
 
+# Enemies that only come once the story lets them (humans.py fills it):
+# skipped unless the context says ctx["humans"] (Game.context does).
+HUMANS = set()
+
+
+def _held_back(name, ctx):
+    return name in HUMANS and not ctx.get("humans")
+
+
 def encounter_points(patch, minutes, mods, rng, ctx=None, only=None,
                      focus=1.0):
     """[(minute, enemy)] for an activity lasting `minutes`.
@@ -133,13 +184,18 @@ def encounter_points(patch, minutes, mods, rng, ctx=None, only=None,
     points = []
     t = every
     while t <= minutes:
-        names = [n for n in patch.enemies if only is None or n in only]
+        names = [n for n in patch.enemies if (only is None or n in only)
+                 and not _held_back(n, ctx)]
         rng.shuffle(names)
         for name in names:
             rate = (patch.enemies[name] * ENCOUNTER["scale"]
                     * ctx.get("danger", 1.0) * focus)
             if ctx.get("night"):
                 rate *= ENCOUNTER["night"]
+            if ctx.get("activity") == "forage":
+                rate *= explored_factor(patch)
+                if ctx.get("quest"):
+                    rate *= ENCOUNTER["quest_forage"]
             ctx["enemy"] = name
             rate = mods.apply("encounter.chance", rate, ctx)
             if rng.random() < rate:
@@ -147,6 +203,122 @@ def encounter_points(patch, minutes, mods, rng, ctx=None, only=None,
                 break
         t += every
     return points
+
+
+def interruption_rates(patch, mods, ctx=None, minutes=None):
+    """Per-enemy probabilities; only ordinary monsters initiate encounters."""
+    ctx = dict(ctx or {})
+    rates = {}
+    for name, rate in patch.enemies.items():
+        if name == patch.star or _held_back(name, ctx):
+            continue
+        rate *= ENCOUNTER["scale"] * ctx.get("danger", 1.0)
+        if ctx.get("night") and minutes is not None:
+            rate *= ENCOUNTER["night"]
+        if ctx.get("activity") == "travel":
+            rate *= ENCOUNTER["travel"] * explored_factor(patch)
+        rate = mods.apply("encounter.chance", rate, dict(ctx, enemy=name))
+        rate = min(1.0, max(0.0, rate))
+        if minutes is not None:
+            every = max(1, mods.apply("encounter.every", ENCOUNTER["every"], ctx))
+            rate = 1 - (1 - rate) ** (minutes / every)
+        if rate > 0:
+            rates[name] = rate
+    return rates
+
+
+def combined_risk(rates):
+    safe = 1.0
+    for rate in rates.values():
+        safe *= 1 - rate
+    return 1 - safe
+
+
+def vulnerability(patch, mods, ctx=None):
+    """Effective risk over one rest entirely in the requested day/night phase."""
+    ctx = dict(ctx or {}, activity="rest")
+    day, night = assign_vulnerability(patch)
+    if not interruption_rates(patch, mods, ctx):
+        return 0.0
+    base = (night if ctx.get("night") else day) * ctx.get("danger", 1.0)
+    return min(1.0, max(0.0, mods.apply("rest.vulnerability", base, ctx)))
+
+
+def rest_risk_segments(patch, minutes, mods, ctx=None):
+    """(start minute, end minute, risk) for the rest's day/night intervals."""
+    ctx = dict(ctx or {})
+    if "start_time" not in ctx:
+        return [(0.0, float(minutes), vulnerability(patch, mods, ctx))]
+    now = ctx["start_time"]
+    elapsed = 0.0
+    segments = []
+    while elapsed < minutes:
+        tod = (now + elapsed * 60) % 86400
+        dawn, nightfall = NIGHT_END_HOUR * 3600, NIGHT_START_HOUR * 3600
+        is_night = tod < dawn or tod >= nightfall
+        boundary = dawn if tod < dawn else nightfall if tod < nightfall else 86400 + dawn
+        duration = (boundary - tod) / 60
+        end = min(float(minutes), elapsed + duration)
+        if end <= elapsed:
+            break
+        phase = dict(ctx, night=is_night, stage="Night" if is_night else "Day")
+        segments.append((elapsed, end, vulnerability(patch, mods, phase)))
+        elapsed = end
+    return segments
+
+
+def rest_vulnerability(patch, minutes, mods, ctx=None):
+    """Single ambush roll uses a duration-weighted mean of patch risks."""
+    if minutes <= 0:
+        return 0.0
+    return sum((end - start) * risk for start, end, risk
+               in rest_risk_segments(patch, minutes, mods, ctx)) / minutes
+
+
+def pick_attacker(rates, rng):
+    roll = rng.random() * sum(rates.values())
+    for enemy, weight in rates.items():
+        roll -= weight
+        if roll < 0:
+            return enemy
+    return next(reversed(rates))
+
+
+def rest_ambush(patch, minutes, mods, rng, ctx=None):
+    ctx = dict(ctx or {}, activity="rest")
+    segments = rest_risk_segments(patch, minutes, mods, ctx)
+    chance = sum((end - start) * risk for start, end, risk in segments) / minutes if minutes else 0
+    if chance <= 0 or rng.random() >= chance:
+        return None
+    # The x^3 timing CDF remains late-biased, but zero-risk intervals
+    # cannot contain an ambush and higher-risk intervals get more weight.
+    power = AMBUSH_TIMING_POWER
+    weighted = [(a, b, risk, risk * ((b/minutes)**power - (a/minutes)**power))
+                for a, b, risk in segments if risk > 0]
+    roll = rng.random() * sum(w for a, b, risk, w in weighted)
+    for a, b, risk, mass in weighted:
+        if roll < mass:
+            when = minutes * ((a/minutes)**power + roll/risk)**(1/power)
+            break
+        roll -= mass
+    else:
+        when = weighted[-1][1]
+    when = max(1, min(minutes - 1, int(when)))
+    phase = dict(ctx)
+    if "start_time" in phase:
+        hour = ((phase["start_time"] + when * 60) % 86400) / 3600
+        phase["night"] = hour < NIGHT_END_HOUR or hour >= NIGHT_START_HOUR
+        phase["stage"] = "Night" if phase["night"] else "Day"
+    rates = interruption_rates(patch, mods, phase)
+    return (when, pick_attacker(rates, rng)) if rates else None
+
+
+def travel_ambush(patch, minutes, mods, rng, ctx=None):
+    ctx = dict(ctx or {}, activity="travel")
+    rates = interruption_rates(patch, mods, ctx, minutes)
+    if not rates or rng.random() >= combined_risk(rates):
+        return None
+    return rng.randint(1, minutes - 1), pick_attacker(rates, rng)
 
 
 def finds(patch, minutes, allow, mods, rng, ctx=None, focus=1.0,

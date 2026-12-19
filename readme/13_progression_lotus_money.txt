@@ -1,0 +1,69 @@
+PROGRESSION, THE LOTUS, MONEY
+=============================
+
+MONEY
+-----
+1 silver = 100 copper; 1 gold = 10,000 copper (lotus.SILVER/GOLD). The
+game stores Game.copper. Start: 5 copper (after buying the first weapon).
+Income sources: selling to the Merchandise Trader, quest rewards (Wren 50,
+Hollis 60, Guild commission 3 silver; [TEST] side quests 40-500), human
+coin drops (6-18 + 2 per level). Debts in Game.debts (the tutorial loan).
+Known problem: income is low (~6 copper/day in bot runs) vs weapons at
+250-1400 copper. Not decided how to fix (19_open_decisions.txt).
+
+PROGRESSION LOOP (owner's design)
+---------------------------------
+- Only PINE has levels and XP. He levels by CONSUMING materials at a Lotus.
+- Each Pine level: Pine +5 max HP, +3 max MP (PLACEHOLDER); Clest gets
+  3 Attribute Points and 1 Skill Point (owner-confirmed).
+- Clest spends attribute points at Lotus > Attributes (preview of HP, SP,
+  speed, attack; nothing spent until Confirm), skill points at Lotus >
+  Skills, and sets skills at Lotus > Loadout. Only at a Lotus.
+- XP curve: xp_to_next(level) = 10 x level (PLACEHOLDER).
+- Consume XP by rarity, first time: Trash 1, Common 3, Uncommon 7,
+  Rare 12, Epic 30, Legendary 80 (PLACEHOLDER). Each repeat of the same
+  item is worth 1 less; at 0 the item disappears from the Consume list.
+  Mod key keeper.xp.
+- Base game total XP available is small (bots: 189 XP in the whole base
+  game = Pine max level ~6); the test build's materials raise it to ~1681
+  (~level 18).
+
+THE LOTUS (lotus.py)
+---------
+A nomadic base on a giant lotus bloom. Two kinds:
+- CITY LOTUS (The City, and [TEST] Gullhaven, Reedhollow, Cairnmoor):
+  rent 1 silver for 24 game hours (mods lotus.rent, lotus.duration). Time
+  spent inside (consuming, cooking, sleeping) burns the rental. Leaving
+  keeps it running; you can re-enter free until it ends. When it runs
+  out while inside, you're put out with a report. The tutorial rental is
+  paused (lotus.pause_on_rent) during "A Silver in Debt".
+- WILD LOTUS: a lotus patch in the wilds (base: one in the Lush Expanse
+  rocky cluster). "Claim Lotus" once, free; then "Lotus" any time, no
+  rental. The owner pointed out it makes the city rental mostly moot for
+  leveling; bots now use it.
+Services (menu order):
+  Consume   pick up to 5 materials into a window, Consume all at once
+            (1 game minute each). Only Pine consumes.
+  Attributes  Clest spends attribute points
+  Skills      the skill web, learn skills (08_skills.txt)
+  Loadout     choose battle skills
+  Rune Crucible   fuse spell runes (11_cooking_crafting_runes.txt)
+  Cook        same cooking screen as the camp, no fire needed
+  Craft       after crafting unlocks
+  Enchant     after enchanting unlocks (12_enchanting.txt)
+  Sleep       rest 3-5 h at 5%/h of every bar (burns rental time)
+  Store       greyed out, "Coming later."
+  Leave
+Services can be gated by quests (mod lotus.service.allowed); greyed ones
+say "Not now. Check your current objective."
+Lore: a keeper builds a Shelter on a lotus bloom; Marriage happens at a
+Lotus; taking over an occupied Shelter takes ~1 h and alerts its keeper
+(not in the game).
+
+RECOVERY
+--------
+2% of every bar per game hour always; 5% while resting (camp Rest, Lotus
+Sleep, 3-5 h). Defeat: wake at the last city's Inn, full HP/SP, nothing
+lost. Time lost: the fastest walk from where you fell to that city
+(20 min a patch step, Game.defeat_minutes / World.steps_to) x1.5, plus
+24 h. Falls back to 2-4 days if no route is known.

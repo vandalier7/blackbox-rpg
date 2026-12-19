@@ -1,0 +1,148 @@
+MAIN QUESTS (story.py)  [BASE, identical in the TEST build]
+==========================================================
+
+The main story is a chain: each Quest has next=<id>. A quest has steps done
+in order; each step has a goal text (shown as Current Objective, in the
+Info panel footer, and in "Next:" toasts), a check(game), dialogue lines
+that play when the step is done, optional mods that gate actions
+(only(...)/block(...)), and a skip function used by F8.
+First quest on a new game: "opening". Quest objectives name the menu or
+service in brackets, e.g. "(Lotus: Skills)"; dialogue never does.
+
+1. opening - "Starting Out"   (desc: A new weapon, five copper, and nothing to eat.)
+   Opening conversation in The City at sunset: Pine and Clest argue about
+   money; Pine buys her chosen weapon, the cheapest one; 5 copper left.
+   They walk out into the Lush Expanse. Travel is blocked all quest.
+   Quest mods: the first Grass Sprite met is guaranteed (SURE_SPRITE),
+   bulb drops guaranteed (SURE_BULBS).
+   Steps:
+   a. Gather wood for a camp (Forage: Material) - 10 Wood; foraging gives
+      only wood and never comes up empty.
+   b. Set up camp - everything else greyed out.
+   c. Equip the <weapon> (Status: Clest).
+   d. Get 3 Grass Sprite Bulbs (Hunt).
+   e. Cook the bulbs at camp -> Toasted Radish.
+   f. Feed Clest a Toasted Radish (Inventory).
+   -> next "bet"
+
+2. bet - "The Bet"   (Mud cake, and a bet with Kroy and Mia.)
+   Clest wants something sweet; Pine says boiled Muddle Residue = mud cake.
+   a. Travel to the pond next door (only that tile can be entered). There
+      they meet Kroy (a seeker) and Mia (his keeper), who bet on who learns
+      more about the Lush Expanse; Mia comments on Clest's weapon.
+   b. Discover 8 features about the Lush Expanse before 4 PM (live
+      counter; deadline is 4 PM, or tomorrow's if less than 3 h away). A
+      "feature" = a listed and named resource or creature on a seen patch.
+      Ending dialogue differs by result (good vs poor draw) and includes
+      Pine's report of what was found (directions, counts).
+   c. Gather some Muddle Residue, then cook it at camp (Mud Cake).
+   d. Feed Clest the Mud Cake (Inventory).
+   -> next "silver_debt"
+
+3. silver_debt - "A Silver in Debt"   (Borrow a silver and learn how to grow
+   stronger together.)  The Lotus tutorial.
+   a. Return to the City. (City Lotus disabled.)
+   b. Visit the Merchandise Trader to borrow 1 silver (granted once; saved
+      as a debt in game.debts["Merchandise Trader"]).
+   c. Rent a Lotus. The tutorial rental's expiry is paused (cannot run out)
+      until the quest ends; only Consume/Leave usable.
+   d. Consume materials until Pine reaches Level 2.
+   e. Allocate Clest's first 3 attribute points (Lotus: Attributes).
+   f. Spend Clest's first Skill Point (Lotus: Skills). Pine's tip names the
+      Rank I skill that fits her weapon.
+   Her first skill is the last step: the celebration and the closing talk
+   play then (the Loadout is no longer a step; it is automatic and the
+   Lotus Loadout service stays available).
+   After it, a normal 24 h rental starts. Lotus services available follow
+   the step. Attribute/Skill Points are left unspent by F8.
+   -> next "silver_worth"
+
+4. silver_worth - "A Silver's Worth"   (Look for pearls and repay the
+   trader's silver with goods.)
+   a. Travel to a pond to look for pearls.
+   b. Repay the Merchandise Trader with goods (x/100 copper). Selling to the
+      Trader pays the debt first, the rest is cash. Repayment is only via
+      sales (no "pay back" button).
+   -> next "honest_living"
+
+5. honest_living - "An Honest Living"   (Claim a Wild Lotus, learn <Ward>,
+   and hunt the Flower Overgrowth.)
+   Clest: "Let's check out the Guild." Commission: 3 SILVER for a Ley Vine
+   from a starred ("considerably stronger") Flower Sprite.
+   a. Visit the Guild Hall.
+   b. Acquire the Flower Overgrowth commission.
+   c. Go to the rocky patch to begin gathering materials (a fixed cluster
+      of dirt patches in the Lush Expanse with a WILD LOTUS in it).
+   d. Claim Lotus (free; claiming also identifies Rock Sprites).
+   e. Hunt Rock Sprites (x/4), ingredients Rock Essence 3/3, Lesser Golem
+      Core 1/1 (the core is withheld until the 4th kill, then guaranteed).
+   f. Fuse the Ward Rune at the claimed Lotus and learn <Ward> (Rune
+      Crucible, then use the rune from Inventory).
+   g. Discover the * Flower Overgrowth (found by exploring; "Vine tracks"
+      arrows point to it from patches within 2 tiles once explored 20%+).
+   h. Hunt and defeat the * Flower Overgrowth (Thorny Battlefield: 2 fixed
+      damage to Clest on every one of her actions).
+   i. Deliver the Ley Vine to the Guild Hall: +3 silver.
+   -> next "looming" (base game); the TEST BUILD goes through "east_road"
+
+5b. east_road - "The East Road"  [TEST]  (testcontent/sidequests.py, gates)
+   A gate quest. Bandits hold the road into the Looming Forest; the forest
+   is shut (travel.allowed) until their chief is beaten. Details are told
+   in narration for now (DRAFT text), not dialogue.
+   a. Go to the east road (the Lush Expanse exit into the Looming Forest).
+   b. Defeat the * Bandit Chief there ("Fight the Bandit Chief" at the top
+      of Actions). A human boss, Lv 4, kit Ambush + Enrage, no free first
+      hit, HP 250. Hard stat check aimed at ~65% for a ready party (Pine
+      lv 3, points spent, armor) still on its starting weapon.
+   Saves already past it (looming started) are never blocked.
+   -> next "looming"
+
+6. looming - "Into the Looming Forest"   (Help a stranded woodcutter and
+   learn to craft.)
+   a. Travel east through the Lush Expanse to the Looming Forest; meet
+      Wren the woodcutter (she lost her lantern) on the arrival patch.
+   b. Gather Wood (2) and Amber Resin (1) from the trees (Forage: Material).
+   c. Craft a Resin Torch at a camp or a Lotus (Camp or Lotus: Craft).
+      CRAFTING UNLOCKS HERE (owner's rule): before this step Craft is greyed
+      out ("Not yet.") and craft recipes aren't discovered.
+   d. Bring the Resin Torch to Wren where you met her: +50 copper.
+   Finishing this quest also unlocks ENCHANTING (enchanting.UNLOCK_QUEST;
+   no story line calls enchanting.unlock() yet) and [TEST] side quests.
+   -> next "strangers"
+
+7. strangers - "Strangers on the Road"   (Find the trader's lost cart, and
+   whoever robbed it.)  The first human fight, as a story moment.
+   a. Go to Fernhold, the Looming Forest's village (goal gives the compass
+      direction); talk to Hollis, the headwoman. A trader's cart was robbed
+      ("Sprites don't take coin.").
+   b. Find the cart (placed near Fernhold; direction given).
+   c. Fight off the bandit at the cart: scripted Bandit ambush, level 2,
+      can't flee. Humans start roaming the world after this step
+      (Game.humans_unlocked()).
+   d. Bring the satchel back to Hollis: +60 copper. Hollis explains every
+      village keeps a hearth that never goes out (rest free, no wood).
+   -> NO NEXT QUEST YET. This is the end of the written main story.
+
+F8 SKIPPING
+-----------
+F8 (main screen or city) = QuestLog.skip: runs each remaining step's
+skip=fn (story.py skip_*), which does what the player would have done:
+gathers/uses wood, builds the camp, equips the weapon, gets/cooks/feeds
+food, moves the party, borrows and repays the silver, rents the Lotus,
+levels Pine to 2, claims the wild Lotus, makes and fuses the rune, finds
+and defeats the starred monster, crafts and delivers the torch, beats the
+cart bandit, etc. Then the step dialogue/on_done/mods run normally and the
+next quest starts. Choices stay the player's (points left unspent).
+Owner's rule: a skipped quest must leave the same state as a played one.
+Every new step needs a skip= function. Test: tests/test_skip_quest.py.
+[TEST] F8 finishes the side quest of the area/city you stand in if one is
+active there; otherwise it skips the main quest.
+
+[TEST] F1 CHAPTER SELECTOR (testcontent/chapters.py): on the main screen
+or in a city, F1 lists the main quests in order (the test build's east_road
+gate included) plus "Free roam". Picking one REPLACES the run (confirm;
+the save is overwritten): a fresh game with the same world seed and
+starting weapon, every main quest before the pick finished the F8 way,
+then the picked quest starts as in play, with its opening talk.
+
+ADDING A QUEST: see rpg/README.md section 5 (recipe) and 20_code_map.txt.

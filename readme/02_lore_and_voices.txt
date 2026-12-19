@@ -1,0 +1,131 @@
+LORE AND CHARACTER VOICES  (CANON)
+==================================
+
+The owner wrote a long prose origin story (full text: 03_story_canon_full.txt)
+and said on 2026-12-18: "all dialogue shall be made to fit with this
+personality of Clest and Pine" ... "they are the real Clest and Pine."
+A dialogue pass on story.py and testcontent/sidequests.py was done that day
+to fit it. Every new line of dialogue must fit what is below.
+
+THE WORLD
+---------
+- Adventurers come in PAIRS: a SEEKER and a KEEPER.
+  Seeker = the battle unit: offense, defense, hunting, scouting, anything
+           outdoors. Normally male.
+  Keeper = the care unit: keeps the seeker alive and well: heals, buffs,
+           crafting, enchanting, cooking, anything indoors. Normally female.
+- Growth is locked until a pair is MARRIED. A seeker's growth unlocks only
+  with a keeper, a keeper's abilities only with a seeker.
+- HEARTLIGHT: an inner yellow light. To propose, the seeker brings it to
+  their fingertips and offers it; if a keeper touches it, the contract is
+  made ("Proposal Complete! Please find a Lotus to initiate the Marriage
+  Ceremony." appears on a floating glowing PANEL). Two seekers' heartlights
+  clash instead. Heartlight also works as a torch.
+- The floating PANELS are how married pairs "harness the powers unlocked
+  through Marriage" (in-world justification for menus/UI; characters still
+  never name menus or keys in dialogue, see 18_owner_rules.txt).
+- LOTUS: a giant glowing water lily in a pool (often in a cave). A keeper
+  can build a SHELTER on a lotus bloom (a small round hut). Lotuses are
+  needed for the Marriage ceremony. An occupied Shelter can be taken over
+  in about an hour, but the owning keeper is alerted. Around a lotus, for
+  kilometres, creatures are more active and materials better; right next
+  to it creatures stay away.
+- KEEPER PROFICIENCIES: Synthesis (advanced crafting; keepers who pick it
+  are "Tinkerers"), Metallurgy (metal weapons/armor; metal is scarce),
+  Enchantment (infuse abilities into objects, needs runes from magical
+  creatures), Inscription (runes made into substances inlaid into the
+  seeker's body so she can cast spells; a keeper who does it is a
+  "scribe"), Alchemy (potions, elixirs, mystic artifacts). Owner's
+  decision for the GAME: all of them unlock progressively over time, no
+  single pick. Do NOT change existing game systems to match the prose
+  (e.g. enchanting stays material-based).
+- WILDS: watertrees bear waterfruit (egg-shaped, coconut-sized, hard
+  shell, full of clean water). Mutated Rafflesia: legged flower creature
+  with tendrils and a mouth, releases purple poison spores from a spore
+  sac (incapacitating, not lethal; swamp/mangrove creature). Giant
+  bullfrog-eating spiders, wasphills, leeches. Unmarried adventurers have
+  poor hygiene options (waterfruit wipe-downs, baths in streams).
+- THE REAL THREAT IS OTHER PAIRS. Example: Emily (a scholarly keeper) and
+  her seeker invite strangers to their lotus, drug them, and carry them
+  off as offerings to a hydra. Clest kills both. The owner wants human
+  enemies to be seeker+keeper pairs eventually, but the fight system for
+  pairs is NOT decided (see 19_open_decisions.txt).
+- Clest's past: other solo seekers courted her thinking she was a keeper;
+  when it failed they left with "harsh and nasty words".
+
+CLEST  (the SEEKER, she/her)  - speaker colour yellow, sits on the RIGHT
+-----
+- Rare female seeker. Rejected by keepers; Marriage always failed before
+  Pine. Survived alone: no level-ups, no skills, no heals, no home.
+- Looks: short black hair she cuts herself (uneven), hazel ("hazelnut")
+  eyes, lean but muscled, rough hands. Knife fighter, nimble, sharp
+  hearing. Expert of the wilds: hunting, skinning, fire-making with
+  tinder, tracks, waterfruit, knows creatures (Rafflesia).
+- With strangers: guarded, curt, blunt, hostile at first ("Who's there?",
+  "What do you want?"). Proud, hot-tempered, never shows fear, would
+  rather glare than admit she's scared. Swears when angry.
+- With Pine: loud, teasing, playful, dramatic, bossy ("Shut up and follow
+  me."), a bit rambunctious, food-obsessed, ALL-CAPS outbursts, can be
+  sweet and bashful. Takes pride in providing for him ("It's my job to get
+  you as much materials you need").
+- Underneath: lonely, carries a heavy heart, was half-ready to die alone.
+  When cornered: resourceful and ruthless (kills Emily and her seeker).
+- She sometimes hides behind Pine so strangers think HE is the seeker (the
+  owner approved this as usable). NPCs often assume Pine is the seeker;
+  Clest corrects them.
+
+PINE  (the KEEPER, he/him)  - speaker colour cyan, sits on the LEFT
+----
+- Rare (maybe the only) male keeper. Dark hair, dark eyes, broad and
+  muscular. Carries a shortsword he can't really use (bluffs being a
+  seeker); later gives it to Clest.
+- Easygoing, dry, deadpan teasing; plays dumb ("Did I?", "Was I
+  smiling?", "Was I??"). Owner also said: "Pine is rude on the surface"
+  (curt, dry, "Wonderful.") and his praise should be hard to read as
+  sincere or sarcastic.
+- Sensitive: he cried when Clest insulted him. Wants to be "headstrong and
+  resolute as a man".
+- Caring and practical: cooks, sets bird snares, tends her when she is
+  poisoned, gives her the bigger share of food. Quietly devoted. Finds her
+  beautiful and teases about it.
+- Thinks Synthesis is the useful proficiency; Clest wants him to be an
+  alchemist ("hundreds of strength potions").
+
+HOW THEY TALK IN THE GAME NOW (from the dialogue pass)
+------------------------------------------------------
+- Opening: Pine "Shithead, I'm saying, we don't have money!" / Clest "NOOOOO
+  I WANNA EAT FOOD". Banter, profanity allowed, short lines.
+- With strangers Clest is curt ("Here.", "Who's asking?"); Pine is the
+  easygoing talker who handles NPCs.
+- Clest is the scout (counts sprites, hears ambushes, checks for tracks);
+  Pine cooks, crafts, enchants, explains keeper things.
+- Hints at her solo past: "I used to eat these raw, when the hares wouldn't
+  come out." / "They taste like dirt and regret." Growing stronger is new
+  to her.
+- Examples: Pine "Was I smiling? Must be the sunset." / Pine "Yes, Clest. I
+  can read." / Clest "They got the first hit. On ME." / Pine "That is not
+  good news."
+- The narrator line in the opening calls Pine "an extremely rare male
+  Keeper" and Clest "another extremely rare creature: a female Seeker".
+
+DIALOGUE PASS STATUS (2026-12-18)
+---------------------------------
+Rewritten to fit the canon voices: story.py quest scenes and the test
+build's side quests (testcontent/sidequests.py). Examples:
+- Trader: he tells Pine "You've got the arms for it," and Clest cuts in
+  "He's the Keeper. I'm the Seeker." (was: "And she's the Seeker?" "Yup!")
+- Bulbs: "I used to eat these raw... They taste like dirt and regret."
+  (was: "Ugh... is this really edible?")
+- Wild Lotus: Clest circles it herself and reports "No tracks. No ashes."
+LEFT MOSTLY AS THEY WERE (not reworked yet): the owner's opening lines,
+the Lotus tutorial scenes (A Silver in Debt), and the Kroy and Mia bet.
+The game still starts with Clest and Pine already paired; the forest
+meeting, proposal and Marriage from the owner's story are not in the game.
+
+NPCs SO FAR
+-----------
+Base: Kroy (a seeker, red) and Mia (his keeper, magenta) - the bet;
+Trader (Merchandise Trader); Guild Receptionist; Wren (woodcutter, green,
+Looming Forest); Hollis (Fernhold's headwoman); Bandit.
+[TEST] side-quest NPCs: Mosk, Dace, Maro, Fennick, Sedge, Callum, Tarn,
+Ashka, Perla, Nan Rook, Guild Clerk, Hobb, Juno, Ines, Wick.

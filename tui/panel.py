@@ -18,19 +18,38 @@ else:
     import termios
     import tty
 
-from .core import Layer, _sfx, wrap
+from .core import Layer, PulseColor, _sfx, wrap
 
 # Optional application-defined word highlighting. Keep this toolkit generic.
 _word_colors = {}
 _word_pattern = None
 
 
+class LetterColors:
+    """Application-supplied color pattern for an entire word or item name."""
+    def __init__(self, *colors, sheen=False):
+        self.colors = colors
+        self.sheen = sheen
+
+    def at(self, index):
+        if self.sheen:
+            return PulseColor(index)
+        return self.colors[index % len(self.colors)]
+
+
+def letter_style(word):
+    color = _word_colors.get(word)
+    return color if isinstance(color, LetterColors) else None
+
+
 def set_word_colors(colors):
     global _word_pattern
     _word_colors.clear()
     _word_colors.update(colors)
-    _word_pattern = (re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(colors, key=len, reverse=True))) + r")\b")
+    _word_pattern = (re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(colors, key=len, reverse=True))) + r")(?!\w)")
                      if colors else None)
+    from . import core
+    core._wrap_words = _word_pattern
 
 
 # ---------------------------------------------------------------- panel
@@ -114,6 +133,7 @@ class Panel(Layer):
             tx = max(1, (self.w - len(t)) // 2)
             self.put(tx, 0, t, self.title_color or self.border_color,
                      self.bg, bold=True)
+            self._highlight_words(tx, 0, t, self.bg, True, False, material_only=True)
 
     def set_title(self, title):
         self.title = title
@@ -124,7 +144,7 @@ class Panel(Layer):
             self.put(self.ix, r + self.ix, " " * self.iw, self.fg, self.bg)
 
     def write(self, row, text, fg=None, bg=None, bold=False, align="left",
-              col=0):
+              col=0, underline=False):
         """Write one line inside the border. Clipped to the content area."""
         if not 0 <= row < self.ih:
             return
@@ -135,19 +155,36 @@ class Panel(Layer):
             col = max(0, self.iw - len(text))
         foreground = self.fg if fg is None else fg
         background = self.bg if bg is None else bg
-        self.put(self.ix + col, self.ix + row, text, foreground, background, bold)
-        # Preserve the menu's selection contrast on highlighted backgrounds.
-        if _word_pattern and background in (None, "black"):
+        x, y = self.ix + col, self.ix + row
+        self._styled_put(x, y, text, foreground, background, bold, underline)
+        # Preserve normal selection contrast; material selections use a dark
+        # background and preserve their distinctive per-letter colors.
+        if background in (None, "black", "#343434") and not isinstance(foreground, LetterColors):
+            self._highlight_words(x, y, text, background, bold, underline,
+                                  material_only=background == "#343434")
+
+    def _styled_put(self, x, y, text, fg, bg, bold, underline):
+        if isinstance(fg, LetterColors):
+            for i, ch in enumerate(text):
+                self.put(x+i, y, ch, fg.at(i), bg, bold, underline)
+        else:
+            self.put(x, y, text, fg, bg, bold, underline)
+
+    def _highlight_words(self, x, y, text, bg, bold, underline, material_only=False):
+        if _word_pattern:
             for match in _word_pattern.finditer(text):
-                self.put(self.ix + col + match.start(), self.ix + row, match.group(),
-                         _word_colors[match.group()], background, bold)
+                color = _word_colors[match.group()]
+                if material_only and not isinstance(color, LetterColors):
+                    continue
+                self._styled_put(x + match.start(), y, match.group(),
+                                 color, bg, bold, underline)
 
     def text(self, text, start_row=0, fg=None, bg=None, bold=False,
-             align="left"):
+             align="left", underline=False):
         """Word-wrapped text. Returns how many rows it used."""
         lines = wrap(text, self.iw)
         for i, line in enumerate(lines):
-            self.write(start_row + i, line, fg, bg, bold, align)
+            self.write(start_row + i, line, fg, bg, bold, align, underline=underline)
         return len(lines)
 
     def _image_pos(self, cells, row, col, align):

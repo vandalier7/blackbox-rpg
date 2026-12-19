@@ -1,0 +1,66 @@
+==============================================================================
+ PROFILER REPORT
+==============================================================================
+ Profiled for 18.82 s (1 stretch)
+
+ RENDERING
+   frames drawn      181  (9.6 per second)
+   build frame       avg   1.62  p95   4.72  max  22.23 ms
+   write to console  avg   1.84  p95   9.26  max  18.50 ms
+   chars per frame   avg    1159   max   21750
+   time rendering    0.63 s = 3.3% of the profiled time
+   slowest frames    36.3 ms (21750 chars), 31.2 ms (21606 chars), 21.3 ms (13059 chars), 17.8 ms (908 chars), 17.4 ms (7471 chars)
+
+ Python time, waiting for keys and idle sleeps left out.
+
+ OWN TIME (where the time is spent)
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+6449992/1247160    2.064    0.000    3.303    0.000 encoder.py:334(_iterencode_dict)
+2521232/1230536    0.795    0.000    1.805    0.000 encoder.py:278(_iterencode_list)
+     1154    0.786    0.001    0.786    0.001 {built-in method nt.get_terminal_size}
+1247326/1247313    0.547    0.000    0.561    0.000 {method 'write' of '_io.TextIOWrapper' objects}
+      749    0.414    0.001   15.780    0.021 threading.py:327(wait)
+  1247160    0.361    0.000    3.673    0.000 encoder.py:414(_iterencode)
+       31    0.260    0.008    0.260    0.008 sound.py:208(_get)
+  1160284    0.198    0.000    0.198    0.000 {built-in method builtins.isinstance}
+      185    0.131    0.001    0.134    0.001 core.py:409(_compose)
+      185    0.075    0.000    3.396    0.018 core.py:477(_render)
+      182    0.074    0.000    0.130    0.001 {method 'flush' of '_io.TextIOWrapper' objects}
+   296024    0.071    0.000    0.071    0.000 {built-in method _json.encode_basestring_ascii}
+    10185    0.049    0.000    0.071    0.000 core.py:241(put)
+    61432    0.044    0.000    0.044    0.000 encoder.py:224(floatstr)
+   748/33    0.041    0.000    0.021    0.001 core.py:387(tick)
+      716    0.033    0.000    0.821    0.001 testing.py:3935(<lambda>)
+       16    0.032    0.002    0.250    0.016 __init__.py:120(dump)
+1154/1126    0.030    0.000    0.563    0.000 shutil.py:1439(get_terminal_size)
+   110168    0.026    0.000    0.026    0.000 {method 'append' of 'list' objects}
+      185    0.025    0.000   13.299    0.072 core.py:473(render)
+     2178    0.024    0.000    0.090    0.000 {method 'set_volume' of 'pygame.mixer.Channel' objects}
+    14313    0.023    0.000    0.044    0.000 worldmap.py:473(_rgb)
+        9    0.022    0.002    0.879    0.098 worldview.py:280(draw_world)
+    57252    0.021    0.000    0.021    0.000 worldmap.py:474(<genexpr>)
+     5728    0.021    0.000    0.189    0.000 sound.py:327(update)
+
+ INCLUDING CALLS (what it was spent for)
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      749    0.414    0.001   15.780    0.021 threading.py:327(wait)
+      185    0.025    0.000   13.299    0.072 core.py:473(render)
+      7/6    0.003    0.000   11.421    1.904 menus.py:533(run)
+        2    0.000    0.000    8.455    4.228 popups.py:447(confirm)
+        8    0.000    0.000    8.325    1.041 menus.py:528(_close)
+        8    0.007    0.001    4.759    0.595 testing.py:2053(autosave)
+  1247160    0.361    0.000    3.673    0.000 encoder.py:414(_iterencode)
+      185    0.075    0.000    3.396    0.018 core.py:477(_render)
+6449992/1247160    2.064    0.000    3.303    0.000 encoder.py:334(_iterencode_dict)
+        3    0.000    0.000    2.869    0.956 testing.py:2787(run)
+        2    0.000    0.000    2.561    1.281 testing.py:2916(run_map)
+        1    0.000    0.000    2.558    2.558 testing.py:2009(run)
+2521232/1230536    0.795    0.000    1.805    0.000 encoder.py:278(_iterencode_list)
+       29    0.000    0.000    1.672    0.058 menus.py:518(draw)
+       29    0.001    0.000    1.645    0.057 menus.py:506(draw_desc)
+        1    0.000    0.000    1.605    1.605 testing.py:2936(look_map)
+        1    0.000    0.000    1.484    1.484 worldview.py:479(run)
+        9    0.001    0.000    1.192    0.132 worldview.py:267(draw_view)
+        1    0.000    0.000    1.153    1.153 testing.py:2482(travel)
+        9    0.022    0.002    0.879    0.098 worldview.py:280(draw_world)
+

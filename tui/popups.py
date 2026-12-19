@@ -147,9 +147,9 @@ def toast(screen, message, seconds=3.0, border_color="green", width=None,
 class ReportLine(str):
     """A report string with optional display styling and an aligned value.
     It remains a string for logs, tests and automated playtest reporting."""
-    def __new__(cls, text, fg=None, *, value="", heading=False):
+    def __new__(cls, text, fg=None, *, value="", heading=False, underline=False):
         obj = super().__new__(cls, text + ("  " + value if value else ""))
-        obj.detail = DetailLine(text, fg, heading, value)
+        obj.detail = DetailLine(text, fg, heading, value, underline=underline)
         obj.heading = heading
         return obj
 
@@ -192,6 +192,7 @@ class _ReportPanel(Panel):
         super().__init__(screen, 0, 0, 1, 1, title=title, border="round",
                          border_color=border_color, layout=self._layout,
                          on_draw=lambda p: p.draw_report())
+        self.dim_below = True
 
     def _layout(self, cols, rows):
         w = min(self.preferred_w, max(6, cols - 2))
@@ -344,6 +345,7 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
 
     p = Panel(screen, 0, 0, w, h, title=title, border="round",
               border_color=border_color, layout=layout)
+    p.dim_below = True
     top = 0
     bar_kw.setdefault("show_percent", default_title)
     bar_kw.setdefault("stages", (" ", "·", "•", "●"))
@@ -410,7 +412,8 @@ def _flush_input():
         else:
             fd = sys.stdin.fileno()
             while select.select([fd], [], [], 0)[0]:
-                os.read(fd, 1024)
+                if not os.read(fd, 1024):     # end of input (a pipe, a test)
+                    break
     except Exception:
         pass
 
@@ -431,6 +434,7 @@ def notify(screen, message, title=None, width=34, border_color="yellow",
     p = Panel(screen, 0, 0, width, h, title=title, border_color=border_color,
               layout=lambda c, r: (*_centered(c, r, width, h), width, h),
               on_draw=content, **panel_kw)
+    p.dim_below = True
     _sfx("open")
     while True:
         screen.render()
@@ -442,11 +446,16 @@ def notify(screen, message, title=None, width=34, border_color="yellow",
 
 
 def confirm(screen, question, yes="Yes", no="No", width=30,
-            border_color="cyan", **panel_kw):
+            border_color="cyan", spacing=0, default_no=False, note=None,
+            **panel_kw):
     """Yes/no popup with the choices side by side (left/right).
-    Returns True or False (esc counts as no)."""
+    Returns True or False (esc counts as no). default_no starts the
+    cursor on No. note: a gray line under the question, then a blank
+    line before the choices."""
     lines = wrap(question, width - 4)
-    h = len(lines) + 5
+    notes = wrap(note, width - 4) if note else []
+    gap = len(notes) + 1 if notes else 0
+    h = len(lines) + 5 + 3 * spacing + gap
 
     def box_layout(c, r):
         x, y = _centered(c, r, width, h)
@@ -454,17 +463,22 @@ def confirm(screen, question, yes="Yes", no="No", width=30,
 
     def menu_layout(c, r):
         x, y = _centered(c, r, width, h)
-        return x + 1, y + len(lines) + 2, width - 2, 2
+        return x + 1, y + len(lines) + 2 + 2 * spacing + gap, width - 2, 2
 
     def content(p):
         for i, line in enumerate(lines):
-            p.write(i + 1, line, align="center")
+            p.write(i + 1 + spacing, line, align="center")
+        for i, line in enumerate(notes):
+            p.write(len(lines) + 1 + spacing + i, line, fg="gray", align="center")
 
     box = Panel(screen, 0, 0, width, h, border_color=border_color,
                 layout=box_layout, on_draw=content, **panel_kw)
+    box.dim_below = True
     menu = HMenu(screen, 0, 0, width - 2, 2, [Option(yes), Option(no)],
                  border=None, close_on_select=True, escape_returns=1,
                  gap=4, layout=menu_layout)
+    if default_no:
+        menu.index = 1
     choice = menu.run()
     box.close()
     screen.render()
@@ -487,6 +501,7 @@ def text_input(screen, prompt, max_len=12, kind="str", width=None,
     p = Panel(screen, 0, 0, width, h, title=title, border_color=border_color,
               layout=lambda c, r: (*_centered(c, r, width, h), width, h),
               on_draw=content, **panel_kw)
+    p.dim_below = True
     field_x = max(0, (p.iw - max_len) // 2)
     text = ""
     caret = {"on": True, "since": time.monotonic()}

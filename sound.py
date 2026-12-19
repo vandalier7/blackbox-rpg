@@ -23,7 +23,9 @@ Install: pip install pygame
 import math
 import os
 import random
+import time
 from array import array
+from pathlib import Path
 
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")  # no hello message
 try:
@@ -40,6 +42,7 @@ _cache = {}                # name/path -> pygame Sound (or list of variants)
 _overrides = {}            # name -> path from the sounds folder / load()
 _sfx_volume = 0.8
 _music_volume = 0.6
+_ambience_volume = 0.45 * 0.8
 _muted = False
 
 
@@ -57,6 +60,7 @@ def init(sound_dir=SOUND_DIR):
         _mixer.pre_init(44100, -16, 2, 512)
         _mixer.init()
         _mixer.set_num_channels(16)
+        _mixer.set_reserved(6)  # two music and four layered ambience channels
         _rate, _, _channels = _mixer.get_init()
     except Exception:
         return False
@@ -66,7 +70,19 @@ def init(sound_dir=SOUND_DIR):
             name, ext = os.path.splitext(f)
             if ext.lower() in (".wav", ".ogg", ".mp3"):
                 _overrides[name] = os.path.join(sound_dir, f)
+    # build the synthesized UI sounds now, off the main thread, so the
+    # first time each one plays doesn't stall the game
+    import threading
+    threading.Thread(target=_prewarm, daemon=True).start()
     return True
+
+
+def _prewarm():
+    for name in list(PRESETS):
+        try:
+            _get(name)
+        except Exception:
+            pass
 
 
 def available():
@@ -280,15 +296,146 @@ def stop_music(fade_ms=500):
         _mixer.music.fadeout(fade_ms)
 
 
-def set_volume(sfx=None, music=None):
-    """0.0 to 1.0 for sound effects and/or music."""
-    global _sfx_volume, _music_volume
+class _FadeChannel:
+    """One mixer voice with a configurable fade envelope measured in real seconds."""
+
+    def __init__(self, index, seconds, fade_db=None):
+        self.channel = _mixer.Channel(index)
+        self.seconds = seconds
+        self.fade_db = fade_db
+        self.started = 0
+        self.ends = math.inf
+        self.release = None
+
+    def _curve(self, progress):
+        if progress <= 0:
+            return 0.0
+        if progress >= 1:
+            return 1.0
+        if self.fade_db is None:
+            return progress
+        return 10 ** (self.fade_db * (1 - progress) / 20)
+
+    def gain(self, now):
+        attack = (now - self.started) / self.seconds
+        tail = (self.ends - now) / self.seconds
+        gain = self._curve(min(attack, tail))
+        if self.release is not None:
+            start, level = self.release
+            gain = min(gain, level * self._curve(1 - (now - start) / self.seconds))
+        return max(0, gain)
+
+    def fade_out(self, now):
+        if self.release is None and self.channel.get_busy():
+            self.release = now, self.gain(now)
+
+    def play(self, clip, now, loop):
+        self.started = now
+        self.ends = math.inf if loop else now + clip.get_length()
+        self.release = None
+        self.channel.set_volume(0)
+        self.channel.play(clip, loops=-1 if loop else 0)
+
+    def update(self, now, volume):
+        if self.channel.get_busy():
+            level = self.gain(now)
+            if self.release is not None and level <= 0:
+                self.channel.stop()
+            else:
+                self.channel.set_volume(level * volume)
+
+
+class AreaAudio:
+    """Schedule one-shot area music using real seconds supplied by Screen.tick."""
+
+    def __init__(self):
+        self.root = Path(__file__).resolve().parent
+        self.rng = random.Random()
+        self.area = None
+        self.due = None
+        self.track = None
+        self.ambience = {}
+        self.music_voices = [_FadeChannel(i, 5, fade_db=-40) for i in (0, 1)]
+        self.ambient_voices = [_FadeChannel(i, 1) for i in (2, 3, 4, 5)]
+        self.current_music = None
+
+    def _start(self, voices, path, now, loop=False):
+        try:
+            loading = time.monotonic()
+            clip = _get(str(path))
+            if clip is not None:
+                # On rapid travel, reuse the quietest outgoing channel.
+                voice = min(voices, key=lambda v: v.gain(now) if v.channel.get_busy() else -1)
+                voice.play(clip, now + (time.monotonic() - loading), loop)
+                return voice
+        except Exception:  # optional asset or unsupported decoder
+            pass
+
+    def update(self, now, area, track, ambience):
+        # Finish outgoing fades before checking whether a new track can start.
+        for voice in self.music_voices:
+            voice.update(now, 0 if _muted else _music_volume)
+        if area != self.area or track != self.track:
+            if self.current_music is not None:
+                self.current_music.fade_out(now)
+            self.current_music = None
+            self.area = area
+            self.track = track
+            self.due = now
+            # Every switch gets the same 50% immediate-play roll as area entry.
+            if track and self.rng.random() >= 0.5:
+                self.due += self.rng.uniform(60, 180)
+        if track:
+            if self.due is None:
+                if self.current_music is None or not self.current_music.channel.get_busy():
+                    self.due = now + self.rng.uniform(180, 300)
+            elif now >= self.due and not any(
+                    voice.channel.get_busy() for voice in self.music_voices):
+                self.current_music = self._start(self.music_voices, self.root / "music" / track, now)
+                self.due = None
+
+        desired = set() if _muted else set(ambience or ())
+        for name in list(self.ambience):
+            if name not in desired:
+                self.ambience.pop(name).fade_out(now)
+        for name in sorted(desired - self.ambience.keys()):
+            available = [v for v in self.ambient_voices
+                         if v not in self.ambience.values()]
+            if available:
+                voice = self._start(available, self.root / "ambience" / name,
+                                    now, loop=True)
+                if voice is not None:
+                    self.ambience[name] = voice
+        self._update_volumes(now)
+
+    def _update_volumes(self, now):
+        for voice in self.music_voices:
+            voice.update(now, 0 if _muted else _music_volume)
+        for voice in self.ambient_voices:
+            voice.update(now, 0 if _muted else _ambience_volume)
+
+    def close(self):
+        """Stop all audio immediately on exit; never wait for fades."""
+        _mixer.music.stop()
+        _mixer.stop()
+
+
+def volumes():
+    return {"music": _music_volume, "sfx": _sfx_volume,
+            "ambience": _ambience_volume}
+
+
+def set_volume(sfx=None, music=None, ambience=None):
+    """Set independent gains between 0.0 and 1.0."""
+    global _sfx_volume, _music_volume, _ambience_volume
     if sfx is not None:
         _sfx_volume = max(0.0, min(1.0, sfx))
     if music is not None:
         _music_volume = max(0.0, min(1.0, music))
         if _ready and not _muted:
             _mixer.music.set_volume(_music_volume)
+    if ambience is not None:
+        _ambience_volume = max(0.0, min(1.0, ambience))
 
 
 def mute(on=True):
@@ -297,7 +444,12 @@ def mute(on=True):
     if _ready:
         _mixer.music.set_volume(0 if on else _music_volume)
         if on:
-            _mixer.stop()
+            for index in range(_mixer.get_num_channels()):
+                channel = _mixer.Channel(index)
+                if index < 4:
+                    channel.set_volume(0)
+                else:
+                    channel.stop()
 
 
 def toggle_mute():
@@ -316,6 +468,7 @@ UI_SOUNDS = {
     "hit": "hit", "heal": "heal", "coin": "coin",   # game code: tui.sfx(...)
     "quest": "quest", "encounter": "encounter", "victory": "victory",
     "quest_new": "quest_new", "quest_step": "quest_step",
+    "dawn": "dawn", "night": "night",  # one-shot time-of-day transitions
     "speed": "speed", "speed_foe": "speed_foe",     # a speed-bonus turn
 }
 

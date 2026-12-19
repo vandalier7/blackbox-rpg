@@ -14,6 +14,7 @@ PLACEHOLDER text.
 """
 
 import tui
+import station
 import weapons
 
 # attribute -> (name, what it does). PLACEHOLDER wording.
@@ -21,9 +22,9 @@ TEXT = {
     "BRU": ("Brutality", "PLACEHOLDER. Raw force. Feeds the damage of most "
                          "weapons."),
     "DEX": ("Dexterity", "PLACEHOLDER. Precision and quickness. Feeds "
-                         "accuracy, base speed and some weapons' damage."),
-    "VIT": ("Vitality", "PLACEHOLDER. Toughness.\nMax HP = 50 + VIT x 5."),
-    "TEN": ("Tenacity", "PLACEHOLDER. Staying power.\nMax SP = 50 + TEN x 5."),
+                         "ACC, EVA, base speed and some weapons' damage.\nBase EVA = DEX."),
+    "VIT": ("Vitality", "PLACEHOLDER. Toughness.\nMax HP = 50 + VIT x 5.\nDEF = VIT x 0.2."),
+    "TEN": ("Tenacity", "PLACEHOLDER. Staying power.\nMax SP = 50 + TEN x 5.\nRES = TEN x 0.5%."),
 }
 
 
@@ -32,14 +33,15 @@ class _AttrOption(tui.Option):
     the right."""
 
     def __init__(self, key, pending, base):
-        super().__init__(TEXT[key][0], desc=TEXT[key][0])
+        super().__init__(TEXT[key][0])
         self.key, self.pending, self.base = key, pending, base
 
     def segments(self, width, name_w, amount_w=0):
         add = self.pending[self.key]
         now = self.base[self.key] + add
-        out = [(0, self.label[:max(0, width - 12)], weapons.ATTR_COLORS[self.key])]
         text = f"{now}"
+        reserved = len(text) + (len(f"+{add} ") if add else 0) + 1
+        out = [(0, self.label[:max(0, width - reserved)], weapons.ATTR_COLORS[self.key])]
         out.append((width - len(text), text, weapons.ATTR_COLORS[self.key]))
         if add:
             plus = f"+{add} "
@@ -47,9 +49,9 @@ class _AttrOption(tui.Option):
         return out
 
 
-def _change(was, now):
+def _change(was, now, suffix=""):
     """'100 -> 115 (+15)', or just the number when nothing changes."""
-    fmt = lambda v: f"{v:g}" if isinstance(v, float) else str(v)
+    fmt = lambda v: (f"{v:g}" if isinstance(v, float) else str(v)) + suffix
     if was == now:
         return fmt(now)
     sign = "+" if now > was else ""
@@ -64,46 +66,55 @@ def spend_screen(scr, game):
     def left_points():
         return clest.points - sum(pending.values())
 
-    def geom(c, r):
-        side = max(23, min(30, (c - 4) // 4))
-        x, y, w, h = 1, 1, c - 2, r - 2
-        mid_w = w - 2 - 2 * side
-        mx = x + 1 + side
-        return {"frame": (x, y, w, h),
-                "left": (x + 1, y + 1, side, h - 2),
-                "list": (mx, y + 1, mid_w, 11),
-                "info": (x + w - 1 - side, y + 1, side, h - 2)}
+    def at(name):
+        return station.at(name, service=True)
 
-    at = lambda name: (lambda c, r: geom(c, r)[name])
-    frame = tui.Panel(scr, 0, 0, 1, 1, title="Clest", border="double",
+    frame = tui.Panel(scr, 0, 0, 1, 1, title="Attributes", border="double",
                       border_color="green", layout=at("frame"))
-    left = tui.Panel(scr, 0, 0, 1, 1, title="Seeker", border="round",
-                     border_color="green", layout=at("left"))
+    frame.dim_below = True
+    left = tui.Panel(scr, 0, 0, 1, 1, title="Clest", border="round",
+                     border_color="green", layout=at("mid"))
     info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
-                         footer=game.main_quest_info, layout=at("info"))
+                         center_headings=True, layout=at("info"))
 
     rows = [_AttrOption(a, pending, base) for a in weapons.ATTRS]
 
     def draw_left():
         left.clear_content()
-        left.write(0, f"Level {clest.level}", fg="cyan", bold=True)
-        left.write(2, "Points", fg="gray")
+        left.write(0, "Points", fg="gray")
         n = left_points()
-        left.write(2, str(n), fg="yellow" if n else "gray", align="right")
-        left.write(3, "Weapon", fg="gray")
-        left.write(3, clest.weapon.name, align="right")
-        left.write(left.ih - 3, "left/right: move a point", fg="gray")
-        left.write(left.ih - 2, "enter: pick  esc: cancel", fg="gray")
-
-    def preview_text(key):
+        left.write(0, str(n), fg="yellow" if n else "gray", align="right")
+        left.write(1, "Weapon", fg="gray")
+        left.write(1, clest.weapon.name, align="right")
+        width = left.iw
+        left.write(3, "─" * width, fg="gray")
+        left.write(4, "Stat Preview", align="center", bold=True)
         attrs = {a: base[a] + pending[a] for a in base}
         was, now = clest.derived(base), clest.derived(attrs)
-        lines = [TEXT[key][1], "",
-                 f"Max HP   {_change(was['HP'], now['HP'])}",
-                 f"Max SP   {_change(was['SP'], now['SP'])}",
-                 f"Speed    {_change(was['SPD'], now['SPD'])}",
-                 f"Attack   {_change(was['ATK'], now['ATK'])}"]
-        return "\n".join(lines)
+        for r, (label, stat) in enumerate((("Max HP", "HP"), ("Max SP", "SP"),
+                                           ("Speed", "SPD"), ("Attack", "ATK"),
+                                           ("DEF", "DEF"), ("RES", "RES"),
+                                           ("ACC", "ACC"), ("EVA", "EVA")), 5):
+            left.write(r, label)
+            suffix = "%" if stat == "RES" else ""
+            value = _change(was[stat], now[stat], suffix)
+            if len(label) + len(value) + 1 > width:
+                value = f"{now[stat]:g}{suffix}"
+            left.write(r, value, fg="green" if was[stat] != now[stat] else "gray", align="right")
+        left.write(left.ih - 3, "Left / Right: adjust", fg="gray", align="center")
+        left.write(left.ih - 2, "Enter: select", fg="gray", align="center")
+
+    def preview_text(key):
+        color = weapons.ATTR_COLORS[key]
+        return [
+            tui.DetailLine(TEXT[key][0], fg=color, value=key, value_fg=color),
+            station.Divider(),
+            tui.DetailLine("Current", value=str(base[key])),
+            tui.DetailLine("Pending", value=f"+{pending[key]}", value_fg="green" if pending[key] else "gray"),
+            tui.DetailLine("Total", value=str(base[key] + pending[key]), value_fg=color),
+            station.Divider(),
+            tui.DetailLine(TEXT[key][1], fg="gray"),
+        ]
 
     def refresh_info():
         for o in rows:
@@ -160,7 +171,7 @@ def spend_screen(scr, game):
         tui.Option("Cancel", lambda: -1, desc="Leave without spending.",
                    details="Nothing changes."),
     ]
-    menu = _Menu(scr, 0, 0, 1, 1, options=options, title="Attributes",
+    menu = _Menu(scr, 0, 0, 1, 1, options=options, title="Allocate",
                  border_color="green", desc_panel=info, layout=at("list"),
                  hl_bg="black", hl_fg="white")
     try:

@@ -1,0 +1,75 @@
+ITEMS, MATERIALS, FOOD, BUFFS, BATTLE ITEMS, BAG
+================================================
+
+ITEM DATA
+---------
+game.ITEMS: name -> (class, rarity, description). Classes are free-form:
+Material, Food, Valuable, Quest, Tool, weapon class names, armor kinds.
+Rarities: Trash, Common, Uncommon, Rare, Epic, Legendary (each has a colour;
+item names are coloured by rarity wherever text is drawn). An item you
+have never held shows as "???", and its rarity colour is never revealed by
+a placeholder.
+
+BAG
+---
+16 slots (raised from 8 on 2026-12-18; old saves upgraded). Stack limits:
+Wood and Charcoal Lump 10; Material/Valuable/Quest 99; Food 20; everything
+else (gear, tools) 1. Quest items take no slot. If the bag is full on a
+pickup, a drop screen lets you choose what to leave. The bag remembers
+every item ever held (this drives "???" and recipe discovery).
+
+BASE ITEMS  [BASE]
+  Materials: Wood (C), Grass Essence (T), Flower Essence (T), Rock Essence
+    (C), Lesser Golem Core (U), Muddle Residue (C), Grass Sprite Bulb (T),
+    Glowing Moss (U), Amber Resin (U), Charcoal Lump (U)
+  Valuables: Pond Pearl (U), Old Coin (U)  - sell for 4x the rarity price
+  Food: Toasted Radish (T), Mud Cake (C)
+  Tool: Resin Torch (C, crafted)
+  Quest: Ward Rune (U, teaches Pine <Ward>), Ley Vine (U), Trader's Satchel (U)
+  Battle item: combat.BATTLE_ITEMS lists Health Potion (40 HP), but the
+    base game has no Health Potion item and no way to get one (the
+    Apothecary is a placeholder there). The test build adds it.
+  Weapons and armor: 09_weapons_armor.txt
+  Many base descriptions are PLACEHOLDER.
+
+FOOD AND BUFFS  [BASE]
+  Eat from Inventory (choose who eats). Food gives a buff that restores a
+  bar over game time; stacks each keep their own timer; eating past max
+  replaces the oldest.
+  Toasted Radish -> Fulfillment ("Fulfilled"): +1 HP every 30 min for
+    6 h, up to 5 stacks.
+  Mud Cake -> Sweet Tooth (name PLACEHOLDER): +2 SP every 5 min for 1 h,
+    1 stack.
+  Buffs restore pools; they don't change stats. Food can't be used in battle.
+
+[TEST] EXTRA ITEMS (testcontent/items.py, world.py, enemies.py)
+  Materials (placed in old patch kinds): Ironbark (U, trees), Heartwood
+    (R, trees), Swamp Lily (U, pond), Dewsilk (U, meadow), Ember Shard
+    (U, ash), Bog Iron, Flint (dirt), Sulfur (ash). Enemy drops: Sprite
+    Dust (C), Thorn Barb (U, Flower Overgrowth), Muck Gland (U).
+  Materials of the new patch kinds: Sea Salt, Driftwood, Kelp, Sea Glass
+    (Valuable), Cap Mushroom, Spore Dust, Glade Dew, Bramble Thorn, Peat,
+    Reed Fiber, Heather Sprig, Raw Iron Ore, Rune Shard (R), Obsidian
+    Shard, Ember Glass (R), Magma Core (Epic).
+  New enemies' drops and miniboss trophies (Bark Chip, Skitter Claw,
+    Snapper Shell, Lurker Hide, Puffcap Spores, Wisp Light, Toad Gland,
+    Stalker Quill, Hawk Feather, Warden Stone, Ember Ash, Slag Lump, Imp
+    Horn; trophies Hermit Conch, Bramble Heart, Queen's Bile, Roc Plume,
+    Matron Cinder, Drake Scale) - see testcontent/enemies.py.
+  Lush Expanse never gets any of these (tutorial rule).
+  Battle items (Pine uses them via Command > Item; Apothecary sells them):
+    Potions: Health Potion 60c (40 HP), Greater Health Potion 180c (80 HP),
+      Stamina Tonic 50c (25 SP), Lily Draught 140c (30 HP + 15 SP)
+    Tonics: Ward Draught 160c (12 Ward), Sap Poultice 70c (+2 Regen),
+      Antidote Salts 45c (clear debuffs + 10 HP)
+    Bombs: Smoke Pellet 80c (+20 EVA 2 enemy turns), Ember Flask 150c
+      (18 fixed dmg, 50% Bleed), Spore Bomb 170c (8 dmg, 40% Stun)
+    Pine's emergency AI only considers healing items.
+  Camp foods: Moss Broth (Warmth: +2 HP/30 min, 4 h, 2 stacks), Amber
+    Candy (Sugar Rush: +3 SP/5 min, 45 min), Grilled Cap (Fulfillment),
+    Kelp Crisps (Sweet Tooth), Lily Tea (Clarity: +1 SP/10 min, 4 h).
+  All numbers PLACEHOLDER; selling prices in 14_city_and_shops.txt.
+
+WHAT PINE CAN EAT AT THE LOTUS
+Anything that isn't gear and wasn't cooked or crafted (Valuables included).
+See 13_progression_lotus_money.txt.

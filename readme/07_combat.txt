@@ -1,0 +1,241 @@
+COMBAT  (combat.py, battle_skills.py, weapons.py; design: COMBAT_DESIGN.md)
+==========================================================================
+
+COMBAT_DESIGN.md is the OWNER'S document. Don't edit it, and don't fill its
+"Remaining Undecided Mechanics" without approval: propose ONE answer at a
+time and wait for confirmation.
+
+SHAPE OF A BATTLE  [BASE]
+-------------------
+- Always 1 enemy vs Clest + Pine. Turn order each round: everyone alive
+  sorted by SPD + random 0..3.
+- Clest is player-controlled. Her menu (owner-confirmed order):
+  Attack, Skill, Defend, (gap), Command, then Run last.
+  Command = orders to Pine: Hold / Let Pine act, Spell, Item.
+  Under her menu a skill panel always shows her equipped skills
+  (skill_panel.py, see 08_skills.txt).
+- Pine acts on his own (AI) unless ordered or set to Hold.
+- Enemy: attacks (costs 8 SP) if it has 8+ SP, else rests (+12 SP).
+  Targets Pine 25% of the time while he's alive. [TEST] enemies with a
+  "kit" pick weighted among usable skills vs a plain attack (weight 3).
+- Either Clest OR Pine reaching 0 HP = defeat (see 06_world.txt).
+- Win: drops roll per enemy table (chance, max count), through the
+  combat.drops mod. Humans also drop coin and maybe gear.
+- F6 on Clest's turn shows both sides' stats.
+
+CLEST'S NUMBERS (weapons.py, combat.Seeker; everything through mods)
+---------------
+  Attributes BRU, DEX, VIT, TEN; all start at 10.
+  MaxHP = 50 + VIT x5        MaxSP = 50 + TEN x5
+  DEF   = VIT x0.2 (flat)    RES   = TEN x0.5 percentage points
+  EVA   = DEX (+ armor)      BaseSPD = DEX/5 + 5; final = + weapon + armor SPD
+  ATK and ACC come from the equipped weapon's own formulas (09_weapons_armor).
+  Crit chance 10% base (never from DEX), crit damage x1.5.
+  Speed threshold 8.
+PINE: Fighter HP 80, MP 50, ATK 4, DEF 2, SPD 8 (PLACEHOLDER); +5 HP, +3 MP
+  per level. Never gets speed extra turns (owner's rule).
+ENEMIES: fixed tables, +2 ATK and +6 HP per level above their minimum
+  level; no crits (undecided); speed threshold 10.
+
+HIT, DAMAGE AND MITIGATION
+--------------------------
+- Hit chance = ACC / (ACC + EVA), same for both sides; zero ACC can't hit;
+  no min/max cap. Then mod combat.hit_chance.
+- Damage (Battle.damage), in this order, kept in floats until the end:
+  1. raw = base (ATK, or a skill's power); ordinary attacks vary -1/0/+1
+  2. crit: x crit multiplier (mod combat.crit_multiplier) - applied to
+     raw damage BEFORE Ward/DEF/RES (Claude's choice; ordering is an open
+     question in the design)
+  3. mod combat.damage
+  4. Ward (Pine's barrier) absorbs first
+  5. DEF subtracted (unless "pierce"), mod combat.defense
+  6. RES% multiplies the rest (0-100%), mod combat.resistance
+  7. Defend roll if Clest defended: 60% half damage, 30% fails, 10%
+     perfect (0 damage)
+  8. floor; a landed attack/skill past Ward deals at least 1 unless
+     perfectly defended; mod combat.hp_loss; lifesteal (combat.lifesteal)
+- Kinds: attack, skill, spell, thorns and bleed (fixed: skip DEF/RES/Defend
+  but Ward still absorbs).
+- Damage numbers popping on portraits are off (DAMAGE_NUMBERS = False).
+
+SP
+--
+- Ordinary attack: 3 SP (Barehanded, Sword, Dagger, Dual Blades, Bow,
+  Staff) or 4 SP (Greatsword, Axe, Spear, Hammer), varied -1/0/+1. Needs
+  at least the base cost; never takes more SP than she has (Claude's
+  choice, the doc left it open). Mod combat.attack_sp.
+- Clest regains 1 SP per round. Enemies regain 3 SP per round
+  (placeholder). Pine's MP does not refill during a battle.
+- Defend: +20 SP, but -10 SP if she is hit while defending.
+- Skills cost their own SP (mod skill.sp_cost).
+
+SPEED BONUS (hidden counter)
+----------------------------
+The faster of Clest and the enemy owns a counter that grows by the SPD gap
+each round. At the owner's threshold (Clest 8, enemies 10) they get a free
+extra turn and keep the overflow. Equal SPD: nothing. Resets per battle.
+Pine is never part of it. Log text: "SPEED BONUS! Clest moves again.
+<Enemy> hasn't recovered." (owner wants it obvious).
+
+RUNNING
+-------
+Chance = 0.5 + 0.05 x (Clest SPD - enemy SPD), mod combat.run_chance.
+Not possible in scripted fights and sleep ambushes.
+
+PINE (Keeper) IN BATTLE
+-----------------------
+Spells (combat.SPELLS): Regenerate (3 MP, +1 Regen stack on Clest; each
+stack heals 1 HP at round end; AI stops at 5 stacks) - known from start.
+Ward (10 MP, a 15-point barrier on Clest; recast refills) - learned from
+the Ward Rune in the "honest_living" quest. Spell slots: 2 to start, max 7
+(spell runes are the planned way to get more spells).
+AI priorities (Battle.keeper_ai): manual order first; Hold = nothing;
+healing item if Clest < 25% HP; Ward if it's down to 3 or less and the
+next hit threatens 25%+ of Clest's HP or the fight threatens 40%+;
+otherwise Regenerate if no stacks yet or Clest < 90%; else a flavour line
+("Pine watches closely.").
+Battle items: used by Pine (Command > Item). Base: only Health Potion
+(40 HP) is defined, and it can't be obtained in the base game. [TEST] adds
+10 battle items (10_items.txt).
+Food can't be used in battle.
+
+STATUSES (battle_skills.py StatusBook)
+--------
+Owner's rule: every skill/status effect goes through the mod API. A status
+adds mods under source "status:<id>:<name>" and removes them on expiry;
+Battle.finish() clears all at battle end.
+Clocks: "own" (holder's turns; the turn it's applied doesn't count),
+"enemy" (each enemy turn), "round" (each round end). Extra speed turns
+count as turns (Claude's choice).
+Clest-skill statuses: Stunned (lose next turn, CONFIRMED), Exhausted,
+Exposed (DEF halved), Bleeding (3 HP/round per stack, max 5, skips
+DEF/RES), Guarded (% less damage), Steadfast (can't be Stunned), Berserk
+(BRU +50%, +20 crit, DEF halved, no Defend/items), Unbroken (survive one
+lethal hit at 1 HP). All but Stunned are PROPOSED values.
+[TEST] enemy statuses on Clest: Dazzled, Rooted, Slowed, Sapped,
+Weakened, Burning, Poisoned; on enemies: Hardened, Enraged, Evasive,
+Hasted, Thorn Armor. Hedge Mage [BASE] hexes Clest Exposed every 3rd turn.
+
+SPECIAL ENEMY EFFECTS
+---------------------
+Thorny Battlefield (Flower Overgrowth): every action Clest takes first
+costs her 2 fixed HP (Ward absorbs it).
+
+HUMANS' OPENING
+---------------
+Every human fight starts with a warning line, then a dodge roll; if it
+fails the human gets a free turn before round 1 (Battle.opening="ambush").
+Details in 15_enemies_and_humans.txt.
+
+MOD KEYS USED IN COMBAT
+-----------------------
+combat.damage, combat.hit_chance, combat.heal, combat.run_chance,
+combat.drops, combat.defense, combat.resistance, combat.hp_loss,
+combat.attack_sp, combat.crit_chance, combat.crit_multiplier,
+combat.lifesteal, stat.max_hp/max_sp/spd/defense/resistance/evasion/
+crit_chance, stat.max_hp_flat/max_sp_flat (added last), attr.BRU/DEX/VIT/
+TEN, weapon.atk, weapon.accuracy, skill.sp_cost/cooldown/power,
+seeker.skill_slots. Full table: rpg/README.md section 4.
+
+TEST BUILD: FIGHTS AGAINST UP TO 3 ENEMIES (testcontent/squads.py, 2026-12-19)
+- A fight can have 1-3 enemies. Every living enemy takes its own turn
+  (turn order by SPD as before) and shows its own next move.
+- Clest has a target (marked with a triangle by its name). Left/right in
+  Clest's menu changes it. Attacks, skills, Pine's damage spells and
+  throwables go at the target. When it falls, the next one is targeted.
+- Two of the same kind are called "A", "B", "C". Each one's statuses
+  are its own. Oils, banes and families still count them as their kind.
+- Win when every enemy is down. Each one rolls its own drops and counts
+  as its own kill (quests, stars).
+- Encounters (DRAFT numbers, PACK_CHANCE): the enemy you meet may bring
+  1-2 companions from the same patch. Looming Forest band: 15% pair.
+  Level 4+ bands: 30% pair, 5% trio. Level 6+: 35% pair, 15% trio.
+  Lush Expanse, starred bosses and minibosses, battlefield enemies and
+  humans always fight alone.
+- Pack members are weaker (PACK_SCALE, DRAFT): pair HP x0.75 ATK x0.85,
+  trio HP x0.65 ATK x0.8.
+- One enemy looks exactly as before. Two or three stand in columns at the
+  top; small screens drop the pictures.
+- Not yet: skills that hit every enemy (proposed separately).
+
+TEST BUILD: PINE IS BACK, AND HE'S YOURS (testcontent/squads.py, 2026-12-19)
+(Pine had no HP for a few hours that day; he has it again. Saves from
+those hours get it back, full.)
+- Pine at 0 HP is knocked out, not a defeat: only Clest falling loses.
+  He gets back up after 3 rounds with 25% HP, or at once if Clest spends
+  her turn on Help Pine (it replaces Command in her menu). A won fight
+  never leaves him at 0. (DRAFT numbers.)
+- Each enemy picks who its next move goes at, and the move shows it:
+  "Next: Dive -> Pine". About 25% of hits go at Pine; fast flanking kinds
+  (Crag Hawk, Thicket Lurker, Windworn Roc, Glade Wisp, Thistle Bee,
+  Dust Sprite) go for him half the time. Moves that don't hit anyone
+  stay on Clest. The per-turn damage cap protects him too.
+- The player controls Pine fully. On his turn: Spell, Item or Wait.
+  Healing and buffs (Ward, Regenerate, Mend, Soothe, Tidecall, Haste,
+  Renew, and healing/buff items) ask: Clest or Pine. Pine keeps his own
+  Ward and Regen. Attacks and debuffs go at Clest's target, and
+  left/right changes it here too. Bots still use his old AI.
+- Every hit flies: a short streak of pixels travels from the attacker to
+  the one it hits (red from enemies, yellow from Clest, cyan from Pine),
+  sparks burst, and the target's picture flashes. Nothing stays drawn.
+
+TEST BUILD: THE FULL-SCREEN BATTLE VIEW (testcontent/battleview.py, 2026-12-19)
+Owner: "i want it like this" (a side-view RPG battle), "use the entire
+screen", "make it intuitive".
+- Top: the battle log (its title lists the keys) and an Info box.
+- Middle, the stage: stars, a horizon and a floor; Clest and Pine on the
+  left (Clest in front, Pine behind her: further back and higher), the
+  enemies on the right, all at full picture size.
+  A yellow/cyan ▼ marks whose turn it is; a yellow ▼ marks Clest's target
+  during the party's turns; a red ▼ marks the enemy that's acting.
+- Bottom: Party (Clest HP/SP, Pine HP/MP, Ward, Regen, statuses, knocked
+  out), the Command box (Clest's or Pine's menu opens here; spell and
+  item lists open just above it), Skills, and Enemies (name, level, HP,
+  next move and who it's aimed at, statuses; ▶ marks the target).
+- Screens smaller than 96 x 28 keep the older layout.
+
+TEST BUILD: FEEL AND READABILITY (battleview.py, 2026-12-19, owner: "make
+everything more afforded, easier to read, more understandable. use effects
+and sounds well")
+- Numbers pop over the pictures (NUMBERS = True; the base game keeps them
+  off): damage white/red, crits yellow with "!", heals green, "miss" gray.
+- Party HP bars go yellow under half and red under 25%, with a LOW HP tag;
+  a heartbeat plays at the start of a hurt member's turn.
+- Statuses are coloured: good ones green, bad ones magenta. An enemy's
+  next move is red if it hits someone, magenta if not; "→ Pine" is cyan.
+- Your turn: a chime and a little glint over whoever's acting; the
+  Command box is titled with their name.
+- Aiming: the Info box under Attack says what a hit on the target would
+  do (hit %, about how much damage, crit %), and updates as left/right
+  changes the target (with a click and a spark on the new one).
+- Hits: a whoosh as the streak flies; crits flash the stage, burst bigger,
+  shake harder and sound heavier. Misses sail past with a swish.
+- Heals rise as green +'s; buffs as cyan glints (chime); debuffs drip
+  magenta (low buzz). Ward absorbing chimes.
+- Fallen enemies break up and blow away (with a knock-down sound).
+- Pine knocked out / back up have their own sounds.
+- Banners on the stage: SPEED BONUS!, VICTORY, DEFEATED (with a falling
+  tune).
+- New synth sounds (sound.py makes them, no files): whoosh, crit, miss,
+  ko, buff, debuff, ward, heartbeat, turn, target, pine_down, pine_up,
+  defeat, spark. A file in sounds/ with the same name replaces one.
+
+TEST BUILD: HARDER AREAS (Step B, 2026-12-19; owner: "make the game's
+area stops truly harder. i was able to almost beat the first boss with no
+specs"). All numbers DRAFT, for the owner's bot run to check.
+- Bandit Chief (east road): 375 HP / 25 ATK (was 300 / 23), and two of
+  his men fight beside him (Bandit A and B, his level, 93 HP / 18 ATK).
+  squads.ADDS / ADD_SCALE. Bots meet them too.
+- Every starred boss gets furious once, at half HP: ATK x1.25, SPD +2,
+  with a banner (squads.PHASE_AT / PHASE_ATK / PHASE_SPD).
+- Bosses and minibosses: HP x1.8, ATK x1.3 (were x1.5 / x1.2).
+- Ordinary enemies: full ATK (x1.0, was x0.85), HP still x1.4.
+- Per-turn damage cap for ordinary enemies: 40% of max HP (was 35%).
+- More packs: Looming band 25% pairs / 5% trios; level 4+ bands 35% / 10%;
+  level 6+ bands 40% / 20%. Pack members in level 4+ bands are nearly
+  full strength (pair HP x0.9 ATK x1.0, trio x0.8 / x0.95); the Looming
+  band keeps lighter packs (pair x0.8 / x0.9, trio x0.7 / x0.85).
+- One Victory card (owner, 2026-12-19): after the VICTORY banner the
+  loot card, with its timer, shows on the battlefield; then it's straight
+  back to the menu. The menu's own Victory card is skipped (a "keep
+  exploring?" question still asks, without the loot list).

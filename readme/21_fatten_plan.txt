@@ -1,0 +1,148 @@
+THE "FATTEN UP" PLAN  [TEST]  (agreed with the owner 2026-12-19)
+==================================================================
+
+THE OWNER'S GOAL
+"It doesn't have to be perfectly balanced. It needs to be FUN and
+SATISFYING. Let GROWTH pay off. Make each small unlocked recipe
+meaningful. More consumables that heal even a little. Fatten up every
+facet in each area as the enemies scale. With more good items resting
+will feel perfect, ambushes less likely. Repellents, weakening monsters,
+easier heals, better MP regen."
+All names, effects and numbers below are DRAFT until built and played.
+Test build only (testcontent/), like everything else from the bot work.
+
+CORE IDEA: EACH AREA HANDS YOU THE ANSWER TO ITS OWN PROBLEM
+Every area's enemies get one clear threat. That area's own materials make
+the counter (a heal, brew, oil, repellent, rune). Arrive, get hurt by the
+new thing, find what grows there, craft the counter, own the area.
+
+OWNER'S DECISIONS (2026-12-19)
+- Scope: all areas, not a slice ("its ok").
+- Healing can be strong; that's the player's choice ("long battles but you
+  never die, or enough damage that you cheese everything").
+- BOSSES AND MINIBOSSES MUST HURT. They are preparation checks: each has
+  a signature mechanic that its area's answer counters. Unprepared should
+  usually lose; prepared should win most of the time. (Like the Bandit
+  Chief gate: prepared ~65%, unprepared ~15%.)
+- Rune skills: weapon limits depend on the skill (not always any weapon).
+- Rune details: at the Rune Crucible the rune's name, ingredients and
+  WEAPON TYPES show; its effect and numbers show ??? until fused once.
+  Ranking up shows the next rank's numbers.
+- Defeat: drains money (a share of carried copper) instead of materials.
+- Bags: craftable bags, managed at camp in Pine's menu. Pine carries extra
+  bags; sizes +4, +8, +12, +16 slots.
+- Three rule changes approved: food heals a little instantly (still not
+  in battle); Pine regains MP in battle; defeat costs money.
+- Slot milestones approved: Clest skill slots +1 at Pine lv 4, 7, 10, 13,
+  16 (2 -> 7); Pine spell slots +1 at Pine lv 5, 9, 13.
+
+1. FIGHT SHAPE
+- Regular fights longer and steadier: more enemy HP, a bit less ATK,
+  no regular enemy turn above ~35% of Clest's HP (tune the burst kits:
+  Crag Hawk, Thicket Lurker, Spore Puff, Windworn Roc). ~5-8 rounds.
+- Levels count: bigger per-level enemy gains; Pine +8 HP / +5 MP a level.
+- Bosses/minibosses: own tuning, signature mechanic, real threat.
+
+2. HEALING AND MP
+- Food heals a little at once (e.g. Toasted Radish +6 HP) plus its regen.
+- Tier-1 battle heal from Lush/Looming: Herb Poultice (2 Grass Essence +
+  1 Grass Sprite Bulb -> 15 HP). One heal per area tier after that.
+- Pine uses small heals below 50% HP, big ones below 25%.
+- Pine regains 2 MP per round in battle; faster MP while resting.
+- MP drinks: Glade Dew Drop (+10 MP), Wisp Light Tonic (+25 MP).
+- Regenerate heals 1 + Pine level / 3 per stack.
+
+3. REST
+- Repellents: Smudge Stick (halves rest ambushes, one rest), Resin Torch
+  lit at camp, Reed Smoke (travel ambushes).
+- Camp gear kept in the bag: Bedroll (7%/h rest), Windbreak (-30%
+  ambush), Ward Stones (-50% ambush). Lower baseline ambush rate.
+- Eating at camp before sleeping: longer food buffs.
+
+4. WEAKENING MONSTERS
+- Weapon oils (camp, last a few fights): Muck Oil (poison), Ember Oil
+  (vs plants/sprites), Salt Oil (vs shelled).
+- Debuff throwables: Bitter Dust (enemy ATK -20%), Glare Flask (enemy
+  ACC down), Sap Snare (enemy slowed).
+- Bane charms: +15% damage to one enemy family, from its drops.
+
+5. RECIPES, ARMOR, BAGS, MONEY
+- The 5th craft of a recipe makes 2 ("practiced").
+- Crafted goods sell clearly above their ingredients.
+- Armor recipes: Bark Vest, Lurker Hide Coat, Snapper Shell Guard, ...
+- Craftable bags (+4/+8/+12/+16), equipped by Pine at camp.
+
+6. RUNES: EACH AREA = 2 CLEST SKILL RUNES + 1 PINE SPELL RUNE
+Fused at the Rune Crucible from that area's materials (the spell also
+needs its trophy or a rarer drop). Using a rune teaches it (no skill
+points). Extra copies rank it up (II, III).
+  Area              Skill (weapons)                   Skill (weapons)            Spell
+  Lush Expanse      Petal Feint (Blades)              Stone Skin (Any)           Ward (exists)
+  Looming Forest    Heartwood Swing (Heavy)           Barkhide (Any)             Mend
+  Mucky Swamp       Venom Jab (Dagger/Spear/Bow)      Leech Strike (Melee)       Soothe
+  Charred Hillside  Spark Strike (Staff/Sword)        Brace (Any)                Sap
+  Hollowroot Weald  Hunter's Mark (Bow/Spear)         Thorn Coat (Any)           Snare
+  Saltwind Coast    Shell Crack (Heavy)               Riptide (Spear/Staff)      Tidecall
+  Sunken Fen        Mire Grip (Heavy/Spear)           Second Breath (Any)        Drain
+  Ember Ridge       Flame Edge (Blades/Axe)           Cinder Guard (Any)         Kindle
+  Briar Pass        Briar Rush (Dual Blades/Dagger)   Hawk Eye (Bow/Spear/Dagger) Haste
+  Cinder Caldera    Magma Breaker (Heavy)             Scale Ward (Any)           Renew
+  Windworn Highl.   Skyfall (Greatsword/Spear/Bow)    Gale Step (Blades/Bow)     Sanctuary
+Effects (DRAFT): Petal Feint hit + EVA 2t; Stone Skin -30% dmg 2t;
+Heartwood Swing heavy hit ignoring Hardened; Barkhide +DEF 3t; Mend heal
+scaling with Pine lv; Venom Jab poison; Leech Strike heals half the damage;
+Soothe clears Clest's debuffs; Spark Strike Burning; Brace next hit max
+20% HP; Sap enemy ATK -20% 3t; Hunter's Mark +20% taken 3t; Thorn Coat
+reflect; Snare enemy SPD down; Shell Crack pierce + Exposed; Riptide
+pushes the enemy's turn back; Tidecall regen stronger when low; Mire Grip
+Rooted (no skills 2t); Second Breath restore SP; Drain dmg + MP; Flame
+Edge fire per hit 3t; Cinder Guard Burning immune + RES; Kindle ATK +15%;
+Briar Rush multi-hit Bleed; Hawk Eye ACC/crit 2t; Haste SPD up; Magma
+Breaker huge hit costs HP; Scale Ward long DEF; Renew survive one lethal
+hit; Skyfall finisher (higher of BRU/DEX); Gale Step Evasive 2t + speed;
+Sanctuary blocks one enemy turn, big MP.
+
+PER-AREA THREATS AND ANSWERS (DRAFT; materials checked when built)
+  Lush Expanse      tutorial               Herb Poultice, food heals now
+  Looming Forest    evasion, tanky Bark    Glade Dew Drop, Bark Bane, Bedroll
+  Mucky Swamp       poison, Spore burst    Bog Tonic, Muck Oil, (Mend rune)
+  Charred Hillside  Crag Hawk burst        Ward Stones, Bitter Dust, Ember Oil
+  Hollowroot Weald  Lurker ambushes        Smudge Stick, Lurker Hide Coat, Cap Stew
+  Saltwind Coast    Sand Skitter wall      Salt Oil, Skitter Bane, Kelp Salve, Shell Guard
+  Sunken Fen        long fights, debuffs   Queen's Bile Draught
+  Ember Ridge       burning                Ash Balm, Wisp Light Tonic
+  Briar Pass        hawks/lurkers lv 9     Sap Snare, Heather Smoke
+  Cinder Caldera    drake, high damage     Drake Scale armor
+  Windworn Highl.   roc/hawk burst         greater heals, Roc Plume charm
+
+BUILD ORDER
+1 fight shape (+ boss threat)  2 healing and MP  3 rest  4 weakening
+5 recipes/armor/bags/money  6 runes  7 bots learn all of it (owner runs).
+
+BUILT (2026-12-19) - all of it lives in testcontent/fatten.py (part
+"fatten", loaded last), tests in testcontent/test_fatten.py.
+Changes to the plan made while building, with the owner:
+- Runes are ITEMS: fused at the Crucible (or dropped / quest rewards), then
+  used from the bag to learn; more copies rank up (II, III). Minibosses
+  always drop their area's rune; area enemies drop runes at 1-2%.
+- Slot milestones stretched to Pine lv 30: Clest skill slots +1 at 5, 10,
+  16, 23, 30 (2 -> 7); Pine spell slots +1 at 8, 15, 22, 29 (2 -> 6).
+  Pine's XP pool only reaches ~lv 17 today; owner: fine.
+- Max 3 extra bags (Camp > Pine > Bags); defeat costs 25% of copper.
+- Consumables and runes stack 10 a slot (were 1).
+- PASSIVES (owner asked after the plan): a 16-node Passive Web (Lotus >
+  Skills > Passive Web), sharing Skill Points with the active web, ring
+  needs 10/13/16 (hybrids 12+12); and 6 PASSIVE RUNES, one every two areas
+  (Bark Heart, Ember Blood, Light Sleeper, Mire Patience, Drakeheart,
+  Windborne), no ranks. COMBAT_DESIGN.md says "no passive runes": the
+  owner overrode that in chat; the doc itself was not edited.
+- Camp menu has a "Pine" entry: Repellents, Oils, Bags.
+- Pine's AI: small heals below 50% HP, MP drinks, Mend below 50%, Soothe
+  on debuffs; other spells and throwables are ordered by the player.
+Where to change numbers: the CAPS constants at the top of each section
+of fatten.py (REGULAR_HP, BURST_CAP, BOSS_HP, BREWS, CAMP_GEAR, OILS,
+RUNE_SKILLS, RUNE_SPELLS, PASSIVE_NODES, ...).
+- PINE HAS NO HP (owner, 2026-12-19): his HP is removed from his stats
+  (old saves too); enemies send every attack at Clest (was 75%), Tidal
+  Lash's second hit no longer lands on him, and only Clest falling is a
+  defeat. COMBAT_DESIGN.md still says either one falling loses: not edited.

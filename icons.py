@@ -25,6 +25,65 @@ except ImportError:          # icons are optional; the log still works
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICON_DIR = os.path.join(HERE, "images", "icons")
 PORTRAIT_DIR = os.path.join(HERE, "images", "portraits")
+ITEM_DIR = os.path.join(HERE, "images", "items")
+
+# Art whose file name isn't the in-game name (the owner's portrait and
+# item packs, mapped 2026-12-18). A file named after the thing itself
+# (images/portraits/<enemy>.png, images/items/<item>.png) still wins, so
+# to change a pick, rename a file or edit a line here.
+ENEMY_ART = {                       # enemy -> images/portraits/<file>.png
+    # base game
+    "Grass Sprite": "grassSprite",
+    "Flower Sprite": "flowerSprite",
+    "Rock Sprite": "rockSprite",
+    "Flower Overgrowth": "flower",
+    "Muddle Sprite": "poisonMuck",
+    # humans (humans.py), spare portraits until they get their own
+    "Bandit": "goblin",
+    "Poacher": "shadowEntity",
+    "Deserter": "enemy",
+    "Hedge Mage": "enemy",
+    # test build (testcontent/enemies.py)
+    "Thistle Bee": "bee",
+    "Bark Sprite": "barkSprite",
+    "Dust Sprite": "potatoSprite",
+    "Ember Sprite": "fireDragon2",
+    "Sand Skitter": "desertLizard",
+    "Tidepool Snapper": "turtle",
+    "Saltwind Hermit": "crab",
+    "Spore Puff": "blueMushroom",
+    "Glade Wisp": "eyeLantern",
+    "Thicket Lurker": "babyLynx",
+    "Old Bramblehide": "treant",
+    "Mire Toad": "thinFrog",
+    "Reed Stalker": "poisonStalk",
+    "Mire Queen": "frog2",
+    "Crag Hawk": "bird",
+    "Stone Warden": "ancientScarab",
+    "Windworn Roc": "bird",
+    "Obsidian Crawler": "blackAnt2",
+    "Cinder Matron": "fireAnt",
+    "Magma Centipede": "fireCentiped",
+    "Vent Imp": "imp",
+    "Caldera Drake": "fireDragon",
+}
+ITEM_ART = {                        # item -> images/items/<file>.png
+    "Sword": "sword_01c",
+    "Bow": "bow_01a",
+    "Staff": "staff_01a",
+    # test build (testcontent/items.py)
+    "Bog Iron Sword": "sword_02a",
+    "Thornbrand": "sword_03a",
+    "Heartwood Longbow": "bow_02a",
+    "Sprite-Glass Staff": "staff_03c",
+    "Lily Rod": "staff_03a",
+    "Magma Cleaver": "sword_02e",
+}
+CLASS_ART = {                       # weapon class -> its fallback picture
+    "Sword": "sword_01c",
+    "Bow": "bow_01a",
+    "Staff": "staff_01a",
+}
 
 # tint colours for named colours (tui's names -> rgb)
 TINTS = {
@@ -207,13 +266,70 @@ def shrink(img):
     return pixelart.PixelImage(len(rows[0]) if rows else 0, len(rows), rows)
 
 
+def fit(img, size=16):
+    """Shrink a picture bigger than size x size by a whole factor (32x32
+    -> 16x16). Each block becomes its most common solid colour (ties go to
+    the darker one, so outlines survive), or transparent if the block is
+    mostly see-through. Keeps pixel art crisp, unlike averaging."""
+    f = max(1, -(-max(img.width, img.height) // size))     # ceil
+    if f == 1:
+        return img
+    w, h = img.width // f, img.height // f
+    rows = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            block = [img.pixels[y * f + j][x * f + i]
+                     for j in range(f) for i in range(f)]
+            solid = [p for p in block if p is not None and p[3] >= 128]
+            if len(solid) * 2 < len(block):
+                row.append((0, 0, 0, 0))
+                continue
+            counts = {}
+            for p in solid:
+                counts[p] = counts.get(p, 0) + 1
+            row.append(max(counts, key=lambda p: (counts[p], -sum(p[:3]))))
+        rows.append(row)
+    return pixelart.PixelImage(w, h, rows)
+
+
+def portrait_paths(name):
+    """Files that could be this name's portrait, best first: one named
+    after it, then its ENEMY_ART pick."""
+    key = slug(name)
+    out = [os.path.join(PORTRAIT_DIR, key + ".png")]
+    for enemy, art in ENEMY_ART.items():
+        if slug(enemy) == key:
+            out.append(os.path.join(PORTRAIT_DIR, art + ".png"))
+    return out
+
+
+def item_art_paths(item, kind=""):
+    """Pack pictures for an item: its ITEM_ART pick, then its class's
+    CLASS_ART pick (after the game's own <item>.png / generic<Class>.png)."""
+    out = []
+    if item in ITEM_ART:
+        out.append(os.path.join(ITEM_DIR, ITEM_ART[item] + ".png"))
+    if kind in CLASS_ART:
+        out.append(os.path.join(ITEM_DIR, CLASS_ART[kind] + ".png"))
+    return out
+
+
+def is_grey(img):
+    """True if every solid pixel is a grey (r == g == b): art drawn to be
+    tinted, as opposed to full-colour art."""
+    return all(p is None or p[3] == 0 or p[0] == p[1] == p[2]
+               for row in img.pixels for p in row)
+
+
 _portraits = {}
 
 
 def portrait(names, half=False, dim=1.0, flip=False):
     """Cell grid for a portrait in full colour: the first of
-    images/portraits/<name>.png that exists. half=True shrinks it to half
-    size (16x16 -> 8x8) for small screens. dim < 1 darkens it.
+    images/portraits/<name>.png that exists (or its ENEMY_ART pick).
+    Bigger pictures are shrunk to 16x16; half=True shrinks that to half
+    size (8x8) for small screens. dim < 1 darkens it.
     Portraits are drawn facing right; flip=True mirrors one to face left
     (for whoever stands on the right). None if none exists."""
     if isinstance(names, str):
@@ -221,13 +337,14 @@ def portrait(names, half=False, dim=1.0, flip=False):
     key = (tuple(names), half, dim, flip)
     if key not in _portraits:
         cells = None
-        for n in names:
-            path = os.path.join(PORTRAIT_DIR, slug(n) + ".png")
+        paths = [p for n in names for p in portrait_paths(n)]
+        for path in paths:
             if pixelart is not None and os.path.exists(path):
                 try:
                     img = pixelart.load_animation(path).frames[0]
                 except Exception:
                     continue
+                img = fit(img, 16)
                 if half:
                     img = shrink(img)
                 if flip:

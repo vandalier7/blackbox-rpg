@@ -1,0 +1,60 @@
+COOKING, CRAFTING, RUNE CRUCIBLE, RECIPE DISCOVERY
+==================================================
+
+RECIPE DISCOVERY  [BASE]
+A recipe becomes known once the bag has held at least one of every
+ingredient (Bag.ever). A toast says "<Item>: Recipe Discovered! Go to
+<station> to <action> this item." Craft recipes are not discovered until
+crafting is unlocked. Journal/recipe catalog covers Cook, Craft and
+Synthesize (game.recipe_catalog()).
+
+COOKING  [BASE]
+Where: Camp > Cook, or Lotus > Cook (no campfire needed in a Lotus).
+Pine cooks. One-for-one, each recipe has its own time (game.RECIPES):
+  Toasted Radish <- 1 Grass Sprite Bulb, 2 min
+  Mud Cake       <- 1 Muddle Residue, 4 min
+[TEST] Moss Broth (Glowing Moss + Muddle Residue, 6 min), Amber Candy
+(Amber Resin + 2 Flower Essence, 8), Grilled Cap (Cap Mushroom, 3), Kelp
+Crisps (Kelp + Sea Salt, 4), Lily Tea (Swamp Lily + Glade Dew, 5).
+Cooked food can't be consumed by Pine for XP; it sells for a bit more than
+its ingredient.
+
+CRAFTING  [BASE]
+Where: Camp > Craft or Lotus > Craft (GameScreen.craft, a "workbench"
+screen; no art yet). game.CRAFT_RECIPES: item -> needs, rarity, minutes.
+  Resin Torch (Tool) <- 2 Wood + 1 Amber Resin, 10 min
+Owner's rule: crafting unlocks only in quest "looming" (step "Craft a Resin
+Torch"), Game.crafting_unlocked(). Before that, Craft is greyed "Not yet.".
+Crafted items are not consumable by Pine. Game.crafted counts them.
+[TEST] Owner asked that WEAPON_RECIPES (60 min each) and BREW_RECIPES
+(20 min each) also go on the crafting screen, same unlock and discovery:
+  Weapons: Bog Iron Sword (6 Bog Iron, 2 Wood), Thornbrand (4 Raw Iron Ore,
+  3 Thorn Barb), Obsidian Fang (3 Obsidian Shard, 2 Reed Fiber), Dewsilk
+  Twins (3 Raw Iron Ore, 4 Dewsilk), Ironbark Maul (5 Ironbark, 3 Wood),
+  Golemfist (2 Lesser Golem Core, 4 Raw Iron Ore), Ember Hatchet (3 Ember
+  Shard, 3 Bog Iron, 2 Wood), Reed Pike (5 Reed Fiber, 2 Flint), Heartwood
+  Longbow (2 Heartwood, 2 Dewsilk), Sprite-Glass Staff (6 Sprite Dust,
+  3 Wood), Lily Rod (4 Swamp Lily, 2 Wood), Magma Cleaver (1 Magma Core,
+  6 Raw Iron Ore, 2 Ember Glass).
+  Brews: Health Potion (4 Grass Essence, 1 Glowing Moss), Greater Health
+  Potion (Health Potion + Heartwood), Stamina Tonic (Glade Dew + 3 Flower
+  Essence), Lily Draught (2 Swamp Lily + Glade Dew), Ward Draught (3 Rock
+  Essence + Dewsilk), Sap Poultice (2 Amber Resin + Reed Fiber), Antidote
+  Salts (3 Sea Salt + Kelp), Smoke Pellet (3 Spore Dust + Charcoal Lump),
+  Ember Flask (Ember Shard + 2 Sulfur), Spore Bomb (4 Spore Dust + Muck Gland).
+
+RUNE CRUCIBLE  [BASE]
+Lotus service "Rune Crucible": fuse materials into spell runes, then use
+the rune from Inventory to teach Pine the spell.
+  Ward Rune <- 3 Rock Essence + 1 Lesser Golem Core -> <Ward>
+Only enabled from step 6 of quest "honest_living" on. It is the only rune.
+Design (COMBAT_DESIGN.md, not built): active-skill runes for Clest, more
+spell runes for Pine, extra copies rank skills up.
+
+IN THE LORE
+Keeper proficiencies (Synthesis, Metallurgy, Enchantment, Inscription,
+Alchemy) all unlock progressively over time in the game (owner). The
+existing systems map loosely: crafting ~ Synthesis, brewing ~ Alchemy,
+enchanting ~ Enchantment, Rune Crucible/spell runes ~ Inscription. No
+proficiency system exists in code. Don't restructure the existing systems
+to match the prose without asking.

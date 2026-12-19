@@ -36,7 +36,7 @@ Section 9 lists the places that don't follow this rule yet.
 - Pine levels up **only by consuming materials**. This happens in a city or on a **lotus** (a nomadic base).
 - **Skills are synthesized from materials.**
 - **Bestowal**: Pine gives skills to Clest, and it costs materials.
-- Quest 3, **A Silver in Debt**: after The Bet, return to the city, borrow 1 silver from the Merchandise Trader (saved as outstanding debt), rent a Lotus, level Pine to 2 through consumption, then spend Clest’s first 3 attribute points. The loan is granted once; repayment is not yet implemented. The tutorial rental cannot expire, and the available Lotus services follow the quest step. A full 24-hour rental starts after completion. Dialogue reads the current balance; the loan remains part of the quest even if the party already has enough. Existing completed Bet saves can continue into Quest 3.
+- Quest 3, **A Silver in Debt**: after The Bet, return to the city, borrow 1 silver from the Merchandise Trader (saved as outstanding debt), rent a Lotus, level Pine to 2 through consumption, then spend Clest’s first 3 attribute points, and learn her first skill (Lotus: Skills), which ends the quest. The talk stays in-world (no menu names or keys); the step objectives name the Lotus service to use. The loan is granted once; repayment is not yet implemented. The tutorial rental cannot expire, and the available Lotus services follow the quest step. A full 24-hour rental starts after completion. Dialogue reads the current balance; the loan remains part of the quest even if the party already has enough. Existing completed Bet saves can continue into Quest 3.
 - The money is lent by a quest (no bank). Still open: how bestowal works in detail, and whether materials give different things when eaten vs. used as ingredients.
 
 ### Combat and weapons (owner's design doc)
@@ -92,7 +92,9 @@ Services (the current list in `CITIES` is a placeholder and will be replaced):
 | `saving.py` | Saves and loads a game: `saves/run.json` (seed, area shapes, every patch as generated) and `saves/progress.json` (everything else). |
 | `city.py` | The always-on city map (experiment): fixed 5x4 layout, place table, icon row, 5-min-per-step travel, opening hours, shop screen. |
 | `attributes.py` | The screen where Clest spends her attribute points (preview of HP, SP, speed and attack; nothing spent until Confirm). Demo only so far. |
+| `skillweb.py` | The active skill web: node states (undiscovered, unlocked, learned), the learn rule, and the pixel view with stat-colored nodes. In the game it is the Lotus "Skills" service: Pine's level-ups give Clest 1 skill point each (`Seeker.skill_points` is derived: Pine's levels above 1 minus skills learned), and learned node keys are saved in `Seeker.active_skills`. Learning does not give combat actions yet. The demo entry has unlimited points. |
 | `weapons.py` | Clest's attributes and the weapon table: each weapon's own ATK, accuracy and SPD functions (see `COMBAT_DESIGN.md`). |
+| `enchanting.py` | Enchant slots on gear (by rarity), material enchant pools, the Lotus "Enchant" screen, and `pre_enchant(game, item, rng, rarity=None)` for gear that drops already enchanted. Enchanted gear is its own item ("Enchanted Sword"), registered at runtime; its data is `game.enchanted`. |
 | `lotus.py` | The Lotus: renting (1 silver = 100 copper for 24 game hours), Pine consuming materials to level up, and the Lotus menu. Takes `(scr, game)`, so the city and the wilds can both call it. State is `game.lotus`. |
 | `worldmap.py` | Areas, patches, exits, fog, and the map screen. |
 | `icons.py` | 8×8 log icons, portraits, and the icon battle log. |
@@ -148,6 +150,10 @@ game.mods.remove_source("skill:keen_eye")                # all of its mods go
 | `stat.max_hp`, `stat.max_sp`, `stat.spd` | number | `who` | Clest's max HP, max SP and base SPD (before the weapon's SPD modifier) |
 | `weapon.atk`, `weapon.accuracy` | number | `who`, `weapon` | Clest's weapon ATK and accuracy percent (before the 100% cap). Damage floors after `combat.damage` |
 | `keeper.xp` | number | `item`, `rarity`, `times` | XP one material gives Pine when consumed |
+| `stat.max_hp_flat`, `stat.max_sp_flat` | number (starts 0) | `who` | Flat max HP/SP added after every other HP/SP mod (enchants) |
+| `stat.crit_chance`, `stat.defense`, `stat.resistance`, `stat.evasion`, `attr.BRU/DEX/VIT/TEN` | number | `who` | Clest's stats (enchants add to these) |
+| `combat.crit_multiplier` | number (1.5) | `attacker`, `defender`, `kind` | Critical hit damage multiplier |
+| `combat.lifesteal` | number (share, starts 0) | `attacker`, `defender`, `kind`, `dmg` | Share of HP damage an attack or skill heals the attacker |
 
 **Adding a key:** wrap the number where it is computed, pass a ctx that says what is going on, and add the key to this table.
 
@@ -355,7 +361,7 @@ When you extend the engine, keep it **content-free**: `quests.py` must not know 
 - F7 on the main screen grants 1 silver (100 copper). F8 finishes the current quest. F6 on Clest's turn in a battle shows her stats and the enemy's side by side (the hidden speed counter stays hidden).
 - To test without the opening, set `game.started = True` after creating the `Game` and force what you need. The engine can be driven headless with pexpect plus pyte, rendering screens to images.
 
-**Weapons as items:** the nine weapon classes that are items (Sword, Greatsword, Axe, Dagger, Dual Blades, Spear, Bow, Staff, Hammer) are in `ITEMS` and equip into Clest's Weapon slot (`EQUIP` is built from `weapons.WEAPONS`). Their descriptions are PLACEHOLDER. The Weaponsmith in the city sells them (PLACEHOLDER prices, three tabs: Blades, Heavy, Reach), and buying them is real: copper is taken and the item goes to the bag. Nothing is handed out at the start but the Dagger.
+**Weapons as items:** the nine weapon classes that are items (Sword, Greatsword, Axe, Dagger, Dual Blades, Spear, Bow, Staff, Hammer) are in `ITEMS` and equip into Clest's Weapon slot (`EQUIP` is built from `weapons.WEAPONS`). Their descriptions are PLACEHOLDER. The Weaponsmith in the city sells them (PLACEHOLDER prices, three tabs: Blades, Heavy, Reach), and buying them is real: copper is taken and the item goes to the bag. At New Game the player picks Clest's first weapon, one of the nine (`STARTING_WEAPONS` in game.py; the pick screen shows ATK/ACC/SPD at the starting attributes, what ATK grows with, attack SP, and which Rank I skills fit). The opening story names that weapon (`story.personalize`, `story.bet_pond`); `Game.starting_weapon` is saved, and old saves and `Game()` default to the Dagger.
 
 **Level-up loop pieces:** Clest's attribute points are spent in the Lotus (the **Attributes** service; nowhere else). The Merchandise Trader's Sell tab buys any item you carry, one at a time, except Trash (`SELL` and `SELL_ITEM` in `city.py`: Common 1, Uncommon 5 copper, cooked food a little more; Rare and up are PLACEHOLDER guesses; mod key `shop.sell`). `AREA_LEVELS` in `game.py` can limit the levels enemies spawn at per area (empty now; `combat.make_enemy(name, rng, levels)` squeezes the enemy's own range into it). Enemy levels in Lush: Grass Sprite 1 to 3, Flower Sprite 2 to 4, Muddle Sprite 3 to 5, Rock Sprite 3 to 5. Rock Sprites inhabit dirt patches, dropping 1–2 Common Rock Essence (guaranteed) and an Uncommon Lesser Golem Core (25% chance). Consuming XP: Trash 1, Common 3, Uncommon 7 (PLACEHOLDER), each repeat of the same item worth 1 less (`CONSUME['step']`); at 0 the item no longer appears in the Consume list.
 

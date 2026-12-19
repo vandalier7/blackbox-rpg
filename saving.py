@@ -25,13 +25,17 @@ the random generator and the clock.
 
 import json
 import os
+import sys
 import tempfile
 
 import tui
 
 VERSION = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
-DIR = os.path.join(HERE, "saves")
+# Built as an .exe (PyInstaller), saves live next to the exe, not in the
+# temporary folder the program unpacks to.
+_BASE = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else HERE
+DIR = os.path.join(_BASE, "saves")
 RUN = os.path.join(DIR, "run.json")
 PROGRESS = os.path.join(DIR, "progress.json")
 
@@ -139,7 +143,14 @@ def _dec_quests(game, data):
         _dec_convo(s["convo"], q.convo)
         if q.state == "active":
             q.game = game
-        for m in log._all_mods(q):
+        # only mods that can be on right now: the quest's own and the
+        # current step's. (Steps may share a mod name, e.g. two steps with
+        # "lotus locked"; matching by name alone would also switch on the
+        # mods of steps already passed, and nothing would ever end them.)
+        live = list(q.mods)
+        if q.state == "active" and q.current:
+            live += q.current.mods
+        for m in live:
             if m.name in s["mods_on"]:
                 log._mods_on(game, q, [m])
     for t in data["talks"]:
@@ -158,6 +169,8 @@ def _enc_fighter(f):
 
 def _dec_fighter(f, data):
     for k, v in data.items():
+        if hasattr(f, "attrs") and k in ("evasion", "accuracy_rating", "skill_points"):
+            continue  # legacy stored values; Clest derives these now
         setattr(f, k, dec(v))
 
 
@@ -172,7 +185,8 @@ def save(game):
         "version": VERSION,
         "world": game.world.progress(),
         "game": plain,
-        "bag": {"items": game.bag.items, "ever": sorted(game.bag.ever)},
+        "bag": {"items": game.bag.items, "ever": sorted(game.bag.ever),
+                "capacity": game.bag.capacity},
         "clest": _enc_fighter(game.clest),
         "pine": _enc_fighter(game.pine),
         "quests": _enc_quests(game.quests),
@@ -189,7 +203,8 @@ def _write(path, data):
     fd, tmp = tempfile.mkstemp(dir=DIR, suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=1)
+            # dumps() takes json's fast C path; dump() to a file never does
+            f.write(json.dumps(data, indent=1))
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
@@ -201,6 +216,23 @@ def _write(path, data):
 
 def exists():
     return os.path.exists(RUN) and os.path.exists(PROGRESS)
+
+
+def load_audio():
+    try:
+        with open(os.path.join(DIR, "audio.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {key: data[key] for key in ("music", "sfx", "ambience")
+            if isinstance(data.get(key), (int, float)) and 0 <= data[key] <= 1}
+
+
+def save_audio(levels):
+    os.makedirs(DIR, exist_ok=True)
+    _write(os.path.join(DIR, "audio.json"), levels)
 
 
 def erase():
@@ -220,18 +252,75 @@ def load():
     if run.get("version") != VERSION or prog.get("version") != VERSION:
         raise ValueError("this save is from another version of the game")
 
+    migration = None
+    if "Saltwind Coast" in g.RULES:
+        from testcontent import world as expansion
+        migration = expansion.prepare_saved_world(run["world"], prog["world"], g.RULES)
     world = g.worldmap.World.restore(
         g.RULES, g.PATCH_COLORS, run["world"], prog["world"],
         populate=g.populate)
     game = g.Game(world=world)
     for k, v in prog["game"].items():
         setattr(game, k, dec(v))
+    import enchanting
+    enchanting.restore(game)        # enchanted gear are items again
     game.bag.items = dict(prog["bag"]["items"])
-    game.bag.ever = set(prog["bag"]["ever"])
+    # never smaller than today's default, so old saves get the bigger bag
+    game.bag.capacity = max(prog["bag"].get("capacity", game.bag.DEFAULT_CAPACITY),
+                            game.bag.DEFAULT_CAPACITY)
+    game.bag.ever = set(prog["bag"]["ever"]) | set(game.bag.items)
+    # Chain Boots were retired. Preserve their original purchase value
+    # rather than silently losing the player's money in an old save.
+    retired = game.bag.items.pop("Chain Boots", 0)
+    game.bag.ever.discard("Chain Boots")
+    for gear in game.equipment.values():
+        for slot, item in list(gear.items()):
+            if item == "Chain Boots":
+                del gear[slot]
+                retired += 1
+    game.copper += 35 * retired
+    game.discover_recipes(notify=False)
     _dec_fighter(game.clest, prog["clest"])
     _dec_fighter(game.pine, prog["pine"])
     game.rng.setstate(dec(prog["rng"]))
     game.quests = _dec_quests(game, prog["quests"])
     game.clock.set(prog["clock"])
     game.clock.paused = True
+    game.resting = False  # actions do not resume mid-wait after a reload
+    if "last_city" not in prog["game"] and game.city:
+        game.last_city = game.city
+        game.last_city_exit = game.spot
+    # Older saves stored only a set of camp locations, with no lifetime.
+    if isinstance(game.camps, set):
+        game.camps = {spot: game.clock.now() + g.CAMP_LIFE for spot in game.camps}
+    game.expire_camps()
+    game.reveal_bet_pond()
+    # The original pearl quest incorrectly paid cash instead of crediting
+    # the outstanding loan. Convert only its recorded sales, once.
+    if "trader_repayment_version" not in prog["game"]:
+        q = game.quests["silver_worth"]
+        baseline = getattr(game, "pearl_sales_start", game.trader_material_sales)
+        credit = min(game.trader_debt, max(0, game.trader_material_sales - baseline))
+        if credit and q.state in ("active", "done"):
+            game.copper = max(0, game.copper - credit)
+            game.debts["Merchandise Trader"] = game.trader_debt - credit
+            if q.state == "done" and game.trader_debt == 0:
+                # Replace the old cash-sale ending and let the normal
+                # quest completion play the corrected trader dialogue.
+                if [line for _, line in q.convo.lines[-2:]] == ["That's a whole silver!", "Finally."]:
+                    del q.convo.lines[-2:]
+                q.convo.heard = min(q.convo.heard, len(q.convo.lines))
+                q.convo.add(g.story.PEARL_TRADE)
+                game.pearl_trade_greeted = True
+                q.state, q.step, q.game = "active", 1, game
+    if migration is not None:
+        expansion.finish_saved_world(game, migration)
+    game.ensure_lush_layout()
+    if "Saltwind Coast" in g.RULES:      # test build: renamed enemies
+        from testcontent import world as expansion
+        expansion.rename_enemies(game)
+    # Older builds could persist a fallen Keeper without ending the fight.
+    # Treat any fallen party member as an unresolved defeat on resume.
+    if not game.clest.alive or not game.pine.alive:
+        game.recover_defeat()
     return game

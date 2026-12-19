@@ -1,5 +1,7 @@
 """tui.core - colours, text wrapping, layers, the screen, the terminal and key input."""
 
+from functools import lru_cache
+from dataclasses import dataclass
 import math
 import os
 import random
@@ -38,6 +40,37 @@ def _sfx(event):
 
 sfx = _sfx   # public: tui.sfx("error") plays a UI sound from game code
 
+# Profiler hooks (profiler.py sets them when F12 turns it on):
+# frame_hook(build_s, write_s, chars) after every render, and
+# thread_hook() once per background tick.
+frame_hook = None
+thread_hook = None
+
+
+_size_cache = [0.0, (80, 24)]
+
+
+def terminal_size(max_age=0.25):
+    """The terminal's (cols, rows), checked at most every max_age seconds:
+    on Windows asking the console costs about half a millisecond."""
+    now = time.monotonic()
+    if now - _size_cache[0] >= max_age:
+        _size_cache[1] = tuple(shutil.get_terminal_size((80, 24)))
+        _size_cache[0] = now
+    return _size_cache[1]
+
+
+def _toggle_profiler():
+    """F12: start/stop profiler.py (if the game ships it)."""
+    global frame_hook, thread_hook
+    try:
+        import profiler
+    except ImportError:
+        return
+    frame_hook = profiler.record_frame
+    thread_hook = profiler.thread_tick
+    profiler.toggle(_current_screen)
+
 
 # ---------------------------------------------------------------- colors
 
@@ -48,7 +81,25 @@ _NAMED = {"black": 0, "red": 1, "green": 2, "yellow": 3,
 INHERIT = "inherit"   # bg only: take the background of whatever is below
 
 
+@dataclass(frozen=True)
+class PulseColor:
+    """A smooth grayscale sheen, with a phase offset per character."""
+    offset: int = 0
+    low: int = 165
+    high: int = 255
+    period: float = 1.4
+
+    def at(self, now):
+        phase = now / self.period - self.offset / 12.0
+        k = (1.0 + math.cos(2.0 * math.pi * phase)) / 2.0
+        v = round(self.low + (self.high - self.low) * k)
+        return f"#{v:02x}{v:02x}{v:02x}"
+
+
+
 def _color_code(color, bg=False):
+    if isinstance(color, PulseColor):
+        color = color.at(0.0)  # validate; composition resolves live colors
     if color is None or color == INHERIT:
         return None
     if isinstance(color, int):
@@ -79,14 +130,57 @@ BLANK = (" ", DEFAULT)
 _sgr_cache = {}
 
 
+_ANSI_RGB = ((0,0,0), (205,49,49), (13,188,121), (229,229,16),
+             (36,114,200), (188,63,188), (17,168,205), (229,229,229),
+             (102,102,102), (241,76,76), (35,209,139), (245,245,67),
+             (59,142,234), (214,112,214), (41,184,219), (255,255,255))
+
+@lru_cache(maxsize=4096)
+def _dim_color(color, background=False, factor=None):
+    if color is None or color == INHERIT:
+        if background:
+            return color if factor is None else "#000000"
+        rgb = _ANSI_RGB[7]
+    elif isinstance(color, int):
+        if color < 16:
+            rgb = _ANSI_RGB[color]
+        elif color < 232:
+            n = color - 16
+            levels = (0, 95, 135, 175, 215, 255)
+            rgb = (levels[n // 36], levels[n // 6 % 6], levels[n % 6])
+        else:
+            rgb = (8 + (color - 232) * 10,) * 3
+    elif color.startswith('#'):
+        rgb = tuple(int(color[i:i+2], 16) for i in (1, 3, 5))
+    else:
+        name = color.lower()
+        if name in ('gray', 'grey'):
+            rgb = _ANSI_RGB[8]
+        else:
+            bright = name.startswith('bright')
+            if bright:
+                name = name[6:].lstrip('_')
+            rgb = _ANSI_RGB[_NAMED[name] + 8 * bright]
+    factor = 0.35 if factor is None else factor
+    return '#%02x%02x%02x' % tuple(round(c * factor) for c in rgb)
+
+@lru_cache(maxsize=8192)
+def _dim_cell(cell):
+    ch, style = cell
+    fg, bg = style[:2]
+    return ch, (_dim_color(fg), _dim_color(bg, True), *style[2:])
+
+
 def _sgr(style):
     """Style tuple -> ANSI escape string. Also validates the colors."""
     s = _sgr_cache.get(style)
     if s is None:
-        fg, bg, bold = style
+        fg, bg, bold = style[:3]
         parts = ["0"]
         if bold:
             parts.append("1")
+        if len(style) > 3 and style[3]:
+            parts.append("4")
         code = _color_code(fg)
         if code:
             parts.append(code)
@@ -98,11 +192,20 @@ def _sgr(style):
     return s
 
 
+# Optional named entities registered by the panel text highlighter.
+_wrap_words = None
+
+
 def wrap(text, width):
-    """Word-wrap text, keeping explicit newlines."""
+    """Word-wrap text, keeping explicit newlines and fitting named entities intact."""
     lines = []
     for para in str(text).split("\n"):
-        lines.extend(textwrap.wrap(para, max(1, width)) or [""])
+        if _wrap_words:
+            para = _wrap_words.sub(
+                lambda m: m.group().replace(" ", "\u00a0")
+                if len(m.group()) <= width else m.group(), para)
+        lines.extend(line.replace("\u00a0", " ")
+                     for line in (textwrap.wrap(para, max(1, width)) or [""]))
     return lines
 
 
@@ -115,7 +218,10 @@ class Layer:
         self.x, self.y, self.w, self.h = x, y, w, h
         self.z = 0
         self.visible = visible
+        self.dim_below = False
         self.layout = None
+        self._pulse_cells = set()
+        self._inherit = False      # any cell with an INHERIT background?
         self.grid = [[None] * w for _ in range(h)]
 
     def resize(self, x, y, w, h):
@@ -132,56 +238,85 @@ class Layer:
 
     def clear(self):
         """Make the whole layer transparent."""
+        self._pulse_cells.clear()
+        self._inherit = False
         self.grid = [[None] * self.w for _ in range(self.h)]
 
-    def fill(self, ch=" ", fg=None, bg=None, bold=False):
+    def fill(self, ch=" ", fg=None, bg=None, bold=False, underline=False):
         """Make the whole layer opaque with one char/style."""
-        style = (fg, bg, bold)
+        style = (fg, bg, bold, True) if underline else (fg, bg, bold)
         _sgr(style)
         cell = (ch, style)
+        self._pulse_cells.clear()
+        self._inherit = bg == INHERIT
         self.grid = [[cell] * self.w for _ in range(self.h)]
 
-    def put(self, x, y, text, fg=None, bg=None, bold=False):
+    def put(self, x, y, text, fg=None, bg=None, bold=False, underline=False):
         """Write text at local (x, y). Clipped to the layer."""
         if not 0 <= y < self.h:
             return
-        style = (fg, bg, bold)
-        _sgr(style)
-        row = self.grid[y]
-        for i, ch in enumerate(str(text)):
-            cx = x + i
-            if cx >= self.w:
-                break
-            if cx >= 0:
-                row[cx] = (ch, style)
+        style = (fg, bg, bold, True) if underline else (fg, bg, bold)
+        if style not in _sgr_cache:
+            _sgr(style)
+        text = str(text)
+        start, end = max(0, x), min(self.w, x + len(text))
+        if start >= end:
+            return
+        if bg == INHERIT:
+            self._inherit = True
+        # one slice assignment instead of a cell at a time
+        self.grid[y][start:end] = [(ch, style) for ch in text[start - x:end - x]]
+        pulse = self._pulse_cells
+        if isinstance(fg, PulseColor):
+            pulse.update((cx, y) for cx in range(start, end))
+        elif pulse:
+            pulse.difference_update((cx, y) for cx in range(start, end))
 
     def blit(self, x, y, cells, clip=None):
         """Copy a grid of cells (e.g. pixelart.to_cells) onto this layer
         at (x, y). None cells are skipped so what's already here shows.
         clip: optional (x1, y1, x2, y2) area to stay inside."""
         x1, y1, x2, y2 = clip or (0, 0, self.w, self.h)
-        for r, row in enumerate(cells):
+        x1, y1 = max(0, x1), max(0, y1)
+        x2, y2 = min(self.w, x2), min(self.h, y2)
+        pulse = self._pulse_cells
+        cache = _sgr_cache
+        grid = self.grid
+        for r in range(max(0, y1 - y), min(len(cells), y2 - y)):
+            row = cells[r]
             ty = y + r
-            if not (y1 <= ty < y2):
-                continue
-            dest = self.grid[ty]
-            for c, cell in enumerate(row):
-                tx = x + c
-                if cell is None or not (x1 <= tx < x2):
+            dest = grid[ty]
+            for c in range(max(0, x1 - x), min(len(row), x2 - x)):
+                cell = row[c]
+                if cell is None:
                     continue
-                ch, st = cell
-                if st[1] is None or st[1] == INHERIT:
+                tx = x + c
+                st = cell[1]
+                bg = st[1]
+                if bg is None or bg == INHERIT:
                     under = dest[tx]
-                    st = (st[0], under[1][1] if under else INHERIT, st[2])
-                _sgr(st)
-                dest[tx] = (ch, st)
+                    bg = under[1][1] if under else INHERIT
+                    st = (st[0], bg, *st[2:])
+                    if bg == INHERIT:
+                        self._inherit = True
+                    cell = (cell[0], st)
+                if st not in cache:
+                    _sgr(st)
+                dest[tx] = cell
+                if isinstance(st[0], PulseColor):
+                    pulse.add((tx, ty))
+                elif pulse:
+                    pulse.discard((tx, ty))
 
     def erase(self, x, y, length=1):
         """Make cells transparent again."""
         if not 0 <= y < self.h:
             return
-        for cx in range(max(0, x), min(self.w, x + length)):
-            self.grid[y][cx] = None
+        start, end = max(0, x), min(self.w, x + length)
+        if start < end:
+            self.grid[y][start:end] = [None] * (end - start)
+            if self._pulse_cells:
+                self._pulse_cells.difference_update((cx, y) for cx in range(start, end))
 
     def move_to(self, x, y):
         self.x, self.y = x, y
@@ -208,6 +343,10 @@ class Screen:
         self.lock = threading.RLock()
         self.background = False   # True while the background thread runs
         self.last_error = None    # an error from a background tick, if any
+        self.on_tick = None
+        self._pulse_frame = None
+        self._size_at = 0.0
+        self.brightness = 1.0
 
     # layer management
     def add(self, layer, z=None):
@@ -250,8 +389,7 @@ class Screen:
             self.add(child)
 
     def size(self):
-        cols, rows = shutil.get_terminal_size((80, 24))
-        return cols, rows
+        return terminal_size()
 
     def center(self, w, h):
         """Top-left (x, y) that centers a w*h box on screen."""
@@ -264,42 +402,90 @@ class Screen:
         with self.lock:
             _tick_jobs()
             now = time.monotonic()
+            if self.on_tick is not None:
+                self.on_tick(now)
             changed = [layer.animate(now) for layer in list(self.layers)
                        if layer.visible]
-            if any(changed) or (self._front is not None
-                                and self.size() != (self.w, self.h)):
+            frame = int(now * 16)
+            pulsing = (frame != self._pulse_frame and
+                       any(layer.visible and layer._pulse_cells for layer in self.layers))
+            self._pulse_frame = frame
+            resized = (self._front is not None
+                       and self.size() != (self.w, self.h))
+            if any(changed) or pulsing or resized:
                 self.render()
 
     # drawing
     def _compose(self, W, H):
         back = [[BLANK] * W for _ in range(H)]
+        now = time.monotonic()
         for layer in self.layers:
             if not layer.visible:
                 continue
-            for r in range(layer.h):
+            if layer.dim_below:
+                back = [list(map(_dim_cell, row)) for row in back]
+            x0 = layer.x
+            c0, c1 = max(0, -x0), min(layer.w, W - x0)
+            if c0 >= c1:
+                continue
+            plain = not layer._pulse_cells and not layer._inherit
+            for r in range(max(0, -layer.y), min(layer.h, H - layer.y)):
                 sy = layer.y + r
-                if not 0 <= sy < H:
-                    continue
                 brow = back[sy]
                 lrow = layer.grid[r]
-                x0 = layer.x
-                for c in range(layer.w):
+                if plain:
+                    seg = lrow[c0:c1]
+                    if None not in seg:          # opaque: copy the whole run
+                        brow[x0 + c0:x0 + c1] = seg
+                        continue
+                    for c, cell in enumerate(seg, c0):
+                        if cell is not None:
+                            brow[x0 + c] = cell
+                    continue
+                for c in range(c0, c1):
                     cell = lrow[c]
                     if cell is None:
                         continue
                     sx = x0 + c
                     if 0 <= sx < W:
                         st = cell[1]
+                        if isinstance(st[0], PulseColor):
+                            st = (st[0].at(now), *st[1:])
+                            cell = (cell[0], st)
                         if st[1] == INHERIT:
-                            cell = (cell[0], (st[0], brow[sx][1][1], st[2]))
+                            cell = (cell[0], (st[0], brow[sx][1][1], *st[2:]))
                         brow[sx] = cell
+        if self.brightness <= 0:
+            return [[(" ", ("black", "black", False))] * W for _ in range(H)]
+        if self.brightness < 1:
+            factor = self.brightness
+            dimmed = {}                       # each style dims once per frame
+
+            def dim(cell):
+                ch, st = cell
+                new = dimmed.get(st)
+                if new is None:
+                    new = dimmed[st] = (_dim_color(st[0], factor=factor),
+                                        _dim_color(st[1], True, factor=factor),
+                                        *st[2:])
+                return ch, new
+            back = [list(map(dim, row)) for row in back]
         return back
+
+    def fade_from_black(self, seconds=1.2, frames=24):
+        """Fade the composed scene, including art and all panel backgrounds."""
+        for step in range(1, frames + 1):
+            with self.lock:
+                self.brightness = step / frames
+                self.render()
+            time.sleep(seconds / frames)
 
     def render(self):
         with self.lock:
             self._render()
 
     def _render(self):
+        t0 = time.perf_counter() if frame_hook else 0.0
         W, H = self.size()
         out = []
         if self._front is None or (W, H) != (self.w, self.h):
@@ -314,8 +500,11 @@ class Screen:
 
         back = self._compose(W, H)
         current = None
+        front = self._front
+        add = out.append
+        sgr = _sgr_cache
         for y in range(H):
-            frow, brow = self._front[y], back[y]
+            frow, brow = front[y], back[y]
             if frow == brow:
                 continue
             x = 0
@@ -323,20 +512,25 @@ class Screen:
                 if brow[x] == frow[x]:
                     x += 1
                     continue
-                out.append(f"{ESC}[{y + 1};{x + 1}H")
+                add(f"{ESC}[{y + 1};{x + 1}H")
                 while x < W and brow[x] != frow[x]:
                     ch, style = brow[x]
                     if style != current:
-                        out.append(_sgr(style))
+                        add(sgr.get(style) or _sgr(style))
                         current = style
-                    out.append(ch)
+                    add(ch)
                     x += 1
-            self._front[y] = brow
+            front[y] = brow
 
         if out:
             out.append(f"{ESC}[0m{ESC}[H")   # cursor back to 0, 0
-            self.out.write("".join(out))
+            text = "".join(out)
+            if frame_hook:
+                t1 = time.perf_counter()
+            self.out.write(text)
             self.out.flush()
+            if frame_hook:
+                frame_hook(t1 - t0, time.perf_counter() - t1, len(text))
 
 
 # ---------------------------------------------------------------- terminal
@@ -388,6 +582,8 @@ class Terminal:
     def _run(self):
         while not self._stop.wait(self.interval):
             try:
+                if thread_hook:
+                    thread_hook()
                 self.screen.tick()
             except Exception as e:      # never let a tick kill the thread
                 self.screen.last_error = e
@@ -414,7 +610,8 @@ _COMMON = {"\r": "enter", "\n": "enter", "\x7f": "backspace",
 _WIN_SPECIAL = {"H": "up", "P": "down", "K": "left", "M": "right",
                 "G": "home", "O": "end", "S": "delete",
                 ";": "f1", "<": "f2", "=": "f3", ">": "f4", "?": "f5",
-                "@": "f6", "A": "f7", "B": "f8", "C": "f9", "D": "f10"}
+                "@": "f6", "A": "f7", "B": "f8", "C": "f9", "D": "f10",
+                "\x85": "f11", "\x86": "f12"}
 
 _UNIX_SEQ = {"[A": "up", "[B": "down", "[C": "right", "[D": "left",
              "OA": "up", "OB": "down", "OC": "right", "OD": "left",
@@ -422,19 +619,29 @@ _UNIX_SEQ = {"[A": "up", "[B": "down", "[C": "right", "[D": "left",
              "[1~": "home", "[4~": "end", "[3~": "delete",
              "OP": "f1", "OQ": "f2", "OR": "f3", "OS": "f4", "[15~": "f5",
              "[17~": "f6", "[18~": "f7", "[19~": "f8", "[20~": "f9",
-             "[21~": "f10"}
+             "[21~": "f10", "[23~": "f11", "[24~": "f12"}
 
 
 def read_key(resize=True):
+    """Wait for one key (see _read_key). F12 is taken here: it toggles
+    the profiler and is never returned."""
+    while True:
+        key = _read_key(resize)
+        if key != "f12":
+            return key
+        _toggle_profiler()
+
+
+def _read_key(resize=True):
     """Wait for one key. Returns a single character, or a name:
     'up' 'down' 'left' 'right' 'enter' 'backspace' 'tab' 'esc'
     'home' 'end' 'delete'.
     Also returns 'resize' if the terminal size changes while waiting
     (turn off with resize=False)."""
-    size = shutil.get_terminal_size((80, 24))
+    size = terminal_size()
     if IS_WIN:
         while not msvcrt.kbhit():
-            if resize and shutil.get_terminal_size((80, 24)) != size:
+            if resize and terminal_size() != size:
                 return "resize"
             if _current_screen is not None and not _current_screen.background:
                 _current_screen.tick()
@@ -446,7 +653,7 @@ def read_key(resize=True):
 
     fd = sys.stdin.fileno()
     while not select.select([fd], [], [], 0.02)[0]:
-        if resize and shutil.get_terminal_size((80, 24)) != size:
+        if resize and terminal_size() != size:
             return "resize"
         if _current_screen is not None and not _current_screen.background:
             _current_screen.tick()

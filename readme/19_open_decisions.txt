@@ -1,0 +1,70 @@
+OPEN DECISIONS AND NOT-YET-BUILT
+================================
+Ask the owner before deciding any of these. Propose one at a time.
+
+STORY
+- What comes after main quest "strangers" (the last written quest).
+- Human enemies as SEEKER+KEEPER PAIRS (owner: yes, "3"), but the fight
+  system for pairs must be decided first (2 enemies at once? an enemy
+  keeper that heals/buffs? targeting?). Not built.
+- Marriage / heartlight / Shelter / proficiency lore is not represented
+  in mechanics (the pair is already together in the game's opening).
+  The owner said dialogue should fit; systems stay as they are.
+- Dialogue not yet reworked for the canon voices: the opening lines, the
+  Lotus tutorial scenes and the Kroy/Mia bet. Whether to rework them, and
+  whether to add the forest meeting (the game starts with them already
+  paired), is the owner's call. See 02_lore_and_voices.txt.
+- Villains like Emily (other pairs) - not in the game.
+- enchanting.unlock(game) exists for a story moment; no quest calls it
+  (enchanting opens after "looming" by fallback).
+
+COMBAT (from COMBAT_DESIGN.md's undecided list + later)
+- Rounding of fractional SPD.
+- Minimum accuracy cap; enemy evasion/accuracy scaling; buffs/debuffs on
+  ACC/EVA.
+- How speed thresholds change beyond the flat values (gear, skills);
+  negative speed differences and counter timing.
+- Healing and consumables design; enemy behaviour and targeting.
+- Bow's Opening Advantage trigger (not built).
+- Enemy crits (none now).
+- General crit/status event ordering (crit currently multiplies raw damage
+  before Ward/DEF/RES - Claude's choice).
+- Roar application/recalculation timing (bonus fixed at cast now).
+- Status duration vs extra turns (counts them now - Claude's choice).
+- Insufficient-SP handling (attack needs base cost, never pays more than
+  she has - Claude's choice).
+- Enemies' SP regen (3/round placeholder).
+
+PROGRESSION
+- XP curve (10 x level placeholder), level cap.
+- Skill web: point costs per node (1 placeholder), attribute requirements
+  for rings 2-4, skill slot milestones (2 -> 7).
+- Rings 2-4 skills (24) are Claude's proposals; owner review pending.
+- Passive Web (designed, not built). Rune Crucible active-skill runes,
+  rune ranks/upgrade costs, more spell runes. Pine's spell slots beyond 2.
+- Pine's level-up gains (+5 HP +3 MP placeholder; should become mods).
+- How "bestowal" works (Pine giving skills, older README idea).
+- Whether materials give different things eaten vs used as ingredients.
+
+ECONOMY
+- Low income (~6 copper/day) vs weapon prices 250-1400.
+- The free wild Lotus vs paid city rental.
+- Loan repayment only through sales (no repay button) - fine for now.
+- Shop prices, sell prices: all PLACEHOLDER.
+
+NOT BUILT YET (placeholders in the game)
+- Goldsmith/accessories, Exotic Goods, Cookshop, Informant buying, Inn
+  Rest/Craft tabs, Lotus Store, Apothecary in the base game.
+- Help screen article bodies (all empty).
+- Attribute description text (PLACEHOLDER).
+- Gear descriptions for base weapons (PLACEHOLDER).
+- City layout and icons (PLACEHOLDER), wild areas with random shapes are
+  built; the city exit position is a placeholder.
+- README "gaps": Pine's stats don't go through mods (Clest's do);
+  quest state uses ad-hoc Game fields (no generic flags); few events
+  (only encounter and drop); quest engine can't branch, fail, repeat, or
+  offer choices in conversation.
+
+TEST BUILD -> BASE GAME
+- Nothing in testcontent/ is in the base game. Promoting any of it (areas,
+  enemies, items, side quests, balance numbers) is the owner's call.

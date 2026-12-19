@@ -35,10 +35,12 @@ class HUDLayoutTests(unittest.TestCase):
                              self.gs._member_box(c, r, 1)[1])
 
     def test_centered_labels_and_readable_stats(self):
-        for panel, role, stats in [(self.gs.members[0], "Seeker L1", ("HP", "SP")),
+        for panel, role, stats in [(self.gs.members[0], "Seeker", ("HP", "SP")),
                                    (self.gs.members[1], "Keeper L1", ("HP", "MP"))]:
             content = self.rows(panel)
             self.assertTrue(any(role in row for row in content))
+            if role == "Seeker":
+                self.assertFalse(any(" L1" in row or "Lv" in row or "Level" in row for row in content))
             for stat in stats:
                 self.assertTrue(any(stat in row and "/" in row for row in content))
         p = self.gs.header

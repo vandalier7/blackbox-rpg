@@ -1,0 +1,82 @@
+OVERVIEW AND HOW TO RUN
+=======================
+
+RUNNING
+-------
+Windows: double-click rpg/_launch.bat. It asks:
+  d  Demo        demo.py: a menu of standalone experiments (city map, skill
+                 web with unlimited points, Clest attributes screen, ...)
+  g  Game        main.py -> game.main()          (BASE GAME)
+  t  Test build  testing.py                      (TEST BUILD)
+  p  Pull        git pull --ff-only
+  q  Quit
+Or from rpg/:  python main.py   /   python testing.py   /   python demo.py
+Use a big terminal: about 120x40 or larger for status/equipment screens;
+battle adapts down to 80x24. Windows Terminal is the target.
+
+START SCREEN
+------------
+Continue (if a save exists) or New game. New Game asks you to pick Clest's
+first weapon from all 9 weapon classes (Dagger, Sword, Dual Blades,
+Greatsword, Axe, Hammer, Spear, Staff, Bow); the pick screen shows ATK /
+ACC / SPD at starting attributes, what ATK grows with, attack SP and which
+Rank I skills fit. Esc backs out and keeps an existing save. The opening
+story then names that weapon. Old saves and bots default to the Dagger.
+
+SAVES
+-----
+Autosaves after every action (menu actions, purchases, sales, city walks,
+Lotus services, cooking, equipping, every fight, quitting).
+  BASE: rpg/saves/run.json + progress.json
+  TEST: rpg/saves_test/run.json + progress.json (the real save is never
+        touched by the test build)
+run.json = seed + every area built so far (shape, exits, patches as
+generated). progress.json = everything else. Delete the folder to start
+fresh. Env var CP_SEED fixes the seed of a new game.
+A plain attribute added to Game is saved automatically; non-plain data
+needs code in saving.py.
+
+HOTKEYS (testing aids that ship in the game)
+--------------------------------------------
+  F7  (main screen or city) +1 silver (100 copper)
+  F8  finish the current quest instantly, leaving the same state as if it
+      had been played (every remaining step runs its skip function), then
+      start the next quest. [TEST] in an area/city with an active side
+      quest, F8 finishes that side quest instead.
+  F6  on Clest's turn in battle: her stats next to the enemy's.
+Normal controls: arrow keys / WASD, Enter, Esc. Menus: up/down, Enter;
+tabbed screens: left/right switch tabs. In finished conversations up/down
+scroll 3 rows per press.
+
+THE MAIN SCREEN (in the wilds)
+------------------------------
+Left: action list. Centre: map / patch view. Right: Info panel (main quest
+objective always at the bottom). Party panels show Clest (HP, SP) and Pine
+(HP, MP), buffs and the camp fire.
+Wild actions: Explore, Forage, Hunt, Travel, Build Camp / Camp (or Claim
+Lotus / Lotus on a lotus patch), then Map, Inventory, Status, Journal,
+Help, Audio. Greyed actions say "Not now." plus the current objective.
+In a city the city map IS the screen (see 14_city_and_shops.txt).
+
+TESTS
+-----
+From rpg/:  python -m unittest discover -s tests -v
+Test-build tests:  python -m unittest testcontent.test_enemies
+  testcontent.test_items testcontent.test_world testcontent.test_sidequests
+Known: in a Linux cloud copy, tests/test_interruptions hangs under the
+unittest runner (each test passes alone with a timeout), and camp/armor
+image tests fail because images are missing there. Not real bugs on the PC.
+The game can be driven headless (pexpect + pyte), and the bots in
+rpg/bots/ use the real modules without a screen (17_balance_and_bots.txt).
+
+AUDIO AND ART
+-------------
+music/ (mp3 day/night tracks per area, bigCity.mp3 in cities, spare
+tracks 04..12 used by the test areas), ambience/ (night, camp), sounds/
+(a wav named like a preset overrides sound.py's synthesized preset).
+images/: portraits (16x16 or 32x32, facing right; 62-portrait enemy pack
+mapped in icons.py ENEMY_ART), items (32x32 pack mapped in icons.py
+ITEM_ART / CLASS_ART; else items/<slug>.png or generic<Class>.png drawn
+white and tinted by rarity), icons (8x8, black = tint), city icons,
+full bodies, firepit animation, crucible.png. pixelart.py decodes PNGs
+itself (no PIL).

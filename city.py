@@ -21,6 +21,7 @@ data (PLACES); add one there, and put it on a patch in LAYOUT.
 """
 
 import math
+import armor
 import os
 
 import pixelart          # noqa: F401  (tui.load_frames needs it importable)
@@ -116,6 +117,7 @@ LAYOUT = {
     (5, 2): ["inn"],
     (2, 4): ["lotus"],
 }
+INN = next(pos for pos, keys in LAYOUT.items() if "inn" in keys)
 GATE = (0, 1)                      # you arrive here, and leave from here
 
 COLORS = {
@@ -129,26 +131,34 @@ COLORS = {
 class CityArea:
     """Quacks like worldmap.Area, so worldmap.MapPainter can draw it."""
 
-    def __init__(self):
-        self.name = "The City"
-        self.h = len(KINDS)
-        self.w = len(KINDS[0])
+    def __init__(self, name="The City", spec=None):
+        self.name = name
+        kinds = KINDS if spec is None else spec["kinds"]
+        self.h = len(kinds)
+        self.w = len(kinds[0])
         self.grid = [[worldmap.Patch(kind or "grass", 1000 + y * 10 + x)
                       for x, kind in enumerate(row)]
-                     for y, row in enumerate(KINDS)]
-        for y, row in enumerate(KINDS):
+                     for y, row in enumerate(kinds)]
+        for y, row in enumerate(kinds):
             for x, kind in enumerate(row):
                 # a city is known by heart; holes stay unseen (not drawn)
                 self.grid[y][x].seen = kind is not None
-        self.holes = {(x, y) for y, row in enumerate(KINDS)
+                self.grid[y][x].explored = 1.0   # always full bright
+        self.holes = {(x, y) for y, row in enumerate(kinds)
                       for x, kind in enumerate(row) if kind is None}
-        self.exits = {(GATE[0], GATE[1], "west"): "Lush Expanse"}
+        if spec is None:
+            self.exits = {(*GATE, "west"): "Lush Expanse"}
+        else:
+            self.exits = {(*spec["gate"], spec["gate_side"]): spec["gate_to"]}
 
     def patch(self, x, y):
         return self.grid[y][x]
 
     def inside(self, x, y):
-        return 0 <= x < self.w and 0 <= y < self.h and KINDS[y][x] is not None
+        return 0 <= x < self.w and 0 <= y < self.h and (x, y) not in self.holes
+
+    def exit_at(self, x, y, side):
+        return self.exits.get((x, y, side))
 
 
 # ---------------------------------------------------------------- hours
@@ -279,22 +289,10 @@ STOCK = {
         ],
     },
     "armorsmith": {
-        "Headgear": [
-            ("Leather Cap", 60, "Keeps the sun off."),
-            ("Iron Helm", 300, "Heavy, and it rings when hit."),
-        ],
-        "Chestplates": [
-            ("Padded Vest", 150, "Layers of stitched cloth."),
-            ("Mail Shirt", 500, "Rings of iron."),
-        ],
-        "Leg plates": [
-            ("Leather Greaves", 100, "Light leg guards."),
-            ("Iron Greaves", 380, "Strapped plates."),
-        ],
-        "Boots": [
-            ("Worn Boots", 50, "Broken in already."),
-            ("Studded Boots", 220, "Grip for wet ground."),
-        ],
+        tab: [(name, item.price, item.desc) for name, item in armor.ARMOR.items()
+              if item.slot == slot]
+        for tab, slot in (("Headgear", "Headgear"), ("Chestplates", "Chestplate"),
+                          ("Leg plates", "Leg Plates"), ("Boots", "Boots"))
     },
     # The informant sells facts about specific patches of interest in an
     # area, one tab per area (Lush Expanse,
@@ -341,18 +339,17 @@ STOCK = {
 }
 
 
-def _stats_line(name):
-    """A weapon's numbers at the starting attributes (10 each); gear that
-    has no stats yet says so."""
+def _stats_line(name, attrs):
+    """Equipment stats using Clest's current attributes."""
     import weapons
+    if name in armor.ARMOR:
+        piece = armor.ARMOR[name]
+        return piece.stats()
     w = weapons.WEAPONS.get(name)
     if not w:
-        return "Stats: PLACEHOLDER"
-    attrs = {a: weapons.START_ATTR for a in weapons.ATTRS}
-    spd = f"{w.spd:+d}" if w.spd else "0"
-    return (f"ATK {weapons.floor(w.atk(attrs))} · SPD {spd} · "
-            f"Accuracy {w.accuracy(attrs, 0):g}%\n"
-            "(at 10 in every attribute)")
+        return ""
+    return (f"ATK {w.atk(attrs):g}\nSPD {w.spd:+g}\n"
+            f"ACC {w.accuracy(attrs):g}")
 
 
 def _rarity(item):
@@ -374,14 +371,97 @@ class _GoodsOption(tui.ItemOption):
         super().__init__(name, "", None, desc=name, details=details,
                          rarity=_rarity(item or name))
         self.price = price
+        self.real_item = item or name
+        self.body = desc
+        self.stats = ""
+        self.category = ""
+        self.price_label = "Price"
 
     def segments(self, width, name_w, amount_w=0):
-        price = tui.money_text(self.price) if hasattr(tui, "money_text") \
-            else f"{self.price} cp"
+        price = tui_money(self.price)
+        if len(self.label) + 1 + len(price) > width:
+            price = tui_money(self.price, compact=True)
         return [(0, self.label[:max(0, width - len(price) - 1)],
-                 self.rarity_fg),
-                (max(len(self.label) + 1, width - len(price)), price,
+                 tui.letter_style(self.name) or self.rarity_fg),
+                (max(0, width - len(price)), price,
                  "yellow")]
+
+
+class _ArtLine(tui.DetailLine):
+    """One native pixel-art row, centered like the item title."""
+    def __init__(self, cells):
+        super().__init__("")
+        self.cells = cells
+
+    def wrap(self, width):
+        return [self]
+
+    def draw(self, panel, row, align="left", col=0, width=None):
+        width = panel.iw if width is None else width
+        panel.image([self.cells], row=row,
+                    col=col + max(0, (width - len(self.cells)) // 2))
+
+
+class _ShopInfo(tui.InfoPanel):
+    """Selected merchandise, with the quest footer kept separate."""
+    def __init__(self, *args, **kwargs):
+        self.option = None
+        self.art_cache = {}
+        super().__init__(*args, center_headings=True, **kwargs)
+
+    def _draw_info(self):
+        opt = self.option
+        if not isinstance(opt, _GoodsOption) or not self.iw or not self.ih:
+            return super()._draw_info()
+        import game as g
+        self.padding = 1 if self.iw >= 25 else 0
+        w = self.iw - 2 * self.padding
+        heading, body = self.footer() if self.footer else ("", "")
+        footer_rows = (len(tui.wrap(heading, w)) +
+                       (len(tui.wrap(body, w)) if body else 0) + 1
+                       if self.footer else 0)
+        limit = max(0, self.ih - footer_rows)
+        name = tui.DetailLine(opt.real_item, tui.rarity_color(_rarity(opt.real_item)),
+                              bold=True)
+        stats = [tui.DetailLine(label, value=value, value_fg=None)
+                 for label, value in (line.split(" ", 1)
+                     for line in opt.stats.splitlines())]
+        price = tui.DetailLine(opt.price_label, value=tui_money(opt.price),
+                               value_fg="yellow")
+        core = [name] + stats + [price]
+        if opt.price_label == "Sell price":
+            core.append(tui.DetailLine(opt.body, "gray"))
+        category = [tui.DetailLine(opt.category, "gray", bold=True)] if opt.category else []
+        # On a short terminal keep every stat and the price above the quest.
+        count = lambda rows: sum(len(line.wrap(w)) for line in rows)
+        art_space = max(0, limit - count(core))
+        if category and art_space >= 9:
+            core[1:1] = category
+            art_space -= count(category)
+        item = opt.real_item
+        max_rows = min(8, art_space, w // 2)
+        cells = None
+        if item in g.ITEMS and max_rows >= 2:
+            cache_key = (item, max_rows)
+            if cache_key not in self.art_cache:
+                self.art_cache[cache_key] = g.GameScreen._item_cells(
+                    item, max_rows=max_rows)
+            cells = self.art_cache[cache_key]
+        rows = [_ArtLine(row) for row in (cells or [])]
+        if count(rows + core) + 1 <= limit and cells:
+            rows.append(tui.DetailLine(""))
+        rows += core
+        if category and category[0] not in rows and count(rows + category) <= limit:
+            rows[rows.index(name)+1:rows.index(name)+1] = category
+        if opt.body and opt.price_label != "Sell price" and count(rows) + 2 <= limit:
+            rows.extend([tui.DetailLine("─" * w, "gray"),
+                         tui.DetailLine(opt.body, "gray")])
+        old_summary, old_details = self.summary, self.details
+        self.summary, self.details = "", rows
+        try:
+            super()._draw_info()
+        finally:
+            self.summary, self.details = old_summary, old_details
 
 
 def shop_geom(c, r):
@@ -396,7 +476,7 @@ def shop_geom(c, r):
             "info": (x + w - 1 - side, y + 1, side, h - 2)}
 
 
-def shop_screen(scr, game, key):
+def shop_screen(scr, game, key, on_progress=None, on_ready=None):
     """The full-screen view of one place: its details on the left, a tabbed
     list of what it offers in the middle, info on the right. left/right
     switch tabs, up/down pick, esc goes back. PLACEHOLDER: buying isn't
@@ -407,8 +487,8 @@ def shop_screen(scr, game, key):
                       border_color="yellow", layout=at("frame"))
     left = tui.Panel(scr, 0, 0, 1, 1, title="Shop", border="round",
                      border_color="gray", layout=at("left"))
-    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
-                         footer=game.main_quest_info, layout=at("info"))
+    info = _ShopInfo(scr, 0, 0, 1, 1, title="Info",
+                     footer=game.main_quest_info, layout=at("info"))
 
     def buy(name, price):
         def go():
@@ -418,19 +498,23 @@ def shop_screen(scr, game, key):
             if name not in g.ITEMS or not hasattr(game, "bag"):
                 tui.sfx("error")
                 tui.toast(scr, f"PLACEHOLDER: buying isn't built yet "
-                          f"({name}, {cost} copper).",
+                          f"({name}, {tui_money(cost)}).",
                           border_color="yellow")
                 return
             if game.copper < cost:
                 tui.sfx("error")
-                tui.toast(scr, f"Not enough copper ({cost} needed).",
+                tui.toast(scr, f"Not enough money ({tui_money(cost)} needed).",
                           border_color="red")
+                return
+            if not game.bag.room_for(name):
+                tui.sfx("error")
+                tui.toast(scr, "Bag is full.", border_color="red")
                 return
             game.copper -= cost
             game.bag.add(name, 1)
             getattr(game, "save_now", lambda: None)()
             tui.sfx("coin")
-            tui.toast(scr, f"Bought {name} for {cost} copper.",
+            tui.toast(scr, f"Bought {name} for {tui_money(cost)}.",
                       border_color="green")
         return go
 
@@ -443,6 +527,8 @@ def shop_screen(scr, game, key):
         out = []
         for name, n in sorted(game.bag.items.items()):
             kind, rarity, _ = g.ITEMS.get(name, ("", "", ""))
+            if kind == "Quest":
+                continue
             price = SELL_ITEM.get(name, SELL.get(str(rarity).lower()))
             if price and name not in SELL_ITEM:
                 price *= SELL_CLASS.get(kind, 1)
@@ -455,10 +541,18 @@ def shop_screen(scr, game, key):
         for name, n, price in sellable():
             cost = round(game.mods.apply("shop.sell", price,
                                          {"place": key, "item": name}))
+            repayment = min(cost, game.trader_debt)
+            payment = (f"Reduces debt by {tui_money(repayment)}." if repayment
+                       else f"Pays {tui_money(cost)} each.")
+            if repayment and cost > repayment:
+                payment += f" Change: {tui_money(cost - repayment)}."
             opt = _GoodsOption(f"{name} x{n}", cost, "You have "
                                f"{n}. Sells one at a time.",
-                               f"Sell one {name}.\nYou have {n}.\n"
-                               f"Pays {cost} copper each.", item=name)
+                               f"Sell one {name}.\nYou have {n}.\n" + payment,
+                               item=name)
+            opt.body = f"You have {n}. " + payment
+            opt.stats = _stats_line(name, game.clest.attrs)
+            opt.price_label = "Sell price"
             opt.fn = sell(name, cost)
             rows.append(opt)
         return rows or [tui.Option(
@@ -467,15 +561,16 @@ def shop_screen(scr, game, key):
 
     def sell(name, cost):
         def go():
-            if not game.bag.take(name, 1):
+            if not game.sell_to_trader(name, cost):
                 return
-            game.copper += cost
             getattr(game, "save_now", lambda: None)()
             tui.sfx("coin")
             tab = sell_tab[0]
             tab.options[:] = sell_rows()
             menu.index = min(menu.index, len(tab.options) - 1)
             left_dirty.append(1)
+            if on_progress:
+                on_progress()
         return go
 
     sell_tab = []
@@ -485,12 +580,16 @@ def shop_screen(scr, game, key):
     for tab in (stock or {o: [] for o in p["offers"]}):
         rows = []
         for name, price, desc, *more in stock.get(tab, []):
-            # smiths sell gear (stats not made yet); the informant says
-            # what the information reveals
-            extra = more[0] if more else _stats_line(name)
-            opt = _GoodsOption(
-                name, price, desc,
-                f"{desc}\n\n{extra}\nPrice: {price} copper")
+            stats = _stats_line(name, game.clest.attrs)
+            cost = round(game.mods.apply("shop.buy", price,
+                                        {"place": key, "item": name}))
+            body = desc + ("\n" + more[0] if more else "")
+            opt = _GoodsOption(name, cost, body,
+                               f"{body}\n\n{stats}\nPrice: {tui_money(cost)}")
+            opt.stats = stats
+            if name in armor.ARMOR:
+                piece = armor.ARMOR[name]
+                opt.category = f"{piece.kind} / {piece.slot}"
             opt.fn = buy(name, price)
             rows.append(opt)
         if not rows:
@@ -508,7 +607,7 @@ def shop_screen(scr, game, key):
 
     def draw_left():
         left.clear_content()
-        cells = icon_cells(key)                    # the small, tight icon
+        cells = icon_cells(key)
         if cells:
             w = max(len(r) for r in cells)
             left.image(cells, row=0, col=max(0, (left.iw - w) // 2))
@@ -518,10 +617,15 @@ def shop_screen(scr, game, key):
         text, color = status(key, game.clock.now())
         left.write(row + 2, text, fg=color, align="center")
         row += 4
-        row += left.text(p["desc"], start_row=row)
-        left.write(left.ih - 3, "Copper", fg="gray")
-        left.write(left.ih - 3, tui_money(game.copper), fg="yellow",
+        bottom = left.ih - (4 if key == "trader" and game.trader_debt else 3)
+        for i, line in enumerate(tui.wrap(p["desc"], left.iw)[:max(0, bottom-row)]):
+            left.write(row+i, line)
+        left.write(left.ih - 3, "Funds", fg="gray")
+        left.write(left.ih - 3, tui_money(game.copper, compact=True), fg="yellow",
                    align="right")
+        if key == "trader" and game.trader_debt:
+            left.write(left.ih - 4, "Debt", fg="gray")
+            left.write(left.ih - 4, tui_money(game.trader_debt, compact=True), fg="yellow", align="right")
         left.write(left.ih - 1, "left/right: tab   esc: back", fg="gray")
 
     # run the tabbed menu; the left panel is redrawn on every key
@@ -529,27 +633,30 @@ def shop_screen(scr, game, key):
 
     def draw_both():
         draw_left()
+        info.option = menu.selected
         orig_draw()
     menu.draw = draw_both
+    if on_ready:
+        menu.draw()
+        on_ready()
     menu.run()
     for panel in (menu, info, left, frame):
         panel.close()
     scr.invalidate()
 
 
-def tui_money(copper):
-    try:
-        import lotus
-        return lotus.money(copper)
-    except Exception:
-        return f"{copper} copper"
+def tui_money(copper, compact=False):
+    import lotus
+    return lotus.money(copper, compact=compact)
 
 
 class _MapPanel(tui.Panel):
     """The city map: your patch blinks, a yellow ring is the cursor."""
 
-    def __init__(self, scr, area, game, **kw):
+    def __init__(self, scr, area, game, view_spec=None, orient=tuple, **kw):
         self.area, self.game = area, game
+        self.orient = orient
+        self.view_layout = LAYOUT if view_spec is None else view_spec["layout"]
         self.cursor = pos(game)
         self.painter = worldmap.MapPainter(COLORS, patch_px=5, gap_px=1)
         self._blink_on, self._blink_at = True, 0.0
@@ -563,11 +670,11 @@ class _MapPanel(tui.Panel):
     def refresh(self):
         self.redraw_frame()
         # a gold dot per place, on every patch you're not standing on
-        here = tuple(pos(self.game))
-        marks = {p: (len(keys), "#f2c230") for p, keys in LAYOUT.items()
+        here = self.orient(pos(self.game))
+        marks = {p: (len(keys), "#f2c230") for p, keys in self.view_layout.items()
                  if p != here}
         img = self.painter.paint(self.area, here,
-                                 self.cursor if self.show_cursor else None,
+                                 self.orient(self.cursor) if self.show_cursor else None,
                                  self._blink_on, marks=marks)
         self.image(tui.load_frames(img, mode="color")[0], align="center",
                    row=0)
@@ -582,7 +689,8 @@ class _MapPanel(tui.Panel):
 
 
 def run(scr, game, on_leave=None, hotkeys=None, places=None,
-        actions=None, stop=None, on_visit=None):
+        actions=None, stop=None, on_visit=None, on_progress=None, on_arrival=None,
+        view_spec=None, orient=tuple):
     """The city screen. Returns when you leave (esc, or the gate).
     on_leave(): called when you leave through the gate.
     hotkeys: {key: fn(game)} for testing (e.g. skip time).
@@ -595,7 +703,7 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
     on_visit: fn(key) -> bool, called for an open place before its service.
     True means the visit was handled (such as a quest conversation)."""
     places = places or {}
-    area = CityArea()
+    area = CityArea(spec=view_spec)
     hotkeys = hotkeys or {}
     at = lambda name: (lambda c, r: geom(c, r)[name])
     frame = tui.Panel(scr, 0, 0, 1, 1, title="The City", border="double",
@@ -613,7 +721,7 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
         menu.show_cursor = False         # lit only while you're in it
     icons = tui.Panel(scr, 0, 0, 1, 1, border="round", border_color="cyan",
                       layout=at("icons"))
-    mp = _MapPanel(scr, area, game, layout=at("map"))
+    mp = _MapPanel(scr, area, game, view_spec=view_spec, orient=orient, layout=at("map"))
     ui = {"focus": "map", "icon": 0, "left": False}
 
     def places_here():
@@ -629,18 +737,25 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             icons.write(icons.ih // 2, "Nothing here.", fg="gray",
                         align="center")
             return
-        cw = 24                                   # room for each place
+        cw = min(24, max(1, icons.iw // len(keys)))
         x0 = max(0, (icons.iw - cw * len(keys)) // 2)
         for i, key in enumerate(keys):
             col = x0 + i * cw
             cells = icon_cells(key)
             if cells:
-                icons.image(cells, row=1, col=col + (cw - 16) // 2)
+                iw = max(len(row) for row in cells)
+                if iw > cw:
+                    start = (iw - cw) // 2
+                    cells = [row[start:start+cw] for row in cells]
+                    iw = cw
+                icons.image(cells, row=1, col=col + (cw - iw) // 2)
             on = ui["focus"] == "icons" and ui["icon"] == i
-            label = f" {PLACES[key]['name']} "[:cw]
-            icons.write(10, label, col=col + (cw - len(label)) // 2,
-                        fg="white" if on else None,
-                        bg="yellow" if on else None, bold=on)
+            labels = tui.wrap(PLACES[key]["name"], max(1, cw - 2))
+            for row, name in enumerate(labels[-2:], 11 - min(2, len(labels))):
+                label = f" {name} "[:cw]
+                icons.write(row, label, col=col + (cw - len(label)) // 2,
+                            fg="black" if on else None,
+                            bg="yellow" if on else None)
             text, color = status(key, now)
             icons.write(11, text.center(cw)[:cw], col=col, fg=color)
 
@@ -652,8 +767,8 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
         left.text(patch_label(here), start_row=3, fg="cyan")
         try:
             import lotus
-            left.write(5, "Copper", fg="gray")
-            left.write(5, lotus.money(game.copper), fg="yellow",
+            left.write(5, "Funds", fg="gray")
+            left.write(5, lotus.money(game.copper, compact=True), fg="yellow",
                        align="right")
         except Exception:
             pass
@@ -699,7 +814,10 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
                      hold=0, status=lambda k: f"+{round(minutes * k)} min")
             game.city_pos = patch
             getattr(game, "save_now", lambda: None)()
-        ui["focus"] = "map"
+        # A multi-service patch retains its icon selection across a visit,
+        # including when a shop is closed. Single-service patches go back
+        # to normal map navigation.
+        ui["focus"] = "icons" if len(places_here()) > 1 else "map"
         redraw()
         if key == "gate":
             if on_leave:
@@ -721,7 +839,7 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             places[key](scr, game, key)
         else:
             tui.sfx("open")
-            shop_screen(scr, game, key)
+            shop_screen(scr, game, key, on_progress=on_progress)
         getattr(game, "save_now", lambda: None)()
         return False
 
@@ -769,7 +887,7 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
         return o
 
     def step(dx, dy):
-        x, y = mp.cursor
+        x, y = orient(mp.cursor)
         nx, ny = x + dx, y + dy
         if not area.inside(nx, ny):
             if menu and dx < 0:
@@ -777,9 +895,14 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
                 if stop and stop():
                     ended.append(1)
             return
-        mp.cursor = (nx, ny)
+        mp.cursor = orient((nx, ny))
         ui["icon"] = 0
         tui.sfx("move")
+
+    if on_arrival:
+        with scr.lock:
+            redraw()
+        on_arrival()
 
     done = False
     while not done and not ended:
@@ -792,6 +915,8 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             continue
         if k in hotkeys:
             hotkeys[k](game)
+            if stop and stop():             # e.g. a skipped quest moved them
+                ended.append(1)
             continue
         keys = places_here()
         if ui["focus"] == "map":

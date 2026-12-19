@@ -1,0 +1,72 @@
+CLEST & PINE (Keptsought RPG) - HANDOVER README
+================================================
+
+Written 2026-12-18 from the actual code in rpg/ on the owner's PC, so that a
+fresh AI (or person) can pick the project up with no other context.
+
+Read this file first, then 18_owner_rules.txt, then whatever you need.
+The other docs that already live in rpg/ are still valid and more detailed
+in places:
+  rpg/README.md          design and code guide (mod API, quest engine, files)
+  rpg/COMBAT_DESIGN.md   the OWNER'S combat design doc (do not edit it)
+  rpg/AGENTS.md          terminal UI layout guidelines
+  rpg/testcontent/README.md, BALANCE_NOTES.md, BESTIARY.txt   test build
+
+WHAT THE GAME IS
+----------------
+A turn-based RPG that runs in a Windows terminal, pure Python standard
+library (no dependencies). Two adventurers, Clest (a female Seeker, the
+fighter) and Pine (a male Keeper, the support), explore tile-map areas,
+forage, hunt, cook, craft, rent or claim a Lotus (base) where Pine levels up
+by eating materials, fight in turn-based battles, and follow a story told
+through quests and conversations.
+
+TWO BUILDS (always say which one you mean)
+------------------------------------------
+  BASE GAME   game.py (via main.py), launcher option "g", saves in rpg/saves/
+  TEST BUILD  testing.py, launcher option "t", saves in rpg/saves_test/
+              = an exact copy of game.py plus one hook that loads the extra
+              content in rpg/testcontent/ (6 more areas, 3 more cities,
+              22 enemies + 6 minibosses, ~25 materials, 12 weapons,
+              10 battle items, 5 foods, 17 side quests, balance overrides).
+In these files, [BASE] = in both builds, [TEST] = test build only.
+
+FILES IN THIS FOLDER
+--------------------
+  00_START_HERE.txt          this file
+  01_overview_and_running.txt   how to run, launcher, saves, hotkeys, tests
+  02_lore_and_voices.txt     the world, Clest and Pine, how they talk (CANON)
+  03_story_canon_full.txt    the owner's origin story, verbatim (CANON)
+  04_main_quests.txt         the main quest chain in order, F8 skipping
+  05_side_quests.txt         [TEST] side quests and rescues
+  06_world.txt               areas, patches, villages, cities, lotuses,
+                             exploring, encounter rates, time, camp, rest
+  07_combat.txt              battle rules, damage, SP, crits, speed, statuses
+  08_skills.txt              skill web, Skill Points, requirements, loadout
+  09_weapons_armor.txt       weapons, armor, equipment slots
+  10_items.txt               materials, foods, buffs, battle items, bag
+  11_cooking_crafting_runes.txt   cooking, crafting, rune crucible, recipes
+  12_enchanting.txt          enchanting
+  13_progression_lotus_money.txt  Pine leveling, Clest's points, Lotus, money
+  14_city_and_shops.txt      The City map, shops, prices, selling
+  15_enemies_and_humans.txt  every enemy, minibosses, humans, ambushes
+  16_ui_conventions.txt      screens, colors, text style, UI building blocks
+  17_balance_and_bots.txt    balance findings, bot harness, how to run bots
+  18_owner_rules.txt         the owner's standing rules (READ THIS)
+  19_open_decisions.txt      what is undecided / not built yet
+  20_code_map.txt            every code file, the mod API, quests engine,
+                             saving, how the test build hooks in
+  21_fatten_plan.txt         [TEST] the agreed plan to make growth pay off:
+                             heals, rest, oils, runes per area, bosses
+
+STATE OF THE REPO (important)
+-----------------------------
+- rpg/ is its own git repo. A LOT of the 2026-12-18 work is NOT committed
+  (skills in battle, crits, statuses, enchanting, crafting, humans,
+  villages, the looming/strangers quests, the whole test build, balance
+  changes, art mapping). Don't assume git history shows the current game.
+  The owner has not asked for commits; ask before committing.
+- The owner's PC is low on disk: commands could not be run on it directly
+  in the last sessions; files were read/written by copying.
+- Main .py files use CRLF line endings. Keep CRLF when editing.
+- Numbers marked PLACEHOLDER and dialogue marked DRAFT are not final.

@@ -1,0 +1,97 @@
+ENEMIES AND HUMANS
+==================
+
+ENEMY DATA SHAPE (combat.ENEMIES)
+name -> {"level": (lo, hi), "hp", "atk", "defense", "spd", "evasion",
+"accuracy", "sp", optional "resistance", "starred", "skill", "rarity",
+"drops": {item: (chance, max count)}}. make_enemy() rolls a level, squeezes
+it into the area's band (AREA_LEVELS) and adds +2 ATK and +6 HP per level
+above the enemy's minimum. Owner REJECTED per-player-level scaling:
+"enemies are for area". ACC/EVA don't scale with level yet.
+
+BASE ENEMIES  [BASE]  (sprites; Lush Expanse and the 3 old wild areas)
+  Grass Sprite   L1-3  HP 60  ATK 9   DEF 2  SPD 7   ACC 80  EVA 7
+                 grass, trees. Drops Grass Essence, Grass Sprite Bulb
+  Flower Sprite  L2-4  HP 35  ATK 17  DEF 1  SPD 12  ACC 100 EVA 12
+                 meadow. Drops Flower Essence
+  Rock Sprite    L3-5  HP 90  ATK 12  DEF 4  SPD 5   ACC 85  EVA 4
+                 dirt. Always 1 Rock Essence, 25% Lesser Golem Core
+  Muddle Sprite  L3-5  HP 85  ATK 13  DEF 3  SPD 6   ACC 90  EVA 6
+                 pond, dirt. Drops Muddle Residue
+  * Flower Overgrowth  L4  HP 120  ATK 20  DEF 1  SPD 10  ACC 105  EVA 8
+                 STARRED (miniboss), one per game on a Lush Expanse
+                 meadow. Skill Thorny Battlefield (2 fixed dmg to Clest on
+                 each of her actions). Drops Ley Vine + Glowing Moss.
+  Enemy ATK was raised so armor matters (owner-approved numbers).
+  Ash patches (Charred Hillside) have no sprites.
+STARRED monsters: shown with a ★; considerably stronger; found by exploring
+their patch; tracks point toward them (06_world.txt).
+
+[TEST] ENEMIES (testcontent/enemies.py; full list with skills in
+testcontent/BESTIARY.txt; balance.py overrides HP/ATK)
+  Thistle Bee (meadow), Bark Sprite (trees), Dust Sprite (dirt), Ember
+  Sprite (ash, vent), Sand Skitter (sand, dunes), Tidepool Snapper
+  (tidepool), Spore Puff (mushroom), Glade Wisp (glade), Thicket Lurker
+  (thicket), Mire Toad (bog, pond), Reed Stalker (reeds), Crag Hawk (crag,
+  heath), Stone Warden (stones), Obsidian Crawler (obsidian), Magma Centipede
+  (magma), Vent Imp (vent).
+  Minibosses, one per new area: Saltwind Hermit (Coast, L5), Old
+  Bramblehide (Weald, L6), Mire Queen (Fen, L7), Windworn Roc
+  (Highlands, L7), Cinder Matron (Ember Ridge, L9), Caldera Drake
+  (Caldera, L11).
+  43 enemy skills (multi-hits, buffs, statuses, heals, self-destruct...).
+  Enemy AI with a kit: weighted pick among usable skills vs an attack
+  (weight 3); enemy cooldowns count enemy turns. Enemies without a kit act
+  as before. Old Lush sprites never get the new drops (tutorial rule).
+
+HUMANS  [BASE]  (humans.py; numbers PLACEHOLDER)
+  Bandit (BRU)   HP 62 ATK 13 DEF 2 SPD 8  ACC 90  EVA 7  coin 6-14
+                 gear: Sword, Axe, Leather Cap, Leather Vest
+  Poacher (DEX)  HP 48 ATK 11 DEF 1 SPD 11 ACC 110 EVA 13 coin 4-10
+                 gear: Bow, Dagger, Leather Boots/Leggings
+  Deserter (VIT) HP 90 ATK 10 DEF 5 SPD 5  ACC 85  EVA 3  coin 8-18
+                 gear: Spear, Greatsword, Chain Coif, Chainmail, Iron Helm
+  Hedge Mage (TEN) HP 50 ATK 12 DEF 1 SPD 9 ACC 95 EVA 9 RES 10% coin 6-16
+                 hexes Clest Exposed (half DEF) for 2 turns every 3rd turn
+  Rules (owner): humans ALWAYS attack first. Every human fight opens with
+  a warning line ("Footsteps, close behind...", "A bowstring creaks in the
+  brush...", "Armor clinks somewhere behind you...", "Someone is muttering
+  nearby..."), then a dodge roll: chance Clest hears them = 0.10 + 0.02 x
+  DEX + 0.25 x patch explored, max 0.70 (mod human.dodge). Fail = AMBUSH,
+  the human gets a free turn before round 1. Rescues use ambush=False.
+  Loot: coin (+2 per level above 1) and at most one gear piece; 30% of
+  gear drops are pre-enchanted.
+  Spawns: rare (rates 0.02-0.06 vs sprites 0.12-0.40). Looming Forest:
+  Bandit, Poacher (L2-4); Mucky Swamp: Poacher, Hedge Mage (L3-5); Charred
+  Hillside: Bandit, Deserter (L3-5). [TEST] spawns in every new area at the
+  area's band. Never in Lush Expanse or villages. Can't be hunted. Held
+  back entirely until the cart fight in "strangers" (rules.HUMANS,
+  Game.humans_unlocked()).
+  The first human fight is a story moment (scripted Bandit, level 2, can't
+  flee).
+  Portraits: spare goblin/skeleton art as placeholders (icons.ENEMY_ART).
+
+FUTURE (owner, 2026-12-18): human enemies should become SEEKER+KEEPER
+PAIRS like in the lore, but the fight system for pairs (2v2? keeper
+support AI on the enemy side?) must be decided with the owner first.
+
+LEVEL BANDS AND TOUGHER ENEMIES  [TEST]  (testcontent/world.py, enemies.py)
+------------------------------------------------------------------------
+- Bands rise with distance from the Looming Forest (2-4, 4-6, 6-8, ...;
+  world.level_bands). In a banded area every normal enemy rolls its level
+  anywhere in the band (not its own range clamped to the band's edge).
+- Each level above an enemy's lowest: +4 ATK, +12 HP (base game +2/+6).
+- Banded areas also scale HP/ATK by enemies.BAND_SCALE (by the band's
+  lowest level), tuned so a party of the area wins ~85% with Clest's
+  points spent and ~60% with them unspent (early bands; the unspent
+  share falls later as more points pile up). Bands 2 and 4 eased after
+  the owner's 100-bot run. Starred bosses skip BAND_SCALE (balance.py
+  tunes them).
+- Wren's side quest (Looming Forest) also gives a weapon for Clest's
+  highest attribute: BRU Axe, DEX Spear, TEN Staff, VIT Hammer.
+- From the Looming Forest on, the base sprites get skills
+  (enemies.SPRITE_KITS): Grass Rooting Vines; Flower Pollen Haze, Needle
+  Volley; Muddle Toxic Spittle; Rock Harden, Quake.
+- The Lush Expanse (tutorial) keeps the base game's numbers.
+- Weapons cost a third of what they did (balance.WEAPON_PRICE_FACTOR,
+  rounded to 5/10).

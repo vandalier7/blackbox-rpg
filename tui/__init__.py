@@ -4,7 +4,8 @@ tui.py - layered terminal UI for text games.
 How it works
 ------------
 - Every Layer is a 2D array of cells. A cell is either None (transparent)
-  or (char, style). Style is (fg, bg, bold).
+  or (char, style). Style is (fg, bg, bold), with an optional fourth
+  entry for underline. Text writers accept underline=True.
 - The Screen stacks layers by z. To draw, it composes them: for each
   position on screen it takes the topmost non-transparent cell.
 - It then diffs that against what is already on the terminal and only

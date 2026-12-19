@@ -1,0 +1,104 @@
+UI CONVENTIONS AND TEXT STYLE
+=============================
+Sources: rpg/AGENTS.md (layout guidelines), rpg/README.md section 7, and the
+owner's instructions over time.
+
+LOOK AND LAYOUT (AGENTS.md)
+- A character-cell terminal UI, not a web dashboard. Python stdlib only.
+- Clear reading order: centre screen and section titles; explanatory text
+  and item names left-aligned; quantities right-aligned.
+- Related things share alignment with a small gap; separate groups with a
+  larger gap or a subtle rule, not gratuitous boxes.
+- Cap readable width of groups; centre the bounded dashboard on huge
+  terminals; shrink gracefully on small ones. Never clip names, values,
+  controls or quest instructions.
+- Consistent one-cell gutters and padding.
+- Semantic colours: yellow = navigational emphasis, red = enemies, rarity
+  colours for items, existing HP/SP/MP gauge colours. Never reveal an
+  undiscovered item's rarity by colouring a placeholder (???).
+- The main quest stays at the bottom of the Info panel. The map/travel view
+  fills the central region.
+- Wait bars, completion reports and their encounter choices are centred on
+  the OUTERMOST screen frame (both axes), not on a column.
+- Use GameScreen._cols for main screen, map, battle and action geometry.
+  Anchor floating menus to the dashboard. Don't change gameplay when
+  fixing layout.
+- Check composed cells (Screen._compose) at 80x24, 120x40 and ~166x42; test
+  resizing, long labels, active quests, unknown entries, full inventories
+  and buffed characters.
+- Windows Terminal shows red/blue ClearType fringes on dark half-block
+  glyphs over lit cells: draw the lit half as the glyph.
+
+COLOURS
+- Clest yellow, Pine cyan in conversations. Attributes: BRU red, DEX
+  yellow, VIT green, TEN blue (also in running text: the words BRU,
+  Brutality etc. are auto-coloured). Item names are auto-coloured by
+  rarity in any panel text; spell names written <Ward> are coloured too.
+  Armor words: Leather tan, Chain silver, Iron/Metal sheen.
+- Rarity tint applies only to grey item art; full-colour pack art keeps
+  its colours.
+
+TEXT STYLE (owner)
+- Skill names in running text are wrapped in [brackets]: "Learn [Bash]
+  for 1 Skill Point?". Spells use <angle brackets>: <Ward>.
+- "Skill Point(s)" and "Attribute Points" in title case.
+- Quest OBJECTIVES may name the service/menu in brackets: "(Lotus:
+  Skills)", "(Forage: Material)", "(Inventory)". DIALOGUE never names
+  menus, services or keys: Clest and Pine don't know them. No infodumps
+  in quest talk.
+- A greyed action says "Not now." plus the current objective; a locked
+  feature says "Not yet.".
+- PLACEHOLDER marks unfinal numbers/text; DRAFT marks dialogue not written
+  by the owner. Never remove either mark without the owner's approval.
+
+CONVERSATIONS (tui/talk.py)
+- Written in story.py as a list: a plain string is centred narration;
+  (SPEAKER, "line") is speech. "¥" inside a line is a hidden pause.
+- Clest sits RIGHT, Pine LEFT. In ANY scene where someone other than
+  Clest/Pine speaks, BOTH sit right (use PINE_R) and NPCs sit left.
+  tests/test_convo.py checks this (bet_ending is exempt: its last lines
+  come after Kroy and Mia leave).
+- Consecutive lines by one speaker share one portrait; narration doesn't
+  break the run. Portraits images/portraits/<name>.png face right and are
+  flipped on the right side.
+- Up/down scrolls a finished conversation 3 rows per press, animated row
+  by row (SCROLL_STEP 3, SCROLL_DELAY 0.03 s).
+- Conversations grow as quest steps finish and play only the new part.
+  The Journal's Convos tab replays them all.
+
+UI BUILDING BLOCKS (tui/)
+- tui.report(scr, lines, title=...) timed message box; tui.report_choice;
+  tui.toast (slides in from the right, 3 s, blinks 3 s, slides out);
+  tui.wait (timed bar); tui.notify; tui.confirm; tui.sfx(name).
+- Menus: tui.Option(label, fn, desc=, details=, enabled=), ItemOption,
+  TabbedMenu, HMenu, InfoPanel, NumberTicker, Separator. An action
+  returns None, or REBUILD (-5) to rebuild the action list; -1 closes a
+  menu.
+- GameScreen.timed(word, minutes, ...) runs any timed action: bar, spends
+  time (buffs tick), report with "Word for N min", restores, time, and
+  "It is now <Stage>." on stage change.
+- Sounds by name: hit, heal, coin, talk, encounter, victory, quest,
+  quest_new, quest_step, error, dawn, night.
+- Help screen (help_screen.py): searchable, spoiler-aware handbook; entries
+  appear once their feature is discovered. ARTICLE BODIES ARE EMPTY
+  (intentionally, not written yet).
+- Battle menu order: Attack, Skill, Defend, (gap), Command, Run last.
+- Art: portraits 16x16 (32x32 packs are shrunk by block-majority colour),
+  icons 8x8 drawn black, item art white x rarity colour or full-colour
+  pack art via icons.ITEM_ART. No pack art exists for Greatsword, Axe,
+  Hammer, Spear, Dual Blades (name shown instead).
+
+TEST BUILD: THE UI PASS (testcontent/ui.py, 2026-12-19; owner: "be
+affordant across all screens... ensure everytime i know where the cursor
+is. make information grouped"). Part 1:
+- The menu with the keys has a heavy border and "▶" before its title. A
+  menu waiting under another one goes quiet (thin gray border, gray
+  cursor bar), so there is only ever one bright cursor.
+- The bottom edge of the frame says which keys work right now (menus,
+  maps, skill webs, the battle skill list).
+- Picking a greyed-out option puts the reason on that line in red.
+- Main screen, Clest and Pine: grouped and top-aligned. Clest: Vitals,
+  Buffs, Build (attributes; "! N points to spend", "! N skill points to
+  learn"), Fighting (ATK, DEF, SPD, skills equipped). Pine: Vitals,
+  Growth (XP bar, "! Ready: feed at a Lotus", the next unlock), Spells.
+  HP turns yellow under half and red under a quarter.

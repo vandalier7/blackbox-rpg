@@ -1,0 +1,116 @@
+CITIES AND SHOPS  (city.py)
+===========================
+
+THE CITY  [BASE]
+----------------
+The city map IS the city screen (no menu first). It is always on; the
+cursor moves over its patches and the services on the selected patch show
+as a row of icons above the map. Choosing an icon walks there: 5 game
+minutes per straight step (no diagonals; walking bar 0.5 s + 0.2 s per
+extra step), free if it's the patch you're on. No confirm popup. Each icon
+shows "Closes in N min" or "Closed · 5 AM". Hand-made layout, same every
+run (PLACEHOLDER layout, icons in images/city/). The Actions panel
+(Inventory, Status, Journal, Help, Audio, Quit...) is left of the map:
+walk off the left edge or press Esc to reach it; right/Esc returns. F7 +1
+silver, F8 skip quest also work here. Arrive/leave at the West Gate (to
+the Lush Expanse).
+
+Places (hours by the game clock; arriving when closed: "Closed. Opens at
+5 AM."; being inside past closing kicks you out with a report):
+  Weaponsmith        5-17  BUYING WORKS. Tabs Blades/Heavy/Reach (09_...)
+  Armorsmith         5-17  BUYING WORKS. Tabs Headgear/Chestplates/Leg plates/Boots
+  Goldsmith          5-17  placeholder (no accessories exist)
+  Exotic Goods       5-17  placeholder (random stock planned)
+  Apothecary         5-17  base: placeholder tab. [TEST] Potions/Tonics/Bombs, buying works
+  Informant          5-17  placeholder: sells "facts" that would mark a
+                           patch on the map (Amber Grove 150, Mossy Bank
+                           120, Petal Field 90, Sprite Hollow 200, Old
+                           Growth 250, Pearl Pool 300, Deep Muck 180, Coin
+                           Bank 220, Charcoal Seam 260). Buying not built.
+  Merchandise Trader 5-17  SELLING WORKS (Sell tab); the tutorial loan; debt shown
+  Guild Hall         5-17  quest board: the Flower Overgrowth commission
+  Cookshop           5-21  placeholder
+  Inn                always  defeat lands you here; Rest/Craft tabs not built
+  Lotus              always  rent 1 silver / 24 h (13_progression_lotus_money)
+  West Gate          always  leave
+Buying an item that is a real game item takes copper and puts it in the
+bag (mod shop.buy); anything else shows "PLACEHOLDER: buying isn't built
+yet". Selling: one at a time, through mod shop.sell.
+
+SELL PRICES  [BASE]  (city.py, PLACEHOLDER)
+  by rarity: Trash not bought, Common 1, Uncommon 5, Rare 20, Epic 60,
+  Legendary 200. Valuables x4 (Pond Pearl / Old Coin 20). Cooked food:
+  Toasted Radish 2, Mud Cake 3. Selling while in debt to the Trader pays
+  the debt first.
+[TEST] balance.py MATERIAL_SELL: test materials by area tier (Commons
+2-8, area Uncommons 15-35, miniboss trophies 60-150, Heartwood/Rune Shard
+60, Ember Glass 80, Magma Core 250); foods 2-9.
+
+OWNER'S CITY DESIGN (decided, mostly not built)
+- Services: Weaponsmith, Armorsmith, Goldsmith (accessories), Exotic Goods
+  (random stock), Apothecary (Health Potion first), Informant (exploration
+  facts), Merchandise Trader, Guild Hall (quest board), Cookshop (cooked
+  food, ingredients; cooking tools much later), Inn (Rest and Craft,
+  cheaper than a Lotus), Lotus.
+- NOT in the city: no Bank (lending is a quest), no Appraiser, no Skill
+  Hall, no Stables, no rival hangout. Kitchen/Workshop/Storage live inside
+  the Lotus. Pine upgrades Clest and appraises only in a Lotus; appraising
+  is planned as a passive event.
+- Entering a place opens a full screen: shop details and icon left, a
+  tabbed list in the middle, the Info panel right.
+- Old placeholder game.CITIES["The City"] (Market/Inn/Kitchen/...) is
+  still in game.py but the city map replaced it.
+
+[TEST] NEW CITIES (each its own small map; testcontent/world.py)
+  Gullhaven (west of Saltwind Coast): Harbor, Fishmonger, Saltworks,
+    Trader, Informant, Apothecary, Inn, Lotus, Guild Hall.
+  Reedhollow (east of Mucky Swamp, houses on stilts): Peat Cutter,
+    Cookshop, Trader, Inn, Herbalist, Lotus.
+  Cairnmoor (east of Windworn Highlands, a stone fort): Smeltery,
+    Weaponsmith, Armorsmith, Runewright, Guild Hall, Trader, Informant,
+    Inn, Apothecary, Lotus.
+  New places (Harbor, Fishmonger, Saltworks, Peat Cutter, Herbalist,
+  Smeltery, Runewright) open the generic placeholder shop screen except
+  where a side quest uses them.
+
+TEST BUILD: EVERY PLACE WORKS, AND VILLAGES HAVE SERVICES
+(testcontent/services.py, 2026-12-19; owner: "finalize placeholders and
+give services to the empty stuff in cities. add a random set of services
+to villages (1 to 2), but each village always has the same services
+across world gens"). Prices and text DRAFT.
+- Merchandise Trader: a Buy tab (wood, essences, moss, resin, charcoal,
+  reed fiber) next to Sell.
+- Cookshop: all seven cooked foods, and their ingredients.
+- Exotic Goods: five uncommon/rare things, a new set every day (x6 price).
+- Goldsmith: the eight bane charms (120c); buys valuables at 1.5x.
+- Inn: a bed for 8 hours (20c, everyone back to full); the workbench
+  (craft, free). The inn after a defeat is the same screen.
+- Informant: his tips work now: buying one marks the patch on your map
+  (seen, with what it has) and is kept in game.tips.
+- Harbor: a fishing trip (2 h, 15c) brings back 2-4 of kelp, driftwood,
+  sea salt, now and then sea glass.
+- Fishmonger: kelp, sea salt, driftwood, kelp crisps.
+- Saltworks: sea salt, brine salve; buys kelp (3c) and driftwood (2c).
+- Peat Cutter: peat, reed fiber, reed smoke, peat wrap; a Fen guide (two
+  Sunken Fen tips).
+- Herbalist: remedies (poultice, bog tonic, antidote salts, fen draught,
+  peat wrap) and herbs.
+- Smeltery: 2 Raw Iron Ore + 15c -> 1 Bog Iron; sells ore, bog iron,
+  flint, charcoal.
+- Runewright: read a Rune Shard (50c): a random rune from an area you've
+  been to; two carved runes for sale, a new pair each week (300c).
+- Cairnmoor's empty stone patch is a cookshop now.
+- Villages: 1 or 2 places, picked from the village's name (the same in
+  every world), and only from places that fit its land (owner: "less
+  confusion always"): the first pick always fits (VILLAGE_FIT), a second
+  is a fitting or general one (Village Trader, Cookshop, Apothecary,
+  Inn). Village traders are their own shop (Village Trader): they buy
+  most things and sell the basics, with no debt and nothing to do with
+  the city trader's quest. At a village the main menu has the village's
+  name; it lists them. Current picks:
+    Fernhold: Informant, Cookshop       Stillwater: Herbalist, Inn
+    Cinderwick: Smeltery                Driftmoor: Fishmonger, Village Trader
+    Mossbridge: Herbalist               Bogsend: Herbalist
+    Windrest: Goldsmith                 Ashfall: Smeltery
+    Last Ember: Goldsmith, Smeltery     Willowbank: Peat Cutter
+    Fernwick: Herbalist, Cookshop

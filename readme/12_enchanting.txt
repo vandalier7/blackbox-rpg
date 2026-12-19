@@ -1,0 +1,51 @@
+ENCHANTING  [BASE]  (enchanting.py, tests/test_enchanting.py)
+=============================================================
+Built 2026-12-18 at the owner's "build it", to the owner's rules.
+
+WHERE AND WHEN
+- Lotus service "Enchant" (15 game minutes per enchant, PLACEHOLDER).
+  Pine's intro talk plays the first time.
+- Unlocked when enchanting.unlocked(game): game.enchant_unlocked (set by
+  enchanting.unlock(game), which no story step calls yet) OR main quest
+  "looming" is done (the current, actual gate).
+
+OWNER'S RULES
+- Enchant SLOTS by gear rarity: Trash 0, Common 1, Uncommon 2, Rare 3,
+  Epic 5, Legendary 8.
+- Only MATERIALS can be sacrificed ("fodder"). Each material has a hidden
+  POOL of enchants; sacrificing one rolls one from its pool and fills one
+  open slot. Pool size by fodder rarity: Trash 5, Common 4, Uncommon 3,
+  Rare 2, Epic 1. Legendary fodder gives BOTH of its 2 enchants in ONE slot.
+- Strength comes only from the fodder's rarity, never from the host gear.
+- Permanent.
+- A pool is learned by using it: rolled enchants show in the material's
+  description, the rest stays ???.
+- Lifesteal and crit damage only from Rare+ fodder.
+- Flat Max HP / Max SP are applied last, after every other modifier.
+- Pre-enchanted gear (human drops) has every slot used; some may be blank.
+- Owner (2026-12-18): enchanting stays material-based even though the
+  prose says keepers enchant with runes. Don't change the system.
+
+ENCHANTS (tiers by fodder rarity Trash..Legendary, PLACEHOLDER numbers)
+  BRU/DEX/VIT/TEN (+attr) 1,2,3,5,7,10      CRIT "Keenness" +1..10%
+  CDMG "Ruin" (Rare+) +0.15/.25/.40 crit mult  LIFE "Thirst" (Rare+) 3/5/8%
+  HP "Vigor" +5..60 flat   SP "Stamina" +5..60 flat
+  DEF "Warding" 0.2..2.5   RES "Calm" 0.5..6%   ACC "Aim" 2..20
+  EVA "Grace" 1..10
+POOLS: hand-picked for all 10 base materials and 47 test-build materials;
+any other material gets a fixed pool hashed from its name.
+
+HOW IT'S BUILT
+- Gear is identified by name everywhere, so enchanted gear becomes its own
+  item: "Enchanted Sword", "Enchanted Sword II", ... registered at runtime
+  into ITEMS/EQUIP/weapons.WEAPONS or armor.ARMOR/icons.ITEM_ART.
+- Data: game.enchanted {item: {"base","rarity","slots"}}, a slot is None
+  (empty), [] (blank) or a list of {"e": key, "r": rarity, "from": mat};
+  game.enchant_known; game.enchant_intro. Plain data, auto-saved;
+  saving.load calls enchanting.restore().
+- Effects are mods (source "enchant") added once by enchanting.attach(game)
+  in Game.__init__, reading worn gear live: attr.*, stat.crit_chance,
+  stat.defense, stat.resistance, stat.evasion, weapon.accuracy,
+  combat.crit_multiplier, combat.lifesteal, stat.max_hp_flat/max_sp_flat.
+- pre_enchant(game, item, rng, rarity=None) -> new name or None (used by
+  humans.py drops, 30% chance, blank chance 35% per slot).

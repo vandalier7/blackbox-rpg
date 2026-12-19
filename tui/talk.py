@@ -22,6 +22,12 @@ from .panel import BORDERS, Panel
 
 # ---------------------------------------------------------------- conversations
 
+SCROLL_STEP = 3          # rows per up/down press in a finished conversation
+SCROLL_DELAY = 0.03      # seconds between those rows (fast, but visible)
+ELLIPSIS_SPEEDUP = 2     # the dots of "..." type this many times faster
+AUTO_DELAY = 0.15        # a line ending in "--" is cut off: the next one
+                         # starts this many seconds after it, no key needed
+
 class Speaker:
     """Who's talking. side: "left", "right" or "center" (narration).
     In Clest & Pine: the Seeker sits right, the Keeper left. In NPC talks,
@@ -65,16 +71,37 @@ class Conversation:
 
 
 def _typed(text):
-    """Text -> (visible chars, seconds to wait after each char)."""
+    """Text -> (visible chars, seconds to wait after each char, fast flags).
+    The dots of an ellipsis ("...") are flagged fast: they type, and wait,
+    ELLIPSIS_SPEEDUP times quicker. A "¥" pause is never sped up."""
     chars, waits = [], []
     for ch in text:
-        if ch == "¥":
+        if ch == "\u00a5":
             if waits:
                 waits[-1] += 0.45
             continue
         chars.append(ch)
         waits.append(0.32 if ch in ".!?" else 0.12 if ch in ",;:" else 0.0)
-    return "".join(chars), waits
+    fast = [False] * len(chars)
+    i = 0
+    while i < len(chars):
+        if chars[i] != ".":
+            i += 1
+            continue
+        j = i
+        while j < len(chars) and chars[j] == ".":
+            j += 1
+        if j - i >= 3:                       # "..." (not a lone full stop)
+            for k in range(i, j):
+                fast[k] = True
+                waits[k] -= 0.32 - 0.32 / ELLIPSIS_SPEEDUP
+        i = j
+    return "".join(chars), waits, fast
+
+
+def _cut_off(text):
+    """True if the line ends in "--": the next speaker cuts in at once."""
+    return text.replace("\u00a5", "").rstrip().endswith("--")
 
 
 class ConversationPanel(Panel):
@@ -118,7 +145,9 @@ class ConversationPanel(Panel):
     def _start(self, i):
         self.index = i
         self.shown = 0
-        self._chars, self._waits = _typed(self.convo.lines[i][1])
+        text = self.convo.lines[i][1]
+        self._chars, self._waits, self._fast = _typed(text)
+        self._auto = _cut_off(text) and i + 1 < len(self.convo.lines)
         self._next_at = time.monotonic()
 
     @property
@@ -126,12 +155,24 @@ class ConversationPanel(Panel):
         return not self.finished and self.shown < len(self._chars)
 
     def _type_tick(self, now):
-        if not self.typing or now < self._next_at:
+        if self.finished:
+            return False
+        if not self.typing:
+            # a line that ends in "--" is cut off: go on without a key
+            if self._auto and now >= self._next_at + AUTO_DELAY:
+                self._start(self.index + 1)
+                _sfx("move")
+                self.draw_convo()
+                return True
+            return False
+        if now < self._next_at:
             return False
         while self.typing and now >= self._next_at:
             ch = self._chars[self.shown]
+            fast = self._fast[self.shown]
             self.shown += 1
-            self._next_at += 1 / self.speed + self._waits[self.shown - 1]
+            self._next_at += ((1 / self.speed) / (ELLIPSIS_SPEEDUP if fast else 1)
+                              + self._waits[self.shown - 1])
             if not ch.isspace():
                 self._talk += 1
                 if self._talk % 2:
@@ -193,7 +234,7 @@ class ConversationPanel(Panel):
                 else:
                     flush()          # someone else: let the picture finish
                 prev = speaker
-            full, _ = _typed(raw)
+            full = _typed(raw)[0]
             # room left beside a picture that's still running
             busy = spill["w"] if spill["rows"] else 0
             busy_side = spill["side"] if spill["rows"] else None
@@ -298,12 +339,30 @@ class ConversationPanel(Panel):
                         self._finish()
                         _sfx("back")
                 else:
-                    if k in ("up", "w"):
-                        self.scroll = max(0, self.scroll - 1)
-                    elif k in ("down", "s"):
-                        self.scroll += 1
+                    if k in ("up", "w", "down", "s"):
+                        self._scroll_by(-SCROLL_STEP if k in ("up", "w")
+                                        else SCROLL_STEP)
+                        continue
                     elif k in ("enter", " ", "esc", "q"):
                         _sfx("back")
                         self.close()
                         self.screen.render()
                         return
+
+    def _scroll_by(self, lines):
+        """Scroll a few rows, one row at a time, quickly, so it still
+        looks like scrolling rather than a jump. Called holding the
+        screen lock; lets go of it between rows."""
+        most = max(0, len(self._rows()) - self._view_h())
+        target = max(0, min(most, self.scroll + lines))
+        step = 1 if target > self.scroll else -1
+        while self.scroll != target:
+            self.scroll += step
+            self.draw_convo()
+            self.screen.render()
+            if self.scroll != target:
+                self.screen.lock.release()
+                try:
+                    time.sleep(SCROLL_DELAY)
+                finally:
+                    self.screen.lock.acquire()

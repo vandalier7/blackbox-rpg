@@ -308,6 +308,9 @@ def _hex(p):
     return "#%02x%02x%02x" % p[:3]
 
 
+_hex_cache = {}
+
+
 def to_cells(img, mode=DEFAULT_MODE, alpha_cutoff=128, transparent_bg=None):
     """Turn an image into rows of cells for a terminal grid.
     A cell is None (both pixels transparent) or (char, (fg, bg, bold)).
@@ -315,24 +318,38 @@ def to_cells(img, mode=DEFAULT_MODE, alpha_cutoff=128, transparent_bg=None):
     transparent_bg is what a cell uses as background when only its
     bottom or top pixel is transparent (None = terminal default)."""
     mode = _mode(mode)
+    hexes = _hex_cache
+    if len(hexes) > 65536:
+        hexes.clear()
+
+    def hx(p):
+        key = p[:3]
+        h = hexes.get(key)
+        if h is None:
+            h = hexes[key] = "#%02x%02x%02x" % key
+        return h
+
+    color = mode == "color"
     cells = []
+    pixels = img.pixels
     for y in range(0, img.height, 2):
-        top_row = img.pixels[y]
-        bot_row = img.pixels[y + 1] if y + 1 < img.height else None
+        top_row = pixels[y]
+        bot_row = pixels[y + 1] if y + 1 < img.height else None
         row = []
+        add = row.append
         for x in range(img.width):
-            top = recolor(top_row[x], mode)
-            bot = recolor(bot_row[x], mode) if bot_row else None
-            top_on = top[3] >= alpha_cutoff
-            bot_on = bot is not None and bot[3] >= alpha_cutoff
-            if top_on and bot_on:
-                row.append((UPPER, (_hex(top), _hex(bot), False)))
-            elif top_on:
-                row.append((UPPER, (_hex(top), transparent_bg, False)))
-            elif bot_on:
-                row.append((LOWER, (_hex(bot), transparent_bg, False)))
+            top = top_row[x] if color else recolor(top_row[x], mode)
+            if bot_row is not None:
+                bot = bot_row[x] if color else recolor(bot_row[x], mode)
+                bot_on = bot[3] >= alpha_cutoff
             else:
-                row.append(None)
+                bot_on = False
+            if top[3] >= alpha_cutoff:
+                add((UPPER, (hx(top), hx(bot) if bot_on else transparent_bg, False)))
+            elif bot_on:
+                add((LOWER, (hx(bot), transparent_bg, False)))
+            else:
+                add(None)
         cells.append(row)
     return cells
 

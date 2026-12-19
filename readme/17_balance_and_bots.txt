@@ -1,0 +1,94 @@
+BALANCE NOTES AND BOT TOOLS
+===========================
+
+!! OWNER RULE (2026-12-18): compute is tight. NO mass bot runs (no
+multi-bot sweeps like "openings" 108 bots, "tune", 5-bot campaigns). At
+most ONE bot run that tries to explore everything, and only when the owner
+asks for one. Otherwise rely on unit tests.
+
+BOTS (rpg/bots/)
+----------------
+playtest.py  [BASE] headless, real game modules, changes nothing.
+  python bots/playtest.py matrix --fights 2000      every weapon vs every enemy
+  python bots/playtest.py campaign --bots 5 --days 21 --json out.json
+  Simplifications: no quests, no camps/cooking (rest anywhere), Lush only,
+  flat walking times. New Clest combat actions need a line in clest_choice.
+  Its fight() uses Battle.play_turn + Battle.finish() (fixed 2026-12-18;
+  before, statuses never ticked and leaked between fights).
+testplay.py  [TEST] imports testing first, reuses playtest's fight loop.
+  python bots/testplay.py ladder | journey | openings | tune | all
+  ladder: every enemy in every area at that area's level vs a party "of
+  that area". journey: bots walk Lush -> Saltwind -> Hollowroot -> Sunken
+  Fen -> Windworn -> Ember Ridge -> Cinder Caldera, feeding Pine at the
+  free wild Lotus. openings: each New Game weapon x BRU/DEX/Mixed builds.
+  Bot limits: no Clest skills, battle items, cooking, quests or camps.
+Importing the game leaves threads alive; scripts end with os._exit.
+The PC couldn't run commands (low disk); earlier sessions copied the .py
+files to a cloud container and ran there.
+
+FINDINGS SO FAR
+---------------
+Base game, before changes (25 bots x 30 days): 64% of time resting, 22%
+knocked out, ~3 copper/day, no bot bought gear, Pine reached lv 2. The base
+game only holds 189 XP total (Pine max ~lv 6). SP (then 10/attack) caused
+most rests (attack SP is now 3-4). Most defeats were Pine knocked out.
+Test build: normal enemies were far too easy (100% wins); balance.py now
+tunes them so normals cost ~20% of Clest's HP per fight in early areas
+rising to ~35% in Cinder Caldera, minibosses ~75% wins at full HP, versus
+a party one Pine level under the area's band. 9/10 journey bots reach
+Cinder Caldera by day 90 at Pine lv 8-10.
+
+CHANGES THE OWNER APPROVED (applied to base + test build)
+---------------------------------------------------------
+- Bag 8 -> 16 slots (old saves upgraded in saving.py).
+- Encounters x0.5 while travelling and while foraging with a quest active.
+- Travel/forage encounters x (1 - 0.75 x patch explored); Explore greyed
+  at 100%; no "continue travelling?" prompt after a travel fight. Travel
+  encounters kept but rare.
+- Dual Blades toned down (now BRU x0.5 + DEX + 3, SPD +1); Spear BRU x0.5
+  + DEX x1.5 + 8; Bow DEX x2 + 8 (owner: "do what u have to do"). Test
+  weapons follow in balance.py; shop Bog Iron Greatsword added (650c).
+  After: matched DEX and BRU builds equal (~23/24 bosses).
+REJECTED by the owner: per-level enemy scaling ("enemies are for area").
+
+STILL OPEN
+----------
+- Income ~6 copper/day vs weapons 250-1400 copper; BRU/VIT bots never
+  afford their first weapon in 90 days.
+- The free wild Lotus in the Lush Expanse makes city rent unnecessary for
+  leveling (owner noticed; no decision).
+Full write-up: rpg/testcontent/BALANCE_NOTES.md.
+
+Bot skills (2026-12-19): journey bots learn Clest's skills with Pine's
+level-ups (testplay.SKILL_ORDER per build; Careless learns at random),
+equip the build's first skill plus their highest-ring ones for the
+weapon, and use them (testplay.pick_skill): heals below 50% HP, guards
+when hurt (Cautious sooner, Reckless never), Body Slam when ready, else
+the hardest-hitting damage skill while keeping SP for 3 plain attacks
+(Reckless and Careless keep none). The report shows skills learned,
+skill uses per fight, and uses by build. playtest.clest_choice takes an
+optional policy["skill"] hook; the base campaign doesn't use it.
+
+FATTEN PLAN IN THE BOTS (2026-12-19; restored here after an overwrite)
+- Journey.workshop() runs before Pine eats and again after learning. It
+  crafts and equips bags, camp gear, the area's banes, better armor,
+  runes (fused, then learned from the bag), heals and MP drinks up to a
+  STOCK per personality, Bitter Dust, Sap Snare, Smudge Stick, and an oil
+  for the area. Crafting is always unlocked for bots.
+- learn_passives() follows PASSIVE_ORDER. KEEP_CLASSES are never sold.
+  A Smudge Stick is lit before resting.
+- Bosses: pine_orders() has Pine use Sap or Bitter Dust, then Snare or
+  Sap Snare. Rune skills are in pick_skill (GUARDS/BUFFS/SP_SKILLS).
+- Report: rounds per fight, kill-speed ratio, worst enemy turn as % of
+  HP, in-game hours per fight, copper per day, plus made/passives/runes/
+  bags and a "fatten plan" section.
+- _run_bots.bat: default 2000 bots x 100 days, summary only above 100
+  bots. Ctrl+C keeps the finished bots.
+
+MULTI-ENEMY FIGHTS IN THE BOTS (2026-12-19)
+- Bots meet packs with the same chances as the player (squads.pick_pack).
+- They aim at the weakest living enemy first.
+- The report prints "fights by enemy count (squads)".
+- Pine has HP again (squads.py): in bot fights too he can be knocked out,
+  which isn't a defeat; he gets up after 3 rounds. Bots keep his AI
+  (the player controls him in the game).

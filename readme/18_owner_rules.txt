@@ -1,0 +1,71 @@
+THE OWNER'S STANDING RULES  (read before changing anything)
+==========================================================
+
+WORKING WITH THE OWNER
+- The owner decides design. Creative content (dialogue, names, art, story
+  beats) belongs to the owner: propose, mark it DRAFT, don't treat as final.
+- DON'T CHANGE EXISTING GAME SYSTEMS without asking (said explicitly
+  2026-12-18 when sharing the lore). Example: enchanting stays
+  material-based even though the prose mentions runes.
+- When the owner says "dont build yet. wdyt first", give an opinion and
+  wait. Propose ONE answer at a time for undecided mechanics, explain its
+  gameplay effect, wait for confirmation (COMBAT_DESIGN.md section 8).
+- COMBAT_DESIGN.md is the owner's text: don't edit it or fill its
+  undecided list without approval.
+- Never remove PLACEHOLDER or DRAFT marks without approval.
+- The owner wants FREQUENT PROGRESS UPDATES on running work, not just a
+  final result.
+- COMPUTE IS TIGHT: no mass bot runs; at most a single bot run that tries
+  to explore everything, only when asked. Prefer unit tests.
+- Don't commit to git unless asked (lots is uncommitted on purpose).
+- The owner's PC is low on disk space.
+
+CODE RULES (rpg/README.md section 1, "the one rule")
+- Quests, skills, gear, buffs and stat changes must be addable WITHOUT
+  editing the formulas or screens they affect: new content goes into data
+  tables (ITEMS, RECIPES, BUFFS, ENEMIES, SPELLS, QUESTS...) or MODIFIERS
+  (mods.py). If you'd need "if quest == ..." inside a formula, add a mod
+  key instead.
+- Skill/status effects go through the mod API (mods.py).
+- Weapons own their own formulas; never a universal formula.
+- Damage floors at the end.
+- Keep tui/ and quests.py free of game content.
+- Python standard library only. No new dependencies.
+- Keep CRLF line endings on the main .py files.
+- Test build: don't edit testing.py/game.py from testcontent files; each
+  testcontent file owns its content and monkeypatches in install()/apply().
+  testing.py is a COPY of game.py: base changes must be mirrored into
+  testing.py (re-copy and re-apply its hook block) or the test build
+  falls behind.
+- Every new quest step needs a skip= function; F8 must leave the same
+  state as playing it.
+
+STORY AND DIALOGUE
+- All dialogue fits the canon personalities (02_lore_and_voices.txt,
+  03_story_canon_full.txt). Clest = female seeker, Pine = male keeper.
+- Clest RIGHT, Pine LEFT. With any NPC speaking, BOTH on the right
+  (PINE_R), NPCs left.
+- Dialogue never names menus, services or keys, and never infodumps.
+  Objectives may: "(Lotus: Skills)".
+- Skill names in text in [brackets]; spells in <angle brackets>; "Skill
+  Point(s)" title case.
+- Profanity and banter are fine (the owner's own text has plenty).
+
+GAME DESIGN DECISIONS (don't undo)
+- The tutorial area (Lush Expanse) keeps only the original enemies,
+  materials and drops, even in the test build; no side quests or humans
+  there.
+- Humans always attack first (warning + dodge roll). The first human fight
+  is a story moment. Rescue quests: humans attacking someone else.
+- Enemies are tuned per AREA; no scaling with the player's level.
+- Crafting unlocks only in the "looming" quest. Enchanting opens after it.
+- Loadouts change only at a Lotus; attribute points spent only at a Lotus.
+- The Lotus service is called "Skills" (not "Skill web").
+- Skill web: no "locked" state; learning confirm defaults to No; no L key.
+- Battle menu: Attack, Skill, Defend, gap, Command, Run last.
+- Travel encounters: keep them, but rare.
+- Keeper proficiencies: all unlock progressively over time, no single pick.
+- Clest hiding behind Pine (pretending he's the seeker) is allowed.
+- Pine is a man; keepers are normally women, seekers normally men; the
+  pair are the rare exceptions.
+- No bank in the city: lending is a quest.

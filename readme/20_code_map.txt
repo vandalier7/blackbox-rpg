@@ -1,0 +1,110 @@
+CODE MAP
+========
+All in rpg/. Python standard library only. Main .py files use CRLF.
+
+ENTRY POINTS
+  main.py        `import game; game.main()`  (BASE GAME)
+  testing.py     TEST BUILD: copy of game.py + testcontent hook, saves_test/
+  demo.py        demo menu of standalone experiments (demo_old.py = older)
+  _launch.bat    launcher: d / g / t / p (git pull) / q
+
+GAME MODULES
+  game.py        content tables (PATCH_COLORS, RULES = areas, CITIES (old
+                 placeholder), AREA_MUSIC, ITEMS, PATCH_CONTENT, COST, EQUIP,
+                 STARTING_WEAPONS, BUFFS, FOODS, RECIPES, CRAFT_RECIPES,
+                 AREA_LEVELS), Bag, Game (ALL state: world, bag, equipment,
+                 copper, quests, clock, mods, clest, pine, camps, lotus,
+                 debts, quest flags...), GameScreen (every menu and screen:
+                 explore/forage/hunt/travel/camp/cook/craft/inventory/status/
+                 journal/help/fight/city walking/hotkeys), start menu,
+                 weapon pick, main().
+  story.py       ALL story content: speakers, conversations, quest mods,
+                 skip functions, the QUESTS list (FIRST_QUEST = "opening").
+  quests.py      quest engine (Quest, Step, QuestMod, QuestLog). No content.
+  mods.py        the modifier registry (add/remove_source/apply).
+  rules.py       exploring, encounters, finds, foraging, regrowth, camp
+                 vulnerability, rest/travel ambushes, stars. All via mods.
+  combat.py      Fighter, Seeker (Clest), SPELLS, BATTLE_ITEMS, ENEMIES,
+                 make_enemy, Battle (rules, Pine AI, enemy turns, drops),
+                 BattleScreen (drawing, menus).
+  battle_skills.py  StatusBook/statuses + what each Clest skill does.
+  active_skills.py  Clest's 28 active skills (data) + STATUSES text.
+  skillweb.py    the skill web: states, learn rule, pixel view, Lotus screen.
+  skill_panel.py the battle skill panel.
+  attributes.py  Clest's attribute-point screen (Lotus: Attributes).
+  weapons.py     attributes, derived stats, the weapon table.
+  armor.py       the armor table.
+  enchanting.py  enchanting (slots, pools, screen, pre_enchant).
+  humans.py      human enemies, spawns, ambush, loot, villages.
+  lotus.py       Lotus: renting, Consume/XP/levels, services menu, Rune
+                 Crucible (RUNE_RECIPES), loadout screen.
+  city.py        city map, places/hours, STOCK, sell prices, shop screen.
+  worldmap.py    Patch, AreaRule, blob shapes, Area, World, map painting.
+  station.py     shared geometry for crafting/cooking/station screens.
+  help_screen.py searchable spoiler-aware handbook (entry bodies empty).
+  saving.py      saves/loads (run.json + progress.json).
+  icons.py       8x8 icons, portraits, ENEMY_ART/ITEM_ART/CLASS_ART mapping.
+  sound.py       synthesized sound presets + music/ambience player.
+  pixelart.py    PNG decoding + half-block rendering.
+  tui/           UI toolkit: core (screen, keys, wrap), panel, menus,
+                 popups (report/toast/confirm/wait), talk (conversations),
+                 clock, images. No game logic.
+  bots/          playtest.py, testplay.py (17_balance_and_bots.txt)
+  tools/make_icons.py   icon generator
+  tests/         unittest suite (one file per feature)
+  testcontent/   TEST BUILD content: world, items, enemies, sidequests,
+                 humans, balance (+ their tests, README, BALANCE_NOTES,
+                 BESTIARY.txt)
+  images/ music/ ambience/ sounds/   assets
+
+MOD API (mods.py)  - the "one rule" (README section 1 and 4)
+  value = game.mods.apply("key", base, ctx)        # inside a formula
+  game.mods.add("key", add=.., mul=.., fn=lambda v, ctx: .., source="skill:x")
+  game.mods.remove_source("skill:x")
+  Order per key: all adds summed, then muls, then fns in insertion order.
+  Values may be non-numbers (bools, dicts). ctx from game.context() (area,
+  danger, night, stage, patch) plus caller facts. Source naming:
+  quest:<id>:<name> (automatic), skill:, gear:, buff:, world:, status:,
+  enchant. Full key list: rpg/README.md section 4, plus the newer combat
+  keys in 07_combat.txt, human.dodge, rest.vulnerability, shop.buy/sell,
+  lotus.*, keeper.xp, city.place.allowed, action.allowed (gating menu
+  actions: explore, forage, forage.<class>, hunt, travel, camp, lotus,
+  map, inventory, status, status.clest, status.pine, journal).
+
+QUEST ENGINE (quests.py; details rpg/README.md section 5)
+  Quest(id, title, convo, desc, goal, steps, mods, on_start, on_finish, next)
+  Step(goal, check, lines, mods, on_start, on_done, skip)
+  QuestMod(name, key, fn/add/mul, ends(kind, data))
+  QuestLog: deep copy of story.QUESTS per game; states locked/active/done;
+  check() after every action advances steps; skip() for F8.
+  Gating helpers in story.py: only(*actions), block(*actions),
+  lotus_only(*services), no_lotus().
+  Events: game.event("encounter"/"drop", ...).
+  Not supported yet: branching, failure, choices in conversation,
+  repeatables, generic flags, more events.
+
+SAVING (saving.py)
+  Plain Game attributes save automatically; world, bag, fighters, quests
+  (state only - definitions reload from story.py), mods, rng and clock
+  are handled by hand. save() returns names it couldn't save.
+  Old saves are migrated in code (bigger bag, villages, Lush rocky
+  cluster + wild Lotus, Rock Sprites on dirt, Flower Overgrowth).
+
+TEST BUILD HOOK
+  testing.py sets sys.modules["game"] to itself (so modules doing `import
+  game` get the test build), then after the content tables calls
+  testcontent.install(globals()), rebuilds PATCH_MUSIC, EQUIP and word
+  colours, and points saving at saves_test/. testcontent/__init__.py merges
+  each part's tables (world, items, enemies, sidequests, humans, balance)
+  then runs each part's install(game_module)/apply(ns). Many parts
+  monkeypatch combat.Battle, city.run, worldmap, Game/GameScreen (lazily).
+  To refresh after base changes: re-copy game.py to testing.py and re-add
+  the two hook blocks (diff the current files to see them).
+
+TESTS
+  python -m unittest discover -s tests -v       (base)
+  python -m unittest testcontent.test_enemies testcontent.test_items
+         testcontent.test_world testcontent.test_sidequests   (test build)
+  Notable: test_convo (speaker sides), test_skip_quest (F8 state),
+  test_looming, test_humans, test_enchanting, test_battle_skills,
+  test_skill_web, test_crits, test_art, test_rock_sprite (pins drops).

@@ -1,0 +1,98 @@
+Thistle Bee  Lv 2-4  meadow
+  HP 45  ATK 11  DEF 1  RES 0%  SPD 10  ACC 95  EVA 10  SP 35
+  - Needle Volley (10 SP, cd 2): 3 hits at 45% ATK.
+  - Pollen Haze (8 SP, cd 4): Sapped for 2 of Clest's turns.
+Bark Sprite  Lv 2-4  trees
+  HP 75  ATK 10  DEF 4  RES 0%  SPD 5  ACC 85  EVA 4  SP 40
+  - Rooting Vines (8 SP, cd 4): Rooted for 2 turns.
+  - Bark Skin (8 SP, cd 4): DEF +4 for 2 turns.
+Dust Sprite  Lv 2-4  dirt
+  HP 40  ATK 10  DEF 1  RES 0%  SPD 11  ACC 90  EVA 13  SP 30
+  - Kick Dust (8 SP, cd 3): Dazzled for 2 turns.
+  - Burrow (6 SP, cd 4): EVA x3 for 1 turn.
+Ember Sprite  Lv 3-5  ash; Ember Ridge vent
+  HP 50  ATK 14  DEF 1  RES 0%  SPD 11  ACC 95  EVA 9  SP 35
+  - Cinder Spit (10 SP, cd 3): 80% ATK hit; Burning 2/round for 3 rounds.
+  - Flare (8 SP, cd 4): Dazzled for 2 turns.
+  * scorching: Its ordinary attacks that land have a 25% chance to Burn.
+Sand Skitter  Lv 3-5  sand, dunes
+  HP 55  ATK 13  DEF 3  RES 0%  SPD 12  ACC 95  EVA 12  SP 35
+  - Sand Toss (8 SP, cd 3): Dazzled for 2 turns.
+  - Scuttle (6 SP, cd 3): EVA x2 for 1 turn.
+Tidepool Snapper  Lv 3-5  tidepool
+  HP 85  ATK 15  DEF 5  RES 10%  SPD 6  ACC 90  EVA 5  SP 40
+  - Clamp Shut (10 SP, cd 4): Below 60% HP: heals 10%, takes 60% less damage for 1 turn.
+  - Pinch (10 SP, cd 2): 110% ATK, ignores DEF.
+Saltwind Hermit (MINIBOSS)  Lv 5-5  Saltwind Coast tidepool
+  HP 190  ATK 20  DEF 6  RES 15%  SPD 6  ACC 100  EVA 5  SP 60
+  - Shell Bash (14 SP, cd 3): 120% ATK; 35% chance to Stun.
+  - Clamp Shut (10 SP, cd 4): Below 60% HP: heals 10%, takes 60% less damage for 1 turn.
+  - Brine Spray (10 SP, cd 4): Slowed (SPD -3) for 3 turns.
+Spore Puff  Lv 4-6  mushroom
+  HP 60  ATK 14  DEF 1  RES 0%  SPD 7  ACC 90  EVA 6  SP 35
+  - Spore Cloud (10 SP, cd 3): Poisoned (3/round per stack, stacks to 3) for 3 rounds.
+  - Burst (0 SP, cd 0): Below 30% HP: a sure hit at 200% ATK, then it pops (dies).
+Glade Wisp  Lv 4-6  glade
+  HP 50  ATK 13  DEF 0  RES 0%  SPD 13  ACC 100  EVA 15  SP 50
+  - Drain Vigor (6 SP, cd 3): Takes up to 12 SP from Clest; heals that much.
+  - Flicker (6 SP, cd 3): EVA x2 for 1 turn.
+Thicket Lurker  Lv 4-6  thicket
+  HP 80  ATK 17  DEF 3  RES 0%  SPD 9  ACC 95  EVA 8  SP 40
+  - Ambush (0 SP, cd 99): Its first turn only: 180% ATK.
+  - Rooting Vines (8 SP, cd 4): Rooted for 2 turns.
+Old Bramblehide (MINIBOSS)  Lv 6-6  Hollowroot Weald thicket
+  HP 230  ATK 21  DEF 5  RES 0%  SPD 5  ACC 95  EVA 4  SP 60
+  - Thorn Armor (12 SP, cd 4): 3 turns: 30% of each hit Clest lands comes back to her.
+  - Root Slam (16 SP, cd 4): 130% ATK and Stuns.
+  - Rooting Vines (8 SP, cd 4): Rooted for 2 turns.
+Mire Toad  Lv 5-7  bog; pond
+  HP 85  ATK 16  DEF 2  RES 0%  SPD 7  ACC 95  EVA 7  SP 40
+  - Toxic Spittle (10 SP, cd 3): 70% ATK; Poisoned.
+  - Croak (8 SP, cd 5): Damage x1.3 for 2 turns.
+Reed Stalker  Lv 5-7  reeds
+  HP 70  ATK 15  DEF 2  RES 0%  SPD 12  ACC 105  EVA 12  SP 40
+  - Quill Volley (12 SP, cd 2): 4 hits at 35% ATK.
+  - Hide in Reeds (6 SP, cd 4): EVA x2 for 2 turns.
+Mire Queen (MINIBOSS)  Lv 7-7  Sunken Fen bog
+  HP 260  ATK 22  DEF 4  RES 0%  SPD 7  ACC 100  EVA 6  SP 70
+  - Toxic Bloom (16 SP, cd 4): Poisoned x2 (3/round per stack).
+  - Tidal Lash (14 SP, cd 3): 90% ATK on Clest and 60% on Pine.
+  - Swallow (12 SP, cd 4): Below 50% HP: 100% ATK hit; heals 12% max HP if it lands.
+Crag Hawk  Lv 5-7  crag, heath
+  HP 60  ATK 18  DEF 1  RES 0%  SPD 14  ACC 105  EVA 14  SP 40
+  - Dive (12 SP, cd 2): 200% ATK at 75% of its usual hit chance.
+  - Gale (8 SP, cd 4): Slowed for 2 turns.
+Stone Warden  Lv 5-7  stones
+  HP 120  ATK 16  DEF 7  RES 10%  SPD 4  ACC 85  EVA 3  SP 50
+  - Harden (8 SP, cd 4): DEF +6 for 2 turns.
+  - Quake (14 SP, cd 3): 80% ATK; 40% chance to Stun.
+Windworn Roc (MINIBOSS)  Lv 7-7  Windworn Highlands crag
+  HP 220  ATK 23  DEF 3  RES 0%  SPD 13  ACC 110  EVA 12  SP 70
+  - Tailwind (10 SP, cd 3): SPD +4 for 3 turns.
+  - Dive (12 SP, cd 2): 200% ATK at 75% of its usual hit chance.
+  - Gale (8 SP, cd 4): Slowed for 2 turns.
+Obsidian Crawler  Lv 7-9  obsidian
+  HP 110  ATK 19  DEF 6  RES 0%  SPD 6  ACC 95  EVA 5  SP 45
+  - Glass Shell (8 SP, cd 4): DEF +6 for 2 turns.
+  - Shard Spray (12 SP, cd 2): 3 hits at 45% ATK that ignore DEF.
+Cinder Matron (MINIBOSS)  Lv 9-9  Ember Ridge vent
+  HP 250  ATK 23  DEF 4  RES 0%  SPD 9  ACC 105  EVA 8  SP 80
+  - Firestorm (18 SP, cd 3): 120% ATK; Burning 3/round.
+  - Flare (8 SP, cd 4): Dazzled for 2 turns.
+  - Rekindle (0 SP, cd 0): Once, below 40% HP: heals 30% max HP.
+  * scorching: Its ordinary attacks that land have a 25% chance to Burn.
+Magma Centipede  Lv 9-11  magma
+  HP 150  ATK 21  DEF 6  RES 10%  SPD 4  ACC 90  EVA 3  SP 50
+  - Molten Trail (10 SP, cd 3): 90% ATK; Burning 4/round.
+  - Slag Armor (8 SP, cd 4): DEF +8 for 2 turns.
+  * scorching: Its ordinary attacks that land have a 25% chance to Burn.
+Vent Imp  Lv 9-11  vent (Caldera)
+  HP 90  ATK 22  DEF 2  RES 0%  SPD 13  ACC 110  EVA 13  SP 50
+  - Hex (10 SP, cd 4): Weakened for 3 turns.
+  - Sulfur Puff (8 SP, cd 4): Sapped for 2 turns.
+Caldera Drake (MINIBOSS)  Lv 11-11  Cinder Caldera magma
+  HP 280  ATK 24  DEF 6  RES 20%  SPD 10  ACC 110  EVA 8  SP 90
+  - Fire Breath (20 SP, cd 3): 130% ATK ignoring DEF; Burning 4/round.
+  - Wing Buffet (10 SP, cd 3): 80% ATK; Slowed.
+  - Enrage (0 SP, cd 0): Once, below 50% HP: damage x1.3 for the rest of the battle.
+  * scorching: Its ordinary attacks that land have a 25% chance to Burn.

@@ -77,7 +77,19 @@ class SilverDebtTests(unittest.TestCase):
             self.assertEqual(q.step, 4)
             self.assertTrue(g.clest.add_point("VIT"))
             g.quests.check(g)
+            # then the Skill web: spend the first Skill Point
+            self.assertEqual(q.step, 5)
+            self.assertEqual(g.clest.skill_points, 1)
+            self.assertFalse(g.mods.apply("lotus.service.allowed", True, {"service": "Attributes"}))
+            self.assertTrue(g.mods.apply("lotus.service.allowed", True, {"service": "Skills"}))
+            self.assertTrue(any("learn something new" in line for _, line in q.convo.lines))
+            g.clest.active_skills.add("bash")
+            g.clest.equip("bash")
+            g.quests.check(g)
+            # her first skill is the last step: the celebration, quest done
             self.assertEqual(q.state, "done")
+            self.assertTrue(any("[Bash]" in line for _, line in q.convo.lines))
+            self.assertTrue(any("Was that a thank you?" in line for _, line in q.convo.lines))
             self.assertEqual(lotus.time_left(g), 86400)
             self.assertFalse(lotus.expiry_paused(g))
             self.assertTrue(g.mods.apply("lotus.service.allowed", True, {"service": "Cook"}))
@@ -102,7 +114,7 @@ class SilverDebtTests(unittest.TestCase):
         g.city = "The City"
         g.quests.check(g)
         self.assertTrue(any("2 silver 5 copper" in line for _, line in q.convo.lines))
-        self.assertTrue(any("So we can afford that." in line for _, line in q.convo.lines))
+        self.assertTrue(any("So we can pay for it." in line for _, line in q.convo.lines))
 
     def test_color_palette(self):
         self.assertEqual(weapons.ATTR_COLORS, {

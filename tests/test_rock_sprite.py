@@ -47,9 +47,9 @@ class RockSpriteTests(unittest.TestCase):
         b.rng = Mock()
         b.rng.random.return_value = 0
         b.rng.randint.side_effect = lambda lo, hi: hi
-        self.assertEqual(b.roll_drops(), {"Rock Essence": 2, "Lesser Golem Core": 1})
+        self.assertEqual(b.roll_drops(), {"Rock Essence": 1, "Lesser Golem Core": 1})
         b.rng.random.return_value = 0.99
-        self.assertEqual(b.roll_drops(), {"Rock Essence": 2})
+        self.assertEqual(b.roll_drops(), {"Rock Essence": 1})
         for name, rarity in (("Rock Essence", "Common"), ("Lesser Golem Core", "Uncommon")):
             self.assertEqual(game.ITEMS[name][:2], ("Material", rarity))
             self.assertTrue(lotus.consumable(name))

@@ -1,0 +1,157 @@
+THE WORLD: AREAS, PATCHES, EXPLORING, ENCOUNTERS, TIME, CAMP
+============================================================
+
+MAP STRUCTURE  [BASE]
+---------------------
+- An AREA is a grid of PATCHES (tiles). Each area grows a random connected
+  "blob" inside its size box (default 7x7, fill 0.72 of the box); cells
+  outside are holes. Exits sit on the outer cell facing their side. Every
+  area is generated from World.seed + its name, the first time you enter it.
+- Areas (game.RULES):
+    Lush Expanse (START, tutorial): grass 6, meadow 3, trees 2, dirt 1;
+      requires 3 pond + 6 trees; exits west -> The City, east -> Looming
+      Forest. Also: a fixed rocky cluster of 6 dirt patches with a WILD
+      LOTUS in its middle, and the starred Flower Overgrowth (in a meadow).
+    Looming Forest: trees 7, grass 2, dirt 1; requires 2 pond + 1 village
+      (Fernhold); exits west Lush, north Charred Hillside, south Mucky Swamp.
+    Mucky Swamp: pond 4, dirt 3, trees 2; village Stillwater; exit north.
+    Charred Hillside: dirt 4, ash 4, trees 1; village Cinderwick; exit south.
+  The City: a civilized area, opens the city map (14_city_and_shops.txt).
+- Patch kinds [BASE] and contents (PATCH_CONTENT, resources rolled once
+  per patch; enemy rates are chances per encounter roll):
+    grass:  Wood 0-4, Grass Essence 20-60, Glowing Moss 2-12 | Grass Sprite .24-.36
+    meadow: Flower Essence 20-60, Grass Essence 5-15, Glowing Moss 5-20 | Flower Sprite .12-.30
+    trees:  Wood 90-150, Amber Resin 3-18 | Grass Sprite .12-.20
+    pond:   Muddle Residue 10-40, Pond Pearl 1-6 | Muddle Sprite .24-.40
+    dirt:   Muddle Residue 2-10, Old Coin 0-5 | Muddle Sprite .12-.20, Rock Sprite .18-.28
+    ash:    Charcoal Lump 10-50, Wood 0-6 | none
+    village: nothing to find, no enemies, explored 100%, hearth always lit
+  AREA_LEVELS is empty in the base game: each enemy uses its own level range.
+- Owner's rule: the tutorial area (Lush Expanse) keeps only the original
+  game's enemies, materials and drops, even in the test build.
+
+TEST BUILD WORLD  [TEST]  (testcontent/world.py)
+------------------------------------------------
+                            * Cinder Caldera  (L9-11)
+                                   |
+                            * Ember Ridge     (L7-9)
+                                   |
+                              Charred Hillside -- * Windworn Highlands -- + Cairnmoor
+                                   |                      |
+  The City -- Lush Expanse -- Looming Forest -------- * Hollowroot Weald
+                                   |
+  + Gullhaven -- * Saltwind Coast -- Mucky Swamp -- + Reedhollow
+                                   |
+                            * Sunken Fen      (L5-7)
+  (* new area, + new city. Lush Expanse gets no new exits.)
+  New areas (level band; patches; required):
+    Saltwind Coast L3-5: sand, dunes, grass; tidepool x4, dunes x3; 8x6
+    Hollowroot Weald L4-6: trees, thicket, mushroom; glade x2, mushroom x4
+    Sunken Fen L5-7: bog, reeds, pond; reeds x4, pond x2
+    Windworn Highlands L5-7: heath, crag, meadow; stones x2, crag x4; 8x7
+    Ember Ridge L7-9: ash, obsidian, dirt; vent x3, obsidian x3
+    Cinder Caldera L9-11: obsidian, vent, ash; magma x5; 6x6; danger 1.5
+  Each has a village: Driftmoor, Mossbridge, Bogsend, Windrest, Ashfall,
+  Last Ember; and one starred miniboss (15_enemies_and_humans.txt).
+  14 new patch kinds, each with a trait (mod multiplier):
+    sand explore time x0.9 | dunes explore time x1.25 | tidepool finds x1.25
+    mushroom encounters x1.4 at night | glade encounters x0.5
+    thicket explore time x1.3, encounters x0.8 | bog time x1.3, enc x1.15
+    reeds enc x1.3 at night | heath time x0.8 | crag time x1.4, finds x1.2
+    stones explore coverage x1.3 | obsidian finds x1.15 | vent enc x1.2
+    magma time x1.5, enc x1.25
+  Resources per kind are in world.py NEW_PATCH_CONTENT (Sea Salt,
+  Driftwood, Sea Glass, Kelp, Cap Mushroom, Spore Dust, Glade Dew,
+  Heartwood, Bramble Thorn, Peat, Bog Iron, Reed Fiber, Heather Sprig,
+  Flint, Raw Iron Ore, Rune Shard, Obsidian Shard, Sulfur, Ember Glass,
+  Magma Core...). New cities: 14_city_and_shops.txt.
+  Old saves only get new exits on areas not yet visited: start a new game.
+
+FITTED WORLD + WORLD MAP  [TEST]  (testcontent/worldfit.py, worldview.py)
+------------------------------------------------------------------------
+- Areas fit together like puzzle pieces: World.origins holds each area's
+  world position. A new area is placed so its exit patch touches the
+  exit of the neighbor already on the map, grows around the areas there
+  (no overlaps), and also matches any other placed neighbor's exit when
+  it can. New wild areas get a random box of 7..9 x 7..9 patches; the
+  tutorial (Lush Expanse) stays 7x7.
+- Saves: origins are saved in run.json. Areas already in an older save
+  keep every patch; they get positions by lining their exits up.
+- Cities are drawn from their own tile maps, gate touching the exit that
+  leads in (turned on the world map only, if the gate faced away).
+- Map (Actions) opens the world map: every seen patch 2x2 pixels, no
+  gaps. Arrows pick an area (like the skill tree: smoothstep camera, 0.3s);
+  Info sums it up (resources, enemies, village, Lotus; no amounts). Enter
+  opens the area in the same panel (the old per-area map); pressing past
+  an exit there opens the next area. Esc: back to the world, then close.
+  Travel is unchanged. Hooks: worldmap.Area(fit=), World.fitter.
+- Gap filler: the gaps between areas, and holes inside them, are drawn as
+  solid grey rock on the world map (worldfit.fill_gaps: a closing of
+  everything placed, up to 4 patches wide; shown near patches you've
+  seen, or all of it with F10). They belong to no area, so they can't
+  be entered. Once every area is built the filler is final: it is saved
+  in run.json (World.filler) and never changes.
+
+EXPLORING  (rules.py, all through mod keys)
+---------
+- Explore: reveals 35% (+/-10%) of what is still unexplored, min 3% of the
+  patch. First explore of a patch takes 60 min, each later one +30 min,
+  max 180, +/-20 min jitter. Explore is greyed out at 100%.
+- Exploring also rolls FINDS every 6 min: only Uncommon+ items turn up
+  while exploring; chance by the item's stars (1*:5% .. 5*:80%), half the
+  range finds nothing.
+- STARS instead of numbers: enemies 1 star per 12% encounter rate (1-5);
+  resources by amount left (1-5:*, 6-15:**, 16-40:***, 41-100:****,
+  >100:*****). A patch's entry is LISTED once explored enough for its
+  stars (5* at 0%, 4* at 40%, 3* 60%, 2* 75%, 1* 95%); its name stays
+  "???" until identified (met/acquired) or the patch is 100% explored.
+- FORAGE: pick an item class; only that class turns up, x3 success, takes
+  as long as exploring, explores 1/3 as much.
+- HUNT: pick an identified creature (others show ???); x3 its encounter
+  rate; explores 1/3 as much. Humans can't be hunted.
+- Resources regrow 20% of the starting amount per day (PLACEHOLDER).
+- Map patches get brighter the more they're explored (min light 0.2).
+- STARRED monsters (minibosses) sit on a patch; you discover one by
+  exploring its patch (chance = explored^2, sure at 100%). From any patch
+  within 2 tiles that is 20%+ explored, TRACK arrows point to living stars
+  ("Vine tracks"/"Unusual tracks lead toward the north").
+
+ENCOUNTERS  (rules.ENCOUNTER)
+----------
+- During timed activities: one roll every 30 min; each enemy on the patch
+  rolls rate x 0.75 x area danger (x1.5 at night, x3 if hunted).
+  First hit starts a fight mid-activity.
+- Foraging: x(1 - 0.75 x explored) and x0.5 more while a quest is active.
+- Travel (20 min per patch): interruption chance with rate x 0.5 x
+  (1 - 0.75 x explored). Owner wants travel fights kept but rare. No
+  "continue travelling?" prompt after a travel fight.
+- Rest ambush: each patch rolls a day and a night vulnerability by kind
+  (e.g. trees .10-.20 day / .30-.50 night; dirt is worse by day; ash 0;
+  villages 0); one ambush roll per rest, late in the rest more likely;
+  can't flee a sleep ambush. Vulnerability shows once a patch is 60%
+  explored.
+- Humans join encounter tables only after the "strangers" cart fight.
+
+TIME
+----
+- Time moves only when an action spends it (game clock). Day 1 starts 06:00.
+- Stages: Night 0-4, Dawn 4-6, Morning 6-12, Afternoon 12-17, Dusk 17-19,
+  Night 19-24. Night = 19:00-04:00 for encounter rules.
+- Regen: every bar of both characters returns 2% of max per game hour.
+  Resting: 5% per hour, takes a random 3-5 hours.
+- Shops in cities follow the clock (14_city_and_shops.txt).
+
+CAMP
+----
+- Build Camp costs 10 Wood and 30 min; the fire lasts 12 hours. Camp >
+  Cook, Craft (after the looming quest), Rest, Extend Fire (+2 h per Wood).
+- VILLAGES: the hearth is a camp that is always lit, no wood; Extend Fire
+  off; no enemies or resources; humans never spawn there.
+- WILD LOTUS: stand on it, "Claim Lotus" (free), then "Lotus" enters the
+  Lotus screen for free with no rental timer (13_progression_lotus_money).
+
+DEFEAT
+------
+If EITHER Clest or Pine drops to 0 HP the fight is lost at once. A black
+screen says who drags whom back; they wake at the last city's Inn after 2-4 game DAYS, fully
+healed, with no item, gear or progress loss.

@@ -18,7 +18,7 @@ These are the only four numerical attributes allocated directly by the player.
 
 Other combat statistics are derived from attributes, equipment, and applicable modifiers.
 
-Individual weapons define their own ATK calculations. There is no universal weapon damage formula.
+Individual weapons define their own ATK calculations. There is no universal weapon damage formula. The flat additive constant in each weapon ATK formula is its weapon attack modifier.
 
 ## 2. Weapon System
 
@@ -55,14 +55,14 @@ The following are the current working formulas.
 |---|---|---:|
 | Barehanded | BRU | 0 |
 | Sword | (BRU × 1.5) + 5 | -1 |
-| Greatsword | (BRU × 2) + 5 | -3 |
+| Greatsword | (BRU × 2) + 8 | -3 |
 | Axe | (BRU × 1.75) + 5 | -2 |
 | Dagger | (BRU × 0.5) + DEX + 3 | +1 |
-| Dual Blades | (BRU × 0.2) + (DEX × 1.5) | +3 |
+| Dual Blades | (BRU × 0.2) + (DEX × 1.5) + 1 | +3 |
 | Spear | (BRU × 0.5) + (DEX × 2) + 5 | -4 |
-| Bow | DEX × 2.5 | -2 |
-| Staff | (BRU × 0.5) + (DEX × 0.5) + TEN | 0 |
-| Hammer | BRU + TEN | -2 |
+| Bow | DEX × 2.5 + 3 | -2 |
+| Staff | (BRU × 0.5) + (DEX × 0.5) + TEN + 3 | 0 |
+| Hammer | BRU + TEN + 5 | -2 |
 
 These values are working balance values, not necessarily final balance.
 
@@ -74,14 +74,14 @@ For reference, using BRU = 10, DEX = 10, and TEN = 10:
 |---|---:|
 | Barehanded | 10 |
 | Sword | 20 |
-| Greatsword | 25 |
+| Greatsword | 28 |
 | Axe | 22.5 |
 | Dagger | 18 |
-| Dual Blades | 17 |
+| Dual Blades | 18 |
 | Spear | 30 |
-| Bow | 25 |
-| Staff | 20 |
-| Hammer | 20 |
+| Bow | 28 |
+| Staff | 23 |
+| Hammer | 25 |
 
 ### 2.4 Damage rounding
 
@@ -97,71 +97,42 @@ Different weapons may still have different formulas and effects.
 
 Some weapons will have special effects; not every weapon needs one.
 
-## 3. Accuracy System
+## 3. Accuracy and Evasion Ratings
 
-Accuracy is expressed as a percentage.
+ACC and EVA are opposing scores, not percentages. Both sides use
+`Hit probability = ACC / (ACC + EVA)`. Zero ACC cannot hit; positive
+ACC against zero EVA always hits. Speed does not affect hit chance.
+No minimum hit chance or extra cap is imposed.
 
-Each weapon item owns its own accuracy calculation function.
+Clest's base EVA = DEX. Equipped armor adds EVA.
+Weapon-specific ACC formulas retain their original base and DEX scaling,
+but no longer subtract enemy EVA or cap the rating at 100.
 
-The enemy's evasion is a flat numerical score, NOT a percentage.
+| Weapon | ACC |
+|---|---|
+| Barehanded | 90 + DEX x 1.5 |
+| Sword | 90 + DEX x 1.5 |
+| Greatsword | 85 + DEX |
+| Axe | 85 + DEX |
+| Dagger | 90 + DEX x 2 |
+| Dual Blades | 85 + DEX x 2 |
+| Spear | 85 + DEX x 1.5 |
+| Bow | 70 + DEX x 2 |
+| Staff | 90 + DEX |
+| Hammer | 80 + DEX |
 
-The enemy's evasion value is passed directly into the weapon's accuracy calculation.
+At DEX 20, Barehanded has ACC 120. Against EVA 15, hit probability
+is 120 / 135 = 88.89%.
 
-### 3.1 General structure
+Starter enemy ratings (provisional ACC; existing EVA retained):
 
-Accuracy functions use the attacker's attributes and the target's evasion.
-
-The current formulas follow this structure:
-
-`Accuracy = Base + (DEX × Multiplier) - EnemyEvasion`
-
-Final accuracy is capped at 100%.
-
-A minimum accuracy floor has not yet been established.
-
-### 3.2 Current accuracy formulas
-
-| Weapon | Base accuracy | DEX multiplier |
+| Enemy | ACC | EVA |
 |---|---:|---:|
-| Barehanded | 90 | ×1.5 |
-| Sword | 90 | ×1.5 |
-| Greatsword | 85 | ×1.0 |
-| Axe | 85 | ×1.0 |
-| Dagger | 90 | ×2.0 |
-| Dual Blades | 85 | ×2.0 |
-| Spear | 85 | ×1.5 |
-| Bow | 70 | ×2.0 |
-| Staff | 90 | ×1.0 |
-| Hammer | 80 | ×1.0 |
-
-In formula form:
-
-- Barehanded: `90 + (DEX × 1.5) - EnemyEvasion`
-- Sword: `90 + (DEX × 1.5) - EnemyEvasion`
-- Greatsword: `85 + DEX - EnemyEvasion`
-- Axe: `85 + DEX - EnemyEvasion`
-- Dagger: `90 + (DEX × 2) - EnemyEvasion`
-- Dual Blades: `85 + (DEX × 2) - EnemyEvasion`
-- Spear: `85 + (DEX × 1.5) - EnemyEvasion`
-- Bow: `70 + (DEX × 2) - EnemyEvasion`
-- Staff: `90 + DEX - EnemyEvasion`
-- Hammer: `80 + DEX - EnemyEvasion`
-
-### 3.3 Bow identity
-
-Bow deliberately has a low baseline accuracy and high DEX scaling.
-
-It is intended to require substantial DEX investment to use effectively.
-
-### 3.4 Accuracy example
-
-At DEX = 20 and EnemyEvasion = 15:
-
-Barehanded:
-
-`90 + (20 × 1.5) - 15 = 105%`
-
-Final accuracy: 100%, after applying the cap.
+| Grass Sprite | 80 | 7 |
+| Flower Sprite | 100 | 12 |
+| Rock Sprite | 85 | 4 |
+| Flower Overgrowth | 105 | 8 |
+| Muddle Sprite | 90 | 6 |
 
 ## 4. Bow Special Effect
 
@@ -263,7 +234,7 @@ Do not silently invent answers to these.
 
 ### Attributes and derived statistics
 - ~~How VIT determines maximum HP.~~ Decided, see section 9.
-- How TEN determines DEF. (SP decided, see section 9.)
+- DEF from VIT and RES from TEN: decided, see Defense and Resistance below.
 - ~~How base SPD is calculated.~~ Decided, see section 9. (Rounding of fractional SPD is still open.)
 - Whether other attributes influence additional derived statistics.
 - ~~Starting attribute values~~ Decided, see section 9. Level-up allocation is still open.
@@ -278,10 +249,10 @@ Do not silently invent answers to these.
 - Detailed handling of negative speed differences and counter timing.
 
 ### Combat
-- DEF and damage mitigation.
-- Critical hits.
-- Status effects.
-- SP costs and regeneration.
+- DEF and damage mitigation: decided.
+- Critical hits: baseline rules decided; see Skill system and progression. Implementation details remain open.
+- Status effects: first effects and duration rules decided below; general implementation details remain open.
+- SP costs: Clest normal attacks, first-ring skills and per-round SP regeneration decided below.
 - Healing and consumables.
 - Enemy behavior and targeting.
 - Exact conditions for Bow's Opening Advantage.
@@ -289,8 +260,8 @@ Do not silently invent answers to these.
 ### Progression
 - XP requirements. (Clest has no XP: Pine's level-ups give her points. Pine's own XP curve lives in `lotus.py`.)
 - Level cap.
-- Attribute points per level.
-- Passive unlock thresholds and effects.
+- Attribute/Skill Points per Pine level: decided below (3 AP, 1 Skill Point).
+- Passive Web unlock thresholds and individual effects remain open.
 - Enemy scaling and rewards.
 
 ## 8. Instructions for Further Development
@@ -318,4 +289,100 @@ Confirmed by the owner, in order:
 3. **Base SPD:** `BaseSPD = (DEX / 5) + 5`. Final SPD still adds the weapon SPD modifier. Whether fractional SPD is rounded is not decided.
 4. **Starting attributes:** BRU, DEX, VIT and TEN all start at 10.
 6. **Speed thresholds:** Clest's is 8. Every enemy's is 10. When a free turn is earned the log must make it obvious it is a speed bonus: the owner of the turn "moves again" and the other side "hasn't recovered".
-7. **Where Clest's points come from:** Pine's level-ups (at the Lotus) give Clest her 3 attribute points per level. Clest has no XP of her own.
+7. **Where Clest's points come from:** Pine's level-ups (at the Lotus) give Clest 3 attribute points and 1 Skill Point per level. Clest has no XP of her own.
+
+
+## Defense and Resistance
+
+- Base DEF = VIT x 0.2 (flat damage reduction).
+- Base RES = TEN x 0.5 percentage points (percentage damage reduction).
+- Starting VIT/TEN of 10 give 2 DEF and 5% RES.
+- DEF/RES retain their fractions, with hooks for equipment and modifiers.
+- RES is bounded to 0–100%; no lower cap has been established.
+- Normal attack variation is +/-1, Ward absorbs the raw damage first,
+  then DEF subtracts flat damage, RES multiplies the remainder, and the
+  Defend roll applies. Floor only the final HP loss.
+- Landed ordinary attacks that get past Ward deal at least 1 HP unless
+  perfectly defended. Thorny Battlefield remains fixed damage, bypassing
+  DEF and RES while still being absorbed by Ward.
+
+
+## Starter armor
+
+Common armor, available from the Armorsmith. Each piece occupies its
+respective slot and one bag slot when unequipped. Classes may be mixed;
+no set bonuses or requirements. Chain has no boots; mix in Leather or Metal boots.
+
+| Item | Slot | DEF | RES % | SPD | EVA | Copper |
+|---|---|---:|---:|---:|---:|---:|
+| Leather Cap | Headgear | 0.3 | 0.5 | 0 | 2 | 30 |
+| Leather Vest | Chestplate | 0.6 | 1 | 0 | 2 | 60 |
+| Leather Leggings | Leg Plates | 0.4 | 0.5 | 0 | 1 | 35 |
+| Leather Boots | Boots | 0.2 | 0 | 0 | 3 | 25 |
+| Chain Coif | Headgear | 0.5 | 1.5 | -0.1 | 0 | 45 |
+| Chainmail | Chestplate | 1.2 | 3 | -0.4 | 1 | 85 |
+| Chain Leggings | Leg Plates | 0.8 | 2 | -0.3 | 0 | 50 |
+| Iron Helm | Headgear | 0.9 | 0.5 | -0.3 | 0 | 55 |
+| Iron Breastplate | Chestplate | 2 | 2 | -0.8 | 0 | 100 |
+| Iron Greaves | Leg Plates | 1.3 | 1 | -0.5 | 0 | 60 |
+| Iron Sabatons | Boots | 0.8 | 0.5 | -0.4 | 0 | 45 |
+
+
+## Monster attack balance
+
+Enemy base ATK values were increased to make armor meaningful; Rock and Muddle were then adjusted down by 2.
+Grass Sprite 9, Flower Sprite 17, Rock Sprite 12, Muddle Sprite 13,
+Flower Overgrowth 20. Existing +2 ATK per level above minimum is unchanged.
+Clest's weapon formulas and the fixed 2-damage Thorny Battlefield are unchanged.
+
+
+## Pine's autonomous support policy
+
+Manual orders take priority; Hold disables autonomous support. Emergency
+healing items retain the existing 25% HP gate. Ward is considered when
+the barrier is 3 HP or less and Pine has enough MP: the AI estimates
+remaining combat length, hit damage with DEF/RES, ACC/EVA, speed bonuses,
+the 25% chance of attacks targeting Pine, enemy SP, existing Regen, and
+Thorny Battlefield. It casts Ward if the next hit threatens at least
+25% of Clest's remaining HP or a multi-round fight threatens at least
+40%, provided Ward prevents damage. Otherwise eligible Regenerate casts
+are guaranteed (no chance roll), with the existing 5-stack cap and HP
+conditions. Thresholds are provisional playtest values.
+
+## Skill system and progression (confirmed design; not yet implemented)
+
+### Character progression and skill webs
+
+- Pine is the sole level-bearing character. Each level grants Clest 3 Attribute Points and 1 Skill Point. Clest has no EXP or levels.
+- Clest has separate circular Active and Passive Skill Webs, both rooted inward at BRU, DEX, TEN and VIT. Branches expand outward and connect to adjacent branches, allowing hybrid specialization.
+- BRU: raw combat power. DEX: weapon proficiency, critical techniques, evasion and accuracy. VIT: defense and health. TEN: determination and increasing power in dire conditions.
+- Both webs share the same Skill Point pool. Nodes are manually unlocked using Skill Points, subject to base attribute requirements and connected-node prerequisites.
+- Clest starts with 2 active combat skill slots, maximum 7. Passive skills are always active once learned, have no slot limit, have no ranks, and are exclusively acquired through the Passive Web. There are no passive runes.
+- Pine has no spell web. New spells are acquired via spell runes. Pine starts with 2 spell slots, maximum 7.
+- Basic actions do not occupy active skill slots. Loadouts can be changed outside combat.
+
+### Rune Crucible
+
+- Active skill runes teach Clest new active skills. An active skill learned from the web reveals its corresponding rune recipe for mastery. Web-exclusive skills cannot be synthesized before their web unlock.
+- Rune-derived active skills may be learned regardless of attributes, but can only be used while their total (including equipment) attribute requirements are met. They remain learned when requirements fall out of range.
+- Additional copies of an active skill rune or spell rune upgrade the corresponding learned ability. Exact upgrade costs, maximum ranks, recipe ingredients and rank scaling remain undecided.
+- Skills and spells may define custom effect calculations. Individual skills can define their own damage formulas, accuracy, critical chance, costs, target and conditions.
+
+### First ring of Clest's Active Web (Rank I)
+
+WAM means the weapon attack modifier: the flat additive constant in the equipped weapon's ATK formula (e.g., Greatsword +8), not its full calculated ATK. Weapon eligibility is a requirement by class, not a damage bonus. An incompatible equipped weapon makes the skill unusable.
+
+| Skill | Root | Rank I damage/effect | Eligible weapon classes | SP | Cooldown (Clest turns) |
+|---|---|---|---|---:|---:|
+| Bash | BRU | BRU x 2 + WAM + 5 | Greatsword, Axe, Hammer, Staff | 6 | 2 |
+| Precise Strike | DEX | DEX x 2 + WAM + 5; +70 percentage points critical chance | Sword, Dagger, Dual Blades, Bow, Spear | 8 | 2 |
+| Body Slam | VIT | VIT x 1.5 + DEF; inflicts Stunned for 1 enemy turn on hit | Unrestricted | 10 | 4 |
+| Roar | TEN | BRU bonus equal to missing HP percentage; lasts 2 turns; non-stackable | Unrestricted | 5 | 4 |
+
+- Stunned denies the enemy its next turn. Roar increases BRU (not a direct ATK multiplier): bonus BRU = BRU x (1 - CurrentHP / MaxHP). At 30% remaining HP, the bonus is +70% BRU.
+- Skill cooldowns advance on Clest's turns, including speed-earned extra turns. The cast turn does not consume cooldown: after casting Bash (2-turn cooldown), the next Clest turn has 2 turns remaining, the following turn has 1 remaining, and the third following turn may cast Bash again. Status-duration interaction with extra turns remains to be specified.
+- Ordinary attacks have a base cost of 3 SP for Barehanded, Sword, Dagger, Dual Blades, Bow and Staff; 4 SP for Greatsword, Axe, Spear and Hammer. Each attack varies by -1, 0, or +1 SP (actual 2-4 or 3-5 respectively). Passive SP regeneration is 1 SP per round.
+- Base critical chance: 10%. Additional critical chance comes from passives, buffs, items and skill-specific bonuses, never directly from DEX. Base critical damage multiplier: 1.5x. Precise Strike has 80% critical chance before other modifiers.
+- Required implementation foundations: status effects (buffs/debuffs, stacking, turn duration and expiration), critical hits, skill execution and cooldowns.
+- Still to decide: node unlock thresholds and exact point costs, slot unlock milestones, general critical/status event ordering, Roar application/recalculation timing, and rune rank scaling. Actual SP-cost roll and insufficient-SP handling remain to be specified. The 1 SP regeneration and new attack costs will need playtesting.
+

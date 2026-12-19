@@ -51,6 +51,13 @@ class QuestInfoTests(unittest.TestCase):
         self.panel.refresh()
         self.assertEqual(self.rows()[-3:], ["Main Quest", "A Silver in Debt", "Return to the City."])
         g.quests.finish("silver_debt")
+        g.quests.finish("silver_worth")
+        g.quests.start("honest_living", g)
+        self.panel.refresh()
+        self.assertIn("An Honest Living", " ".join(self.rows()))
+        g.quests.finish("honest_living")
+        g.quests.finish("looming")
+        g.quests.finish("strangers")
         self.panel.refresh()
         self.assertIn("All current main quests complete.", " ".join(self.rows()[-2:]))
 

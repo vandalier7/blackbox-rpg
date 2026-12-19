@@ -40,16 +40,24 @@ class QuestMod:
 
 class Step:
     def __init__(self, goal, check, lines=(), mods=(), on_start=None,
-                 on_done=None):
+                 on_done=None, skip=None, reward_copper=0, reward_items=None):
         """goal: text, or fn(game) -> text (e.g. with a live count).
         lines: list, or fn(game) -> list, added to the talk when done.
-        on_start / on_done: optional fn(game) when the step begins / ends."""
+        on_start / on_done: optional fn(game) when the step begins / ends.
+        skip: optional fn(game) that does what the player would have done
+        for this step (QuestLog.skip), so skipping leaves the same state.
+        reward_copper / reward_items: metadata for the completion toast;
+        the step still grants its own reward as usual."""
         self.goal = goal
         self.check = check          # fn(game) -> True once it's done
         self.lines = lines if callable(lines) else list(lines)
         self.mods = list(mods)      # QuestMods only on while this is the step
         self.on_start = on_start
         self.on_done = on_done
+        self.skip = skip
+        # Display metadata for rewards granted by this step, not a second payout.
+        self.reward_copper = reward_copper
+        self.reward_items = dict(reward_items or {})
 
 
 class Quest:
@@ -72,6 +80,17 @@ class Quest:
         self.step = 0               # index of the step being worked on
         self.state = "locked"
         self.game = None            # set when it starts (for live goals)
+
+    def completion_message(self, skipped=False):
+        """The completion toast includes the final step's turn-in rewards."""
+        import lotus
+        lines = [f"Quest done: {self.title}" + (" (F8)" if skipped else "")]
+        if self.steps:
+            step = self.steps[-1]
+            if step.reward_copper:
+                lines.append(f"+{lotus.money(step.reward_copper)}")
+            lines.extend(f"+{n} {item}" for item, n in step.reward_items.items() if n > 0)
+        return "\n".join(lines)
 
     @property
     def current(self):
@@ -149,6 +168,31 @@ class QuestLog:
                 self._mods_off(game, q, self._all_mods(q))
                 if q.on_finish:
                     q.on_finish(game)
+        return q
+
+    def skip(self, id, game):
+        """Finish a quest as if the player had played it: each step left
+        does its skip(game), then ends the normal way (its lines, mods,
+        on_done, the next step's on_start), then the quest finishes.
+        Returns the quest."""
+        q = self.quests[id]
+        if q.state != "active":
+            return q
+        while q.current:
+            s = q.current
+            if s.skip and not s.check(game):
+                s.skip(game)
+            q.convo.add(s.lines(game) if callable(s.lines) else s.lines)
+            self._mods_off(game, q, s.mods)
+            if s.on_done:
+                s.on_done(game)
+            q.step += 1
+            if q.current:
+                self._mods_on(game, q, q.current.mods)
+                if q.current.on_start:
+                    q.current.on_start(game)
+        q.convo.seen = True
+        self.finish(q.id, game)
         return q
 
     def check(self, game):

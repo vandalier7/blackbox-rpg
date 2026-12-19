@@ -7,9 +7,11 @@ import game
 import lotus
 import attributes
 import city
+import skillweb
 import sound
 import tui
 import worldmap
+
 
 tui.game_clock.speed = 60   # 1 real second = 1 game minute (for the demo)
 sound.init()        # does nothing if pygame isn't installed
@@ -159,6 +161,18 @@ with tui.Terminal() as scr:
     def world_map():
         worldmap.MapPanel(scr, world).run()
 
+    skills = skillweb.demo_tree()   # kept between visits; unlimited skill points
+
+    def skill_web():
+        with scr.lock:
+            web = skillweb.SkillWebView(scr, skills)
+        web.run()
+
+    def skill_reset():
+        fresh = skillweb.demo_tree()
+        skills.learned = fresh.learned
+        tui.notify(scr, "Skill web reset: only the four roots learned.")
+
     # ---- the Lotus, on a throwaway game so no quest is needed
     lab = {}
 
@@ -220,10 +234,12 @@ with tui.Terminal() as scr:
     def quit_game():
         return -1 if tui.confirm(scr, "Leave the game?") else None
 
-    main = tui.Menu(scr, 3, 2, 24, 14, title="Menu", border_color="yellow",
+    main = tui.Menu(scr, 3, 2, 24, 16, title="Menu", border_color="yellow",
                     desc_panel=desc, escape_returns=None, options=[
         tui.Option("Lotus", lotus_demo, desc="Rent it (1 silver), consume materials, level Pine."),
         tui.Option("Clest attributes", attributes_demo, desc="Spend Clest's attribute points (6 to start, Sword equipped)."),
+        tui.Option("Skill web", skill_web, desc="Pixel skill web: pan, Enter to zoom, Enter again to learn (unlimited points)."),
+        tui.Option("Reset skills", skill_reset, desc="Forget every learned skill."),
         tui.Option("City map", city_demo, desc="The always-on city map (experiment)."),
         tui.Option("Reset Lotus", lotus_reset, desc="Start the Lotus test over."),
         tui.Separator(),

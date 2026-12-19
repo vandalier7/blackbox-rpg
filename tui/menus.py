@@ -18,39 +18,47 @@ else:
     import tty
 
 from .core import _color_code, _sfx, read_key, wrap
-from .panel import BORDERS, Panel
+from .panel import BORDERS, Panel, LetterColors, letter_style
 
 # ---------------------------------------------------------------- info panel
 
 class DetailLine:
     """A styled label with an optional right-aligned value (e.g. stars)."""
 
-    def __init__(self, text, fg=None, bold=False, value=""):
+    def __init__(self, text, fg=None, bold=False, value="", value_fg="gray", underline=False,
+                 center=False):
         self.text, self.fg, self.bold, self.value = text, fg, bold, value
+        self.value_fg = value_fg
+        self.underline = underline
+        self.center = center          # always drawn centered
 
     def wrap(self, width):
         if self.value and len(self.text) + 1 + len(self.value) <= width:
             return [self]
-        rows = [DetailLine(line, self.fg, self.bold)
+        rows = [DetailLine(line, self.fg, self.bold, underline=self.underline,
+                           center=self.center)
                 for line in wrap(self.text, width)]
         if self.value:
-            rows.extend(DetailLine("", value=line)
+            rows.extend(DetailLine("", value=line, value_fg=self.value_fg)
                         for line in wrap(self.value, width))
         return rows
 
     def draw(self, panel, row, align="left", col=0, width=None):
         width = panel.iw - col if width is None else width
         text = self.text[:width]
+        if self.center:
+            align = "center"
         if align == "center":
             offset = (width - len(text) + 1) // 2
         elif align == "right":
             offset = width - len(text)
         else:
             offset = 0
-        panel.write(row, text, fg=self.fg, bold=self.bold, col=col + offset)
+        panel.write(row, text, fg=self.fg, bold=self.bold, col=col + offset,
+                    underline=self.underline)
         if self.value:
             value = self.value[:width]
-            panel.write(row, value, fg="gray", col=col + width - len(value))
+            panel.write(row, value, fg=self.value_fg, col=col + width - len(value))
 
 
 class InfoPanel(Panel):
@@ -95,18 +103,25 @@ class InfoPanel(Panel):
         # Reserve the bottom rows for the footer before drawing menu info.
         limit = self.ih
         if self.footer:
-            heading, body = self.footer()
-            rows = [(DetailLine(line, "yellow", True), heading_align)
-                    for line in wrap(heading, width)]
-            if body:
-                # The quest title is the first line; its objective stays
-                # left-aligned for readable multi-line instructions.
-                parts = body.split("\n", 1)
-                rows += [(DetailLine(line, None, self.center_headings and len(parts) > 1),
-                          heading_align)
-                         for line in wrap(parts[0], width)]
-                if len(parts) > 1:
-                    rows += [(DetailLine(line), "left") for line in wrap(parts[1], width)]
+            # one (heading, body), or a list of them (main + side quest)
+            sections = self.footer()
+            if isinstance(sections, tuple):
+                sections = [sections]
+            rows = []
+            for n, (heading, body) in enumerate(sections):
+                if n:
+                    rows.append((DetailLine(""), "left"))
+                rows += [(DetailLine(line, "yellow", True), heading_align)
+                         for line in wrap(heading, width)]
+                if body:
+                    # The quest title is the first line; its objective stays
+                    # left-aligned for readable multi-line instructions.
+                    parts = body.split("\n", 1)
+                    rows += [(DetailLine(line, None, self.center_headings and len(parts) > 1),
+                              heading_align)
+                             for line in wrap(parts[0], width)]
+                    if len(parts) > 1:
+                        rows += [(DetailLine(line), "left") for line in wrap(parts[1], width)]
             if len(rows) > self.ih:
                 rows = rows[:self.ih]
                 line, align = rows[-1]
@@ -150,7 +165,8 @@ class NumberTicker(Panel):
     run() returns the number, or None on esc."""
 
     def __init__(self, screen, x, y, w, h, lo, hi, value=None, label="",
-                 fg="yellow", **panel_kw):
+                 fg="yellow", style="vertical", **panel_kw):
+        self.style = style
         self.lo, self.hi = lo, max(lo, hi)
         self.value = self.hi if value is None else min(self.hi,
                                                        max(lo, value))
@@ -163,6 +179,22 @@ class NumberTicker(Panel):
     def draw_ticker(self):
         self.clear_content()
         top = max(0, (self.ih - 4) // 2)
+        if self.style == "amount":
+            self.write(top, self.label, align="center")
+            # Each arrow is a 3x5 native pixel image, packed into three cells.
+            import pixelart
+            patterns = ("001", "011", "111", "011", "001")
+            number = f"x {self.value}"
+            middle = (self.iw - len(number)) // 2
+            for pattern, col in ((patterns, middle - 5),
+                                 (tuple(row[::-1] for row in patterns),
+                                  middle + len(number) + 2)):
+                pixels = [[(220, 220, 220, 255) if p == "1" else (0, 0, 0, 0)
+                           for p in row] for row in pattern]
+                cells = pixelart.to_cells(pixelart.PixelImage(3, 5, pixels), "color")
+                self.image(cells, row=top + 1, col=col)
+            self.write(top + 2, number, fg=self.num_fg, bold=True, align="center")
+            return
         self.write(top, self.label, align="center")
         self.write(top + 1, "▲", fg="gray", align="center")
         self.write(top + 2, f"x {self.value}", fg=self.num_fg, bold=True,
@@ -182,10 +214,10 @@ class NumberTicker(Panel):
             k = key.lower() if len(key) == 1 else key
             if k == "resize":
                 continue
-            if k in ("up", "w"):
+            if k in ("up", "w") or (self.style == "amount" and k in ("right", "d")):
                 self.step(1)
                 _sfx("move")
-            elif k in ("down", "s"):
+            elif k in ("down", "s") or (self.style == "amount" and k in ("left", "a")):
                 self.step(-1)
                 _sfx("move")
             elif k in ("enter", " "):
@@ -207,20 +239,22 @@ class Option:
     shows under a divider."""
 
     selectable = True
+    fade = False        # True: highlight fades in/out (menus made with fade=True)
 
-    def __init__(self, label, fn=None, desc="", enabled=True, details=""):
+    def __init__(self, label, fn=None, desc="", enabled=True, details="", fg=None):
         self.label = label
         self.fn = fn
         self.desc = desc
         self.details = details
         self.enabled = enabled
+        self.fg = fg
 
 
     def segments(self, width, name_w, amount_w=0):
         """(column, text, color) pieces for this row. Override for
         custom row layouts. name_w/amount_w are column hints from the menu
         (longest item name / longest amount in the list)."""
-        return [(0, self.label, None)]
+        return [(0, self.label, letter_style(self.label) or self.fg)]
 
 
 # rarity -> color. Pass one of these names as an item's rarity, or pass
@@ -274,7 +308,7 @@ class ItemOption(Option):
             kind_x = max(0, amount_x - 1)
         name = self.name[:max(0, kind_x - 1)] if kind_x < len(self.name) + 1 \
             else self.name
-        out = [(0, name, self.rarity_fg)]
+        out = [(0, name, letter_style(self.name) or self.rarity_fg)]
         if self.kind:
             out.append((kind_x, self.kind[:max(0, amount_x - kind_x - 1)],
                         self.kind_fg))
@@ -292,6 +326,20 @@ class Separator(Option):
         super().__init__(label)
 
 
+PULSE_SECONDS = 0.9                       # one fade cycle of an attention choice
+PULSE_FRAME = 0.05                        # redraw spacing while it pulses
+FADE_TEXT = "#e0e0e0"                     # a choice's normal white
+FADE_DARK = "#2a2a2a"                     # how dark unselected text gets
+FADE_BAR = "#d7af00"                      # the yellow highlight
+
+
+def _mix(a, b, p):
+    """Color between hex colors a and b (p 0..1)."""
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * p) for x, y in zip(ca, cb))
+
+
 class Menu(Panel):
     """Vertical list of Options. up/down (w/s) to move, enter/space to pick,
     esc/q to back out. Moving past either end wraps around (wrap=False to
@@ -305,8 +353,10 @@ class Menu(Panel):
     def __init__(self, screen, x, y, w, h, options, title=None,
                  hl_fg="black", hl_bg="yellow", marker="›",
                  desc_panel=None, close_on_select=False, escape_returns=-1,
-                 close_on_exit=True, wrap=True, **panel_kw):
+                 close_on_exit=True, wrap=True, fade=False, **panel_kw):
         self.options = list(options)
+        self.fade = fade            # options with fade=True pulse (see Option)
+        self._pulse_at = 0.0
         self.hl_fg, self.hl_bg = hl_fg, hl_bg
         self.marker = marker
         self.desc_panel = desc_panel
@@ -318,7 +368,20 @@ class Menu(Panel):
         self.top = 0
         self.list_row = getattr(self, "list_row", 0)   # rows reserved on top
         super().__init__(screen, x, y, w, h, title=title, **panel_kw)
+        if fade:
+            self.add_ticker(self._pulse_tick)
         self.draw()
+
+    def _pulse(self):
+        """0..1..0 wave of the attention pulse."""
+        return 0.5 - 0.5 * math.cos(2 * math.pi * time.monotonic() / PULSE_SECONDS)
+
+    def _pulse_tick(self, now):
+        if not any(o.fade for o in self.options) or now - self._pulse_at < PULSE_FRAME:
+            return False
+        self._pulse_at = now
+        self.draw_list()
+        return True
 
     def resize(self, x, y, w, h):
         super().resize(x, y, w, h)
@@ -380,6 +443,8 @@ class Menu(Panel):
             self.top = self.index - rows + 1
         self.top = max(0, min(self.top, max(0, len(self.options) - rows)))
 
+        p = self._pulse() if self.fade else 0.0
+
         # longest item name, so item classes line up in one column
         items = [o for o in self.options if isinstance(o, ItemOption)]
         # lists with items keep the last 2 columns for the rarity dot
@@ -399,15 +464,29 @@ class Menu(Panel):
                 continue
             segs = opt.segments(self.iw - 3 - dot_w, name_w, amount_w)
             if i == self.index and self.show_cursor:
-                fg = self.hl_fg if opt.enabled else "gray"
-                # no bold here: many terminals turn bold black into gray
+                material = opt.enabled and any(isinstance(color, LetterColors)
+                                               for _, _, color in segs)
+                fg = "yellow" if material else self.hl_fg if opt.enabled else "gray"
+                bg = "#343434" if material else self.hl_bg
+                if self.fade and opt.fade and opt.enabled and not material:
+                    # the yellow bar stays put; only the text cycles
+                    # (black <-> the bar's yellow), even while selected
+                    fg = _mix("#000000", FADE_BAR, p * 0.8)
+                # Material names remain readable and colored when selected.
                 self.write(row, f"{self.marker} ".ljust(self.iw - dot_w),
-                           fg=fg, bg=self.hl_bg)
-                for col, text, _ in segs:
-                    self.write(row, text, fg=fg, bg=self.hl_bg, col=2 + col)
+                           fg=fg, bg=bg)
+                for col, text, color in segs:
+                    ink = color if material and isinstance(color, LetterColors) else fg
+                    self.write(row, text, fg=ink, bg=bg, col=2 + col)
                 if isinstance(opt, ItemOption):
                     # rarity dot outside the highlight, in full color
                     self.write(row, "●", fg=opt.rarity_fg, col=self.iw - 1)
+            elif (self.fade and opt.fade and opt.enabled
+                  and not any(isinstance(color, LetterColors) for _, _, color in segs)):
+                # not selected: the text cycles white <-> dark
+                fg = _mix(FADE_TEXT, FADE_DARK, p)
+                for col, text, color in segs:
+                    self.write(row, text, fg=fg, col=2 + col)
             else:
                 for col, text, color in segs:
                     if not opt.enabled:
@@ -442,7 +521,8 @@ class Menu(Panel):
 
     # input
     def handle_key(self, k):
-        """Extra keys for subclasses. Return True if the key was used."""
+        """Extra keys for subclasses. Return True if the key was used, or
+        a negative number to close the menu and return it."""
         return False
 
     def _close(self):
@@ -460,7 +540,13 @@ class Menu(Panel):
             key = read_key()
             k = key.lower() if len(key) == 1 else key
 
-            if k == "resize" or self.handle_key(k):
+            if k == "resize":
+                continue
+            used = self.handle_key(k)
+            if not isinstance(used, bool) and isinstance(used, int) and used < 0:
+                self._close()           # a key handler asked to close
+                return used
+            if used:
                 continue
             if k in self.prev_keys or k in self.next_keys:
                 before = self.index
@@ -608,7 +694,9 @@ class TabbedMenu(Menu):
         for i, tab in enumerate(self.tabs):
             label = f" {tab.name} "
             if i == self.tab:
-                self.write(0, label, fg=self.hl_fg, bg=self.hl_bg, col=x)
+                style = letter_style(tab.name)
+                self.write(0, label, fg=self.hl_fg,
+                           bg="#343434" if style else self.hl_bg, col=x)
             else:
                 self.write(0, label, fg="gray", col=x)
             x += len(label) + 1

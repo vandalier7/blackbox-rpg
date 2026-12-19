@@ -1,0 +1,123 @@
+SKILLS: SKILL WEB, SKILL POINTS, LOADOUT
+========================================
+Files: skillweb.py (web + learn screen), active_skills.py (skill data),
+battle_skills.py (what each skill does in battle), skill_panel.py (battle
+panel), lotus.py loadout_screen.  [BASE]
+
+WHERE POINTS COME FROM
+----------------------
+- Pine is the only character with levels. Each Pine level gives Clest
+  3 Attribute Points and 1 Skill Point. Clest has no XP.
+- Seeker.skill_points is DERIVED: (Pine level - 1) - skills learned. So
+  old saves get points retroactively. Only Seeker.active_skills (node
+  keys - keep keys stable forever) is saved.
+- Learn cost: 1 Skill Point per skill (PLACEHOLDER).
+- Attribute points are spent only at a Lotus (Attributes service); skills
+  are learned only at a Lotus (service "Skills"); loadout changed only at
+  a Lotus (owner's rule).
+
+THE WEB (owner's rules)
+-------
+- Circular web, rooted at the 4 attributes (BRU top, DEX right, VIT
+  bottom, TEN left). Roots start learned.
+- Node states: undiscovered (not drawn), unlocked (drawn grey, details
+  shown, learnable), learned (stat colours). The owner REMOVED a separate
+  "locked" state: there is no unlock action.
+- A node becomes unlocked when any neighbour closer to the roots is learned.
+- Connectors only when both ends are visible: dim grey; yellow between
+  learned nodes.
+- Colours: BRU red #f14c4c, DEX yellow #f5f543, VIT green #23d18b, TEN
+  blue #3b8eea. Two-branch hybrids are split diagonally.
+- Layout: ring 1 = 4 cardinals; ring 2 = 8 (4 straight + 4 hybrids
+  shared between neighbours); ring 3 = each ring-2 node extends once;
+  ring 4 = each ring-3 cardinal extends 3 ways, sides shared (8).
+- Requirements: ring-1 skills need 10 BASE points (no gear) in their own
+  attribute (skillweb.REQUIREMENTS). Outer rings: no requirement yet.
+- Learning: zoom on a node, Enter, then a confirm that defaults to No:
+    "Learn [Name] for 1 Skill Point?"
+    (gray) "Remaining Skill Points: N"
+    (blank line), Yes / No
+  No "L" hotkey (owner's ask).
+- A separate Passive Web is designed (COMBAT_DESIGN.md) but NOT built.
+
+THE SKILLS (active_skills.py). Ring 1 = owner-CONFIRMED Rank I.
+Rings 2-4 = Claude's PROPOSALS (confirmed=False), awaiting owner review,
+but all 28 work in battle now.
+WAM = weapon attack modifier = the flat constant in the weapon's ATK
+formula (Greatsword +8), not its whole ATK. Wrong weapon = unusable.
+Cooldowns count Clest's turns incl. extra speed turns; the cast turn
+doesn't count.
+ Ring 1 (confirmed)
+  Bash (BRU)          BRU x2 + WAM + 5 (test build x2.5). Greatsword/Axe/Hammer/Staff. 6 SP, cd 2
+  Precise Strike (DEX) DEX x2 + WAM + 5, +70 crit (80% total).
+                      Sword/Dagger/Dual Blades/Bow/Spear. 8 SP, cd 2
+  Body Slam (VIT)     VIT x1.5 + DEF; Stuns 1 enemy turn on hit. Any. 10 SP, cd 4
+  Roar (TEN)          2 turns: BRU + BRU x missing-HP fraction (+70% at 30% HP).
+                      No stack; bonus fixed at cast. Any. 5 SP, cd 4
+ Ring 2 (proposed)
+  Crushing Blow (BRU) BRU x2.5 (test x3) + WAM + 8, ignores DEF. heavy. 10 SP cd 3
+  Flurry (DEX)        3 hits of DEX x0.8 + WAM. blades. 10 SP cd 3
+  Bulwark (VIT)       Guarded 40% for 2 enemy turns. 8 SP cd 4
+  Defiance (TEN)      clear debuffs, +15% RES 3 turns. 6 SP cd 4
+  Lunge (BRU/DEX)     BRU + DEX + WAM + 5, +25 crit. 9 SP cd 2
+  Guarded Strike (DEX/VIT) DEX x1.5 + WAM, then Guarded 30%. 8 SP cd 2
+  Iron Resolve (VIT/TEN) heal VIT + TEN scaled by missing HP. 12 SP cd 4
+  Fury (TEN/BRU)      costs 10% HP too; BRU x1.5 (test x2) + TEN + WAM. 7 SP cd 2
+ Ring 3 (proposed)
+  Shatter (BRU) BRU x3 (test x3.5) + WAM + 10, Exposed 3 turns. 14 SP cd 4
+  Riposte (DEX) +DEX EVA until enemy turn; counter on miss. 10 SP cd 3
+  Stonewall (VIT) Ward = VIT x3 + Steadfast 3. 14 SP cd 5
+  Unbroken (TEN) survive one lethal hit at 1 HP (3 turns). 12 SP cd 6
+  Pounce (BRU/DEX) BRU x1.5 + DEX x1.5 + WAM, extra speed counter. 12 SP cd 3
+  Counterguard (DEX/VIT) Guarded 50% + strike back after hits. 10 SP cd 3
+  Second Wind (VIT/TEN) heal 25% HP + SP = TEN; once per battle, < 50% HP. 5 SP
+  Rampage (TEN/BRU) 2-4 hits of BRU + TEN x0.5 + WAM (more at low HP). 16 SP cd 4
+ Ring 4 (proposed)
+  Cataclysm (BRU) BRU x4 + WAM x2 + 15, ignores DEF, then Exhausted. 25 SP cd 6
+  Thousand Cuts (DEX) 5 hits DEX + WAM x0.5, +20 crit, crits Bleed. 22 SP cd 5
+  Fortress (VIT) 3 enemy turns Guarded 50% + Steadfast + heal VIT x0.5/round. 20 SP cd 7
+  Last Stand (TEN) 3 turns: skills free, BRU/DEX + TEN. once, < 25% HP. 0 SP
+  Whirlwind (BRU/DEX) 2 hits BRU + DEX + WAM; 2nd sure if 1st hit. 18 SP cd 4
+  Deflect (DEX/VIT) next enemy attack 0 damage, half returned. 14 SP cd 5
+  Endure (VIT/TEN) 3 enemy turns: half of each hit taken from SP. 10 SP cd 5
+  Berserk (TEN/BRU) Berserk 3 turns. 15 SP cd 6
+
+LOADOUT
+-------
+- Clest has 2 active skill slots to start, max 7; slot milestones
+  undecided (mod key seeker.skill_slots). Basic actions take no slot.
+- Lotus service "Loadout" (only at a Lotus). Learning a skill auto-fills
+  a free slot. Seeker.loadout is saved. Only equipped skills show in battle.
+
+BATTLE SKILL PANEL (skill_panel.py, owner's design)
+------------------
+Always shown under Clest's menu; picking Skill moves the cursor into it.
+Each skill = a small pixel square in its web colours (hybrids split
+diagonally), its name, and cooldown marks: "●" a passed turn, "·" a turn
+to go. 3x3 squares with marks on a 2nd row if 7 fit, else 2x2 on one row
+where cooling skills show marks instead of the name. Ready = coloured;
+cooling or spent once-per-battle = all grey; ready but unusable (SP,
+weapon, HP condition) = red name.
+
+DESIGNED BUT NOT BUILT (COMBAT_DESIGN.md)
+-----------------------------------------
+Passive Skill Web (shared Skill Point pool, no slot limit, no ranks); Rune
+Crucible active-skill runes (learn regardless of attributes, usable only
+while requirements are met; extra copies rank skills up); Pine has no web,
+gets spells from spell runes (2 slots, max 7). Rank scaling, node point
+costs, slot milestones are undecided.
+
+TEST BUILD: HITTING MORE THAN ONE ENEMY (fatten.py, 2026-12-19). DRAFT.
+- Sweeping Blow (rune, Looming Forest; Greatsword/Axe/Hammer, BRU):
+  BRU x 1.6 + WAM + 4 on the target, 60% of that on every other enemy.
+  Recipe: Wood 4, Bark Chip 3, Thistle Down 1. Rare drop: Thicket Lurker,
+  Bark Sprite.
+- Piercing Thrust (rune, Mucky Swamp; Spear/Bow, DEX, +10 crit):
+  DEX x 1.8 + WAM + 4 through the target, half into the enemy behind it.
+  Recipe: Reed Fiber 3, Muck Gland 2. Rare drop: Mire Toad.
+- Thornburst (Pine's rune spell, Charred Hillside, 12 MP): 6 + 2 per Pine
+  level to every enemy. Recipe: Ember Ash 3, Bramble Thorn 2, Charcoal
+  Lump 1. Rare drop: Ember Sprite.
+- Existing skills that spill over when they land on the target:
+  Whirlwind 50%, Cataclysm 40%, Magma Breaker 35% to each other enemy
+  (each rolls to hit). fatten.AREA_SPLASH.

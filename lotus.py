@@ -11,7 +11,8 @@ Inside, Pine can:
               the most, repeats give less and less
     Cook      handed in by the caller (the game screen has the real
               cooking screen); greyed out when there's none
-    ...and Upgrade Seeker / Craft / Sleep / Store, greyed out for now.
+    Craft     the same: the game screen hands in its crafting screen
+    ...and Upgrade Seeker / Store, greyed out for now.
 
 Game time keeps burning while you're inside: every minute Pine spends
 (consuming, cooking, sleeping) counts against the rental.
@@ -35,9 +36,12 @@ Entry points:
     blocked(game)                 why the Lotus can't be entered, or None
 """
 
+import os
 import tui
+import station
 import weapons
 
+GOLD = 10000                     # copper per gold
 SILVER = 100                      # copper per silver
 
 RENT = {
@@ -76,15 +80,16 @@ def state(game):
     return s
 
 
-def money(copper):
-    """100 copper = 1 silver. 250 -> '2 silver 50 copper'."""
-    silver, copper = divmod(int(copper), SILVER)
-    parts = []
-    if silver:
-        parts.append(f"{silver} silver")
-    if copper or not parts:
-        parts.append(f"{copper} copper")
-    return " ".join(parts)
+def money(copper, compact=False):
+    """100 copper = 1 silver; 100 silver = 1 gold."""
+    gold, remainder = divmod(abs(int(copper)), GOLD)
+    silver, coins = divmod(remainder, SILVER)
+    units = [(gold, "gold", "g"), (silver, "silver", "s"),
+             (coins, "copper", "c")]
+    parts = [f"{n}{short}" if compact else f"{n} {name}"
+             for n, name, short in units if n]
+    return ("-" if copper < 0 else "") + (" ".join(parts) or
+                                          ("0c" if compact else "0 copper"))
 
 
 def price(game):
@@ -176,7 +181,8 @@ def consumable(item):
     """Pine can eat any item that isn't gear and wasn't crafted or cooked
     (so raw materials, valuables like a Pond Pearl, uncooked bulbs...)."""
     import game as g
-    return item in g.ITEMS and item not in g.EQUIP and item not in g.RECIPES
+    return (item in g.ITEMS and g.ITEMS[item][0] != "Quest" and item not in g.EQUIP
+            and item not in g.RECIPES and item not in getattr(g, "CRAFT_RECIPES", {}))
 
 
 def xp_for(game, item, rarity, times):
@@ -194,7 +200,13 @@ def consume(game, item, rarity):
     times = s["consumed"].get(item, 0)
     gained = xp_for(game, item, rarity, times)
     s["consumed"][item] = times + 1
-    s["xp"] += gained
+    return gained, grant_xp(game, gained)
+
+
+def grant_xp(game, xp):
+    """Give Pine XP; level him up as consuming would. Returns levels."""
+    s = state(game)
+    s["xp"] += xp
     levels = 0
     pine = game.pine
     while s["xp"] >= xp_to_next(pine.level):
@@ -207,7 +219,7 @@ def consume(game, item, rarity):
                 pine.stats[stat][0] += n
                 pine.stats[stat][1] += n
     s["xp"] = round(s["xp"], 2)
-    return gained, levels
+    return levels
 
 
 # ------------------------------------------------------------------ screens
@@ -221,8 +233,7 @@ class _MatOption(tui.ItemOption):
     amount, instead of sitting right after the name."""
 
     def segments(self, width, name_w, amount_w=0):
-        amount = "" if self.amount is None else \
-            f"x {str(self.amount).rjust(amount_w)}"
+        amount = "" if self.amount is None else str(self.amount).rjust(amount_w)
         amount_x = width - len(amount)
         out = [(0, self.name[:max(0, amount_x - 1)], self.rarity_fg)]
         if self.kind:
@@ -233,19 +244,34 @@ class _MatOption(tui.ItemOption):
         return out
 
 
-class _KeyMenu(tui.Menu):
-    """A Menu that lets on_key(k) use a key first (return True if it did)."""
+RUNE_RECIPES = {"Ward Rune": {"Rock Essence": 3, "Lesser Golem Core": 1}}
 
-    def __init__(self, *args, on_key=None, **kw):
-        self.on_key = on_key
-        super().__init__(*args, **kw)
+def can_fuse(game, rune):
+    return (rune in RUNE_RECIPES and rune in game.known_recipes and not game.bag.count(rune)
+            and "Ward" not in game.pine.spells
+            and len(game.pine.spells) < min(7,game.pine.spell_capacity)
+            and all(game.bag.count(i) >= n for i,n in RUNE_RECIPES[rune].items()))
 
-    def handle_key(self, k):
-        return bool(self.on_key and self.on_key(k))
+def fuse(game, rune, wild=False):
+    if wild:
+        if not game.at_wild_lotus() or not game.world.here.lotus_claimed:
+            return False
+    elif not game.city or not active(game):
+        return False
+    q = game.quests["honest_living"]
+    if q.state == "locked" or (q.state == "active" and q.step < 5):
+        return False
+    if not can_fuse(game,rune):
+        return False
+    for i,n in RUNE_RECIPES[rune].items():
+        game.bag.take(i,n)
+    game.bag.add(rune)
+    return True
 
-def run(scr, game, cook=None, on_progress=None):
+def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
     """Inside the Lotus. cook: optional fn() that opens the cooking screen
-    (the game screen passes its own); without it Cook is greyed out."""
+    (the game screen passes its own); without it Cook is greyed out.
+    craft: the same for the crafting screen and Craft."""
     pine = game.pine
 
     # Layout like the camp cooking screen: a double frame, a left and a
@@ -262,7 +288,7 @@ def run(scr, game, cook=None, on_progress=None):
         mx = x + 1 + side
         return {"frame": (x, y, w, h),
                 "status": (x + 1, y + 1, side, 9),
-                "services": (x + 1, y + 10, side, max(6, min(11, h - 11))),
+                "services": (x + 1, y + 10, side, max(6, min(12, h - 11))),
                 "info": (x + w - 1 - side, y + 1, side, h - 2),
                 "list": (mx, y + 1, list_w, 12),
                 "buttons": (mx + list_w + 1, y + 1, BTN_W, 6),
@@ -286,12 +312,13 @@ def run(scr, game, cook=None, on_progress=None):
         filled = round(12 * min(1.0, s["xp"] / need))
         status.write(1, "█" * filled + "░" * (12 - filled), fg="cyan")
         status.write(1, f"{s['xp']:g}/{need} XP", fg="gray", align="right")
-        status.write(3, "Rental", fg="gray")
-        status.write(3, left_text(game) + ("" if expiry_paused(game) else " left"), align="right",
-                     fg="green" if time_left(game) > 3600 else "yellow")
+        status.write(3, "Lotus" if wild else "Rental", fg="gray")
+        status.write(3, "Free" if wild else left_text(game) + ("" if expiry_paused(game) else " left"), align="right",
+                     fg="green" if wild or time_left(game) > 3600 else "yellow")
         status.write(4, game.time_text(), fg="gray")
-        status.write(6, "Copper", fg="gray")
-        status.write(6, money(game.copper), fg="yellow", align="right")
+        status.write(5, f"Spells learned: {len(pine.spells)}/{pine.spell_capacity}", fg="cyan")
+        status.write(6, "Funds", fg="gray")
+        status.write(6, money(game.copper, compact=True), fg="yellow", align="right")
 
     def spend_bar(word, minutes):
         """Game time passing, with a progress bar (not instant)."""
@@ -330,19 +357,18 @@ def run(scr, game, cook=None, on_progress=None):
             refresh_services()
             game.save_now()
             draw_status()
-            if not active(game):
+            if not wild and not active(game):
                 expired()
                 return -1
             return result
         return wrapped
 
     def consume_screen():
-        """Centre column: the materials (top, buttons beside them) and
-        the Consumption window below. Pressing a material puts ONE into
-        the window (up to MAX_SLOTS). Right moves to the buttons (only
-        once something is queued): Consume eats everything in the window,
-        Clear puts it all back. Nothing leaves the bag until Consume."""
-        owned = [o for o in game.bag.options() if consumable(o.name)]
+        """Compact service popup: materials, consumption queue and details.
+        Pressing a material puts ONE into
+        the window (up to MAX_SLOTS). Consume eats everything in the queue;
+        Cancel exits without spending the queued items."""
+        owned = [o for o in game.bag.options(stacked=False) if consumable(o.name)]
         # an item eaten until it's worth nothing is no longer listed
         mats = [_MatOption(o.name, "", o.amount, rarity=o.rarity)
                 for o in owned
@@ -355,12 +381,16 @@ def run(scr, game, cook=None, on_progress=None):
             return
         by_name = {o.name: o for o in mats}
         queue = []                       # names waiting in the window
-        focus = {"on": "list", "btn": 0}
-        buttons = tui.Panel(scr, 0, 0, 1, 1, border="round",
-                            border_color="cyan", layout=at("buttons"))
+        def service_at(name):
+            return station.at(name, service=True)
+        popup = tui.Panel(scr, 0, 0, 1, 1, title="Consume", border="double",
+                          border_color="cyan", layout=service_at("frame"))
+        popup.dim_below = True
+        material_info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
+                                      center_headings=True, layout=service_at("info"))
         win = tui.Panel(scr, 0, 0, 1, 1, title="Consumption",
                         border="round", border_color="cyan",
-                        layout=at("window"))
+                        layout=service_at("mid"))
 
         def times_eaten(name, extra=0):
             return state(game)["consumed"].get(name, 0) + extra
@@ -383,19 +413,12 @@ def run(scr, game, cook=None, on_progress=None):
                               fg=tui.rarity_color(o.rarity))
                 else:
                     win.write(i, f"{i + 1}. ·", fg="gray")
-            if queue:
-                win.write(6, f"Worth {batch_xp():g} XP", fg="cyan")
-                win.write(6, f"{len(queue) * CONSUME['minutes']} min",
-                          fg="gray", align="right")
-            else:
-                win.write(6, "Pick materials from the list.", fg="gray")
-            buttons.clear_content()
-            for i, label in enumerate(("Consume", "Clear")):
-                on = focus["on"] == "buttons" and focus["btn"] == i
-                buttons.write(1 + i, f" {label} ".center(buttons.iw),
-                              fg="black" if on else None if queue else "gray",
-                              bg="yellow" if on else None)
-
+            win.write(5, "─" * win.iw, fg="gray")
+            win.write(6, "Total XP", fg="cyan")
+            win.write(6, f"{batch_xp():g}", fg="cyan", align="right")
+            win.write(7, "Time", fg="gray")
+            win.write(7, f"{len(queue) * CONSUME['minutes']} min",
+                      fg="gray", align="right")
         def refresh():
             for o in menu.options:
                 if isinstance(o, tui.ItemOption):
@@ -403,13 +426,27 @@ def run(scr, game, cook=None, on_progress=None):
                     left = game.bag.count(o.name) - queued
                     o.amount, o.enabled = left, left > 0
                     n = times_eaten(o.name)
-                    o.kind = "" if n else "Untried"   # never eaten before
+                    o.kind = ""  # consumption history belongs in the info card
                     worth = xp_for(game, o.name, o.rarity,
                                    times_eaten(o.name, queued))
                     seen = ("Never eaten before." if not n else
                             f"Eaten {n} time{'s' if n != 1 else ''} before.")
-                    o.details = (f"Worth {worth:g} XP next. {seen}\n"
-                                 f"{CONSUME['minutes']} min each.")
+                    from game import ITEMS
+                    rarity = o.rarity
+                    o.details = [
+                        tui.DetailLine(o.name, fg=tui.rarity_color(rarity),
+                                       value=rarity, value_fg=tui.rarity_color(rarity)),
+                        station.Divider(),
+                        tui.DetailLine("Available", value=str(left)),
+                        tui.DetailLine("Queued", value=str(queued)),
+                        station.Divider(),
+                        tui.DetailLine("Next XP", value=f"{worth:g}", value_fg="cyan"),
+                        tui.DetailLine(seen),
+                        tui.DetailLine(f"{CONSUME['minutes']} min each"),
+                        station.Divider(),
+                        tui.DetailLine(ITEMS[o.name][2], fg="gray"),
+                    ]
+            consume_option.enabled = bool(queue)
             draw_window()
 
         def add(name):
@@ -430,13 +467,6 @@ def run(scr, game, cook=None, on_progress=None):
                 return None
             return fn
 
-        def do_clear():
-            if queue:
-                queue.clear()
-                tui.sfx("delete")
-            focus["on"] = "list"
-            refresh()
-
         def do_consume():
             if not queue:
                 tui.sfx("error")
@@ -449,7 +479,6 @@ def run(scr, game, cook=None, on_progress=None):
             queue.clear()
             spend_bar("consuming", CONSUME["minutes"] * n)
             game.save_now()
-            focus["on"] = "list"
             for i in reversed(range(len(menu.options))):
                 o = menu.options[i]
                 if isinstance(o, tui.ItemOption) and not game.bag.count(o.name):
@@ -465,60 +494,42 @@ def run(scr, game, cook=None, on_progress=None):
                                  for stat, v in LEVEL_GAIN.items()
                                  if stat in pine.stats)
                 pts = levels * weapons.POINTS_PER_LEVEL
+                sk = levels * weapons.SKILL_POINTS_PER_LEVEL
                 tui.report(scr, [f"Pine reached level {pine.level}!",
                                  gain + "  (PLACEHOLDER)",
-                                 f"Clest gets {pts} attribute points."],
+                                 f"Clest gets {pts} attribute points",
+                                 f"and {sk} Skill Point{'s' if sk != 1 else ''}."],
                            title="Level up", border_color="cyan")
                 draw_status()
             # Let a quest advance immediately at the point of consumption;
             # return to the services list if its permissions changed.
             moved = on_progress() if on_progress else False
-            if moved or not active(game):
+            if moved or (not wild and not active(game)):
                 menu._close()
                 raise _Done()
 
-        def on_key(k):
-            """Keys for moving between the list and the buttons."""
-            if focus["on"] == "list":
-                if k in ("right", "d"):
-                    if not queue:                 # nothing picked yet
-                        tui.sfx("error")
-                        return True
-                    focus["on"], focus["btn"] = "buttons", 0
-                    tui.sfx("tab")
-                    draw_window()
-                    return True
-                return False
-            if k in ("up", "w", "down", "s"):
-                focus["btn"] = 1 - focus["btn"]
-                tui.sfx("move")
-            elif k in ("enter", " "):
-                (do_consume, do_clear)[focus["btn"]]()
-                return True
-            elif k in ("left", "a", "esc", "q"):
-                focus["on"] = "list"
-                tui.sfx("tab")
-            draw_window()
-            return True
-
         for o in mats:
             o.fn = add(o.name)
-            o.desc = "Adds one to the window."
+            o.desc = ""
             o.kind_fg = "yellow"
-        menu = _KeyMenu(scr, 0, 0, 1, 1, on_key=on_key, layout=at("list"),
-                        options=mats + [tui.Option(
-                            "Back", lambda: -1,
-                            desc="Leave the Consume list.")],
+        consume_option = tui.Option("Consume", do_consume, enabled=False,
+                                    desc="Consume all queued materials.")
+        menu = tui.Menu(scr, 0, 0, 1, 1, layout=service_at("list"),
+                        options=mats + [tui.Separator(), consume_option,
+                                        tui.Option("Cancel", lambda: -1,
+                                                   desc="Leave without consuming queued materials.")],
                         title="Materials", border_color="cyan",
-                        desc_panel=info)
+                        desc_panel=material_info)
         refresh()
+        win.on_draw = lambda p: draw_window()
         try:
             menu.run()
         except _Done:
             pass
         finally:
-            win.close()
-            buttons.close()
+            for panel in (win, material_info, popup):
+                panel.close()
+            scr.invalidate()
             scr.render()
 
     def cook_option():
@@ -529,8 +540,30 @@ def run(scr, game, cook=None, on_progress=None):
                                       "the cooking screen.")
         return tui.Option("Cook", guard(lambda: (cook(), None)[1]),
                           desc="Pine cooks with what you have.",
-                          details="Raw things in, food out. Cooking time "
+                          details="Cook freely at the Lotus; no campfire needed." if wild else
+                                  "Raw things in, food out. Cooking time counts against the rental.")
+
+    def craft_option():
+        if craft is None or not game.crafting_unlocked():
+            return tui.Option("Craft", enabled=False,
+                              desc="Make things from materials.",
+                              details="Not yet.")
+        return tui.Option("Craft", guard(lambda: (craft(), None)[1]),
+                          desc="Make things from materials.",
+                          details="Materials in, tools and gear out." if wild else
+                                  "Materials in, tools and gear out. Crafting time "
                                   "counts against the rental.")
+
+    def enchant_option():
+        import enchanting
+        if not enchanting.unlocked(game):
+            return tui.Option("Enchant", enabled=False,
+                              desc="Feed materials to gear.", details="Not yet.")
+        return tui.Option("Enchant", guard(lambda: (enchanting.screen(scr, game, wild), None)[1]),
+                          desc="Feed materials to gear.",
+                          details="Sacrifice a material into an open enchant slot. "
+                                  "Rarer gear has more slots; rarer materials give "
+                                  "fewer, stronger enchants. Permanent.")
 
     def attributes_option():
         import attributes
@@ -540,6 +573,71 @@ def run(scr, game, cook=None, on_progress=None):
             desc="Clest spends her attribute points.",
             details="Pine's level-ups give Clest points. Spend them here, "
                     "and only here.")
+
+    def skills_option():
+        import skillweb
+        return tui.Option(
+            "Skills", guard(lambda: (skillweb.open_for(scr, game), None)[1]),
+            desc="Clest learns active skills.",
+            details="Pine's level-ups give Clest 1 Skill Point each. Learn a "
+                    "skill to reveal the ones beyond it.")
+
+    def loadout_option():
+        return tui.Option(
+            "Loadout", guard(lambda: (loadout_screen(scr, game), None)[1]),
+            desc="Choose which learned skills Clest takes into battle.",
+            details="Clest has 2 skill slots to start, up to 7. Only "
+                    "equipped skills appear in battle. Change them only "
+                    "at a Lotus.")
+
+    def crucible():
+        q = game.quests["honest_living"]
+        frame = tui.Panel(scr, 0, 0, 1, 1, title="Rune Crucible", border="double",
+                          border_color="magenta", layout=station.at("frame"))
+        frame.dim_below = True
+        recipe_info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Recipe", center_headings=True,
+                                    layout=station.at("info"))
+        art = tui.Panel(scr, 0, 0, 1, 1, border=None, layout=station.at("mid"))
+        try:
+            cells = tui.load_frames(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                 "images", "crucible.png"), 1, "color")[0]
+            # A single-frame native-size animation redraws correctly on resize.
+            art.play([cells], 1000, align="bottom")
+        except (OSError, ValueError):
+            art.write(art.ih//2, "Rune Crucible", fg="magenta", align="center")
+
+        def make(rune):
+            def synthesize():
+                if fuse(game, rune, wild=wild):
+                    tui.report(scr, [f"{rune} acquired.", "Use it from Inventory to learn its spell."], title="Rune Crucible",
+                               place=lambda c,r,w,h: ((c-w)//2,(r-h)//2))
+                    return -1
+            return synthesize
+        options = []
+        for rune, needs in RUNE_RECIPES.items():
+            if rune not in game.known_recipes:
+                continue
+            from game import ITEMS
+            from combat import SPELLS
+            spell = rune.removesuffix(" Rune")
+            data = SPELLS[spell]
+            effects = [f"Learn <{spell}>", f"Cost: {data['mp']} MP", data["desc"]]
+            details = station.recipe_details(rune, needs, game.bag, ITEMS, effects)
+            options.append(tui.ItemOption(rune, "", None, fn=make(rune), rarity=ITEMS[rune][1],
+                           enabled=can_fuse(game,rune) and q.state!="locked" and not (q.state=="active" and q.step<5),
+                           details=details))
+        if not options:
+            options.append(tui.Option("No recipes yet", enabled=False,
+                                      desc="Acquire one of each ingredient to discover recipes."))
+        options.append(tui.Option("Back",lambda:-1))
+        try:
+            tui.Menu(scr, 0, 0, 1, 1, options, title="Recipes", border_color="magenta",
+                     layout=station.at("list"), desc_panel=recipe_info).run()
+        finally:
+            for panel in (art, recipe_info, frame):
+                panel.close()
+            scr.invalidate()
+            scr.render()
 
     def soon(label, desc):
         return tui.Option(label, enabled=False, desc=desc,
@@ -552,9 +650,12 @@ def run(scr, game, cook=None, on_progress=None):
                            "one again gives 1 less each time, down to nothing. Only Pine "
                            "consumes."),
         attributes_option(),
-        soon("Upgrade Seeker", "Grant Clest system skills."),
+        skills_option(),
+        loadout_option(),
+        tui.Option("Rune Crucible", guard(crucible), desc="Fuse materials into spell runes."),
         cook_option(),
-        soon("Craft", "Make things from materials."),
+        craft_option(),
+        enchant_option(),
         tui.Option("Sleep", guard(sleep),
                    desc="Rest in the Lotus.",
                    details="Takes 3 to 5 hours, and the rental keeps "
@@ -562,8 +663,7 @@ def run(scr, game, cook=None, on_progress=None):
                            "per hour."),
         soon("Store", "Leave things you don't want to carry."),
         tui.Separator(),
-        tui.Option("Leave", lambda: -1, desc="Step out. The rental keeps "
-                   "running.", details="You can come back until it ends."),
+        tui.Option("Leave", lambda: -1, desc="Step out." if wild else "Step out. The rental keeps running.", details="Return for free any time." if wild else "You can come back until it ends."),
     ]
     native_enabled = {o: o.enabled for o in options}
     native_details = {o: getattr(o, "details", "") for o in options}
@@ -572,7 +672,7 @@ def run(scr, game, cook=None, on_progress=None):
         for o in options:
             if not o.selectable:
                 continue
-            allowed = game.mods.apply("lotus.service.allowed", True,
+            allowed = o.label == "Cook" or game.mods.apply("lotus.service.allowed", True,
                                       {"service": o.label})
             o.enabled = native_enabled[o] and allowed
             o.details = native_details[o] if allowed else "Not now. Check your current objective."
@@ -593,7 +693,7 @@ def run(scr, game, cook=None, on_progress=None):
         scr.render()
 
 
-def enter(scr, game, cook=None, on_progress=None):
+def enter(scr, game, cook=None, on_progress=None, craft=None):
     """The Lotus option: pay if there's no rental running, then go in."""
     if not active(game) and not rent(scr, game):
         return
@@ -602,4 +702,74 @@ def enter(scr, game, cook=None, on_progress=None):
     if on_progress:
         on_progress()
     game.save_now()
-    run(scr, game, cook, on_progress=on_progress)
+    run(scr, game, cook, on_progress=on_progress, craft=craft)
+
+
+def loadout_screen(scr, game):
+    """Equip and unequip Clest's learned active skills (Enter toggles)."""
+    import active_skills
+    seeker = game.clest
+    game.loadout_visits = getattr(game, "loadout_visits", 0) + 1   # (tutorial)
+    frame = tui.Panel(scr, 0, 0, 1, 1, title="Loadout", border="double",
+                      border_color="magenta", layout=station.at("frame"))
+    frame.dim_below = True
+    slots = tui.Panel(scr, 0, 0, 1, 1, title="Slots", border="round",
+                      border_color="gray", layout=station.at("mid"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Skill", center_headings=True,
+                         layout=station.at("info"))
+
+    def draw_slots():
+        slots.clear_content()
+        equipped = seeker.equipped()
+        for i in range(seeker.skill_slots()):
+            key = equipped[i] if i < len(equipped) else None
+            name = f"[{active_skills.SKILLS[key].name}]" if key else "(empty)"
+            slots.write(i * 2, f"{i + 1}. {name}"[:slots.iw],
+                        fg="yellow" if key else "gray")
+
+    def mark(option, key):
+        """Equipped skills are drawn yellow; the info says which slot."""
+        sk = active_skills.SKILLS[key]
+        on = key in seeker.equipped()
+        option.fg = "yellow" if on else None
+        option.desc = ("Equipped. " if on else "") + sk.summary
+        option.details = ("Enter: unequip" if on else "Enter: equip") + "\n\n" + \
+            sk.details(summary=False)
+
+    def toggle(key, option):
+        def run():
+            if key in seeker.equipped():
+                seeker.unequip(key)
+                tui.sfx("back")
+            elif not seeker.equip(key):
+                tui.sfx("error")
+                option.details = ("All slots are full. Unequip a skill first.\n\n"
+                                  + active_skills.SKILLS[key].details(summary=False))
+                return None
+            mark(option, key)
+            draw_slots()
+            return None
+        return run
+
+    learned = [k for k in active_skills.SKILLS if k in seeker.active_skills]
+    options = []
+    for key in learned:
+        sk = active_skills.SKILLS[key]
+        opt = tui.Option(sk.name)
+        opt.fn = toggle(key, opt)
+        mark(opt, key)
+        options.append(opt)
+    if not options:
+        options.append(tui.Option("No skills learned", enabled=False,
+                                  desc="Learn skills first (Lotus: Skills)."))
+    options.append(tui.Option("Back", lambda: -1, desc="Done."))
+    slots.on_draw = lambda panel: draw_slots()
+    try:
+        draw_slots()
+        tui.Menu(scr, 0, 0, 1, 1, options, title="Learned", border_color="magenta",
+                 layout=station.at("list"), desc_panel=info).run()
+    finally:
+        for panel in (info, slots, frame):
+            panel.close()
+        scr.invalidate()
+        scr.render()

@@ -1,0 +1,83 @@
+SIDE QUESTS  [TEST BUILD ONLY]  (rpg/testcontent/sidequests.py)
+==============================================================
+
+The base game has no side quests. The test build appends 17 quests to
+story.QUESTS. All rewards PLACEHOLDER (40-500 copper + an item).
+
+RULES
+-----
+- Side quests open only after main quest "looming" is done.
+- Lush Expanse has none (the tutorial stays focused, owner's rule).
+- AREA quests: the first time you're in the area someone stands on the
+  first patch you're on (Wren uses her own spot). A "Talk to <name>"
+  action appears there. Talking starts the quest; returning to that patch
+  with what they asked for hands it in automatically.
+- CITY quests: visiting the place (fishmonger, herbalist) starts and hands
+  in. Guild Hall commissions are taken and handed in at the board in
+  Gullhaven and Cairnmoor.
+- Side-quest objectives show in toasts and the Journal. The Info footer
+  shows the main quest, then the side quest you most recently got or
+  looked at in the Journal (State key "recent"; sidequests.note_viewed,
+  sidequests.footer_section). With no side quest in progress, that part
+  is left out entirely. Journal: finished quests are greyed, no check.
+- Notices: every time you arrive on a patch where a quest's giver waits
+  (or where one is in progress) the hint toast shows again, and entering
+  an area with a quest elsewhere in it shows "Someone in this area needs
+  you." (sidequests.notice_givers; State key "seen_at").
+- The Talk / Step in actions sit at the very top of Actions, set apart
+  from Explore and the rest by a blank row.
+- F8 in an area/city with an active side quest finishes that one.
+- State: Game.side_quests (spots, kills, paid, handed, hinted).
+
+MAP MARKS
+---------
+On the area map (and the Map view): a dot that fades in and out on the
+patch where an area quest's giver waits (or a rescue happens), swapping
+between gold and red at every fade-out; a steady green-blue dot where a
+quest in progress is handed in. The exit arrow toward an area with a
+waiting quest is tinted gold, with an active quest green-blue (steady).
+MapPanel redraws every 0.1s while a mark is on screen (_mark_tick). City quests are not on this map.
+Code: sidequests.map_marks, worldmap.MapPainter.mark_source,
+GameScreen._marked. The base game sets no mark source, so it is unchanged.
+
+AREA QUESTS
+-----------
+  side_wren    Looming Forest      Wren          "Rooted Logs": kill 4 Bark Sprites
+  side_mosk    Mucky Swamp         Mosk (eel fisher stuck in mud)
+                                                 "Lilies for Mosk": 4 Swamp Lily
+  side_dace    Charred Hillside    Dace (charcoal burner)
+                                                 "Fire in the Kilns": kill 3 Ember Sprites
+  side_maro    Saltwind Coast      Maro (beachcomber)  "Green Glass": 3 Sea Glass
+  side_fennick Hollowroot Weald    Fennick (forager)   "Fennick's Supper": cook 3 Grilled Cap
+  side_sedge   Sunken Fen          Sedge (peat cutter) "Toads in the Peat": kill 4 Mire Toads
+  side_callum  Windworn Highlands  Callum (runewright's apprentice)
+                                   "Chips off the Stones": find the standing stones, 2 Rune Shard
+  side_tarn    Ember Ridge         Tarn (smith)  "A Coal That Won't Die": beat the
+                                   * Cinder Matron, bring the Matron Cinder
+  side_ashka   Cinder Caldera      Ashka (fire-watcher) "The Watcher's Signal":
+                                   kill 3 Vent Imps, bring a Magma Core
+
+CITY QUESTS
+-----------
+  side_perla   Gullhaven fishmonger  Perla  "Something to Snack On": cook 2 Kelp Crisps
+  side_hermit  Gullhaven Guild Hall  "The Crab in the Wreck": beat the
+               * Saltwind Hermit, bring the Hermit Conch (2 silver)
+  side_nan     Reedhollow herbalist  Nan Rook  "Sticky Fingers": craft 2 Sap Poultice
+  side_roc     Cairnmoor Guild Hall  "Hats Off": beat the * Windworn Roc,
+               bring a Roc Plume (3 silver)
+
+RESCUES (humans attacking someone else; owner asked for these)
+-------
+  side_hobb  Looming Forest    a Bandit robbing Hobb the peddler   "Trouble on the Road"
+  side_juno  Mucky Swamp       a Hedge Mage hexing Juno, eel trapper   "Hexed"
+  side_ines  Charred Hillside  a Deserter robbing Ines, a pilgrim      "Road Tax"
+  side_wick  Saltwind Coast    a Poacher robbing Wick, a fisher's boy  "The Fisher's Boy"
+  Each has its own patch with a "Step in" action. The fight is
+  GameScreen.fight(enemy, ambush=False, opening=...) (no ambush roll: the
+  human is busy with someone else). Lose or run: Step in again.
+  Hidden until Game.humans_unlocked() (after the cart fight in "strangers").
+
+Dialogue in these quests went through the 2026-12-18 voice pass (see
+02_lore_and_voices.txt): NPCs often take Pine for the seeker, Clest is curt
+with strangers.
+Tests: testcontent/test_sidequests.py.
