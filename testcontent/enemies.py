@@ -681,8 +681,8 @@ def run_away(self):
 # ~60% with them left unspent. Bands 2 and 4 eased after the owner's
 # 100-bot run (Looming Forest 52-68% against its new enemies, most bots
 # still on the Dagger). Starred bosses keep balance.py's own tuning.
-BAND_SCALE = {2: (1.3, 1.2), 4: (1.35, 1.25), 6: (1.2, 1.13), 8: (1.1, 1.07),
-              9: (1.15, 1.1), 10: (0.92, 0.95)}
+BAND_SCALE = {2: (1.0, 1.0), 4: (1.0, 1.0), 6: (1.0, 1.0), 8: (1.0, 1.0),
+              9: (1.0, 1.0), 10: (1.0, 1.0)}
 
 
 def band_scale(lo):

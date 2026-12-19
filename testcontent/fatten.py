@@ -23,7 +23,7 @@ _orig = {}
 # (not the Lush Expanse tutorial) ordinary enemies get more HP and a bit
 # less ATK, on top of BAND_SCALE. Aim: ~5-8 rounds a fight, so heals,
 # debuffs and skills have time to matter.
-REGULAR_HP, REGULAR_ATK = 1.4, 1.0        # Step B: ATK was 0.85
+REGULAR_HP, REGULAR_ATK = 1.0, 1.0        # Step B: ATK was 0.85
 
 # No single turn of an ordinary (non-starred) enemy may take more than
 # this share of Clest's max HP: no more one-shots from Crag Hawks, Lurker
