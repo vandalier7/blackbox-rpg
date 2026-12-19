@@ -28,6 +28,18 @@ class EnchantTests(unittest.TestCase):
         self.assertEqual(en.slots_of(self.g, "Sword"), [None])
 
     def test_every_material_has_a_fitting_pool(self):
+        # The test build installs process-wide combat, quest and UI hooks.
+        # Keep its tables and all the original assertions in a separate interpreter.
+        import subprocess
+        import sys
+        from pathlib import Path
+        subprocess.run([sys.executable, "-c",
+                        "import sys; sys.path.insert(0, 'tests'); "
+                        "from test_enchanting import EnchantTests; "
+                        "case = EnchantTests(); case.setUp(); case.check_material_pools()"],
+                       cwd=Path(__file__).resolve().parents[1], check=True)
+
+    def check_material_pools(self):
         import testing
         for mod in (game, testing):
             for name, (kind, rarity, _) in mod.ITEMS.items():

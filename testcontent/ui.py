@@ -7,7 +7,7 @@ information grouped").
 
 Part 1, for every menu in the game (tui.Menu and everything built on it):
   - Focus: the menu that has the keys gets a heavy, bright border and a
-    "▶" before its title. A menu that opened another one (it's still on
+    ">" before its title. A menu that opened another one (it's still on
     screen, waiting) goes quiet: thin gray border and a gray cursor bar,
     so only one bright cursor is ever on screen.
   - Key hints: a line on the bottom edge of the frame says which keys do
@@ -42,7 +42,7 @@ def _style(menu, focus):
     border, color, title = menu._ui_base
     if focus:
         menu.border, menu.border_color = FOCUS_BORDER, color or "white"
-        menu.title = f"▶ {title}" if title else "▶"
+        menu.title = f"> {title}" if title else ">"
     else:
         menu.border, menu.border_color, menu.title = border, QUIET_BORDER, title
     try:
@@ -76,7 +76,20 @@ def draw_list(self):
     return _orig["draw_list"](self)
 
 
+def draw_tabs(self):
+    """Keep the selected category visible even with a full bag at 80 columns."""
+    _orig["tabs"](self)
+    if sum(len(t.name) + 3 for t in self.tabs) - 1 <= self.iw:
+        return
+    self.write(0, " " * self.iw)
+    label = f"< {self.current.name} >"
+    self.write(0, label, col=max(0, (self.iw - len(label)) // 2),
+               fg=self.hl_fg, bg=self.hl_bg if _focused(self) else QUIET_BAR)
+
+
 def run(self):
+    if getattr(self, "marker", None) == "\u203a":
+        self.marker = ">"
     if _stack:
         _style(_stack[-1], False)
     _stack.append(self)
@@ -97,11 +110,18 @@ def run(self):
 
 # ================================================================ key hints
 def hints_for(menu):
-    parts = ["↑↓ move", "Enter choose"]
+    title = getattr(menu, "_ui_base", (None, None, menu.title))[2] or ""
+    action = {"Recipes": "select recipe", "Offers": "select offer",
+              "Services": "open service", "Camp": "choose activity",
+              "Pine": "manage supplies", "Journal": "read", "Learned": "select skill",
+              "Materials": "select material"}.get(title, "choose")
+    if title.startswith("Bag "):
+        action = "select item"
+    parts = ["Up/Down move", "Enter " + action]
     if isinstance(menu, M.TabbedMenu) and len(getattr(menu, "tabs", ())) > 1:
-        parts.append("◄► tabs")
+        parts.append("Left/Right tabs")
     elif isinstance(menu, M.HMenu):
-        parts[0] = "◄► move"
+        parts[0] = "Left/Right move"
     if getattr(menu, "escape_returns", -1) is not None:
         parts.append("Esc back")
     extra = getattr(menu, "ui_hints", None)
@@ -135,9 +155,9 @@ def _show_text(screen, text, error=False):
 
 PANEL_HINTS = {
     "MapPanel": "Arrows: pick a patch   Enter: go there   Esc: back",
-    "MapBrowser": "Arrows: look around   Enter: choose   Esc: back",
+    "MapBrowser": "Arrows: look around   Esc: back",
     "SkillWebView": "Arrows: move   Enter: zoom in / learn   Esc: back",
-    "SkillPanel": "↑↓ pick a skill   Enter: use it   Esc: back",
+    "SkillPanel": "Up/Down pick a skill   Enter: use it   Esc: back",
 }
 
 
@@ -165,7 +185,7 @@ def _show_hints(menu, error=None):
     if layer is not None:
         screen.remove(layer)
     fx, fy, fw, fh = _frame(screen)
-    text = f" ✗ {error} " if error else f" {hints_for(menu)} "
+    text = f" ! {error} " if error else f" {hints_for(menu)} "
     text = text[:max(0, fw - 4)]
     layer = tui.core.Layer(fx, fy + fh - 1, fw, 1)
     x = max(1, (fw - len(text)) // 2)
@@ -202,120 +222,114 @@ def menu_error_reason(self):
 # ================================================================ party cards
 # The main screen's Clest and Pine panels: grouped, top-aligned, and the
 # things that need doing stand out (points to spend, a level ready, low HP).
-HEAD = "#5f5f5f"
-
-
-def _head(p, row, name):
-    p.write(row, f"─ {name} " + "─" * max(0, p.iw - len(name) - 3), fg=HEAD)
-    return row + 1
-
-
-def _gauge(p, row, label, now, most, fg):
-    frac = now / max(1, most)
-    if label == "HP":
-        fg = "green" if frac > 0.5 else "yellow" if frac > 0.25 else "red"
-    p.write(row, label, fg=fg, bold=True)
-    val = f"{now}/{most}"
-    p.write(row, val, fg="red" if label == "HP" and frac <= 0.25 else "white",
-            col=max(0, p.iw - len(val)))
-    p.bar(row + 1, now, most, fg=fg, show_value=False, col=0, width=p.iw)
-    return row + 2
-
-
-def _lines(p, row, items, gap=2):
-    """Write (text, colour) pieces, wrapping onto new rows."""
-    col = 0
-    for text, color in items:
-        if col and col + len(text) > p.iw:
-            row, col = row + 1, 0
-        if row >= p.ih:
-            return row
-        p.write(row, text[:p.iw], fg=color, col=col)
-        col += len(text) + gap
-    return row + 1 if col else row
+MUTED = "#ababab"
 
 
 def draw_member(self, p, who):
+    """A common gauge block, then a fixed stat grid or a spell list."""
+    import lotus
+    from testcontent import feel
     p.clear_content()
     p.bars = []
-    if p.iw < 14 or p.ih < 6:
+    if p.iw < 12 or p.ih < 7:
         return _orig["draw_member"](self, p, who)
     g = self.game
-    rows = []                                   # (fn) drawn in order while room
-
-    row = 0
     clest = who is g.clest
-    if clest:
-        weapon = g.equipment.get("Clest", {}).get("Weapon") or "bare hands"
-        p.write(row, f"Seeker · {weapon}"[:p.iw], fg="gray", align="center")
-    else:
-        p.write(row, f"Keeper · Level {who.level}"[:p.iw], fg="gray", align="center")
-    row += 1
-    row = _head(p, row, "Vitals")
-    for stat, (now, most) in who.stats.items():
-        if row + 1 >= p.ih:
-            return
-        row = _gauge(p, row, stat, now, most,
-                     {"HP": "green", "SP": "yellow", "MP": "cyan"}.get(stat, "white"))
+    pad = int(p.iw >= 18)
+    width = p.iw - pad * 2
     tags = g.buff_tags(who.name)
-    if tags and row + 1 < p.ih:
-        row = _head(p, row, "Buffs")
-        row = _lines(p, row, [(t, "green") for t in tags])
+    notices = []
     if clest:
-        if row + 2 < p.ih:
-            row = _head(p, row, "Build")
-            a = who.attrs
-            row = _lines(p, row, [(f"{k} {a[k]}", "white") for k in a], gap=3)
-            todo = []
-            if who.points:
-                todo.append((f"! {who.points} point{'s' * (who.points > 1)} to spend",
-                             "yellow"))
-            try:
-                sp = who.skill_points
-            except Exception:
-                sp = 0
-            if sp:
-                todo.append((f"! {sp} skill point{'s' * (sp > 1)} to learn", "yellow"))
-            for text, color in todo:
-                if row < p.ih:
-                    p.write(row, text[:p.iw], fg=color, bold=True)
-                    row += 1
-        if row + 1 < p.ih:
-            row = _head(p, row, "Fighting")
-            row = _lines(p, row, [(f"ATK {who.atk:g}", "white"), (f"DEF {who.defense:g}", "white"),
-                                  (f"SPD {round(who.spd, 1):g}", "white")], gap=3)
-            if row < p.ih:
-                p.write(row, f"Skills {len(who.equipped())}/{who.skill_slots()} equipped"[:p.iw],
-                        fg="gray")
-                row += 1
+        subtitle = g.equipment.get("Clest", {}).get("Weapon") or "Bare hands"
+        if who.points:
+            notices.append(f"{who.points} point{'s' if who.points != 1 else ''} to spend")
+        if getattr(who, "skill_points", 0):
+            n = who.skill_points
+            notices.append(f"{n} skill point{'s' if n != 1 else ''}")
     else:
-        import lotus
-        if row + 2 < p.ih:
-            row = _head(p, row, "Growth")
-            xp = lotus.state(g)["xp"]
-            need = lotus.xp_to_next(who.level)
-            ready = xp >= need
-            p.write(row, "XP", fg="magenta", bold=True)
-            val = f"{xp:g}/{need}"
-            p.write(row, val, fg="yellow" if ready else "white", col=max(0, p.iw - len(val)))
-            p.bar(row + 1, min(xp, need), need, fg="magenta", show_value=False, col=0, width=p.iw)
-            row += 2
-            if ready and row < p.ih:
-                p.write(row, "! Ready: feed at a Lotus"[:p.iw], fg="yellow", bold=True)
+        subtitle = f"Level {who.level}"
+        xp, need = lotus.state(g)["xp"], lotus.xp_to_next(who.level)
+        if xp >= need:
+            notices.append("Level up at Lotus")
+    p.write(0, subtitle if len(subtitle) <= width else subtitle[:width-3] + "...",
+            fg=MUTED, align="center")
+
+    def pair(row, key, value, color=MUTED, left=0, span=width):
+        # Keep labels neutral even when the keyword highlighter knows the stat.
+        p.put(p.ix + pad + left, p.ix + row, key, color, p.bg)
+        p.write(row, value, col=pad + left + span - len(value), fg="white")
+
+    def gauge(row, key, now, most, color):
+        pair(row, key, f"{now:g}/{most:g}", color)
+        p.bar(row + 1, min(now, most), most, fg=color, show_value=False,
+              col=pad, width=width)
+        return row + 2
+
+    full = width >= 19 and p.ih >= 13
+    if clest and len(notices) == 2 and (not full or p.ih < 14):
+        notices = [f"Pts {who.points}  SPt {who.skill_points}" if width >= 14 else "Points ready"]
+    spare = p.ih - 12 - len(notices) - bool(tags)
+    row = 1 + int(full and spare >= 2)
+    for key, (now, most) in who.stats.items():
+        color = {"HP": "green", "SP": "yellow", "MP": "cyan"}.get(key, "white")
+        if key == "HP" and now <= most / 2:
+            color = "red" if now <= most / 4 else "yellow"
+        row = gauge(row, key, now, most, color)
+    if clest:
+        slots = f"{len(who.equipped())}/{who.skill_slots()}"
+        if full:
+            row += int(spare >= 1)
+            span = (width - 3) // 2
+            right = width - span
+            for x, title in ((0, "Build"), (right, "Fighting")):
+                p.write(row, title, col=pad + x, fg="white", bold=True)
+            row += 1
+            for i, key in enumerate(("BRU", "DEX", "VIT", "TEN")):
+                pair(row+i, key, str(who.attrs[key]), span=span)
+            for i, (key, value) in enumerate((("ATK", who.atk), ("DEF", who.defense),
+                                               ("SPD", round(who.spd, 1)))):
+                pair(row+i, key, f"{value:g}", left=right, span=span)
+            row += 4
+            row += int(spare >= 3)
+        pair(row, "Skills", slots)
+        row += 1
+    else:
+        if full:
+            row += int(spare >= 1)
+            p.write(row, "Growth", col=pad, bold=True)
+            row += 1
+        row = gauge(row, "XP", xp, need, "magenta")
+        nxt = feel.next_unlock(who.level)
+        if full and nxt and not notices:
+            for line in tui.wrap(f"Lv {nxt[0]}  {nxt[1]}", width):
+                if row >= p.ih - 3 - bool(tags):
+                    break
+                p.write(row, line, col=pad, fg=MUTED)
                 row += 1
-            try:
-                from testcontent import feel
-                nxt = feel.next_unlock(who.level)
-            except Exception:
-                nxt = None
-            if nxt and row < p.ih:
-                p.write(row, f"Lv {nxt[0]}: {nxt[1]}"[:p.iw], fg="gray")
-                row += 1
-        if row + 1 < p.ih:
-            row = _head(p, row, f"Spells {len(who.spells)}/{who.spell_capacity}")
-            row = _lines(p, row, [(f"<{s}>", "cyan") for s in who.spells] or
-                         [("none yet", "gray")])
-    del rows
+    for message in notices:
+        if row >= p.ih:
+            break
+        if len(message) > width:
+            message = ("Points ready" if clest else "Level ready")
+        p.write(row, message, col=pad, fg="yellow", bold=True)
+        row += 1
+    if tags and row < p.ih:
+        text = "  ".join(tags)
+        p.write(row, text if len(text) <= width else f"Buffs +{len(tags)}",
+                col=pad, fg="green")
+        row += 1
+    if not clest and row < p.ih:
+        row += int(full and p.ih - row > len(who.spells) + 1)
+        pair(row, "Spells", f"{len(who.spells)}/{who.spell_capacity}", "white")
+        row += 1
+        for i, spell in enumerate(who.spells):
+            if row >= p.ih:
+                break
+            if row == p.ih - 1 and i + 1 < len(who.spells):
+                p.write(row, f"+{len(who.spells)-i} more", col=pad, fg=MUTED)
+                break
+            p.put(p.ix + pad, p.ix + row, spell[:width], "cyan", p.bg)
+            row += 1
 
 
 # ================================================================ install
@@ -330,6 +344,8 @@ def install(game_module=None):
     _hints["module"] = game_module
     _orig.update(draw_list=M.Menu.draw_list, run=M.Menu.run, _close=M.Menu._close)
     M.Menu.draw_list = draw_list
+    _orig["tabs"] = M.TabbedMenu.draw_tabs
+    M.TabbedMenu.draw_tabs = draw_tabs
     M.Menu.run = run
     M.Menu._close = _close
     # a disabled option, picked: say why (wraps the "error" beep)

@@ -102,3 +102,14 @@ is. make information grouped"). Part 1:
   learn"), Fighting (ATK, DEF, SPD, skills equipped). Pine: Vitals,
   Growth (XP bar, "! Ready: feed at a Lotus", the next unlock), Spells.
   HP turns yellow under half and red under a quarter.
+
+TEST BUILD FOLLOW-UP (2026-12-19)
+- Help has articles in testcontent/helpdocs.py. The base list is unchanged.
+- Journal > Bestiary shows enemies met, counters and base stats. Areas
+  averages the exploration of real patches, excluding holes. The map
+  also shows the number of fully explored patches.
+- Field notices and road finds are DRAFT (testcontent/fieldnotes.py).
+  Uninterrupted trips outside Lush Expanse have an 8% chance of a find.
+- The timed battlefield receipt shows credited loot. A continuing
+  activity can still ask whether to resume. Wren gives a Sweeping Blow
+  Rune with her weapon and ironbark. Updated story lines remain DRAFT.

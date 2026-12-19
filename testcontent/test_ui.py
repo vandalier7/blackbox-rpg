@@ -42,11 +42,25 @@ class Focus(unittest.TestCase):
                           border="round", border_color="yellow")
         with patch.object(M, "read_key", lambda: "enter"):
             parent.run()
-        self.assertEqual(seen["child"], ("heavy", "▶ Child"))
+        self.assertEqual(seen["child"], ("heavy", "> Child"))
         self.assertEqual(seen["parent"], ("round", UI.QUIET_BORDER, "Parent"))
         self.assertIn("Enter choose", seen["hint"])
         self.assertEqual(parent.title, "Parent")              # put back after
         self.assertNotIn("Enter choose", bottom(s))           # hints gone with it
+
+    def test_party_menus_use_plain_markers(self):
+        for name in ("Clest", "Pine"):
+            screen = scr()
+            menu = tui.Menu(screen, 2, 2, 24, 5, [tui.Option("Wait", lambda: -1)],
+                            title=name, border="round")
+            def read():
+                rows = screen._compose(*screen.size())
+                visible = ["".join(c[0] if c else " " for c in row) for row in rows]
+                self.assertIn("> " + name, visible[2])
+                self.assertIn("> Wait", visible[3])
+                return "enter"
+            with patch.object(M, "read_key", read):
+                menu.run()
 
     def test_disabled_option_says_why(self):
         s = scr()
@@ -65,6 +79,29 @@ class Focus(unittest.TestCase):
 
 
 class PartyCards(unittest.TestCase):
+    def test_party_columns_and_compact_layout(self):
+        g = testing.Game(seed=3)
+        g.pine.spells = ["Regenerate", "Ward"]
+        g.quests.start("opening", g)
+        for size in ((80, 24), (120, 40), (166, 42)):
+            s = scr()
+            s.size = lambda: size
+            gs = testing.GameScreen(s, g)
+            gs.refresh()
+            cells = s._compose(*size)
+            def panel(p):
+                return ["".join(c[0] if c else " " for c in line[p.x:p.x+p.w])
+                        for line in cells[p.y:p.y+p.h]]
+            clest, pine = map(panel, gs.members)
+            for key in ("HP", "SP", "Skills"):
+                self.assertTrue(any(key in line for line in clest))
+            for key in ("HP", "MP", "XP", "Spells"):
+                self.assertTrue(any(key in line for line in pine))
+            if size[0] >= 120:
+                for left, right in zip(("BRU", "DEX", "VIT"), ("ATK", "DEF", "SPD")):
+                    self.assertTrue(any(left in line and right in line for line in clest))
+                self.assertEqual(sum("Regenerate" in line or "Ward" in line for line in pine), 2)
+
     def test_grouped_and_points_called_out(self):
         g = testing.Game(seed=3)
         g.clest.points = 2
@@ -73,7 +110,7 @@ class PartyCards(unittest.TestCase):
         gs.refresh()
         w, h = s.size()
         text = "\n".join("".join(c[0] if c else " " for c in row) for row in s._compose(w, h))
-        for word in ("Vitals", "Build", "Fighting", "Growth", "Spells",
+        for word in ("HP", "SP", "MP", "Build", "Fighting", "Growth", "Spells",
                      "2 points to spend"):
             self.assertIn(word, text)
 

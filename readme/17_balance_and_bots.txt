@@ -82,7 +82,7 @@ FATTEN PLAN IN THE BOTS (2026-12-19; restored here after an overwrite)
 - Report: rounds per fight, kill-speed ratio, worst enemy turn as % of
   HP, in-game hours per fight, copper per day, plus made/passives/runes/
   bags and a "fatten plan" section.
-- _run_bots.bat: default 2000 bots x 100 days, summary only above 100
+- _run_bots.bat: default 100 bots x 60 days, summary only above 100
   bots. Ctrl+C keeps the finished bots.
 
 MULTI-ENEMY FIGHTS IN THE BOTS (2026-12-19)
@@ -92,3 +92,11 @@ MULTI-ENEMY FIGHTS IN THE BOTS (2026-12-19)
 - Pine has HP again (squads.py): in bot fights too he can be knocked out,
   which isn't a defeat; he gets up after 3 rounds. Bots keep his AI
   (the player controls him in the game).
+
+TEST BUILD TUNING (2026-12-19)
+- The owner runs the bots. Default 100 bots, 60 days. Do not launch a
+  simulation without a new request.
+- Existing 100 x 60 report, before these changes: the party won 60 of
+  525 Bandit Chief attempts. His guards now use 35% HP and 40% ATK.
+  Furious ATK is x1.18. High-band pairs and trios use 95% and 90% ATK.
+  These changes are provisional until the next owner-run report.

@@ -401,7 +401,7 @@ def regen(self, minutes):
 
 # ============================================================== 3. REST
 # Resting should feel safe once you've prepared: a lower base ambush rate,
-# camp gear you carry (permanent), and repellents Pine lights at camp.
+# camp gear you carry (permanent), and repellents used from Inventory.
 REST_AMBUSH_BASE = 0.7       # every rest's ambush chance x this
 
 # Camp gear: crafted once, works while it's in the bag. "rest" multiplies
@@ -421,17 +421,17 @@ CAMP_GEAR = {
 TORCH_REST = 0.85            # a Resin Torch in the bag: rest ambushes x this
 GEAR_MINUTES = 40
 
-# Repellents: Pine lights one at camp. "rest": the next rest's ambush
+# Repellents: Light one from Inventory. "rest": the next rest's ambush
 # chance x this. "travel": travel ambushes x this for `hours`.
 REPELLENTS = {
-    "Smudge Stick": ("Common", "Smouldering spore dust on a stick.\nLit at camp: "
+    "Smudge Stick": ("Common", "Smouldering spore dust on a stick.\nLight from Inventory: "
                      "the next rest's ambush chance is halved.", {"rest": 0.5},
                      {"Spore Dust": 2, "Wood": 1}),
-    "Reed Smoke": ("Common", "A bundle of reeds that burns slow and sour.\nLit at "
-                   "camp: travel ambushes halved for 8 hours.",
+    "Reed Smoke": ("Common", "A bundle of reeds that burns slow and sour.\nLight from "
+                   "Inventory: travel ambushes halved for 8 hours.",
                    {"travel": 0.5, "hours": 8}, {"Reed Fiber": 2, "Charcoal Lump": 1}),
     "Heather Smoke": ("Uncommon", "Heather and charcoal. Beasts hate the smell.\n"
-                      "Lit at camp: travel ambushes x0.3 for 12 hours.",
+                      "Light from Inventory: travel ambushes x0.3 for 12 hours.",
                       {"travel": 0.3, "hours": 12}, {"Heather Sprig": 2, "Charcoal Lump": 1}),
 }
 
@@ -525,65 +525,15 @@ def rest_screen(self):
         _fat(self.game)["smudge"] = 1.0
 
 
-def pine_menu(self):
-    """Camp > Pine: what Pine can do at the fire (repellents for now;
-    oils and bags come with steps 4 and 5)."""
-    gm = _gm["module"]
-    tui = gm.tui
-    g = self.game
-
-    def lighter(name):
-        def run():
-            line = light(g, name)
-            if line:
-                tui.sfx("heal")
-                tui.report(self.scr, [line] + repellent_lines(g), title="Pine")
-                g.save_now()
-                self.refresh()
-            return -1
-        return run
-
-    def repellents():
-        opts = [tui.Option(f"{n} x{g.bag.count(n)}", lighter(n), desc=REPELLENTS[n][1].split("\n")[0],
-                           details=REPELLENTS[n][1].split("\n", 1)[-1])
-                for n in REPELLENTS if g.bag.count(n)]
-        if not opts:
-            opts = [tui.Option("(none)", lambda: -1, desc="No repellents in the bag.",
-                               details="Pine can craft them once you know the recipe.")]
-        opts.append(tui.Option("Back", lambda: -1, desc="Never mind."))
-        tui.Menu(self.scr, 8, 9, 20, len(opts) + 2, opts, title="Repellents",
-                 border_color="green", layout=self.popup_layout(8, 9, 20, len(opts) + 2),
-                 desc_panel=self.info).run()
-        return gm.REBUILD
-
-    status = repellent_lines(g) or ["No repellent burning."]
-    opts = [tui.Option("Repellents", repellents, desc="Light something to keep beasts away.",
-                       details="\n".join(status))]
-    opts += _pine_extra(self)
-    opts.append(tui.Option("Back", lambda: -1, desc="Leave Pine be."))
-    tui.Menu(self.scr, 8, 9, 18, len(opts) + 2, opts, title="Pine", border_color="cyan",
-             layout=self.popup_layout(8, 9, 18, len(opts) + 2), desc_panel=self.info).run()
-    return gm.REBUILD
-
-
-def _pine_extra(screen):
-    """More entries for Pine's camp menu (steps 4 and 5 add theirs)."""
-    return [o for o in (f(screen) for f in PINE_MENU_EXTRA) if o is not None]
-
-
-PINE_MENU_EXTRA = []
-
-
 def camp_screen(self):
-    """GameScreen.camp, with a "Pine" entry (repellents, later oils and
-    bags). Building a camp works as before."""
+    """Keep active rest protection visible at camp."""
     gm = _gm["module"]
     g = self.game
     if not g.camped:
         return _orig["camp_screen"](self)
     tui = gm.tui
-    tui.Menu(self.scr, 6, 8, 18, 8, title="Camp", border_color="cyan",
-             layout=self.popup_layout(6, 8, 18, 8),
+    tui.Menu(self.scr, 6, 8, 18, 7, title="Camp", border_color="cyan",
+             layout=self.popup_layout(6, 8, 18, 7),
              desc_panel=self.info, options=[
                  tui.Option("Cook", self.cook,
                             desc="Pine cooks with what you have.",
@@ -602,11 +552,6 @@ def camp_screen(self):
                                     "(2% when just going about)."
                                     + ("\n" + "\n".join(repellent_lines(g))
                                        if repellent_lines(g) else "")),
-                 tui.Option("Pine", lambda: pine_menu(self),
-                            desc="Ask Pine for something.",
-                            details="Repellents for the night or the road,\n"
-                                    "oils for Clest's weapon, extra bags."
-                            + ("\n" + oil_line(g) if oil_line(g) else "")),
                  tui.Option("Extend Fire", self.extend_fire,
                             enabled=not g.at_village(),
                             desc=f"Fire remaining: {g.camp_time()}",
@@ -642,7 +587,7 @@ PLANTS = {"Grass Sprite", "Flower Sprite", "Bark Sprite", "Flower Overgrowth",
 SHELLED = {"Rock Sprite", "Tidepool Snapper", "Saltwind Hermit", "Stone Warden",
            "Obsidian Crawler", "Magma Centipede"}
 
-# Weapon oils: Pine works one into Clest's weapon at camp; it lasts
+# Weapon oils: Pine works one into Clest's weapon; it lasts
 # OIL_FIGHTS battles. "bonus": extra damage vs that family; on each hit
 # Clest lands, "chance" to inflict the status.
 OIL_FIGHTS = 5
@@ -661,7 +606,7 @@ OILS = {
 }
 FAMILIES = {"plants": PLANTS, "shelled": SHELLED}
 
-# Throwables Pine uses in battle (Command > Item): debuffs on the enemy.
+# Throwables Pine uses in battle (Pine > Inventory): debuffs on the enemy.
 THROWABLES = {
     "Bitter Dust": ("Common", "Sulfur and grit in the eyes and mouth.\n"
                     "The enemy deals 20% less damage for 3 turns.", {"blunt": 3},
@@ -851,41 +796,6 @@ def battle_finish(self):
         self._fat_oiled = False
 
 
-def _pine_oils(screen):
-    gm = _gm["module"]
-    tui = gm.tui
-    g = screen.game
-
-    def oiler(name):
-        def run():
-            line = apply_oil(g, name)
-            if line:
-                tui.sfx("heal")
-                tui.report(screen.scr, [line], title="Pine")
-                g.save_now()
-                screen.refresh()
-            return -1
-        return run
-
-    def oils():
-        opts = [tui.Option(f"{n} x{g.bag.count(n)}", oiler(n), desc=OILS[n][1].split("\n")[0],
-                           details=OILS[n][1].split("\n", 1)[-1])
-                for n in OILS if g.bag.count(n)]
-        if not opts:
-            opts = [tui.Option("(none)", lambda: -1, desc="No oils in the bag.",
-                               details="Craft them once you know the recipe.")]
-        opts.append(tui.Option("Back", lambda: -1, desc="Never mind."))
-        tui.Menu(screen.scr, 8, 9, 20, len(opts) + 2, opts, title="Oils",
-                 border_color="yellow", layout=screen.popup_layout(8, 9, 20, len(opts) + 2),
-                 desc_panel=screen.info).run()
-        return gm.REBUILD
-    return tui.Option("Oils", oils, desc="Pine oils Clest's weapon.",
-                      details=oil_line(g) or "No oil on the weapon. A new one replaces the old.")
-
-
-PINE_MENU_EXTRA.append(_pine_oils)
-
-
 # ============================== 5. RECIPES, ARMOR, BAGS, MONEY, DEFEAT
 # Practiced: from the 5th time you make a consumable or food, each one
 # you make comes out as 2.
@@ -895,7 +805,7 @@ PRACTICED_KINDS = ("Consumable", "Food")
 # Crafted goods sell clearly above their ingredients.
 CRAFT_SELL_MUL, CRAFT_SELL_ADD = 1.6, 1
 
-# Bags: Pine carries up to MAX_BAGS extra bags (Camp > Pine > Bags).
+# Bags: Pine carries up to MAX_BAGS extra bags (Status > Pine).
 MAX_BAGS = 3
 BAGS = {
     "Woven Satchel": ("Common", "Grass woven tight into a shoulder bag.\n"
@@ -1015,46 +925,6 @@ def unequip_bag(game, name):
     game.bag.capacity -= size
     game.bag.add(name)
     return f"Pine puts the {name} back in the bag ({game.bag.capacity} slots now)."
-
-
-def _pine_bags(screen):
-    gm = _gm["module"]
-    tui = gm.tui
-    g = screen.game
-
-    def act(fn, name):
-        def run():
-            line = fn(g, name)
-            if line:
-                tui.report(screen.scr, [line], title="Pine")
-                g.save_now()
-                screen.refresh()
-            return -1
-        return run
-
-    def bags():
-        worn = bags_on(g)
-        opts = [tui.Option(f"Carry {n}", act(equip_bag, n), enabled=len(worn) < MAX_BAGS,
-                           desc=BAGS[n][1].split("\n")[0], details=f"+{BAGS[n][2]} slots")
-                for n in BAGS if g.bag.count(n)]
-        opts += [tui.Option(f"Take off {n}", act(unequip_bag, n),
-                            desc=f"Put the {n} back in the bag.",
-                            details=f"-{BAGS[n][2]} slots") for n in worn]
-        if not opts:
-            opts = [tui.Option("(none)", lambda: -1, desc="No bags to carry.",
-                               details="Bags can be crafted.")]
-        opts.append(tui.Option("Back", lambda: -1, desc="Never mind."))
-        tui.Menu(screen.scr, 8, 9, 22, len(opts) + 2, opts, title="Bags",
-                 border_color="green", layout=screen.popup_layout(8, 9, 22, len(opts) + 2),
-                 desc_panel=screen.info).run()
-        return gm.REBUILD
-    worn = bags_on(g)
-    return tui.Option("Bags", bags, desc="Pine carries extra bags.",
-                      details=(f"Carrying {len(worn)}/{MAX_BAGS}: " + ", ".join(worn))
-                      if worn else f"Pine can carry up to {MAX_BAGS} extra bags.")
-
-
-PINE_MENU_EXTRA.append(_pine_bags)
 
 
 def recover_defeat(self):
@@ -1837,6 +1707,8 @@ class _LotusTui:
             scr, game, wild = _crucible["ctx"]
             kw.pop("fn", None)
             a = a[1:] if a else a
+            kw["desc"] = "Fuse a skill, spell or passive rune."
+            kw["details"] = "Check the weapon types before fusing. Use the rune from the bag to learn it or raise its rank."
             return self._real.Option(label, lambda: crucible_screen(scr, game, wild), *a, **kw)
         return self._real.Option(label, *a, **kw)
 
@@ -1864,8 +1736,32 @@ def crucible_screen(scr, game, wild=False):
     frame.dim_below = True
     info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Recipe", center_headings=True,
                          layout=station.at("info"))
-    art = tui.Panel(scr, 0, 0, 1, 1, border=None, layout=station.at("mid"))
-    art.write(art.ih // 2, "Rune Crucible", fg="magenta", align="center")
+    def rune_layout(key):
+        def layout(cols, rows):
+            bounds = station.geometry(cols, rows)
+            x, y, w, h = bounds["list"]
+            mx, my, mw, mh = bounds["mid"]
+            extra = max(0, min(29 - w, mw - 16))
+            return ((x, y, w + extra, h) if key == "list"
+                    else (mx + extra, my, mw - extra, mh))
+        return layout
+    art = tui.Panel(scr, 0, 0, 1, 1, border=None, layout=rune_layout("mid"))
+    def preview(menu):
+        art.clear_content()
+        opt = menu.selected
+        rune = getattr(opt, "name", None)
+        if not rune:
+            return
+        row = max(0, art.ih // 2 - 3)
+        for line in tui.wrap(rune, art.iw):
+            art.write(row, line, fg="magenta", bold=True, align="center")
+            row += 1
+        missing = sum(game.bag.count(n) < qty for n, qty in lotus.RUNE_RECIPES[rune].items())
+        state = ("Ready to fuse" if opt.enabled else "Quest required" if not _crucible_open(game)
+                 else "Missing materials" if missing else "Check bag space")
+        for i, line in enumerate(tui.wrap(state, art.iw)):
+            art.write(row + 1 + i, line, fg="green" if opt.enabled else "gray", align="center")
+
     table = _rune_table()
 
     def make(rune):
@@ -1907,8 +1803,14 @@ def crucible_screen(scr, game, wild=False):
         opts.append(tui.Option("Back", lambda: -1))
         return opts
     try:
-        tui.Menu(scr, 0, 0, 1, 1, options(), title="Recipes", border_color="magenta",
-                 layout=station.at("list"), desc_panel=info).run()
+        menu = tui.Menu(scr, 0, 0, 1, 1, options(), title="Recipes", border_color="magenta",
+                        layout=rune_layout("list"), desc_panel=info)
+        draw = menu.draw
+        def draw_recipe():
+            draw()
+            preview(menu)
+        menu.draw = draw_recipe
+        menu.run()
     finally:
         for panel in (art, info, frame):
             panel.close()

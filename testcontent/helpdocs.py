@@ -10,7 +10,7 @@ import help_screen as H
 
 BODIES = {
     "Controls": "Arrows (or W A S D) move. Enter or Space picks. Esc or Q goes back.\n"
-                "The menu that has your keys has a heavy border and a ▶ before its name. "
+                "The menu that has your keys has a heavy border and a > before its name. "
                 "The bottom edge of the screen lists the keys that work right now.\n"
                 "F6 in battle compares Clest with the enemy. F1 opens the chapter list.",
     "Time of Day": "Every action takes game time: travel, exploring, cooking, resting. "
@@ -20,9 +20,9 @@ BODIES = {
               "Quitting from the menu keeps your progress.",
     "Currency": "100 copper is 1 silver, and 100 silver is 1 gold. Your funds show in "
                 "every shop.",
-    "Inventory": "The bag holds a set number of stacks. Tabs sort it by kind. Picking "
-                 "food feeds Clest or Pine; picking a rune learns it. The bag stays open "
-                 "after you use something.\nBags crafted at camp (Pine's menu) add room.",
+    "Inventory": "Select an item to feed, learn, equip, light or apply it. Recovery "
+                 "items restore HP, SP or MP here. Battle effects require Pine's turn. "
+                 "Tools and banes work while carried. Equip a bag to open Status > Pine.",
     "Item Rarity": "Names are coloured by rarity: Common, Uncommon, Rare, Epic, Legendary. "
                    "Rarer things sell for more and turn up less.",
     "Foraging": "Forage looks for one kind of thing (materials, food...). Only that kind "
@@ -57,9 +57,9 @@ BODIES = {
                "while asleep, or from some bosses.",
     "Defeat": "If Clest falls, the fight is lost. She and Pine wake up back in town and "
               "lose some copper. Pine being knocked out is not a defeat.",
-    "Commanding the Keeper": "Pine is yours to command. On his turn, pick Spell, Item or "
-                             "Wait. Healing and buffs ask who they're for: Clest or Pine. "
-                             "Attacks and debuffs go at Clest's target.",
+    "Commanding the Keeper": "On Pine's turn, choose Spell, Inventory, Wait or Run. "
+                             "Inventory lists battle items. Select a fighter on the field "
+                             "when asked. Esc cancels without using the item.",
     "Spells": "Pine's spells cost MP. He gets a little MP back every round. Some spells "
               "come from runes.",
     "Regenerate": "Adds a stack of Regen: a little HP back at the end of every round. "
@@ -101,7 +101,7 @@ BODIES = {
     "Skill Points": "One skill point a Pine level. Spend them on the skill webs at a "
                     "Lotus. Runes are learned from the bag and cost no points.",
     "Skills": "Skills cost SP and have cooldowns. Some need certain weapons. Some hit "
-              "more than one enemy (Sweeping Blow, Piercing Thrust, Whirlwind).",
+              "more than one enemy. [Sweeping Blow] and <Thornburst> can hit the whole pack. [Piercing Thrust] hits one extra foe.",
     "Loadout": "Only equipped skills can be used in battle. Slots grow with Pine's "
                "levels. Change the loadout at a Lotus.",
     "Guild Quests": "The Guild Hall has jobs. Take one, do it, come back for the reward.",
@@ -130,26 +130,36 @@ def _runes(game):
 
 
 EXTRA = (
+    H.Entry("Bestiary", _fought, "Open Journal and switch to Bestiary. Choose a foe "
+            "you have met to review its base stats, counters and special moves. "
+            "Level and pack size can change the numbers in battle."),
+    H.Entry("Area Completion", lambda g: True, "Journal > Areas tracks the average "
+            "exploration of all patches in each visited wilderness. Map every patch "
+            "fully to reach 100%. Bosses and quests are tracked separately."),
+    H.Entry("On the Road", lambda g: True, "Clest and Pine flag a full bag, nightfall "
+            "or a finished map. Beyond Lush Expanse, a quiet trip can turn up wood "
+            "or a little copper. Finds go straight into your supplies."),
     H.Entry("Targeting", _fought,
-            "Fights can have up to three enemies. ◄ ► picks Clest's target: a ▶ marks it "
-            "in the Enemies box and a ▼ over it on the battlefield. When it falls, the "
-            "next one is picked for you."),
+            "Pick an action, then use the arrows to move the marker between fighters. "
+            "Enter confirms. Esc cancels without spending the turn. Clest remembers "
+            "her last confirmed foe while it lives. A lone target is automatic."),
     H.Entry("Next Moves", _fought,
-            "Every enemy shows what it will do next, and who it's aimed at (→ Pine). Red "
+            "Every enemy shows what it will do next, and who it's aimed at (-> Pine). Red "
             "moves hit someone; magenta ones don't. Defend, Ward and debuffs are best "
             "used before the big ones."),
     H.Entry("Packs", _fought,
-            "Past the first forest, enemies can come in twos and threes. Each one in a "
+            "From Looming Forest onward, enemies can come in twos and threes. Each one in a "
             "pack is a bit weaker, and each drops its own loot."),
     H.Entry("Pine Knocked Out", _fought,
             "At 0 HP Pine is knocked out: no spells, no items. He gets back up after "
             "three rounds, or at once if Clest uses Help Pine. The fight only ends if "
             "Clest falls."),
     H.Entry("Damage Numbers", _fought,
-            "Numbers pop over whoever was hit: white or red for damage, yellow with ! "
-            "for a crit, green for healing, gray for a miss."),
+            "Numbers beside fighters show damage in orange for enemies and red for "
+            "allies. Yellow with ! means a critical hit. Green means healing. "
+            "SPEED +1 means the fighter gets an extra turn."),
     H.Entry("Weakening Enemies", _fought,
-            "Throwables (Bitter Dust, Glare Flask, Sap Snare) weaken a target. Oils go on "
+            "Throwables (Bitter Dust, Glare Flask, Sap Snare) weaken a target. Apply oils from Inventory to "
             "Clest's weapon for a few fights. Charms (banes) in the bag make her hit one "
             "family of enemies harder."),
     H.Entry("Healing in Battle", _fought,
@@ -157,14 +167,14 @@ EXTRA = (
             "Pine. Pine uses them on his turn; pick who they're for."),
     H.Entry("Repellents", lambda g: H.camp_known(g),
             "Smudge Sticks, Reed Smoke and Heather Smoke make it less likely something "
-            "finds you while resting or travelling. Pine's camp menu makes them."),
+            "finds you while resting or travelling. Light them from Inventory."),
     H.Entry("Bags", lambda g: H.camp_known(g),
-            "Pine can carry extra bags, made at camp. Each adds room in the bag."),
+            "Equip up to three bags in Status > Pine. Select a worn bag to swap or remove it."),
     H.Entry("Passive Web", _runes,
             "A second skill web at the Lotus with always-on passives. It shares Clest's "
             "skill points. Passive runes add more."),
     H.Entry("Villages", lambda g: bool(getattr(g, "camps", None)),
-            "Each area's village has a hearth that's always lit, and one or two services "
+            "A village has a hearth that's always lit, and one or two services "
             "(shown by the village's name in the menu). A village always has the same "
             "ones."),
     H.Entry("City Services", lambda g: H.reached(g, "silver_debt", 1),

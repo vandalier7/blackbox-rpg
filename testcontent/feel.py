@@ -113,7 +113,7 @@ def status_line(b, fighter, width=None):
         if name:
             nxt = f"Next: {name}"
             if getattr(fighter, "intent_target", None) is b.pine:
-                nxt += " → Pine"
+                nxt += " -> Pine"
             joined = f"{nxt}  {text}" if text else nxt
             if width is None or len(joined) <= width:
                 return joined
@@ -177,8 +177,10 @@ def tabbed_init(self, screen, x, y, w, h, tabs, *a, **kw):
     if not _bag["on"]:
         return
     _bag["on"] = False                     # only the bag itself, not popups
+    from .inventory import decorate
     for tab in self.tabs:
         for o in tab.options:
+            decorate(_bag["screen"], o)
             if getattr(o, "fn", None):
                 o.fn = _wrap_fn(self, o.fn)
     want = _bag.get("tab")
@@ -196,11 +198,11 @@ def inventory(self, drop_only=False, incoming=None):
         return _orig["inventory"](self, drop_only, incoming)
     _bag.update(tab=None, index=0)
     while True:
-        _bag.update(on=True, acted=False)
+        _bag.update(on=True, acted=False, screen=self)
         try:
             r = _orig["inventory"](self)
         finally:
-            _bag["on"] = False
+            _bag.update(on=False, screen=None)
         if not _bag["acted"] or not self.game.clest.alive:
             return r
 
@@ -235,6 +237,14 @@ def _patch_screen(S):
     """GameScreen patches (testing.py defines it after install runs)."""
     _orig["inventory"] = S.inventory
     S.inventory = inventory
+    original_window = S.member_window
+
+    def member_window(self, who, color, preferred=None):
+        if who is self.game.pine:
+            from .inventory import pine_status
+            return pine_status(self, preferred)
+        return original_window(self, who, color)
+    S.member_window = member_window
 
 
 def _lazy(game_module):

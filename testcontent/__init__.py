@@ -27,7 +27,7 @@ import combat
 import weapons
 
 PARTS = ("world", "items", "enemies", "sidequests", "humans", "balance", "fatten",
-         "chapters", "feel", "squads", "battleview", "ui", "services", "helpdocs")   # places, things, foes, quests, the balance pass,
+         "chapters", "feel", "squads", "battleview", "ui", "services", "helpdocs", "fieldnotes")   # places, things, foes, quests, the balance pass,
          # the "fatten up" plan, F1, player-facing fun, fights against up to 3 enemies,
          # the full-screen battle view, the UI pass, city and village services, the help articles
 

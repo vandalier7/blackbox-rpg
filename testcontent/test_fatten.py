@@ -119,7 +119,7 @@ class Rest(unittest.TestCase):
     def test_potions_stack(self):
         self.assertEqual(testing.Bag.stack_limit("Health Potion"), FAT.CONSUMABLE_STACK)
 
-    def test_camp_menu_has_pine(self):
+    def test_camp_supplies_moved_to_inventory(self):
         import io
         from unittest.mock import patch
         import tui
@@ -137,9 +137,8 @@ class Rest(unittest.TestCase):
         import unittest.mock
         with patch.object(tui, "Menu", side_effect=menu):
             gs.camp()
-            FAT.pine_menu(gs)
-        self.assertIn("Pine", seen["menus"][0])
-        self.assertIn("Repellents", seen["menus"][1])
+        self.assertNotIn("Pine", seen["menus"][0])
+        self.assertIn("Rest", seen["menus"][0])
 
 
 class Weakening(unittest.TestCase):

@@ -249,9 +249,9 @@ class Screen(unittest.TestCase):
         gs = testing.GameScreen(tui.Screen(out=io.StringIO()), g)
         s = combat.BattleScreen(gs.scr, gs, b)
         self.assertIsInstance(s, SQ.SquadScreen)
-        self.assertEqual(len(s.cols), 3)
+        self.assertEqual(len(s.spots()) if s.full else len(s.cols), 5 if s.full else 3)
         s.draw()
-        keys = iter(["right", "enter"])
+        keys = iter(["enter", "right", "enter"])
         with patch.object(tui.menus, "read_key", lambda: next(keys)):
             choice = s.seeker_menu()
         self.assertEqual(choice, combat.ATTACK)
@@ -372,7 +372,7 @@ class Zap(unittest.TestCase):
         import time
         g, b = pack(["Bark Sprite", "Thistle Bee"], (2, 4))
         scr = tui.Screen(out=io.StringIO())
-        scr.size = lambda: (80, 24)
+        scr.size = lambda: (76, 23)
         gs = testing.GameScreen(scr, g)
         s = combat.BattleScreen(scr, gs, b)
         self.assertFalse(s.full)

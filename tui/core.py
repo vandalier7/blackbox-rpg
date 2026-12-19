@@ -326,6 +326,78 @@ class Layer:
         return False
 
 
+# A terminal cell has two vertical mini pixels. An overlay stores only
+# the pixels it paints; untouched halves are sampled during composition.
+_UNPAINTED = object()
+
+
+class PixelOverlay(Layer):
+    """Sparse mini-pixel layer. Coordinates are (column, doubled row).
+
+    paint() and stamp() leave holes transparent, including a hole in the
+    same character cell as a painted pixel. Ordinary text is protected.
+    """
+
+    def __init__(self, x, y, w, h, visible=True):
+        super().__init__(x, y, w, h, visible)
+        self.pixels = {}
+
+    def clear(self):
+        self.pixels.clear()
+
+    def paint(self, x, y, color):
+        if not (0 <= x < self.w and 0 <= y < self.h * 2):
+            return
+        if color is None:
+            raise ValueError("A particle needs an explicit color")
+        key = (x, y // 2)
+        pair = self.pixels.setdefault(key, [_UNPAINTED, _UNPAINTED])
+        pair[y % 2] = color
+
+    def stamp(self, x, y, pattern, color):
+        """Draw a mini-pixel mask of '1's; all other positions are holes."""
+        for dy, row in enumerate(pattern):
+            for dx, pixel in enumerate(row):
+                if pixel == "1":
+                    self.paint(x + dx, y + dy, color)
+
+    def _composite(self, back, w, h, now):
+        for (x, row), pair in self.pixels.items():
+            sx, sy = self.x + x, self.y + row
+            if not (0 <= sx < w and 0 <= sy < h):
+                continue
+            ch, style = back[sy][sx]
+            fg, bg = style[:2]
+            # A missing background denotes the terminal background, not
+            # the default foreground. Keep it in the background channel.
+            if ch == "\u2580":
+                top, bottom = (fg if fg is not None else "white"), bg
+            elif ch == "\u2584":
+                top, bottom = bg, (fg if fg is not None else "white")
+            elif ch == "\u2588":
+                top = bottom = fg if fg is not None else "white"
+            elif ch == " ":
+                top = bottom = bg
+            else:
+                # Text cannot be represented by two solid mini pixels.
+                continue
+            if pair[0] is not _UNPAINTED:
+                top = pair[0]
+            if pair[1] is not _UNPAINTED:
+                bottom = pair[1]
+            if isinstance(top, PulseColor):
+                top = top.at(now)
+            if isinstance(bottom, PulseColor):
+                bottom = bottom.at(now)
+            if top is None:
+                cell = ("\u2584", (bottom, None, False))
+            elif top == bottom:
+                cell = ("\u2588", (top, None, False))
+            else:
+                cell = ("\u2580", (top, bottom, False))
+            back[sy][sx] = cell
+
+
 # ---------------------------------------------------------------- screen
 
 class Screen:
@@ -424,6 +496,9 @@ class Screen:
                 continue
             if layer.dim_below:
                 back = [list(map(_dim_cell, row)) for row in back]
+            if isinstance(layer, PixelOverlay):
+                layer._composite(back, W, H, now)
+                continue
             x0 = layer.x
             c0, c1 = max(0, -x0), min(layer.w, W - x0)
             if c0 >= c1:

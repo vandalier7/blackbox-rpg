@@ -514,6 +514,9 @@ def service_screen(scr, game, key, on_progress=None, on_ready=None):
         for i, line in enumerate(tui.wrap(p["desc"], left.iw)[:max(0, left.ih - 3 - r0)]):
             left.write(r0 + i, line)
         left.write(left.ih - 3, "Funds", fg="gray")
+        left.write(left.ih - 2, "Bag", fg="gray")
+        left.write(left.ih - 2, f"{game.bag.used_slots}/{game.bag.capacity}",
+                   fg="yellow" if game.bag.free_slots else "red", align="right")
         left.write(left.ih - 3, city.tui_money(game.copper, compact=True), fg="yellow",
                    align="right")
 

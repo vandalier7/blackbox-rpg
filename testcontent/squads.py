@@ -36,17 +36,17 @@ MAX_ENEMIES = 3
 PACK_CHANCE = ((2, (0.25, 0.05)), (4, (0.35, 0.10)), (6, (0.40, 0.20)))
 # pack size -> (HP x, ATK x) for every member                    DRAFT
 PACK_SCALE = {2: (0.8, 0.9), 3: (0.7, 0.85)}          # the Looming Forest band
-PACK_SCALE_HIGH = {2: (0.9, 1.0), 3: (0.8, 0.95)}     # bands of level 4 and up
+PACK_SCALE_HIGH = {2: (0.9, 0.95), 3: (0.8, 0.90)}     # bands of level 4 and up
 HIGH_BAND = 4
 
 # Bosses that never fight alone: boss -> the ones at its side (same level).
 ADDS = {"Bandit Chief": ["Bandit", "Bandit"]}         # "his men" (east road)
-ADD_SCALE = (0.45, 0.5)     # HP x, ATK x: his men are weaker than he is   DRAFT
+ADD_SCALE = (0.35, 0.4)     # HP x, ATK x: his men are weaker than he is   DRAFT
 
 # Every starred boss gets angrier once: at PHASE_AT of its HP it hits
 # harder and moves faster for the rest of the fight.                DRAFT
 PHASE_AT = 0.5
-PHASE_ATK = 1.25
+PHASE_ATK = 1.18
 PHASE_SPD = 2
 SUFFIX = "ABC"
 
@@ -168,7 +168,9 @@ def play_turn(self, fighter, choose=None):
         who = _TARGET
     try:
         with focus(self, who):
-            return _orig["play_turn"](self, fighter, choose)
+            result = _orig["play_turn"](self, fighter, choose)
+            # The base loop only propagates Clest's escape return value.
+            return "ran" if self.result == "run" else result
     finally:
         retarget(self)
         _pine_fell(self)
@@ -207,6 +209,9 @@ def advance_speed(self):
 
 
 def announce_extra(self, who):
+    fx = getattr(self, "fx", None)
+    if getattr(fx, "speed_popup", None):
+        return fx.speed_popup(who)
     if any(who is e for e in self.enemies):
         with focus(self, who):
             return _orig["announce_extra"](self, who)
@@ -242,11 +247,16 @@ def roll_each(self):
     return out
 
 
+class BattleLoot(dict):
+    """The battlefield and post-fight flow share one receipt."""
+    credited = False
+
+
 def roll_drops(self):
     """All enemies' drops together. Each one's own roll is kept in
     self.rolled so the win can credit every kill (quests, stars)."""
     self.rolled = roll_each(self)
-    got = {}
+    got = BattleLoot()
     for _name, drops in self.rolled:
         for item, n in drops.items():
             got[item] = got.get(item, 0) + n
@@ -336,9 +346,9 @@ def _phase(b):
 #     once if Clest spends her turn on Help Pine. A fight that ends while
 #     he's down leaves him at PINE_UP_HP.
 #   - Each enemy picks who it's going for when it picks its next move
-#     (shown: "Next: Dive → Pine"). PINE_SHARE of attacks go at him;
+#     (shown: "Next: Dive -> Pine"). PINE_SHARE of attacks go at him;
 #     PINE_HUNTERS go for him more. Skills that don't strike stay on Clest.
-#   - On his turn the player picks: Spell, Item or Wait. Healing and buff
+#   - On his turn the player picks: Spell, Inventory, Wait or Run. Healing and buff
 #     spells and items ask who: Clest or Pine (his own Ward and Regen).
 #     Attacks and debuffs go at Clest's target. (Bots keep his old AI.)
 PINE_GETS_UP = 3            # DRAFT: rounds knocked out
@@ -423,7 +433,17 @@ class as_pine:
         d["clest"] = b.pine
         b.ward, b.regen, b.defending = b.pine_ward, b.pine_regen, False
         say = b.say
-        b.say = lambda text, *a, **kw: say(str(text).replace("Clest", "Pine"), *a, **kw)
+        def describe(text, *args, **kwargs):
+            # Effects use the recipient's slots. Rendering needs the real
+            # Seeker and both characters' current barriers and regeneration.
+            recipient = (d["clest"], b.ward, b.regen, b.defending, b.say)
+            b.pine_ward, b.pine_regen = b.ward, b.regen
+            d["clest"], b.ward, b.regen, b.defending, b.say = self.saved
+            try:
+                return say(str(text).replace("Clest", "Pine"), *args, **kwargs)
+            finally:
+                d["clest"], b.ward, b.regen, b.defending, b.say = recipient
+        b.say = describe
         return b
 
     def __exit__(self, *exc):
@@ -461,6 +481,8 @@ def keeper_turn(self):
     if choose is None or not self.pine.alive:
         return _orig["keeper_turn"](self)
     act = choose() or ("wait",)
+    if act[0] == "run":
+        return self.run_away()
     if act[0] == "spell":
         return cast_on(self, act[1], act[2])
     if act[0] == "item":
@@ -546,7 +568,6 @@ class SquadScreen(combat.BattleScreen):
         self._announced = set()
         battle.pine_choose = self.pine_menu
         if self.multi:
-            self.big.set_title(f"{self.big.title}  ◄ ► target")
             self.draw()
 
     # ---- layout
@@ -623,7 +644,7 @@ class SquadScreen(combat.BattleScreen):
             if is_enemy and not who.alive:
                 for r in range(h):
                     p.write(row + r, " " * w, col=col)
-                p.write(row + h // 2, "  ✕", fg="gray", col=col)
+                p.write(row + h // 2, "  X", fg="gray", col=col)
                 continue
             if cells:
                 for r in range(len(cells)):
@@ -664,8 +685,8 @@ class SquadScreen(combat.BattleScreen):
             for row in range(self.enemy_h):
                 p.write(row, " " * p.iw)
             for e, x0, w, bars in self.cols:
-                aimed = e is b.target and e.alive and b.result is None
-                mark = ("▶ " if aimed else "  ") if w >= 16 else ("▶" if aimed else " ")
+                aimed = e is getattr(self, "_selecting", None) and e.alive and b.result is None
+                mark = ("> " if aimed else "  ") if w >= 16 else (">" if aimed else " ")
                 name = mark + self.short_name(e, w - len(mark))
                 fg = "gray" if not e.alive else \
                     "yellow" if aimed or _starred(e) else "red"
@@ -681,7 +702,7 @@ class SquadScreen(combat.BattleScreen):
                     nxt = [x for x in parts if x.startswith("Next: ")]
                     parts = [x for x in parts if not x.startswith("Next: ")]
                     if nxt:
-                        text = nxt[0] if len(nxt[0]) <= w else "» " + nxt[0][6:]
+                        text = nxt[0] if len(nxt[0]) <= w else "> " + nxt[0][6:]
                         p.write(below, text[:w], fg="magenta", bold=True, col=x0)
                     lines, cur = [], ""
                     for part in parts:
@@ -749,7 +770,8 @@ class SquadScreen(combat.BattleScreen):
         """Pine's top row: knocked out, or his Ward/Regen/statuses."""
         import battle_skills
         b, q, pw = self.b, self.pine_box, self.pr_w
-        q.write(0, " " * q.iw)
+        # Clear just the status strip, not the first row of Pine's portrait.
+        q.write(0, " " * max(0, q.iw-pw-2), col=pw+2)
         if "HP" in b.pine.stats and not b.pine.alive:
             left = max(1, PINE_GETS_UP - getattr(b, "pine_down", 0))
             q.write(0, f"knocked out: up in {left} round{'s' if left > 1 else ''}",
@@ -856,29 +878,17 @@ class SquadScreen(combat.BattleScreen):
             if layer is not None:
                 self.scr.remove(layer)
 
-    # ---- Clest's menu: left/right picks the target; Help Pine
-    def _aim_keys(self, menu):
-        b, screen = self.b, self
-        own = menu.handle_key
-
-        def handle_key(k):
-            if k in ("left", "a", "right", "d") and \
-                    cycle_target(b, -1 if k in ("left", "a") else 1):
-                tui.sfx("tab")
-                screen.draw()
-                return True
-            return own(k)
-        menu.handle_key = handle_key
-
     def seeker_menu(self):
-        b, screen = self.b, self
+        b = self.b
         orig_init = tui.Menu.__init__
 
         def init(menu, *a, **kw):
-            if kw.get("title") == "Clest" and len(a) > 5 and not hasattr(menu, "_aim"):
+            if kw.get("title") == "Clest" and len(a) > 5:
                 # Pine is the player's now: "Command" becomes "Help Pine"
                 opts = [o for o in a[5]]
                 for i, o in enumerate(opts):
+                    if o.label == "Attack" and len(alive_enemies(b)) == 1:
+                        o.details = self.attack_preview()
                     if getattr(o, "label", "") == "Command":
                         down = "HP" in b.pine.stats and not b.pine.alive
                         opts[i] = tui.Option(
@@ -886,14 +896,12 @@ class SquadScreen(combat.BattleScreen):
                             desc="Pull Pine back to his feet. Uses Clest's turn."
                             if down else "Pine is still standing.",
                             details=f"He comes back with {round(PINE_UP_HP * 100)}% HP.")
+                opts = [o for o in opts if o.label != "Help Pine" or o.enabled]
                 a = a[:5] + (opts,) + a[6:]
-            if kw.get("title") == "Clest" and not hasattr(menu, "_aim"):
+            if kw.get("title") == "Clest":
                 n = len(a[5]) if len(a) > 5 else len(kw.get("options", ()))
                 kw["layout"], kw["desc_panel"] = self._cmd_layout(n), self._info()
             orig_init(menu, *a, **kw)
-            if kw.get("title") == "Clest" and not hasattr(menu, "_aim"):
-                menu._aim = True
-                screen._aim_keys(menu)
 
         tui.Menu.__init__ = init
         try:
@@ -911,10 +919,61 @@ class SquadScreen(combat.BattleScreen):
     def _popup(self, x, y, w, h):
         return self.gs.popup_layout(x, y, w, h)
 
+    def pick_sprite(self, ally, action, preferred=None):
+        from testcontent import ui
+        choices = [self.b.game.clest, self.b.pine] if ally else alive_enemies(self.b)
+        choices = [f for f in choices if f.alive]
+        if not choices:
+            return None
+        if len(choices) == 1:
+            if not ally:
+                self.b.target = choices[0]
+            return choices[0]
+        old = self.b.target
+        initial = preferred if preferred is not None else old
+        index = 0 if ally or initial not in choices else choices.index(initial)
+        menus = [m for m in ui._stack if m.screen is self.scr and m.visible]
+        for m in menus:
+            m.visible = False
+        confirmed = False
+        try:
+            while True:
+                who = self._selecting = choices[index]
+                if not ally:
+                    self.b.target = who
+                with self.scr.lock:
+                    self.draw()
+                    details = (self.attack_preview() if action == "Attack" else
+                               f"HP {who.now('HP')}/{who.most('HP')}")
+                    self._info().show(f"{action} > {who.name}", details)
+                    ui._show_text(self.scr, "Arrows: target   Enter: confirm   Esc: back")
+                    self.scr.render()
+                key = tui.menus.read_key()
+                if key in ("esc", "q"):
+                    return None
+                if key in ("enter", " "):
+                    confirmed = True
+                    return who
+                if key in ("left", "up", "a", "w", "right", "down", "d", "s"):
+                    step = -1 if key in ("left", "up", "a", "w") else 1
+                    index = (index + step) % len(choices)
+                    tui.sfx("move")
+        finally:
+            self._selecting = None
+            if not confirmed:
+                self.b.target = old
+            for m in menus:
+                m.visible = True
+            if menus:
+                ui._show_hints(menus[-1])
+            else:
+                ui._hide_hints()
+            self.draw()
+
     # ---- Pine's turn: the player picks
     def pine_menu(self):
-        """Spell / Item / Wait. Returns ("spell", name, who),
-        ("item", name, who) or ("wait",)."""
+        """Spell / Inventory / Wait / Run. Returns ("spell", name, who),
+        ("item", name, who), ("wait",) or ("run",)."""
         b, gs = self.b, self.gs
         picked = {}
 
@@ -922,19 +981,16 @@ class SquadScreen(combat.BattleScreen):
             picked["act"] = act
             return -1
 
-        def who_then(make):
-            """Clest or Pine for a buff; returns -1 once picked."""
+        def targeted(kind, name, ally=False, enemy=False):
             def run():
-                tui.Menu(self.scr, 8, 10, 18, 5, title="On", border_color="cyan",
-                         layout=self._popup(8, 10, 18, 5), desc_panel=self._info(),
-                         options=[
-                             tui.Option("Clest", lambda: done(make(b.clest)),
-                                        desc=f"Clest {b.clest.now('HP')}/{b.clest.most('HP')} HP"),
-                             tui.Option("Pine", lambda: done(make(b.pine)),
-                                        desc=f"Pine {b.pine.now('HP')}/{b.pine.most('HP')} HP"),
-                             tui.Option("Back", lambda: -1, desc="Never mind."),
-                         ]).run()
-                return -1 if picked else None
+                if ally:
+                    who = self.pick_sprite(True, name)
+                    if who is None:
+                        return None
+                    return done((kind, name, who))
+                if enemy and self.pick_sprite(False, name) is None:
+                    return None
+                return done((kind, name, None))
             return run
 
         def spell_menu():
@@ -942,9 +998,7 @@ class SquadScreen(combat.BattleScreen):
             for n, sp in combat.SPELLS.items():
                 if n not in b.pine.spells:
                     continue
-                ally = n in ALLY_SPELLS
-                fn = who_then(lambda w, n=n: ("spell", n, w)) if ally else \
-                    (lambda n=n: done(("spell", n, None)))
+                fn = targeted("spell", n, n in ALLY_SPELLS, n in {"Sap", "Snare", "Drain"})
                 opts.append(tui.ItemOption(
                     f"<{n}>", f"{sp['mp']} MP", fn=fn, rarity=sp.get("rarity", "Common"),
                     desc=sp.get("desc", ""), enabled=b.pine.now("MP") >= sp["mp"]))
@@ -957,42 +1011,34 @@ class SquadScreen(combat.BattleScreen):
             return -1 if picked else None
 
         def item_menu():
-            bag = b.game.bag
-            usable = [i for i in combat.BATTLE_ITEMS if bag.count(i)]
-            opts = []
-            for i in usable:
-                fn = who_then(lambda w, i=i: ("item", i, w)) if item_for_ally(i) else \
-                    (lambda i=i: done(("item", i, None)))
-                opts.append(tui.Option(f"{i} x{bag.count(i)}", fn,
-                                       desc=(gs_desc(i))))
-            opts = opts or [tui.Option("(nothing usable)", desc="Nothing for battle.",
-                                       enabled=False)]
-            h = len(opts) + 3
-            tui.Menu(self.scr, 6, 9, 28, h, title="Item", border_color="cyan",
-                     layout=self._popup(6, 9, 28, h), desc_panel=self._info(),
-                     options=opts + [tui.Option("Back", lambda: -1, desc="Never mind.")]).run()
+            from .inventory import battle_inventory
+            battle_inventory(self, targeted)
             return -1 if picked else None
 
         opts = [
             tui.Option("Spell", spell_menu, desc="Cast one of Pine's spells.",
                        details="Healing and buffs: pick Clest or Pine. Attacks and "
-                               "debuffs: Clest's target."),
-            tui.Option("Item", item_menu, desc="Use something from the bag.",
+                               "debuffs: choose a foe."),
+            tui.Option("Inventory", item_menu, desc="Use something from the bag.",
                        details="Healing and buffs: pick Clest or Pine."),
             tui.Option("Wait", lambda: done(("wait",)), desc="Do nothing this turn."),
+            tui.Separator(),
+            tui.Option("Run", lambda: done(("run",)), enabled=b.can_run,
+                       desc="Try to escape together." if b.can_run else "No escape in this fight.",
+                       details="Uses Clest's speed against the fastest foe. Failure costs Pine's turn."
+                       if b.can_run else ""),
         ]
         while "act" not in picked:
             menu = tui.Menu(self.scr, 2, 3, gs.ACT_W, len(opts) + 2, opts, title="Pine",
                             border="round", border_color="cyan",
                             layout=self._cmd_layout(len(opts)), desc_panel=self._info(),
                             escape_returns=None)
-            if self.multi:
-                self._aim_keys(menu)
             menu.run()
         self.draw()
         return picked["act"]
 
     # ---- results and the loop
+    show_victory_message = True
     def check_result(self):
         b = self.b
         if b.result is not None:
@@ -1009,6 +1055,8 @@ class SquadScreen(combat.BattleScreen):
         elif not any(e.alive for e in b.enemies):
             b.result = "win"
             tui.sfx("victory")
+            if not self.show_victory_message:
+                return
             if self.multi:
                 last = [e for e in b.enemies if id(e) not in self._announced]
                 who = last[0].name if len(last) == 1 else "The pack"
@@ -1091,6 +1139,8 @@ def battle_init(self, game, enemy, *a, **kw):
 
 def register_victory(orig):
     def register(self, enemy, drops):
+        if getattr(drops, "credited", False):
+            return
         b = _pending.get("battle")
         rolled = getattr(b, "rolled", None) if b is not None else None
         if not rolled or len(rolled) < 2 or drops is not getattr(b, "merged", None):

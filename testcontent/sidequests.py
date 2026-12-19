@@ -110,8 +110,7 @@ def _have(g, item, n):
 
 
 def _item_ok(name):
-    gm = sys.modules.get("game")
-    return gm is None or name in getattr(gm, "ITEMS", {})
+    return not _namespaces or any(name in ns["ITEMS"] for ns in _namespaces)
 
 
 def _reward(g, copper=0, items=None):
@@ -361,8 +360,8 @@ def wren_2(g):
         "She drops three slabs of ironbark at Clest's feet.",
         (CLEST, "Heavy. Good."),
         (PINE_R, "That's the point of ironbark."),
-        f"Then she pulls a {stat_weapon(g)} off her cart and hands it over, "
-        "the kind that suits how Clest fights.",
+        f"Wren lifts a {stat_weapon(g)} off the cart. A rune hangs from its grip.",
+        (WREN, "Keep the [Sweeping Blow] rune too. Sprites never come alone."),  # DRAFT
         (WREN, "Come by again. There's always something wrong in these woods."),
     ]
 
@@ -376,7 +375,7 @@ def _wren_weapon(step):
         first = "side_wren" not in s["paid"]
         pay(g)
         if first:
-            g.bag.add(stat_weapon(g))
+            _reward(g, items={stat_weapon(g): 1})
     step.on_done = on_done
     return step
 
@@ -388,7 +387,7 @@ _side(Quest(
                  "the Looming Forest's trees", WREN_1),
         _wren_weapon(back_to_giver(
             "side_wren", "Go back to Wren's stump at the forest's edge.",
-            wren_2, copper=40, reward={"Ironbark": 3})),
+            wren_2, copper=40, reward={"Ironbark": 3, "Sweeping Blow Rune": 1})),
     ]),
     area="Looming Forest", giver=WREN,
     fixed=lambda g: getattr(g, "wren_spot", None),
@@ -1277,7 +1276,7 @@ EAST_ROAD_0 = [
     "Bandits have turned a wagon across it and call it a toll gate. "
     "Their chief takes a silver a head, and the price goes up every time "
     "someone pays.",
-    "He is no Grass Sprite. He hits hard, opens with a heavy blow, and "
+    "Two men guard the chief. He opens with a heavy blow and "
     "fights harder once he's hurt.",
     "Go in ready: Pine levelled, Clest's points spent, a skill learned, "
     "something better than cloth on her back.",
@@ -1286,7 +1285,7 @@ EAST_ROAD_1 = [
     "The wagon is right where the Guild said, wheels in the air.",
     "The chief sits on the axle, counting someone else's coins. He looks "
     "up, then past them, at the road behind.",
-    "Nobody else is coming. He stands.",
+    "Two men step out from behind the wagon. The chief stands.",
 ]
 EAST_ROAD_2 = [
     "The chief goes down hard. His men scatter into the brush.",
@@ -1427,6 +1426,8 @@ def _patch_classes(ns):
     g_victory = Game.register_victory
 
     def register_victory(self, enemy, drops):
+        if getattr(drops, "credited", False):
+            return
         result = g_victory(self, enemy, drops)
         count_kill(self, enemy)
         return result

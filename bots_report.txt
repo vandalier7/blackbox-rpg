@@ -1,776 +1,852 @@
 
 == Journey: 100 bots, 60 days max
 
--- Steady Balanced seed 200: reached Lush Expanse day 60.2, Pine lv5, Sword, copper 3
-   in {'sales': 61} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 57.2, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 191, 'win': 0.958, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 277, 'explore': 157, 'hunt': 254, 'rest': 420, 'city': 136, 'defeat': 194}, 'xp': 112}
+-- Steady Balanced seed 200: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 23
+   in {'sales': 121, 'quests': 40} out {'weapons': 85, 'armor': 125}
+   bosses {'Bandit Chief': ('win', 14.1, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 53, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 64, 'explore': 36, 'hunt': 57, 'rest': 119, 'city': 28, 'defeat': 26}, 'xp': 55}
+   Looming Forest     {'arrive_day': 14.1, 'fights': 30, 'win': 0.9, 'defeats': 2, 'pine_ko': 2, 'ran': 1, 'hours': {'rest': 188, 'defeat': 48, 'city': 28, 'travel': 33, 'hunt': 35, 'explore': 17}, 'xp': 68}
+   Mucky Swamp        {'arrive_day': 28.6, 'fights': 49, 'win': 0.673, 'defeats': 8, 'pine_ko': 1, 'ran': 8, 'hours': {'travel': 63, 'explore': 32, 'hunt': 52, 'rest': 361, 'city': 56, 'defeat': 192}, 'xp': 64}
 
--- Steady Brute seed 201: reached Lush Expanse day 60.2, Pine lv4, Axe, copper 3
-   in {'sales': 43} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 56.1, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 197, 'win': 0.959, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 303, 'explore': 148, 'hunt': 305, 'rest': 347, 'city': 140, 'defeat': 196}, 'xp': 99}
+-- Steady Brute seed 201: reached Lush Expanse day 60.6, Pine lv5, Axe, copper 3
+   in {'sales': 39} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 60.6, 5, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 180, 'win': 0.956, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 303, 'explore': 145, 'hunt': 307, 'rest': 358, 'city': 140, 'defeat': 196}, 'xp': 100}
 
--- Steady Duelist seed 202: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 6
-   in {'sales': 71, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 29.8, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 94, 'win': 0.968, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 157, 'explore': 86, 'hunt': 155, 'rest': 167, 'city': 68, 'defeat': 76}, 'xp': 64}
-   Looming Forest     {'arrive_day': 29.8, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 143, 'travel': 23, 'explore': 11, 'hunt': 23, 'city': 20}, 'xp': 44}
-   Mucky Swamp        {'arrive_day': 39.0, 'fights': 35, 'win': 0.657, 'defeats': 8, 'pine_ko': 3, 'ran': 4, 'hours': {'travel': 36, 'hunt': 41, 'explore': 10, 'defeat': 192, 'city': 40, 'rest': 187}, 'xp': 71}
+-- Steady Duelist seed 202: reached Mucky Swamp day 61.5, Pine lv6, Spear, copper 3
+   in {'sales': 63, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 36.1, 3, 5)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 115, 'win': 0.965, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 187, 'explore': 100, 'hunt': 182, 'rest': 208, 'city': 84, 'defeat': 100}, 'xp': 55}
+   Looming Forest     {'arrive_day': 36.1, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 135, 'travel': 57, 'hunt': 66, 'city': 24, 'explore': 19}, 'xp': 107}
+   Mucky Swamp        {'arrive_day': 48.7, 'fights': 26, 'win': 0.769, 'defeats': 5, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 26, 'hunt': 30, 'rest': 100, 'defeat': 120, 'city': 24, 'explore': 7}, 'xp': 42}
 
--- Steady Tank seed 203: reached Mucky Swamp day 60.9, Pine lv5, Hammer, copper 1
-   in {'sales': 42, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 35.1, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 94, 'win': 0.968, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 197, 'hunt': 188, 'explore': 105, 'rest': 195, 'city': 76, 'defeat': 75}, 'xp': 75}
-   Looming Forest     {'arrive_day': 35.1, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 186, 'travel': 30, 'hunt': 31, 'city': 24, 'explore': 14}, 'xp': 31}
-   Mucky Swamp        {'arrive_day': 46.9, 'fights': 18, 'win': 0.611, 'defeats': 5, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 29, 'hunt': 26, 'defeat': 120, 'city': 28, 'rest': 118, 'explore': 15}, 'xp': 27}
+-- Steady Tank seed 203: reached Mucky Swamp day 61.6, Pine lv5, Hammer, copper 3
+   in {'sales': 74, 'quests': 40} out {'armor': 125, 'weapons': 120}
+   bosses {'Bandit Chief': ('win', 25.5, 3, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 74, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 144, 'hunt': 132, 'explore': 79, 'rest': 147, 'city': 52, 'defeat': 51}, 'xp': 48}
+   Looming Forest     {'arrive_day': 25.5, 'fights': 31, 'win': 0.968, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 193, 'travel': 30, 'hunt': 35, 'city': 28, 'explore': 9, 'defeat': 24}, 'xp': 51}
+   Mucky Swamp        {'arrive_day': 38.8, 'fights': 36, 'win': 0.556, 'defeats': 7, 'pine_ko': 2, 'ran': 9, 'hours': {'travel': 43, 'explore': 21, 'rest': 234, 'hunt': 38, 'city': 44, 'defeat': 168}, 'xp': 49}
 
--- Steady Lancer seed 204: reached Mucky Swamp day 60.1, Pine lv7, Reed Pike, copper 3
-   in {'sales': 77, 'quests': 40} out {'weapons': 195, 'armor': 55}
-   bosses {'Bandit Chief': ('win', 17.5, 4, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 95, 'hunt': 95, 'rest': 117, 'explore': 46, 'city': 36, 'defeat': 26}, 'xp': 67}
-   Looming Forest     {'arrive_day': 17.5, 'fights': 30, 'win': 0.9, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'rest': 156, 'travel': 33, 'explore': 21, 'hunt': 27, 'city': 24, 'defeat': 48}, 'xp': 78}
-   Mucky Swamp        {'arrive_day': 30.4, 'fights': 51, 'win': 0.706, 'defeats': 5, 'pine_ko': 3, 'ran': 10, 'hours': {'travel': 74, 'explore': 35, 'rest': 357, 'defeat': 120, 'city': 56, 'hunt': 70}, 'xp': 79}
+-- Steady Lancer seed 204: reached Mucky Swamp day 61.5, Pine lv6, Reed Pike, copper 1
+   in {'sales': 65} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 26.2, 4, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 144, 'hunt': 137, 'rest': 161, 'explore': 76, 'city': 56, 'defeat': 50}, 'xp': 73}
+   Looming Forest     {'arrive_day': 26.2, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 174, 'travel': 34, 'hunt': 37, 'explore': 12, 'city': 24}, 'xp': 45}
+   Mucky Swamp        {'arrive_day': 37.9, 'fights': 37, 'win': 0.595, 'defeats': 8, 'pine_ko': 3, 'ran': 7, 'hours': {'travel': 47, 'hunt': 44, 'explore': 20, 'rest': 225, 'defeat': 192, 'city': 40}, 'xp': 43}
 
--- Cautious Balanced seed 205: reached Lush Expanse day 60.4, Pine lv4, Dagger, copper 4
-   in {'sales': 62} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 58.9, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 155, 'win': 0.961, 'defeats': 6, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 291, 'explore': 138, 'hunt': 294, 'rest': 410, 'city': 164, 'defeat': 146}, 'xp': 74}
+-- Cautious Balanced seed 205: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 11
+   in {'sales': 105, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 15.5, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 72, 'explore': 34, 'hunt': 75, 'rest': 144, 'city': 40}, 'xp': 41}
+   Looming Forest     {'arrive_day': 15.5, 'fights': 40, 'win': 0.95, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 293, 'travel': 47, 'hunt': 46, 'explore': 24, 'city': 44}, 'xp': 94}
+   Mucky Swamp        {'arrive_day': 34.4, 'fights': 39, 'win': 0.744, 'defeats': 4, 'pine_ko': 2, 'ran': 6, 'hours': {'travel': 33, 'hunt': 29, 'explore': 15, 'rest': 379, 'city': 52, 'defeat': 107}, 'xp': 72}
 
--- Cautious Brute seed 206: reached Lush Expanse day 60.1, Pine lv4, Dagger, copper 4
-   in {'sales': 40} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 58.6, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 152, 'win': 0.961, 'defeats': 6, 'pine_ko': 4, 'ran': 0, 'hours': {'travel': 248, 'explore': 123, 'hunt': 250, 'rest': 509, 'city': 160, 'defeat': 148}, 'xp': 76}
+-- Cautious Brute seed 206: reached Lush Expanse day 60.2, Pine lv4, Dagger, copper 4
+   in {'sales': 51} out {'armor': 90}
+   bosses {'Bandit Chief': ('lose', 59.1, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 153, 'win': 0.961, 'defeats': 6, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 261, 'explore': 134, 'hunt': 261, 'rest': 476, 'city': 160, 'defeat': 148}, 'xp': 79}
 
--- Cautious Duelist seed 207: reached Mucky Swamp day 60.1, Pine lv5, Spear, copper 10
-   in {'sales': 55, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 40.9, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 104, 'win': 0.962, 'defeats': 3, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 198, 'hunt': 201, 'rest': 291, 'explore': 97, 'city': 112, 'defeat': 76}, 'xp': 65}
-   Looming Forest     {'arrive_day': 40.9, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 234, 'travel': 47, 'hunt': 38, 'explore': 32, 'city': 44}, 'xp': 66}
-   Mucky Swamp        {'arrive_day': 57.4, 'fights': 5, 'win': 0.8, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 7, 'explore': 4, 'hunt': 5, 'rest': 46, 'city': 4}, 'xp': 7}
+-- Cautious Duelist seed 207: reached Mucky Swamp day 60.5, Pine lv6, Spear, copper 1
+   in {'sales': 73, 'quests': 40} out {'armor': 240}
+   bosses {'Bandit Chief': ('win', 16.8, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 0.976, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 84, 'hunt': 80, 'rest': 143, 'explore': 46, 'city': 44}, 'xp': 47}
+   Looming Forest     {'arrive_day': 16.8, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 243, 'city': 40, 'travel': 37, 'hunt': 38, 'explore': 19}, 'xp': 103}
+   Mucky Swamp        {'arrive_day': 32.5, 'fights': 41, 'win': 0.659, 'defeats': 5, 'pine_ko': 1, 'ran': 9, 'hours': {'travel': 56, 'hunt': 56, 'explore': 22, 'defeat': 132, 'city': 64, 'rest': 341}, 'xp': 53}
 
--- Cautious Tank seed 208: reached Looming Forest day 60.0, Pine lv6, Hammer, copper 7
-   in {'sales': 54, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 45.3, 4, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 127, 'win': 0.969, 'defeats': 4, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 205, 'hunt': 211, 'rest': 350, 'explore': 92, 'city': 124, 'defeat': 100}, 'xp': 77}
-   Looming Forest     {'arrive_day': 45.3, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 241, 'travel': 33, 'hunt': 33, 'city': 32, 'explore': 15}, 'xp': 84}
+-- Cautious Tank seed 208: reached Mucky Swamp day 60.1, Pine lv6, Hammer, copper 7
+   in {'sales': 72, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 17.1, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 43, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 77, 'hunt': 84, 'rest': 170, 'explore': 29, 'city': 44}, 'xp': 40}
+   Looming Forest     {'arrive_day': 17.1, 'fights': 42, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 331, 'travel': 58, 'hunt': 57, 'explore': 30, 'city': 52}, 'xp': 69}
+   Mucky Swamp        {'arrive_day': 39.0, 'fights': 33, 'win': 0.879, 'defeats': 2, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 45, 'hunt': 44, 'rest': 287, 'explore': 18, 'city': 48, 'defeat': 62}, 'xp': 55}
 
--- Cautious Lancer seed 209: reached Mucky Swamp day 60.1, Pine lv6, Spear, copper 5
-   in {'sales': 93, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 18.4, 3, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 62, 'win': 0.984, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 81, 'hunt': 83, 'explore': 38, 'rest': 158, 'city': 48, 'defeat': 27}, 'xp': 59}
-   Looming Forest     {'arrive_day': 18.4, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 319, 'travel': 51, 'explore': 28, 'city': 52, 'hunt': 46}, 'xp': 86}
-   Mucky Swamp        {'arrive_day': 39.1, 'fights': 29, 'win': 0.69, 'defeats': 2, 'pine_ko': 1, 'ran': 7, 'hours': {'travel': 33, 'explore': 19, 'hunt': 28, 'rest': 330, 'city': 48, 'defeat': 48}, 'xp': 37}
+-- Cautious Lancer seed 209: reached Mucky Swamp day 60.3, Pine lv6, Spear, copper 21
+   in {'sales': 146, 'quests': 40} out {'armor': 240}
+   bosses {'Bandit Chief': ('win', 11.3, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 50, 'hunt': 46, 'explore': 30, 'rest': 111, 'city': 28}, 'xp': 43}
+   Looming Forest     {'arrive_day': 11.3, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 307, 'travel': 49, 'explore': 27, 'hunt': 45, 'city': 48}, 'xp': 90}
+   Mucky Swamp        {'arrive_day': 31.1, 'fights': 47, 'win': 0.723, 'defeats': 7, 'pine_ko': 2, 'ran': 6, 'hours': {'travel': 54, 'explore': 34, 'rest': 327, 'hunt': 42, 'city': 64, 'defeat': 180}, 'xp': 56}
 
--- Reckless Balanced seed 210: reached Mucky Swamp day 61.3, Pine lv5, Axe, copper 1
-   in {'sales': 60, 'quests': 40} out {'armor': 125, 'weapons': 85}
-   bosses {'Bandit Chief': ('win', 47.0, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 148, 'win': 0.953, 'defeats': 7, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 249, 'hunt': 262, 'rest': 243, 'explore': 113, 'defeat': 170, 'city': 84}, 'xp': 72}
-   Looming Forest     {'arrive_day': 47.0, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 96, 'travel': 21, 'hunt': 22, 'explore': 7, 'city': 12}, 'xp': 29}
-   Mucky Swamp        {'arrive_day': 53.5, 'fights': 12, 'win': 0.667, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 18, 'explore': 8, 'hunt': 18, 'defeat': 96, 'city': 16, 'rest': 32}, 'xp': 21}
+-- Reckless Balanced seed 210: reached Mucky Swamp day 60.9, Pine lv6, Axe, copper 3
+   in {'sales': 61, 'quests': 40} out {'armor': 135, 'weapons': 85}
+   bosses {'Bandit Chief': ('win', 41.6, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 126, 'win': 0.952, 'defeats': 6, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 222, 'hunt': 234, 'rest': 221, 'explore': 96, 'defeat': 146, 'city': 72}, 'xp': 66}
+   Looming Forest     {'arrive_day': 41.6, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 108, 'travel': 21, 'hunt': 20, 'explore': 12, 'city': 12}, 'xp': 56}
+   Mucky Swamp        {'arrive_day': 48.7, 'fights': 16, 'win': 0.625, 'defeats': 6, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 24, 'hunt': 21, 'explore': 12, 'rest': 66, 'defeat': 144, 'city': 24}, 'xp': 28}
 
--- Reckless Brute seed 211: reached Lush Expanse day 60.0, Pine lv5, Axe, copper 3
-   in {'sales': 53} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 59.7, 5, 9)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 192, 'win': 0.953, 'defeats': 9, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 331, 'hunt': 326, 'explore': 165, 'rest': 285, 'city': 108, 'defeat': 220}, 'xp': 106}
+-- Reckless Brute seed 211: reached Mucky Swamp day 61.0, Pine lv6, Axe, copper 3
+   in {'sales': 52, 'quests': 40} out {'weapons': 100, 'armor': 150}
+   bosses {'Bandit Chief': ('win', 47.8, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 147, 'win': 0.959, 'defeats': 6, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 285, 'hunt': 285, 'explore': 143, 'rest': 201, 'city': 80, 'defeat': 148}, 'xp': 98}
+   Looming Forest     {'arrive_day': 47.8, 'fights': 21, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 90, 'travel': 23, 'hunt': 22, 'explore': 13, 'city': 12}, 'xp': 49}
+   Mucky Swamp        {'arrive_day': 54.4, 'fights': 12, 'win': 0.75, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 15, 'hunt': 16, 'defeat': 72, 'city': 12, 'rest': 39, 'explore': 3}, 'xp': 30}
 
--- Reckless Duelist seed 212: reached Saltwind Coast day 60.0, Pine lv7, Dual Blades, copper 1
-   in {'sales': 149, 'quests': 40} out {'armor': 150, 'weapons': 130}
-   bosses {'Bandit Chief': ('win', 27.6, 4, 4), 'Old Bramblehide': ('lose', 59.9, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.964, 'defeats': 3, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 167, 'hunt': 164, 'explore': 88, 'city': 44, 'rest': 118, 'defeat': 76}, 'xp': 77}
-   Looming Forest     {'arrive_day': 27.6, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 106, 'travel': 15, 'hunt': 13, 'explore': 8, 'city': 8}, 'xp': 42}
-   Mucky Swamp        {'arrive_day': 33.9, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 33, 'explore': 20, 'rest': 106, 'hunt': 29, 'defeat': 48, 'city': 16}, 'xp': 34}
-   Charred Hillside   {'arrive_day': 44.4, 'fights': 22, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 27, 'hunt': 27, 'explore': 15, 'rest': 111, 'city': 12}, 'xp': 67}
-   Hollowroot Weald   {'arrive_day': 52.4, 'fights': 21, 'win': 0.952, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 21, 'explore': 12, 'hunt': 22, 'rest': 88, 'city': 12, 'defeat': 24}, 'xp': 28}
-   Saltwind Coast     {'arrive_day': 59.9, 'fights': 0, 'win': 0.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 2, 'explore': 1, 'hunt': 2}, 'xp': 0}
+-- Reckless Duelist seed 212: reached Saltwind Coast day 60.4, Pine lv8, Spear, copper 3
+   in {'sales': 79, 'quests': 40} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 18.9, 3, 3), 'Old Bramblehide': ('lose', 60.4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 63, 'win': 0.968, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 101, 'hunt': 100, 'explore': 50, 'city': 32, 'rest': 113, 'defeat': 52}, 'xp': 39}
+   Looming Forest     {'arrive_day': 18.9, 'fights': 20, 'win': 0.95, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 98, 'travel': 18, 'hunt': 13, 'explore': 14, 'defeat': 24, 'city': 12}, 'xp': 51}
+   Mucky Swamp        {'arrive_day': 26.4, 'fights': 20, 'win': 0.8, 'defeats': 4, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 25, 'hunt': 22, 'explore': 11, 'defeat': 96, 'city': 20, 'rest': 63}, 'xp': 52}
+   Charred Hillside   {'arrive_day': 36.3, 'fights': 20, 'win': 0.85, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 42, 'hunt': 42, 'explore': 21, 'defeat': 72, 'city': 20, 'rest': 79}, 'xp': 100}
+   Hollowroot Weald   {'arrive_day': 47.8, 'fights': 21, 'win': 0.762, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 27, 'explore': 18, 'rest': 90, 'hunt': 23, 'defeat': 120, 'city': 24}, 'xp': 50}
 
--- Reckless Tank seed 213: reached Hollowroot Weald day 61.1, Pine lv7, Hammer, copper 28
-   in {'sales': 136, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 27.4, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.964, 'defeats': 3, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 154, 'hunt': 144, 'explore': 84, 'rest': 146, 'city': 48, 'defeat': 76}, 'xp': 82}
-   Looming Forest     {'arrive_day': 27.4, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 104, 'travel': 25, 'hunt': 24, 'explore': 13, 'city': 12}, 'xp': 56}
-   Mucky Swamp        {'arrive_day': 34.8, 'fights': 29, 'win': 0.724, 'defeats': 8, 'pine_ko': 3, 'ran': 0, 'hours': {'travel': 39, 'hunt': 41, 'explore': 11, 'rest': 103, 'defeat': 192, 'city': 36}, 'xp': 49}
-   Charred Hillside   {'arrive_day': 52.4, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 31, 'hunt': 36, 'rest': 83, 'explore': 11, 'city': 12}, 'xp': 88}
-   Hollowroot Weald   {'arrive_day': 59.6, 'fights': 1, 'win': 0.0, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 1, 'explore': 0, 'defeat': 24, 'city': 4, 'rest': 8}, 'xp': 0}
+-- Reckless Tank seed 213: reached Hollowroot Weald day 60.0, Pine lv7, Dagger, copper 24
+   in {'sales': 122} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 25.6, 4, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.964, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 140, 'hunt': 131, 'explore': 79, 'rest': 139, 'city': 44, 'defeat': 76}, 'xp': 71}
+   Looming Forest     {'arrive_day': 25.6, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 107, 'travel': 23, 'explore': 13, 'hunt': 24, 'city': 12}, 'xp': 46}
+   Mucky Swamp        {'arrive_day': 33.1, 'fights': 22, 'win': 0.955, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 24, 'explore': 9, 'hunt': 29, 'rest': 114, 'city': 16, 'defeat': 24}, 'xp': 39}
+   Charred Hillside   {'arrive_day': 42.1, 'fights': 20, 'win': 0.85, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 42, 'hunt': 45, 'defeat': 72, 'city': 20, 'rest': 88, 'explore': 12}, 'xp': 83}
+   Hollowroot Weald   {'arrive_day': 53.7, 'fights': 13, 'win': 0.846, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 22, 'hunt': 26, 'explore': 7, 'rest': 40, 'defeat': 48, 'city': 8}, 'xp': 9}
 
--- Reckless Lancer seed 214: reached Mucky Swamp day 60.5, Pine lv7, Reed Pike, copper 3
-   in {'sales': 44, 'quests': 40} out {'weapons': 195, 'armor': 30}
-   bosses {'Bandit Chief': ('win', 37.0, 5, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 126, 'win': 0.96, 'defeats': 5, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 194, 'explore': 97, 'hunt': 193, 'rest': 205, 'city': 68, 'defeat': 124}, 'xp': 107}
-   Looming Forest     {'arrive_day': 37.0, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 130, 'travel': 20, 'explore': 14, 'hunt': 17, 'city': 12}, 'xp': 74}
-   Mucky Swamp        {'arrive_day': 45.0, 'fights': 24, 'win': 0.667, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 33, 'hunt': 28, 'explore': 15, 'defeat': 192, 'city': 32, 'rest': 72}, 'xp': 48}
+-- Reckless Lancer seed 214: reached Charred Hillside day 61.3, Pine lv6, Spear, copper 5
+   in {'sales': 53, 'quests': 40} out {'weapons': 95, 'armor': 90}
+   bosses {'Bandit Chief': ('win', 38.4, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 126, 'win': 0.96, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 203, 'explore': 103, 'hunt': 205, 'rest': 213, 'city': 68, 'defeat': 124}, 'xp': 78}
+   Looming Forest     {'arrive_day': 38.4, 'fights': 20, 'win': 0.85, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 92, 'travel': 12, 'explore': 6, 'hunt': 10, 'defeat': 72, 'city': 16}, 'xp': 36}
+   Mucky Swamp        {'arrive_day': 47.1, 'fights': 20, 'win': 0.85, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 35, 'hunt': 32, 'rest': 79, 'explore': 19, 'defeat': 72, 'city': 20}, 'xp': 63}
+   Charred Hillside   {'arrive_day': 57.8, 'fights': 4, 'win': 0.5, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 3, 'hunt': 2, 'defeat': 48, 'city': 8, 'rest': 20, 'explore': 1}, 'xp': 15}
 
--- Grinder Balanced seed 215: reached Mucky Swamp day 60.4, Pine lv6, Axe, copper 17
-   in {'sales': 111, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 37.8, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 114, 'win': 0.974, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 206, 'hunt': 207, 'rest': 224, 'explore': 104, 'city': 84, 'defeat': 77}, 'xp': 99}
-   Looming Forest     {'arrive_day': 37.8, 'fights': 50, 'win': 0.96, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 278, 'travel': 46, 'hunt': 41, 'city': 36, 'explore': 26}, 'xp': 83}
-   Mucky Swamp        {'arrive_day': 55.6, 'fights': 10, 'win': 0.7, 'defeats': 1, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 14, 'hunt': 8, 'rest': 50, 'explore': 10, 'defeat': 24, 'city': 8}, 'xp': 15}
+-- Grinder Balanced seed 215: reached Mucky Swamp day 60.0, Pine lv7, Axe, copper 28
+   in {'sales': 131, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 13.8, 4, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 81, 'hunt': 83, 'rest': 96, 'explore': 37, 'city': 28}, 'xp': 62}
+   Looming Forest     {'arrive_day': 13.8, 'fights': 50, 'win': 0.98, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 286, 'travel': 60, 'hunt': 61, 'explore': 28, 'city': 40, 'defeat': 28}, 'xp': 74}
+   Mucky Swamp        {'arrive_day': 34.8, 'fights': 47, 'win': 0.83, 'defeats': 5, 'pine_ko': 2, 'ran': 3, 'hours': {'travel': 65, 'hunt': 63, 'rest': 274, 'explore': 35, 'city': 48, 'defeat': 120}, 'xp': 85}
 
--- Grinder Brute seed 216: reached Lush Expanse day 60.2, Pine lv4, Dagger, copper 4
-   in {'sales': 50} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 56.1, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 173, 'win': 0.965, 'defeats': 6, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 321, 'hunt': 315, 'explore': 164, 'city': 132, 'rest': 357, 'defeat': 149}, 'xp': 87}
+-- Grinder Brute seed 216: reached Lush Expanse day 61.5, Pine lv4, Dagger, copper 3
+   in {'sales': 54} out {'armor': 90}
+   bosses {'Bandit Chief': ('lose', 61.5, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 179, 'win': 0.961, 'defeats': 7, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 320, 'hunt': 315, 'explore': 165, 'city': 136, 'rest': 362, 'defeat': 173}, 'xp': 71}
 
--- Grinder Duelist seed 217: reached Mucky Swamp day 60.4, Pine lv7, Spear, copper 25
-   in {'sales': 122, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 22.2, 3, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.986, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 130, 'hunt': 140, 'explore': 60, 'rest': 124, 'city': 48, 'defeat': 24}, 'xp': 56}
-   Looming Forest     {'arrive_day': 22.2, 'fights': 50, 'win': 0.96, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 225, 'travel': 58, 'explore': 28, 'hunt': 59, 'defeat': 24, 'city': 32}, 'xp': 108}
-   Mucky Swamp        {'arrive_day': 39.9, 'fights': 38, 'win': 0.789, 'defeats': 6, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 45, 'explore': 22, 'hunt': 41, 'rest': 199, 'defeat': 144, 'city': 40}, 'xp': 54}
+-- Grinder Duelist seed 217: reached Mucky Swamp day 60.6, Pine lv6, Spear, copper 18
+   in {'sales': 184, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 13.6, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 81, 'hunt': 88, 'explore': 39, 'rest': 84, 'city': 28}, 'xp': 40}
+   Looming Forest     {'arrive_day': 13.6, 'fights': 50, 'win': 0.96, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'rest': 193, 'travel': 77, 'hunt': 79, 'explore': 38, 'defeat': 34, 'city': 40}, 'xp': 110}
+   Mucky Swamp        {'arrive_day': 32.8, 'fights': 44, 'win': 0.75, 'defeats': 10, 'pine_ko': 2, 'ran': 1, 'hours': {'travel': 62, 'hunt': 59, 'rest': 224, 'explore': 28, 'city': 52, 'defeat': 240}, 'xp': 54}
 
--- Grinder Tank seed 218: reached Charred Hillside day 60.1, Pine lv8, Hammer, copper 22
-   in {'sales': 241, 'quests': 40} out {'armor': 360}
+-- Grinder Tank seed 218: reached Charred Hillside day 60.1, Pine lv7, Hammer, copper 7
+   in {'sales': 269, 'quests': 40} out {'armor': 405}
    bosses {'Bandit Chief': ('win', 15.5, 4, 1)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 86, 'hunt': 82, 'rest': 115, 'explore': 50, 'city': 32}, 'xp': 66}
-   Looming Forest     {'arrive_day': 15.5, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 250, 'travel': 53, 'explore': 27, 'hunt': 48, 'city': 32}, 'xp': 87}
-   Mucky Swamp        {'arrive_day': 32.5, 'fights': 50, 'win': 0.9, 'defeats': 3, 'pine_ko': 2, 'ran': 2, 'hours': {'travel': 38, 'hunt': 35, 'rest': 288, 'explore': 22, 'city': 36, 'defeat': 82}, 'xp': 68}
-   Charred Hillside   {'arrive_day': 53.4, 'fights': 11, 'win': 0.909, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 23, 'explore': 7, 'rest': 92, 'hunt': 27, 'city': 12}, 'xp': 67}
+   Looming Forest     {'arrive_day': 15.5, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 264, 'travel': 54, 'explore': 30, 'hunt': 51, 'city': 36}, 'xp': 82}
+   Mucky Swamp        {'arrive_day': 33.6, 'fights': 51, 'win': 0.902, 'defeats': 2, 'pine_ko': 1, 'ran': 3, 'hours': {'travel': 61, 'hunt': 58, 'explore': 28, 'rest': 344, 'defeat': 56, 'city': 48}, 'xp': 66}
+   Charred Hillside   {'arrive_day': 58.4, 'fights': 3, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 10, 'hunt': 9, 'explore': 5, 'rest': 18}, 'xp': 0}
 
--- Grinder Lancer seed 219: reached Mucky Swamp day 61.0, Pine lv6, Spear, copper 14
-   in {'sales': 123, 'quests': 40} out {'armor': 240}
+-- Grinder Lancer seed 219: reached Mucky Swamp day 60.0, Pine lv7, Spear, copper 42
+   in {'sales': 165, 'quests': 40} out {'armor': 240}
    bosses {'Bandit Chief': ('win', 12.8, 3, 1)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 73, 'hunt': 79, 'rest': 96, 'explore': 28, 'city': 24}, 'xp': 34}
-   Looming Forest     {'arrive_day': 12.8, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 296, 'travel': 41, 'hunt': 42, 'explore': 21, 'city': 32}, 'xp': 93}
-   Mucky Swamp        {'arrive_day': 30.8, 'fights': 47, 'win': 0.723, 'defeats': 11, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 61, 'explore': 36, 'rest': 247, 'hunt': 52, 'defeat': 276, 'city': 52}, 'xp': 67}
+   Looming Forest     {'arrive_day': 12.8, 'fights': 50, 'win': 0.98, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 281, 'travel': 67, 'hunt': 69, 'city': 44, 'explore': 32, 'defeat': 29}, 'xp': 118}
+   Mucky Swamp        {'arrive_day': 34.5, 'fights': 50, 'win': 0.82, 'defeats': 6, 'pine_ko': 1, 'ran': 3, 'hours': {'travel': 70, 'hunt': 57, 'explore': 44, 'rest': 258, 'defeat': 144, 'city': 40}, 'xp': 64}
 
--- Thrifty Balanced seed 220: reached Lush Expanse day 60.0, Pine lv4, Sword, copper 4
-   in {'sales': 40} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 56.2, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 172, 'win': 0.959, 'defeats': 7, 'pine_ko': 4, 'ran': 0, 'hours': {'travel': 338, 'hunt': 316, 'explore': 189, 'rest': 302, 'city': 116, 'defeat': 172}, 'xp': 79}
+-- Thrifty Balanced seed 220: reached Mucky Swamp day 60.0, Pine lv5, Bog Iron Sword, copper 19
+   in {'sales': 59, 'quests': 40} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 41.9, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 139, 'win': 0.964, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 226, 'hunt': 218, 'explore': 122, 'rest': 225, 'city': 84, 'defeat': 124}, 'xp': 81}
+   Looming Forest     {'arrive_day': 41.9, 'fights': 30, 'win': 0.933, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 148, 'travel': 29, 'explore': 16, 'hunt': 30, 'city': 24, 'defeat': 48}, 'xp': 54}
+   Mucky Swamp        {'arrive_day': 54.2, 'fights': 8, 'win': 0.5, 'defeats': 2, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 20, 'hunt': 18, 'explore': 9, 'defeat': 48, 'city': 8, 'rest': 38}, 'xp': 0}
 
--- Thrifty Brute seed 221: reached Lush Expanse day 61.1, Pine lv4, Axe, copper 3
-   in {'sales': 58} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 61.1, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.949, 'defeats': 9, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 327, 'hunt': 338, 'explore': 151, 'rest': 300, 'city': 124, 'defeat': 220}, 'xp': 87}
+-- Thrifty Brute seed 221: reached Lush Expanse day 60.0, Pine lv4, Axe, copper 3
+   in {'sales': 48} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 55.8, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 166, 'win': 0.952, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 337, 'hunt': 347, 'explore': 159, 'rest': 280, 'city': 116, 'defeat': 196}, 'xp': 74}
 
--- Thrifty Duelist seed 222: reached Saltwind Coast day 61.0, Pine lv7, Dual Blades, copper 107
-   in {'sales': 273, 'quests': 40} out {'weapons': 130, 'armor': 65}
-   bosses {'Bandit Chief': ('win', 9.6, 3, 1), 'Old Bramblehide': ('lose', 61.0, 7)}
+-- Thrifty Duelist seed 222: reached Saltwind Coast day 61.5, Pine lv8, Obsidian Fang, copper 14
+   in {'sales': 289, 'quests': 40} out {'weapons': 300, 'armor': 65}
+   bosses {'Bandit Chief': ('win', 9.6, 3, 1), 'Old Bramblehide': ('lose', 61.5, 8)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 32, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 51, 'hunt': 50, 'explore': 26, 'rest': 83, 'city': 16}, 'xp': 41}
-   Looming Forest     {'arrive_day': 9.6, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 146, 'travel': 44, 'hunt': 44, 'explore': 22, 'city': 20}, 'xp': 84}
-   Mucky Swamp        {'arrive_day': 21.1, 'fights': 30, 'win': 0.933, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 36, 'hunt': 36, 'rest': 158, 'explore': 16, 'city': 20, 'defeat': 39}, 'xp': 57}
-   Charred Hillside   {'arrive_day': 33.8, 'fights': 30, 'win': 0.9, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 60, 'hunt': 57, 'rest': 130, 'explore': 34, 'defeat': 48, 'city': 24}, 'xp': 77}
-   Hollowroot Weald   {'arrive_day': 48.5, 'fights': 31, 'win': 0.903, 'defeats': 2, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 39, 'hunt': 42, 'explore': 23, 'rest': 125, 'city': 24, 'defeat': 48}, 'xp': 16}
+   Looming Forest     {'arrive_day': 9.6, 'fights': 31, 'win': 0.968, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 152, 'travel': 31, 'hunt': 30, 'explore': 17, 'city': 16}, 'xp': 92}
+   Mucky Swamp        {'arrive_day': 19.9, 'fights': 31, 'win': 0.871, 'defeats': 2, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 33, 'hunt': 34, 'explore': 11, 'rest': 179, 'defeat': 61, 'city': 24}, 'xp': 54}
+   Charred Hillside   {'arrive_day': 34.1, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 62, 'hunt': 58, 'rest': 143, 'explore': 33, 'city': 24}, 'xp': 122}
+   Hollowroot Weald   {'arrive_day': 47.5, 'fights': 31, 'win': 0.903, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 51, 'hunt': 51, 'explore': 31, 'rest': 131, 'city': 24, 'defeat': 48}, 'xp': 15}
 
--- Thrifty Tank seed 223: reached Mucky Swamp day 60.2, Pine lv6, Hammer, copper 40
-   in {'sales': 145, 'quests': 40} out {'weapons': 120, 'armor': 30}
-   bosses {'Bandit Chief': ('win', 38.3, 5, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 116, 'win': 0.966, 'defeats': 4, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 214, 'hunt': 186, 'explore': 131, 'rest': 214, 'city': 72, 'defeat': 96}, 'xp': 100}
-   Looming Forest     {'arrive_day': 38.3, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 135, 'travel': 52, 'explore': 28, 'hunt': 47, 'city': 20}, 'xp': 63}
-   Mucky Swamp        {'arrive_day': 50.1, 'fights': 20, 'win': 0.7, 'defeats': 4, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 17, 'explore': 7, 'defeat': 96, 'city': 16, 'rest': 88, 'hunt': 18}, 'xp': 42}
+-- Thrifty Tank seed 223: reached Charred Hillside day 60.1, Pine lv8, Hammer, copper 9
+   in {'sales': 98, 'quests': 40} out {'weapons': 120, 'armor': 65}
+   bosses {'Bandit Chief': ('win', 18.6, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 115, 'hunt': 101, 'explore': 71, 'rest': 97, 'city': 32, 'defeat': 24}, 'xp': 60}
+   Looming Forest     {'arrive_day': 18.6, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 188, 'travel': 41, 'hunt': 42, 'explore': 19, 'city': 20}, 'xp': 54}
+   Mucky Swamp        {'arrive_day': 31.5, 'fights': 37, 'win': 0.703, 'defeats': 6, 'pine_ko': 1, 'ran': 5, 'hours': {'travel': 50, 'hunt': 45, 'explore': 26, 'rest': 210, 'defeat': 144, 'city': 36}, 'xp': 90}
+   Charred Hillside   {'arrive_day': 52.8, 'fights': 14, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 27, 'hunt': 22, 'explore': 18, 'rest': 99, 'city': 8}, 'xp': 76}
 
--- Thrifty Lancer seed 224: reached Mucky Swamp day 61.1, Pine lv5, Reed Pike, copper 3
-   in {'sales': 40, 'quests': 40} out {'weapons': 195, 'armor': 25}
-   bosses {'Bandit Chief': ('win', 23.9, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 140, 'hunt': 146, 'explore': 66, 'rest': 118, 'city': 44, 'defeat': 52}, 'xp': 62}
-   Looming Forest     {'arrive_day': 23.9, 'fights': 31, 'win': 0.968, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 167, 'travel': 29, 'explore': 15, 'hunt': 29, 'city': 16}, 'xp': 43}
-   Mucky Swamp        {'arrive_day': 34.5, 'fights': 30, 'win': 0.4, 'defeats': 11, 'pine_ko': 5, 'ran': 7, 'hours': {'travel': 50, 'hunt': 40, 'rest': 211, 'explore': 26, 'city': 48, 'defeat': 264}, 'xp': 20}
+-- Thrifty Lancer seed 224: reached Mucky Swamp day 60.0, Pine lv6, Reed Pike, copper 54
+   in {'sales': 62, 'quests': 40} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 46.1, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 136, 'win': 0.963, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 255, 'hunt': 251, 'explore': 134, 'rest': 246, 'city': 92, 'defeat': 124}, 'xp': 91}
+   Looming Forest     {'arrive_day': 46.1, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 172, 'travel': 44, 'hunt': 49, 'explore': 16, 'city': 20}, 'xp': 85}
+   Mucky Swamp        {'arrive_day': 58.6, 'fights': 5, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 8, 'explore': 7, 'rest': 12, 'hunt': 6}, 'xp': 0}
 
--- Careless Balanced seed 225: reached Mucky Swamp day 60.8, Pine lv6, Bog Iron Sword, copper 4
-   in {'sales': 51, 'quests': 40} out {'weapons': 195, 'armor': 30}
-   bosses {'Bandit Chief': ('win', 32.2, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 89, 'win': 0.966, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 153, 'hunt': 154, 'explore': 74, 'rest': 236, 'city': 72, 'defeat': 77}, 'xp': 72}
-   Looming Forest     {'arrive_day': 32.2, 'fights': 25, 'win': 0.96, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 126, 'travel': 31, 'explore': 15, 'hunt': 29, 'city': 20, 'defeat': 24}, 'xp': 48}
-   Mucky Swamp        {'arrive_day': 42.4, 'fights': 29, 'win': 0.69, 'defeats': 5, 'pine_ko': 1, 'ran': 4, 'hours': {'travel': 42, 'explore': 14, 'rest': 187, 'hunt': 44, 'defeat': 120, 'city': 36}, 'xp': 44}
+-- Careless Balanced seed 225: reached Mucky Swamp day 60.0, Pine lv5, Bog Iron Sword, copper 18
+   in {'sales': 71, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 48.2, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 131, 'win': 0.962, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 242, 'hunt': 248, 'explore': 119, 'rest': 309, 'city': 108, 'defeat': 125}, 'xp': 63}
+   Looming Forest     {'arrive_day': 48.2, 'fights': 25, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 151, 'travel': 22, 'hunt': 20, 'explore': 12, 'city': 20}, 'xp': 74}
+   Mucky Swamp        {'arrive_day': 57.6, 'fights': 4, 'win': 0.75, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 7, 'hunt': 6, 'explore': 4, 'rest': 13, 'defeat': 24, 'city': 4}, 'xp': 12}
 
--- Careless Brute seed 226: reached Lush Expanse day 61.1, Pine lv4, Axe, copper 3
-   in {'sales': 32} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 61.1, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 174, 'win': 0.954, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 313, 'hunt': 296, 'explore': 159, 'rest': 357, 'city': 140, 'defeat': 196}, 'xp': 86}
+-- Careless Brute seed 226: reached Lush Expanse day 60.0, Pine lv4, Axe, copper 3
+   in {'sales': 77} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 59.7, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 176, 'win': 0.955, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 309, 'hunt': 293, 'explore': 167, 'rest': 334, 'city': 136, 'defeat': 196}, 'xp': 95}
 
--- Careless Duelist seed 227: reached Lush Expanse day 60.0, Pine lv4, Dagger, copper 3
-   in {'sales': 68} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 59.0, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 181, 'win': 0.956, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 312, 'explore': 162, 'hunt': 303, 'city': 136, 'rest': 327, 'defeat': 195}, 'xp': 78}
+-- Careless Duelist seed 227: reached Charred Hillside day 61.5, Pine lv6, Spear, copper 3
+   in {'sales': 58, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 35.4, 4, 5)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 110, 'win': 0.964, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 192, 'explore': 104, 'hunt': 184, 'city': 80, 'rest': 183, 'defeat': 99}, 'xp': 75}
+   Looming Forest     {'arrive_day': 35.4, 'fights': 25, 'win': 0.96, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 140, 'travel': 23, 'hunt': 19, 'explore': 13, 'city': 20, 'defeat': 24}, 'xp': 59}
+   Mucky Swamp        {'arrive_day': 45.4, 'fights': 26, 'win': 0.769, 'defeats': 5, 'pine_ko': 2, 'ran': 1, 'hours': {'travel': 32, 'explore': 20, 'hunt': 25, 'defeat': 120, 'city': 28, 'rest': 123}, 'xp': 50}
+   Charred Hillside   {'arrive_day': 59.9, 'fights': 2, 'win': 0.5, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 1, 'hunt': 1, 'defeat': 24, 'city': 4, 'rest': 8}, 'xp': 5}
 
--- Careless Tank seed 228: reached Mucky Swamp day 60.0, Pine lv5, Hammer, copper 0
-   in {'sales': 56, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 30.4, 3, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 89, 'win': 0.966, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 150, 'hunt': 149, 'explore': 80, 'rest': 200, 'city': 68, 'defeat': 76}, 'xp': 56}
-   Looming Forest     {'arrive_day': 30.4, 'fights': 25, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 137, 'travel': 31, 'hunt': 35, 'city': 20, 'explore': 12}, 'xp': 34}
-   Mucky Swamp        {'arrive_day': 40.1, 'fights': 34, 'win': 0.735, 'defeats': 6, 'pine_ko': 1, 'ran': 3, 'hours': {'travel': 45, 'hunt': 47, 'explore': 20, 'defeat': 144, 'city': 40, 'rest': 182}, 'xp': 48}
+-- Careless Tank seed 228: reached Hollowroot Weald day 60.2, Pine lv7, Hammer, copper 25
+   in {'sales': 158, 'quests': 40} out {'armor': 150, 'weapons': 120}
+   bosses {'Bandit Chief': ('win', 16.2, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 47, 'win': 0.979, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 83, 'hunt': 81, 'explore': 44, 'rest': 112, 'city': 36, 'defeat': 28}, 'xp': 49}
+   Looming Forest     {'arrive_day': 16.2, 'fights': 29, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 177, 'travel': 22, 'hunt': 26, 'explore': 7, 'city': 20}, 'xp': 91}
+   Mucky Swamp        {'arrive_day': 26.8, 'fights': 25, 'win': 0.88, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 29, 'hunt': 27, 'rest': 132, 'defeat': 48, 'city': 24, 'explore': 17}, 'xp': 40}
+   Charred Hillside   {'arrive_day': 38.3, 'fights': 25, 'win': 0.88, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 46, 'hunt': 50, 'explore': 17, 'rest': 168, 'city': 32, 'defeat': 48}, 'xp': 55}
+   Hollowroot Weald   {'arrive_day': 53.3, 'fights': 12, 'win': 0.75, 'defeats': 1, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 20, 'hunt': 22, 'explore': 9, 'rest': 77, 'defeat': 24, 'city': 12}, 'xp': 13}
 
--- Careless Lancer seed 229: reached Lush Expanse day 60.0, Pine lv5, Spear, copper 3
-   in {'sales': 60} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 59.9, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 174, 'win': 0.954, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 307, 'hunt': 310, 'explore': 150, 'rest': 336, 'city': 136, 'defeat': 195}, 'xp': 104}
+-- Careless Lancer seed 229: reached Mucky Swamp day 60.2, Pine lv6, Reed Pike, copper 14
+   in {'sales': 41} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 47.8, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 131, 'win': 0.962, 'defeats': 5, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 251, 'hunt': 258, 'explore': 126, 'rest': 279, 'city': 104, 'defeat': 123}, 'xp': 97}
+   Looming Forest     {'arrive_day': 47.8, 'fights': 25, 'win': 0.92, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'rest': 130, 'travel': 27, 'hunt': 22, 'explore': 17, 'city': 20, 'defeat': 24}, 'xp': 55}
+   Mucky Swamp        {'arrive_day': 57.8, 'fights': 3, 'win': 0.667, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 5, 'hunt': 6, 'rest': 18, 'explore': 1, 'defeat': 24, 'city': 4}, 'xp': 8}
 
--- Steady Balanced seed 230: reached Lush Expanse day 60.0, Pine lv4, Sword, copper 3
-   in {'sales': 28} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 57.8, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 185, 'win': 0.957, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 313, 'hunt': 312, 'explore': 161, 'rest': 321, 'city': 136, 'defeat': 192}, 'xp': 86}
+-- Steady Balanced seed 230: reached Mucky Swamp day 60.1, Pine lv6, Bog Iron Sword, copper 4
+   in {'sales': 81, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 20.8, 4, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 74, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 109, 'hunt': 104, 'explore': 61, 'rest': 122, 'city': 48, 'defeat': 48}, 'xp': 65}
+   Looming Forest     {'arrive_day': 20.8, 'fights': 31, 'win': 0.903, 'defeats': 1, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 188, 'travel': 23, 'hunt': 26, 'explore': 7, 'city': 24, 'defeat': 24}, 'xp': 42}
+   Mucky Swamp        {'arrive_day': 32.9, 'fights': 44, 'win': 0.682, 'defeats': 8, 'pine_ko': 1, 'ran': 6, 'hours': {'travel': 55, 'hunt': 53, 'rest': 278, 'city': 52, 'explore': 23, 'defeat': 192}, 'xp': 57}
 
--- Steady Brute seed 231: reached Lush Expanse day 61.3, Pine lv4, Axe, copper 3
-   in {'sales': 88} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 61.3, 4, 9)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 199, 'win': 0.955, 'defeats': 9, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 292, 'hunt': 269, 'explore': 170, 'rest': 376, 'city': 140, 'defeat': 220}, 'xp': 98}
+-- Steady Brute seed 231: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 5
+   in {'sales': 75, 'quests': 40} out {'weapons': 100, 'armor': 125}
+   bosses {'Bandit Chief': ('win', 29.3, 4, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 94, 'win': 0.968, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 153, 'hunt': 143, 'explore': 85, 'rest': 177, 'city': 64, 'defeat': 76}, 'xp': 60}
+   Looming Forest     {'arrive_day': 29.3, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 156, 'travel': 32, 'hunt': 28, 'explore': 20, 'city': 24, 'defeat': 24}, 'xp': 82}
+   Mucky Swamp        {'arrive_day': 41.2, 'fights': 34, 'win': 0.735, 'defeats': 4, 'pine_ko': 0, 'ran': 5, 'hours': {'travel': 57, 'hunt': 48, 'explore': 32, 'rest': 188, 'defeat': 96, 'city': 32}, 'xp': 49}
 
--- Steady Duelist seed 232: reached Mucky Swamp day 61.0, Pine lv6, Spear, copper 22
-   in {'sales': 123, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 15.9, 3, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 53, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 85, 'explore': 52, 'hunt': 79, 'rest': 100, 'city': 32, 'defeat': 27}, 'xp': 40}
-   Looming Forest     {'arrive_day': 15.9, 'fights': 31, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 162, 'travel': 31, 'hunt': 29, 'explore': 16, 'city': 20}, 'xp': 82}
-   Mucky Swamp        {'arrive_day': 26.6, 'fights': 48, 'win': 0.604, 'defeats': 12, 'pine_ko': 3, 'ran': 7, 'hours': {'travel': 73, 'explore': 35, 'hunt': 62, 'rest': 307, 'defeat': 288, 'city': 60}, 'xp': 59}
+-- Steady Duelist seed 232: reached Charred Hillside day 61.2, Pine lv6, Spear, copper 2
+   in {'sales': 71, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 30.9, 3, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 96, 'win': 0.969, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 163, 'explore': 91, 'hunt': 156, 'rest': 183, 'city': 68, 'defeat': 75}, 'xp': 58}
+   Looming Forest     {'arrive_day': 30.9, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 151, 'travel': 32, 'hunt': 33, 'explore': 16, 'city': 20}, 'xp': 66}
+   Mucky Swamp        {'arrive_day': 41.4, 'fights': 30, 'win': 0.7, 'defeats': 5, 'pine_ko': 0, 'ran': 4, 'hours': {'travel': 39, 'hunt': 36, 'explore': 21, 'defeat': 120, 'city': 36, 'rest': 170}, 'xp': 52}
+   Charred Hillside   {'arrive_day': 59.0, 'fights': 3, 'win': 0.667, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 5, 'hunt': 4, 'explore': 3, 'rest': 13, 'defeat': 24, 'city': 4}, 'xp': 11}
 
--- Steady Tank seed 233: reached Charred Hillside day 60.0, Pine lv7, Hammer, copper 30
-   in {'sales': 212, 'quests': 40} out {'armor': 300}
-   bosses {'Bandit Chief': ('win', 22.2, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 101, 'hunt': 88, 'rest': 173, 'city': 48, 'explore': 63, 'defeat': 53}, 'xp': 66}
-   Looming Forest     {'arrive_day': 22.2, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 167, 'travel': 43, 'explore': 21, 'hunt': 46, 'city': 24}, 'xp': 70}
-   Mucky Swamp        {'arrive_day': 34.7, 'fights': 31, 'win': 0.806, 'defeats': 2, 'pine_ko': 2, 'ran': 4, 'hours': {'travel': 39, 'hunt': 31, 'explore': 25, 'rest': 164, 'city': 28, 'defeat': 48}, 'xp': 39}
-   Charred Hillside   {'arrive_day': 48.7, 'fights': 23, 'win': 0.913, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 33, 'hunt': 35, 'rest': 146, 'explore': 15, 'city': 20, 'defeat': 24}, 'xp': 93}
+-- Steady Tank seed 233: reached Hollowroot Weald day 60.0, Pine lv8, Hammer, copper 17
+   in {'sales': 289, 'quests': 40} out {'armor': 300, 'weapons': 120}
+   bosses {'Bandit Chief': ('win', 15.5, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 71, 'hunt': 66, 'rest': 129, 'city': 32, 'explore': 39, 'defeat': 29}, 'xp': 39}
+   Looming Forest     {'arrive_day': 15.5, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 185, 'travel': 33, 'explore': 22, 'hunt': 24, 'city': 24, 'defeat': 24}, 'xp': 103}
+   Mucky Swamp        {'arrive_day': 28.4, 'fights': 32, 'win': 0.875, 'defeats': 3, 'pine_ko': 2, 'ran': 1, 'hours': {'travel': 35, 'hunt': 39, 'defeat': 72, 'city': 32, 'rest': 205, 'explore': 12}, 'xp': 63}
+   Charred Hillside   {'arrive_day': 44.9, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 55, 'hunt': 53, 'explore': 30, 'rest': 169, 'city': 28}, 'xp': 77}
+   Hollowroot Weald   {'arrive_day': 58.8, 'fights': 3, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 7, 'hunt': 6, 'explore': 5, 'rest': 12}, 'xp': 0}
 
--- Steady Lancer seed 234: reached Mucky Swamp day 60.1, Pine lv6, Reed Pike, copper 3
-   in {'sales': 52} out {'weapons': 195}
+-- Steady Lancer seed 234: reached Mucky Swamp day 61.5, Pine lv6, Reed Pike, copper 3
+   in {'sales': 72, 'quests': 40} out {'weapons': 195, 'armor': 30}
    bosses {'Bandit Chief': ('win', 8.5, 3, 1)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 31, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 49, 'hunt': 48, 'explore': 24, 'rest': 61, 'city': 16}, 'xp': 47}
-   Looming Forest     {'arrive_day': 8.5, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 206, 'travel': 32, 'hunt': 29, 'explore': 15, 'city': 28, 'defeat': 32}, 'xp': 47}
-   Mucky Swamp        {'arrive_day': 22.7, 'fights': 53, 'win': 0.623, 'defeats': 13, 'pine_ko': 1, 'ran': 7, 'hours': {'travel': 79, 'hunt': 77, 'explore': 34, 'defeat': 312, 'city': 68, 'rest': 326}, 'xp': 66}
+   Looming Forest     {'arrive_day': 8.5, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 208, 'travel': 33, 'hunt': 30, 'explore': 14, 'city': 28, 'defeat': 32}, 'xp': 47}
+   Mucky Swamp        {'arrive_day': 22.9, 'fights': 54, 'win': 0.704, 'defeats': 11, 'pine_ko': 2, 'ran': 5, 'hours': {'travel': 90, 'hunt': 92, 'explore': 35, 'rest': 376, 'defeat': 264, 'city': 72}, 'xp': 76}
 
--- Cautious Balanced seed 235: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 1
-   in {'sales': 75, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 35.9, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 104, 'win': 0.971, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 165, 'explore': 113, 'hunt': 137, 'rest': 270, 'city': 96, 'defeat': 74}, 'xp': 69}
-   Looming Forest     {'arrive_day': 35.9, 'fights': 40, 'win': 0.975, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 336, 'travel': 47, 'hunt': 50, 'city': 52, 'explore': 19}, 'xp': 101}
-   Mucky Swamp        {'arrive_day': 57.0, 'fights': 7, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 8, 'explore': 4, 'hunt': 8, 'rest': 50, 'city': 4}, 'xp': 22}
-
--- Cautious Brute seed 236: reached Lush Expanse day 60.1, Pine lv4, Dagger, copper 4
-   in {'sales': 48} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 60.1, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 146, 'win': 0.959, 'defeats': 6, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 255, 'hunt': 254, 'explore': 123, 'rest': 496, 'city': 160, 'defeat': 148}, 'xp': 97}
-
--- Cautious Duelist seed 237: reached Mucky Swamp day 60.9, Pine lv6, Spear, copper 2
-   in {'sales': 54, 'quests': 40} out {'armor': 240}
+-- Cautious Balanced seed 235: reached Mucky Swamp day 60.3, Pine lv5, Axe, copper 21
+   in {'sales': 61, 'quests': 40} out {'armor': 195}
    bosses {'Bandit Chief': ('win', 30.9, 3, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 83, 'win': 0.976, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 148, 'explore': 78, 'rest': 227, 'hunt': 148, 'city': 84, 'defeat': 50}, 'xp': 41}
-   Looming Forest     {'arrive_day': 30.9, 'fights': 40, 'win': 0.95, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 230, 'travel': 39, 'hunt': 39, 'explore': 17, 'city': 40, 'defeat': 24}, 'xp': 93}
-   Mucky Swamp        {'arrive_day': 47.1, 'fights': 19, 'win': 0.579, 'defeats': 3, 'pine_ko': 1, 'ran': 5, 'hours': {'travel': 23, 'hunt': 23, 'rest': 176, 'city': 28, 'explore': 10, 'defeat': 72}, 'xp': 21}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 83, 'win': 0.976, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 146, 'explore': 102, 'hunt': 115, 'rest': 238, 'city': 84, 'defeat': 50}, 'xp': 58}
+   Looming Forest     {'arrive_day': 30.9, 'fights': 40, 'win': 0.925, 'defeats': 1, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 290, 'travel': 43, 'hunt': 42, 'city': 48, 'explore': 19, 'defeat': 24}, 'xp': 54}
+   Mucky Swamp        {'arrive_day': 50.4, 'fights': 17, 'win': 0.706, 'defeats': 2, 'pine_ko': 1, 'ran': 3, 'hours': {'travel': 17, 'explore': 11, 'hunt': 12, 'rest': 131, 'defeat': 48, 'city': 20}, 'xp': 25}
 
--- Cautious Tank seed 238: reached Mucky Swamp day 60.0, Pine lv6, Hammer, copper 4
-   in {'sales': 71, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 36.4, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 105, 'win': 0.971, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 176, 'hunt': 166, 'explore': 102, 'rest': 247, 'city': 100, 'defeat': 76}, 'xp': 93}
-   Looming Forest     {'arrive_day': 36.4, 'fights': 40, 'win': 0.975, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 340, 'travel': 39, 'explore': 17, 'hunt': 38, 'city': 52, 'defeat': 24}, 'xp': 50}
-   Mucky Swamp        {'arrive_day': 57.7, 'fights': 4, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 7, 'explore': 4, 'hunt': 6, 'rest': 36, 'city': 4}, 'xp': 12}
+-- Cautious Brute seed 236: reached Mucky Swamp day 60.0, Pine lv6, Axe, copper 3
+   in {'sales': 44, 'quests': 40} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 25.1, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 62, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 104, 'hunt': 105, 'explore': 48, 'rest': 243, 'city': 68, 'defeat': 28}, 'xp': 44}
+   Looming Forest     {'arrive_day': 25.1, 'fights': 50, 'win': 0.88, 'defeats': 4, 'pine_ko': 2, 'ran': 2, 'hours': {'rest': 344, 'defeat': 96, 'city': 64, 'travel': 57, 'explore': 34, 'hunt': 50}, 'xp': 90}
+   Mucky Swamp        {'arrive_day': 52.0, 'fights': 15, 'win': 0.733, 'defeats': 2, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 15, 'hunt': 16, 'explore': 5, 'rest': 94, 'city': 16, 'defeat': 48}, 'xp': 30}
 
--- Cautious Lancer seed 239: reached Mucky Swamp day 60.1, Pine lv5, Spear, copper 0
+-- Cautious Duelist seed 237: reached Mucky Swamp day 60.1, Pine lv6, Spear, copper 5
+   in {'sales': 86, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 21.8, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 63, 'win': 0.984, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 102, 'explore': 54, 'rest': 171, 'hunt': 104, 'city': 60, 'defeat': 26}, 'xp': 35}
+   Looming Forest     {'arrive_day': 21.8, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 248, 'travel': 62, 'explore': 33, 'hunt': 59, 'city': 44}, 'xp': 102}
+   Mucky Swamp        {'arrive_day': 40.3, 'fights': 29, 'win': 0.69, 'defeats': 5, 'pine_ko': 0, 'ran': 4, 'hours': {'travel': 35, 'explore': 14, 'hunt': 39, 'defeat': 120, 'city': 44, 'rest': 222}, 'xp': 39}
+
+-- Cautious Tank seed 238: reached Mucky Swamp day 60.5, Pine lv7, Hammer, copper 16
+   in {'sales': 95, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 20.0, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 62, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 97, 'hunt': 93, 'explore': 52, 'rest': 152, 'city': 52, 'defeat': 28}, 'xp': 57}
+   Looming Forest     {'arrive_day': 20.0, 'fights': 41, 'win': 0.951, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 350, 'travel': 48, 'explore': 28, 'hunt': 42, 'city': 52}, 'xp': 98}
+   Mucky Swamp        {'arrive_day': 41.7, 'fights': 38, 'win': 0.921, 'defeats': 0, 'pine_ko': 0, 'ran': 3, 'hours': {'travel': 39, 'hunt': 35, 'explore': 21, 'rest': 310, 'city': 44}, 'xp': 74}
+
+-- Cautious Lancer seed 239: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 9
+   in {'sales': 74, 'quests': 40} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 23.6, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 63, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 109, 'hunt': 94, 'rest': 201, 'explore': 67, 'city': 64, 'defeat': 26}, 'xp': 41}
+   Looming Forest     {'arrive_day': 23.6, 'fights': 40, 'win': 0.95, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'rest': 294, 'travel': 57, 'explore': 25, 'defeat': 24, 'city': 48, 'hunt': 57}, 'xp': 82}
+   Mucky Swamp        {'arrive_day': 44.7, 'fights': 18, 'win': 0.722, 'defeats': 3, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 35, 'hunt': 40, 'defeat': 72, 'city': 36, 'rest': 177, 'explore': 10}, 'xp': 40}
+
+-- Reckless Balanced seed 240: reached Mucky Swamp day 61.1, Pine lv7, Bog Iron Sword, copper 11
+   in {'sales': 104, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 41.6, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 151, 'win': 0.96, 'defeats': 6, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 223, 'hunt': 215, 'explore': 123, 'rest': 204, 'city': 80, 'defeat': 147}, 'xp': 94}
+   Looming Forest     {'arrive_day': 41.6, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 122, 'travel': 23, 'hunt': 19, 'explore': 15, 'city': 12}, 'xp': 62}
+   Mucky Swamp        {'arrive_day': 49.6, 'fights': 18, 'win': 0.778, 'defeats': 4, 'pine_ko': 3, 'ran': 0, 'hours': {'travel': 29, 'hunt': 28, 'explore': 13, 'rest': 96, 'defeat': 96, 'city': 16}, 'xp': 55}
+
+-- Reckless Brute seed 241: reached Lush Expanse day 60.0, Pine lv4, Axe, copper 3
+   in {'sales': 45} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 58.5, 4, 9)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 197, 'win': 0.954, 'defeats': 9, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 333, 'hunt': 306, 'explore': 191, 'rest': 276, 'city': 112, 'defeat': 216}, 'xp': 93}
+
+-- Reckless Duelist seed 242: reached Saltwind Coast day 60.4, Pine lv8, Dagger, copper 20
+   in {'sales': 232} out {'armor': 290}
+   bosses {'Bandit Chief': ('win', 10.3, 3, 2), 'Old Bramblehide': ('lose', 47.9, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 42, 'win': 0.976, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 53, 'hunt': 50, 'explore': 28, 'rest': 62, 'city': 20, 'defeat': 27}, 'xp': 41}
+   Looming Forest     {'arrive_day': 10.3, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 96, 'travel': 23, 'hunt': 23, 'explore': 13, 'city': 12}, 'xp': 82}
+   Mucky Swamp        {'arrive_day': 17.2, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 30, 'explore': 17, 'hunt': 24, 'rest': 88, 'defeat': 48, 'city': 16}, 'xp': 36}
+   Charred Hillside   {'arrive_day': 26.5, 'fights': 21, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 40, 'explore': 27, 'hunt': 34, 'rest': 107, 'city': 12}, 'xp': 81}
+   Hollowroot Weald   {'arrive_day': 35.7, 'fights': 21, 'win': 0.81, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 28, 'explore': 10, 'rest': 104, 'defeat': 96, 'city': 24, 'hunt': 32}, 'xp': 34}
+   Saltwind Coast     {'arrive_day': 47.9, 'fights': 19, 'win': 0.789, 'defeats': 4, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 43, 'explore': 17, 'rest': 84, 'hunt': 41, 'defeat': 96, 'city': 20}, 'xp': 22}
+
+-- Reckless Tank seed 243: reached Saltwind Coast day 60.8, Pine lv8, Ironbark Maul, copper 29
+   in {'sales': 235, 'quests': 40} out {'armor': 195, 'weapons': 130}
+   bosses {'Bandit Chief': ('win', 25.4, 3, 4), 'Old Bramblehide': ('timeout', 58.7, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.964, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 125, 'explore': 59, 'hunt': 127, 'rest': 173, 'city': 44, 'defeat': 76}, 'xp': 51}
+   Looming Forest     {'arrive_day': 25.4, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 94, 'travel': 28, 'hunt': 25, 'explore': 15, 'city': 12}, 'xp': 88}
+   Mucky Swamp        {'arrive_day': 32.6, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 41, 'hunt': 43, 'explore': 16, 'rest': 68, 'city': 16, 'defeat': 48}, 'xp': 56}
+   Charred Hillside   {'arrive_day': 42.3, 'fights': 20, 'win': 0.95, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 41, 'explore': 22, 'hunt': 39, 'defeat': 24, 'city': 12, 'rest': 56}, 'xp': 77}
+   Hollowroot Weald   {'arrive_day': 50.4, 'fights': 21, 'win': 0.905, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 39, 'hunt': 44, 'explore': 19, 'defeat': 24, 'city': 12, 'rest': 62}, 'xp': 19}
+   Saltwind Coast     {'arrive_day': 58.7, 'fights': 2, 'win': 0.5, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 16, 'travel': 3, 'hunt': 3, 'explore': 1, 'defeat': 24, 'city': 4}, 'xp': 1}
+
+-- Reckless Lancer seed 244: reached Charred Hillside day 61.3, Pine lv7, Spear, copper 7
+   in {'sales': 83, 'quests': 40} out {'armor': 90, 'weapons': 95}
+   bosses {'Bandit Chief': ('win', 34.9, 4, 5)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 107, 'win': 0.953, 'defeats': 5, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 201, 'hunt': 204, 'explore': 91, 'defeat': 124, 'city': 60, 'rest': 152}, 'xp': 65}
+   Looming Forest     {'arrive_day': 34.9, 'fights': 22, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 123, 'travel': 27, 'hunt': 26, 'explore': 13, 'city': 12}, 'xp': 41}
+   Mucky Swamp        {'arrive_day': 43.3, 'fights': 20, 'win': 0.75, 'defeats': 5, 'pine_ko': 3, 'ran': 0, 'hours': {'travel': 29, 'explore': 13, 'rest': 80, 'hunt': 29, 'defeat': 120, 'city': 24}, 'xp': 61}
+   Charred Hillside   {'arrive_day': 55.5, 'fights': 11, 'win': 0.909, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 25, 'hunt': 21, 'rest': 44, 'explore': 16, 'city': 8, 'defeat': 24}, 'xp': 66}
+
+-- Grinder Balanced seed 245: reached Mucky Swamp day 60.1, Pine lv7, Axe, copper 37
+   in {'sales': 269, 'quests': 40} out {'armor': 345}
+   bosses {'Bandit Chief': ('win', 14.6, 4, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 97, 'hunt': 86, 'explore': 60, 'city': 28, 'rest': 72}, 'xp': 60}
+   Looming Forest     {'arrive_day': 14.6, 'fights': 50, 'win': 0.96, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 264, 'travel': 41, 'explore': 19, 'hunt': 41, 'city': 36, 'defeat': 58}, 'xp': 99}
+   Mucky Swamp        {'arrive_day': 33.7, 'fights': 57, 'win': 0.842, 'defeats': 3, 'pine_ko': 2, 'ran': 6, 'hours': {'travel': 72, 'explore': 38, 'hunt': 63, 'rest': 345, 'city': 44, 'defeat': 72}, 'xp': 88}
+
+-- Grinder Brute seed 246: reached Looming Forest day 60.1, Pine lv5, Dagger, copper 6
+   in {'sales': 43} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 52.1, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 180, 'win': 0.967, 'defeats': 6, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 261, 'hunt': 260, 'explore': 133, 'rest': 330, 'city': 116, 'defeat': 146}, 'xp': 78}
+   Looming Forest     {'arrive_day': 52.1, 'fights': 21, 'win': 0.905, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 105, 'travel': 21, 'hunt': 19, 'explore': 12, 'city': 12, 'defeat': 24}, 'xp': 35}
+
+-- Grinder Duelist seed 247: reached Mucky Swamp day 60.8, Pine lv6, Spear, copper 18
+   in {'sales': 317, 'quests': 40} out {'armor': 430}
+   bosses {'Bandit Chief': ('win', 12.7, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 80, 'hunt': 78, 'rest': 76, 'explore': 40, 'city': 24}, 'xp': 47}
+   Looming Forest     {'arrive_day': 12.7, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 199, 'travel': 55, 'hunt': 53, 'city': 32, 'explore': 31}, 'xp': 97}
+   Mucky Swamp        {'arrive_day': 28.1, 'fights': 58, 'win': 0.776, 'defeats': 8, 'pine_ko': 3, 'ran': 5, 'hours': {'travel': 74, 'hunt': 72, 'rest': 344, 'defeat': 204, 'city': 60, 'explore': 33}, 'xp': 53}
+
+-- Grinder Tank seed 248: reached Mucky Swamp day 60.0, Pine lv6, Hammer, copper 20
+   in {'sales': 124, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 18.1, 4, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 111, 'hunt': 103, 'explore': 59, 'rest': 121, 'city': 36}, 'xp': 66}
+   Looming Forest     {'arrive_day': 18.1, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 302, 'travel': 67, 'hunt': 74, 'explore': 21, 'city': 40}, 'xp': 95}
+   Mucky Swamp        {'arrive_day': 39.1, 'fights': 44, 'win': 0.795, 'defeats': 4, 'pine_ko': 2, 'ran': 5, 'hours': {'travel': 55, 'hunt': 54, 'rest': 221, 'explore': 27, 'city': 36, 'defeat': 109}, 'xp': 43}
+
+-- Grinder Lancer seed 249: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 28
+   in {'sales': 133, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 14.7, 4, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 87, 'explore': 49, 'hunt': 84, 'rest': 99, 'city': 28}, 'xp': 69}
+   Looming Forest     {'arrive_day': 14.7, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 268, 'travel': 52, 'hunt': 41, 'explore': 38, 'city': 36}, 'xp': 85}
+   Mucky Swamp        {'arrive_day': 32.8, 'fights': 50, 'win': 0.82, 'defeats': 4, 'pine_ko': 0, 'ran': 5, 'hours': {'travel': 81, 'hunt': 72, 'explore': 45, 'rest': 301, 'city': 48, 'defeat': 106}, 'xp': 55}
+
+-- Thrifty Balanced seed 250: reached Mucky Swamp day 60.0, Pine lv6, Bog Iron Sword, copper 8
+   in {'sales': 104, 'quests': 40} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 21.1, 4, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 113, 'hunt': 103, 'explore': 64, 'rest': 128, 'city': 40, 'defeat': 52}, 'xp': 62}
+   Looming Forest     {'arrive_day': 21.1, 'fights': 30, 'win': 0.933, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 165, 'travel': 41, 'hunt': 40, 'explore': 18, 'city': 20, 'defeat': 24}, 'xp': 51}
+   Mucky Swamp        {'arrive_day': 33.9, 'fights': 39, 'win': 0.692, 'defeats': 8, 'pine_ko': 1, 'ran': 4, 'hours': {'travel': 66, 'hunt': 59, 'explore': 34, 'rest': 232, 'city': 44, 'defeat': 192}, 'xp': 84}
+
+-- Thrifty Brute seed 251: reached Mucky Swamp day 61.5, Pine lv7, Ironbark Maul, copper 5
+   in {'sales': 95, 'quests': 40} out {'weapons': 230}
+   bosses {'Bandit Chief': ('win', 29.5, 5, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 94, 'win': 0.968, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 165, 'hunt': 152, 'explore': 95, 'rest': 158, 'city': 56, 'defeat': 77}, 'xp': 109}
+   Looming Forest     {'arrive_day': 29.5, 'fights': 32, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 171, 'travel': 35, 'hunt': 37, 'explore': 15, 'city': 20}, 'xp': 66}
+   Mucky Swamp        {'arrive_day': 41.1, 'fights': 35, 'win': 0.771, 'defeats': 6, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 47, 'explore': 21, 'hunt': 42, 'rest': 201, 'city': 36, 'defeat': 144}, 'xp': 61}
+
+-- Thrifty Duelist seed 252: reached Charred Hillside day 60.2, Pine lv8, Dual Blades, copper 102
+   in {'sales': 170, 'quests': 40} out {'weapons': 130, 'armor': 25}
+   bosses {'Bandit Chief': ('win', 22.9, 3, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 74, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 118, 'hunt': 117, 'explore': 63, 'rest': 153, 'city': 44, 'defeat': 50}, 'xp': 57}
+   Looming Forest     {'arrive_day': 22.9, 'fights': 30, 'win': 0.933, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 181, 'travel': 31, 'explore': 23, 'hunt': 24, 'city': 20}, 'xp': 98}
+   Mucky Swamp        {'arrive_day': 34.6, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 41, 'hunt': 40, 'rest': 174, 'city': 20, 'explore': 22}, 'xp': 48}
+   Charred Hillside   {'arrive_day': 47.0, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 53, 'hunt': 55, 'explore': 20, 'rest': 145, 'defeat': 24, 'city': 20}, 'xp': 95}
+
+-- Thrifty Tank seed 253: reached Charred Hillside day 60.1, Pine lv7, Hammer, copper 55
+   in {'sales': 140, 'quests': 40} out {'weapons': 120, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 23.0, 4, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 125, 'hunt': 124, 'explore': 61, 'rest': 140, 'city': 44, 'defeat': 51}, 'xp': 66}
+   Looming Forest     {'arrive_day': 23.0, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 164, 'travel': 35, 'hunt': 35, 'explore': 16, 'city': 20}, 'xp': 58}
+   Mucky Swamp        {'arrive_day': 34.2, 'fights': 46, 'win': 0.804, 'defeats': 5, 'pine_ko': 2, 'ran': 4, 'hours': {'travel': 63, 'hunt': 60, 'explore': 32, 'rest': 247, 'city': 32, 'defeat': 120}, 'xp': 91}
+   Charred Hillside   {'arrive_day': 57.3, 'fights': 5, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 13, 'explore': 9, 'hunt': 10, 'rest': 31, 'city': 4}, 'xp': 37}
+
+-- Thrifty Lancer seed 254: reached Lush Expanse day 60.9, Pine lv4, Spear, copper 3
+   in {'sales': 44} out {'weapons': 95}
+   bosses {'Bandit Chief': ('lose', 60.9, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.955, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 325, 'explore': 162, 'hunt': 326, 'rest': 331, 'city': 116, 'defeat': 196}, 'xp': 66}
+
+-- Careless Balanced seed 255: reached Lush Expanse day 60.0, Pine lv4, Sword, copper 4
+   in {'sales': 29} out {'weapons': 85}
+   bosses {'Bandit Chief': ('lose', 57.0, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 168, 'win': 0.958, 'defeats': 7, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 319, 'hunt': 330, 'explore': 143, 'rest': 340, 'city': 132, 'defeat': 171}, 'xp': 83}
+
+-- Careless Brute seed 256: reached Lush Expanse day 61.5, Pine lv4, Axe, copper 3
+   in {'sales': 44} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 61.5, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 174, 'win': 0.948, 'defeats': 8, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 297, 'explore': 145, 'hunt': 297, 'rest': 400, 'city': 136, 'defeat': 196}, 'xp': 72}
+
+-- Careless Duelist seed 257: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 3
    in {'sales': 65, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 30.0, 3, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.976, 'defeats': 2, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 143, 'hunt': 135, 'rest': 231, 'explore': 76, 'city': 80, 'defeat': 50}, 'xp': 57}
-   Looming Forest     {'arrive_day': 30.0, 'fights': 40, 'win': 0.925, 'defeats': 0, 'pine_ko': 0, 'ran': 3, 'hours': {'rest': 262, 'travel': 48, 'hunt': 46, 'explore': 26, 'city': 40}, 'xp': 40}
-   Mucky Swamp        {'arrive_day': 47.6, 'fights': 18, 'win': 0.722, 'defeats': 0, 'pine_ko': 0, 'ran': 5, 'hours': {'travel': 24, 'hunt': 27, 'explore': 8, 'rest': 214, 'city': 28}, 'xp': 24}
+   bosses {'Bandit Chief': ('win', 13.5, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 47, 'win': 0.979, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 67, 'explore': 36, 'hunt': 66, 'rest': 93, 'city': 28, 'defeat': 28}, 'xp': 64}
+   Looming Forest     {'arrive_day': 13.5, 'fights': 25, 'win': 0.96, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 133, 'travel': 30, 'hunt': 32, 'explore': 10, 'city': 20, 'defeat': 24}, 'xp': 47}
+   Mucky Swamp        {'arrive_day': 23.8, 'fights': 51, 'win': 0.647, 'defeats': 15, 'pine_ko': 7, 'ran': 3, 'hours': {'travel': 85, 'hunt': 74, 'explore': 45, 'rest': 240, 'defeat': 360, 'city': 64}, 'xp': 95}
 
--- Reckless Balanced seed 240: reached Mucky Swamp day 61.2, Pine lv5, Axe, copper 6
-   in {'sales': 76, 'quests': 40} out {'weapons': 85, 'armor': 125}
-   bosses {'Bandit Chief': ('win', 43.4, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 149, 'win': 0.96, 'defeats': 6, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 241, 'hunt': 228, 'explore': 133, 'rest': 208, 'city': 80, 'defeat': 147}, 'xp': 92}
-   Looming Forest     {'arrive_day': 43.4, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 33, 'explore': 18, 'hunt': 29, 'rest': 91, 'city': 12}, 'xp': 51}
-   Mucky Swamp        {'arrive_day': 51.1, 'fights': 14, 'win': 0.643, 'defeats': 5, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 25, 'hunt': 27, 'explore': 8, 'rest': 43, 'defeat': 120, 'city': 20}, 'xp': 3}
+-- Careless Tank seed 258: reached Hollowroot Weald day 60.0, Pine lv8, Hammer, copper 6
+   in {'sales': 181, 'quests': 40} out {'armor': 195, 'weapons': 120}
+   bosses {'Bandit Chief': ('win', 14.5, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 47, 'win': 0.979, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 73, 'hunt': 70, 'explore': 39, 'rest': 101, 'city': 32, 'defeat': 27}, 'xp': 59}
+   Looming Forest     {'arrive_day': 14.5, 'fights': 25, 'win': 0.96, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 159, 'travel': 29, 'hunt': 23, 'explore': 18, 'city': 20}, 'xp': 77}
+   Mucky Swamp        {'arrive_day': 24.9, 'fights': 31, 'win': 0.774, 'defeats': 6, 'pine_ko': 3, 'ran': 1, 'hours': {'travel': 24, 'hunt': 25, 'rest': 150, 'explore': 10, 'defeat': 144, 'city': 32}, 'xp': 58}
+   Charred Hillside   {'arrive_day': 40.9, 'fights': 25, 'win': 0.88, 'defeats': 2, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 29, 'hunt': 25, 'rest': 146, 'explore': 19, 'city': 24, 'defeat': 48}, 'xp': 106}
+   Hollowroot Weald   {'arrive_day': 53.1, 'fights': 13, 'win': 0.846, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 21, 'hunt': 19, 'rest': 79, 'explore': 12, 'city': 12, 'defeat': 24}, 'xp': 16}
 
--- Reckless Brute seed 241: reached Lush Expanse day 60.8, Pine lv4, Axe, copper 3
-   in {'sales': 69} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 60.8, 4, 10)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 211, 'win': 0.953, 'defeats': 10, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 319, 'hunt': 289, 'explore': 188, 'rest': 297, 'city': 120, 'defeat': 240}, 'xp': 96}
+-- Careless Lancer seed 259: reached Lush Expanse day 60.1, Pine lv4, Spear, copper 3
+   in {'sales': 33} out {'weapons': 95}
+   bosses {'Bandit Chief': ('lose', 58.1, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 179, 'win': 0.955, 'defeats': 8, 'pine_ko': 5, 'ran': 0, 'hours': {'travel': 259, 'hunt': 260, 'explore': 130, 'rest': 455, 'city': 140, 'defeat': 193}, 'xp': 81}
 
--- Reckless Duelist seed 242: reached Saltwind Coast day 60.4, Pine lv7, Dagger, copper 15
-   in {'sales': 215} out {'armor': 290}
-   bosses {'Bandit Chief': ('win', 15.8, 3, 3), 'Old Bramblehide': ('lose', 52.9, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 63, 'win': 0.968, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 73, 'hunt': 69, 'explore': 38, 'rest': 111, 'city': 32, 'defeat': 51}, 'xp': 48}
-   Looming Forest     {'arrive_day': 15.8, 'fights': 21, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 111, 'travel': 27, 'hunt': 25, 'explore': 16, 'city': 12}, 'xp': 67}
-   Mucky Swamp        {'arrive_day': 23.8, 'fights': 20, 'win': 0.8, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 19, 'explore': 15, 'hunt': 9, 'rest': 86, 'defeat': 96, 'city': 20}, 'xp': 43}
-   Charred Hillside   {'arrive_day': 34.0, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 37, 'explore': 21, 'rest': 98, 'hunt': 34, 'city': 12}, 'xp': 90}
-   Hollowroot Weald   {'arrive_day': 42.4, 'fights': 21, 'win': 0.905, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 35, 'hunt': 43, 'rest': 96, 'explore': 14, 'city': 16, 'defeat': 48}, 'xp': 13}
-   Saltwind Coast     {'arrive_day': 52.9, 'fights': 10, 'win': 0.7, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 25, 'explore': 12, 'hunt': 22, 'defeat': 72, 'city': 12, 'rest': 36}, 'xp': 7}
+-- Steady Balanced seed 260: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 9
+   in {'sales': 109, 'quests': 40} out {'weapons': 85, 'armor': 125}
+   bosses {'Bandit Chief': ('win', 16.8, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 73, 'hunt': 75, 'rest': 152, 'explore': 35, 'city': 36, 'defeat': 28}, 'xp': 41}
+   Looming Forest     {'arrive_day': 16.8, 'fights': 30, 'win': 0.867, 'defeats': 3, 'pine_ko': 2, 'ran': 1, 'hours': {'rest': 163, 'travel': 37, 'hunt': 34, 'defeat': 72, 'city': 28, 'explore': 19}, 'xp': 59}
+   Mucky Swamp        {'arrive_day': 31.5, 'fights': 43, 'win': 0.628, 'defeats': 11, 'pine_ko': 3, 'ran': 5, 'hours': {'travel': 41, 'explore': 23, 'defeat': 264, 'city': 52, 'rest': 271, 'hunt': 33}, 'xp': 54}
 
--- Reckless Tank seed 243: reached Lush Expanse day 61.3, Pine lv4, Dagger, copper 3
-   in {'sales': 39} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 61.3, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 170, 'win': 0.953, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 343, 'explore': 175, 'hunt': 342, 'rest': 297, 'city': 112, 'defeat': 196}, 'xp': 95}
+-- Steady Brute seed 261: reached Lush Expanse day 60.0, Pine lv4, Axe, copper 3
+   in {'sales': 47} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 55.8, 4, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.961, 'defeats': 7, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 319, 'explore': 157, 'hunt': 316, 'rest': 337, 'city': 136, 'defeat': 170}, 'xp': 89}
 
--- Reckless Lancer seed 244: reached Mucky Swamp day 61.2, Pine lv5, Spear, copper 3
-   in {'sales': 47, 'quests': 40} out {'armor': 150}
-   bosses {'Bandit Chief': ('win', 24.4, 3, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.952, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 125, 'hunt': 120, 'explore': 61, 'defeat': 100, 'city': 44, 'rest': 129}, 'xp': 37}
-   Looming Forest     {'arrive_day': 24.4, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 111, 'travel': 19, 'hunt': 22, 'defeat': 48, 'city': 16, 'explore': 6}, 'xp': 47}
-   Mucky Swamp        {'arrive_day': 33.6, 'fights': 35, 'win': 0.6, 'defeats': 14, 'pine_ko': 4, 'ran': 0, 'hours': {'travel': 52, 'hunt': 41, 'explore': 32, 'defeat': 336, 'city': 56, 'rest': 146}, 'xp': 45}
-
--- Grinder Balanced seed 245: reached Mucky Swamp day 60.5, Pine lv6, Axe, copper 28
-   in {'sales': 125, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 29.9, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 95, 'win': 0.979, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 178, 'hunt': 159, 'explore': 106, 'city': 64, 'rest': 152, 'defeat': 52}, 'xp': 72}
-   Looming Forest     {'arrive_day': 29.9, 'fights': 50, 'win': 0.96, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 344, 'travel': 55, 'hunt': 46, 'explore': 35, 'city': 40}, 'xp': 104}
-   Mucky Swamp        {'arrive_day': 51.6, 'fights': 18, 'win': 0.833, 'defeats': 2, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 21, 'explore': 10, 'hunt': 20, 'rest': 99, 'defeat': 48, 'city': 16}, 'xp': 32}
-
--- Grinder Brute seed 246: reached Looming Forest day 60.5, Pine lv6, Axe, copper 0
-   in {'sales': 65, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 45.4, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 157, 'win': 0.968, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 217, 'hunt': 216, 'explore': 114, 'rest': 312, 'city': 104, 'defeat': 122}, 'xp': 90}
-   Looming Forest     {'arrive_day': 45.4, 'fights': 41, 'win': 0.927, 'defeats': 1, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 213, 'travel': 39, 'hunt': 31, 'explore': 26, 'city': 28, 'defeat': 24}, 'xp': 93}
-
--- Grinder Duelist seed 247: reached Mucky Swamp day 60.6, Pine lv6, Spear, copper 0
-   in {'sales': 71, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 20.2, 3, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 72, 'win': 0.986, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 119, 'hunt': 116, 'rest': 114, 'explore': 62, 'city': 40, 'defeat': 28}, 'xp': 57}
-   Looming Forest     {'arrive_day': 20.2, 'fights': 50, 'win': 0.94, 'defeats': 2, 'pine_ko': 2, 'ran': 1, 'hours': {'rest': 209, 'travel': 65, 'hunt': 70, 'explore': 26, 'city': 40, 'defeat': 48}, 'xp': 68}
-   Mucky Swamp        {'arrive_day': 39.3, 'fights': 27, 'win': 0.667, 'defeats': 7, 'pine_ko': 2, 'ran': 2, 'hours': {'travel': 57, 'hunt': 54, 'explore': 25, 'city': 40, 'rest': 167, 'defeat': 168}, 'xp': 46}
-
--- Grinder Tank seed 248: reached Mucky Swamp day 60.1, Pine lv6, Hammer, copper 8
-   in {'sales': 77, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 32.3, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 93, 'win': 0.978, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 186, 'hunt': 183, 'explore': 90, 'rest': 194, 'city': 68, 'defeat': 49}, 'xp': 84}
-   Looming Forest     {'arrive_day': 32.3, 'fights': 51, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 302, 'travel': 73, 'hunt': 70, 'explore': 40, 'city': 44}, 'xp': 63}
-   Mucky Swamp        {'arrive_day': 54.3, 'fights': 13, 'win': 0.846, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 15, 'explore': 5, 'hunt': 17, 'rest': 68, 'defeat': 24, 'city': 8}, 'xp': 6}
-
--- Grinder Lancer seed 249: reached Mucky Swamp day 60.1, Pine lv7, Spear, copper 41
-   in {'sales': 164, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 21.7, 4, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 72, 'win': 0.986, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 121, 'explore': 70, 'hunt': 111, 'rest': 143, 'city': 44, 'defeat': 27}, 'xp': 71}
-   Looming Forest     {'arrive_day': 21.7, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 291, 'travel': 55, 'explore': 26, 'hunt': 57, 'city': 40}, 'xp': 112}
-   Mucky Swamp        {'arrive_day': 41.3, 'fights': 38, 'win': 0.895, 'defeats': 4, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 55, 'explore': 28, 'rest': 184, 'hunt': 54, 'city': 36, 'defeat': 96}, 'xp': 58}
-
--- Thrifty Balanced seed 250: reached Lush Expanse day 60.1, Pine lv4, Sword, copper 3
-   in {'sales': 85} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 57.6, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 186, 'win': 0.957, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 335, 'hunt': 320, 'explore': 184, 'rest': 285, 'city': 116, 'defeat': 196}, 'xp': 94}
-
--- Thrifty Brute seed 251: reached Lush Expanse day 60.0, Pine lv5, Axe, copper 25
-   in {'sales': 126} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 56.0, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 190, 'win': 0.958, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 322, 'hunt': 301, 'explore': 183, 'rest': 312, 'city': 120, 'defeat': 197}, 'xp': 102}
-
--- Thrifty Duelist seed 252: reached Looming Forest day 60.0, Pine lv4, Dagger, copper 129
-   in {'sales': 42} out {}
-   bosses {'Bandit Chief': ('win', 58.7, 4, 9)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 199, 'win': 0.96, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 302, 'hunt': 300, 'explore': 161, 'rest': 326, 'city': 120, 'defeat': 194}, 'xp': 85}
-   Looming Forest     {'arrive_day': 58.7, 'fights': 5, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 12, 'travel': 8, 'explore': 4, 'hunt': 7}, 'xp': 0}
-
--- Thrifty Tank seed 253: reached Lush Expanse day 60.2, Pine lv4, Dagger, copper 12
-   in {'sales': 47} out {}
-   bosses {'Bandit Chief': ('lose', 57.7, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 191, 'win': 0.958, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 313, 'hunt': 295, 'explore': 173, 'rest': 346, 'city': 116, 'defeat': 195}, 'xp': 89}
-
--- Thrifty Lancer seed 254: reached Lush Expanse day 60.1, Pine lv5, Spear, copper 3
-   in {'sales': 32} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 56.0, 5, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 174, 'win': 0.96, 'defeats': 7, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 331, 'explore': 163, 'hunt': 329, 'rest': 324, 'city': 116, 'defeat': 172}, 'xp': 109}
-
--- Careless Balanced seed 255: reached Lush Expanse day 60.1, Pine lv4, Sword, copper 3
-   in {'sales': 42} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 59.7, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 177, 'win': 0.955, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 292, 'hunt': 309, 'explore': 135, 'rest': 368, 'city': 136, 'defeat': 195}, 'xp': 88}
-
--- Careless Brute seed 256: reached Hollowroot Weald day 60.0, Pine lv7, Hammer, copper 11
-   in {'sales': 108, 'quests': 40} out {'weapons': 100, 'armor': 150}
-   bosses {'Bandit Chief': ('win', 21.5, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 68, 'win': 0.956, 'defeats': 2, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 95, 'explore': 46, 'hunt': 97, 'rest': 174, 'city': 48, 'defeat': 52}, 'xp': 60}
-   Looming Forest     {'arrive_day': 21.5, 'fights': 25, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 140, 'travel': 25, 'hunt': 25, 'explore': 13, 'city': 20}, 'xp': 48}
-   Mucky Swamp        {'arrive_day': 30.8, 'fights': 32, 'win': 0.812, 'defeats': 5, 'pine_ko': 2, 'ran': 1, 'hours': {'travel': 43, 'hunt': 35, 'explore': 27, 'rest': 143, 'city': 32, 'defeat': 120}, 'xp': 48}
-   Charred Hillside   {'arrive_day': 47.5, 'fights': 25, 'win': 0.88, 'defeats': 1, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 35, 'explore': 13, 'hunt': 38, 'rest': 144, 'defeat': 24, 'city': 24}, 'xp': 88}
-   Hollowroot Weald   {'arrive_day': 59.1, 'fights': 3, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 4, 'hunt': 4, 'rest': 11, 'explore': 3}, 'xp': 0}
-
--- Careless Duelist seed 257: reached Charred Hillside day 60.0, Pine lv7, Staff, copper 38
-   in {'sales': 179, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 27.5, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 89, 'win': 0.966, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 147, 'explore': 79, 'hunt': 141, 'rest': 153, 'city': 60, 'defeat': 76}, 'xp': 78}
-   Looming Forest     {'arrive_day': 27.5, 'fights': 25, 'win': 0.96, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 142, 'travel': 27, 'hunt': 28, 'explore': 14, 'defeat': 24, 'city': 20}, 'xp': 69}
-   Mucky Swamp        {'arrive_day': 38.1, 'fights': 25, 'win': 0.8, 'defeats': 3, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 27, 'hunt': 29, 'defeat': 72, 'city': 24, 'rest': 117, 'explore': 8}, 'xp': 57}
-   Charred Hillside   {'arrive_day': 49.6, 'fights': 18, 'win': 0.944, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 37, 'hunt': 35, 'explore': 22, 'defeat': 24, 'city': 20, 'rest': 112}, 'xp': 65}
-
--- Careless Tank seed 258: reached Lush Expanse day 60.7, Pine lv5, Dagger, copper 3
-   in {'sales': 60} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 60.7, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 175, 'win': 0.954, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 311, 'hunt': 301, 'explore': 162, 'rest': 341, 'city': 140, 'defeat': 195}, 'xp': 114}
-
--- Careless Lancer seed 259: reached Lush Expanse day 60.4, Pine lv4, Spear, copper 3
-   in {'sales': 62} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 60.4, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 174, 'win': 0.954, 'defeats': 8, 'pine_ko': 4, 'ran': 0, 'hours': {'travel': 302, 'hunt': 315, 'explore': 137, 'rest': 358, 'city': 140, 'defeat': 193}, 'xp': 77}
-
--- Steady Balanced seed 260: reached Lush Expanse day 60.0, Pine lv4, Sword, copper 4
-   in {'sales': 58} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 56.5, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 173, 'win': 0.96, 'defeats': 7, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 301, 'hunt': 297, 'rest': 374, 'explore': 156, 'city': 136, 'defeat': 172}, 'xp': 78}
-
--- Steady Brute seed 261: reached Lush Expanse day 60.6, Pine lv4, Axe, copper 3
-   in {'sales': 53} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 60.6, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 179, 'win': 0.955, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 307, 'explore': 154, 'hunt': 305, 'rest': 354, 'city': 136, 'defeat': 194}, 'xp': 97}
-
--- Steady Duelist seed 262: reached Hollowroot Weald day 60.0, Pine lv7, Dual Blades, copper 3
-   in {'sales': 336, 'quests': 40} out {'armor': 345, 'weapons': 130}
-   bosses {'Bandit Chief': ('win', 7.7, 3, 1)}
+-- Steady Duelist seed 262: reached Saltwind Coast day 60.8, Pine lv8, Spear, copper 36
+   in {'sales': 299, 'quests': 40} out {'armor': 350}
+   bosses {'Bandit Chief': ('win', 7.7, 3, 1), 'Old Bramblehide': ('lose', 60.8, 8)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 31, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 44, 'hunt': 44, 'explore': 23, 'rest': 52, 'city': 16}, 'xp': 35}
-   Looming Forest     {'arrive_day': 7.7, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 178, 'travel': 27, 'hunt': 21, 'explore': 21, 'city': 20}, 'xp': 83}
-   Mucky Swamp        {'arrive_day': 18.8, 'fights': 40, 'win': 0.725, 'defeats': 8, 'pine_ko': 2, 'ran': 3, 'hours': {'travel': 44, 'hunt': 38, 'rest': 212, 'defeat': 204, 'city': 48, 'explore': 25}, 'xp': 54}
-   Charred Hillside   {'arrive_day': 42.6, 'fights': 30, 'win': 0.8, 'defeats': 3, 'pine_ko': 1, 'ran': 3, 'hours': {'travel': 42, 'explore': 19, 'defeat': 72, 'city': 28, 'rest': 176, 'hunt': 44}, 'xp': 106}
-   Hollowroot Weald   {'arrive_day': 58.5, 'fights': 4, 'win': 0.75, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 7, 'explore': 5, 'hunt': 7, 'rest': 17}, 'xp': 0}
+   Looming Forest     {'arrive_day': 7.7, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 127, 'defeat': 29, 'city': 24, 'travel': 35, 'hunt': 29, 'explore': 24}, 'xp': 95}
+   Mucky Swamp        {'arrive_day': 18.8, 'fights': 30, 'win': 0.833, 'defeats': 3, 'pine_ko': 3, 'ran': 2, 'hours': {'travel': 41, 'hunt': 34, 'rest': 158, 'explore': 23, 'city': 32, 'defeat': 72}, 'xp': 68}
+   Charred Hillside   {'arrive_day': 33.9, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 39, 'explore': 19, 'hunt': 40, 'rest': 132, 'city': 20}, 'xp': 103}
+   Hollowroot Weald   {'arrive_day': 44.3, 'fights': 31, 'win': 0.903, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 61, 'hunt': 68, 'explore': 34, 'rest': 155, 'city': 32, 'defeat': 48}, 'xp': 15}
 
--- Steady Tank seed 263: reached Charred Hillside day 60.0, Pine lv8, Hammer, copper 23
-   in {'sales': 195, 'quests': 40} out {'armor': 200, 'weapons': 120}
-   bosses {'Bandit Chief': ('win', 19.8, 4, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 113, 'explore': 69, 'hunt': 99, 'rest': 119, 'city': 44, 'defeat': 26}, 'xp': 66}
-   Looming Forest     {'arrive_day': 19.8, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 153, 'travel': 27, 'hunt': 27, 'explore': 15, 'city': 20}, 'xp': 68}
-   Mucky Swamp        {'arrive_day': 29.9, 'fights': 32, 'win': 0.812, 'defeats': 5, 'pine_ko': 2, 'ran': 1, 'hours': {'travel': 49, 'hunt': 47, 'rest': 173, 'explore': 23, 'defeat': 120, 'city': 36}, 'xp': 65}
-   Charred Hillside   {'arrive_day': 48.6, 'fights': 25, 'win': 0.96, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 31, 'explore': 26, 'hunt': 22, 'rest': 150, 'city': 20, 'defeat': 24}, 'xp': 101}
+-- Steady Tank seed 263: reached Charred Hillside day 60.1, Pine lv7, Hammer, copper 9
+   in {'sales': 141, 'quests': 40} out {'armor': 200}
+   bosses {'Bandit Chief': ('win', 18.0, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 98, 'explore': 59, 'hunt': 88, 'rest': 115, 'city': 40, 'defeat': 26}, 'xp': 60}
+   Looming Forest     {'arrive_day': 18.0, 'fights': 30, 'win': 0.867, 'defeats': 4, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 142, 'travel': 24, 'hunt': 25, 'explore': 12, 'defeat': 96, 'city': 24}, 'xp': 35}
+   Mucky Swamp        {'arrive_day': 31.4, 'fights': 40, 'win': 0.875, 'defeats': 3, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 46, 'hunt': 34, 'rest': 273, 'explore': 33, 'city': 40, 'defeat': 72}, 'xp': 75}
+   Charred Hillside   {'arrive_day': 52.2, 'fights': 16, 'win': 0.938, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 21, 'hunt': 25, 'rest': 124, 'explore': 7, 'city': 12}, 'xp': 52}
 
--- Steady Lancer seed 264: reached Lush Expanse day 60.0, Pine lv4, Spear, copper 3
-   in {'sales': 59} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 59.5, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 181, 'win': 0.95, 'defeats': 8, 'pine_ko': 3, 'ran': 1, 'hours': {'travel': 279, 'hunt': 275, 'explore': 140, 'rest': 410, 'city': 136, 'defeat': 196}, 'xp': 90}
+-- Steady Lancer seed 264: reached Mucky Swamp day 60.0, Pine lv6, Reed Pike, copper 4
+   in {'sales': 105, 'quests': 40} out {'weapons': 195, 'armor': 55}
+   bosses {'Bandit Chief': ('win', 23.8, 4, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 74, 'win': 0.959, 'defeats': 2, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 123, 'hunt': 120, 'explore': 61, 'rest': 157, 'city': 52, 'defeat': 52}, 'xp': 62}
+   Looming Forest     {'arrive_day': 23.8, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 171, 'travel': 37, 'hunt': 34, 'explore': 21, 'city': 24}, 'xp': 31}
+   Mucky Swamp        {'arrive_day': 35.7, 'fights': 37, 'win': 0.73, 'defeats': 10, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 50, 'hunt': 38, 'rest': 179, 'explore': 28, 'defeat': 240, 'city': 48}, 'xp': 57}
 
--- Cautious Balanced seed 265: reached Mucky Swamp day 60.4, Pine lv6, Axe, copper 1
+-- Cautious Balanced seed 265: reached Mucky Swamp day 60.1, Pine lv5, Axe, copper 4
+   in {'sales': 71, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 13.2, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 61, 'hunt': 64, 'explore': 30, 'rest': 124, 'city': 32}, 'xp': 36}
+   Looming Forest     {'arrive_day': 13.2, 'fights': 40, 'win': 0.95, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 261, 'travel': 31, 'hunt': 27, 'city': 36, 'explore': 16}, 'xp': 66}
+   Mucky Swamp        {'arrive_day': 28.7, 'fights': 43, 'win': 0.581, 'defeats': 7, 'pine_ko': 1, 'ran': 11, 'hours': {'travel': 51, 'hunt': 50, 'rest': 388, 'explore': 21, 'city': 64, 'defeat': 180}, 'xp': 42}
+
+-- Cautious Brute seed 266: reached Lush Expanse day 60.0, Pine lv4, Dagger, copper 4
+   in {'sales': 25} out {'armor': 90}
+   bosses {'Bandit Chief': ('lose', 57.8, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 158, 'win': 0.962, 'defeats': 6, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 259, 'hunt': 259, 'explore': 122, 'rest': 488, 'city': 160, 'defeat': 147}, 'xp': 70}
+
+-- Cautious Duelist seed 267: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 6
+   in {'sales': 76, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 21.1, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 62, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 103, 'hunt': 110, 'rest': 156, 'explore': 48, 'city': 56, 'defeat': 26}, 'xp': 63}
+   Looming Forest     {'arrive_day': 21.1, 'fights': 40, 'win': 0.95, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 292, 'travel': 43, 'hunt': 41, 'explore': 21, 'city': 44}, 'xp': 72}
+   Mucky Swamp        {'arrive_day': 39.4, 'fights': 33, 'win': 0.758, 'defeats': 4, 'pine_ko': 1, 'ran': 4, 'hours': {'travel': 45, 'explore': 23, 'hunt': 45, 'rest': 240, 'city': 44, 'defeat': 96}, 'xp': 44}
+
+-- Cautious Tank seed 268: reached Mucky Swamp day 60.1, Pine lv6, Hammer, copper 5
+   in {'sales': 101, 'quests': 40} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 14.0, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 59, 'hunt': 56, 'rest': 144, 'city': 36, 'explore': 35}, 'xp': 35}
+   Looming Forest     {'arrive_day': 14.0, 'fights': 40, 'win': 0.95, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'rest': 287, 'travel': 41, 'hunt': 44, 'explore': 17, 'defeat': 32, 'city': 40}, 'xp': 88}
+   Mucky Swamp        {'arrive_day': 33.2, 'fights': 36, 'win': 0.694, 'defeats': 6, 'pine_ko': 3, 'ran': 5, 'hours': {'travel': 55, 'hunt': 53, 'rest': 310, 'explore': 29, 'defeat': 144, 'city': 56}, 'xp': 53}
+
+-- Cautious Lancer seed 269: reached Mucky Swamp day 60.0, Pine lv7, Spear, copper 40
+   in {'sales': 179, 'quests': 40} out {'armor': 290}
+   bosses {'Bandit Chief': ('win', 10.7, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 52, 'explore': 30, 'hunt': 47, 'rest': 94, 'city': 28}, 'xp': 50}
+   Looming Forest     {'arrive_day': 10.7, 'fights': 40, 'win': 0.975, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 340, 'travel': 52, 'explore': 29, 'hunt': 49, 'city': 52}, 'xp': 96}
+   Mucky Swamp        {'arrive_day': 32.4, 'fights': 47, 'win': 0.787, 'defeats': 3, 'pine_ko': 0, 'ran': 7, 'hours': {'travel': 59, 'hunt': 60, 'explore': 26, 'rest': 375, 'defeat': 82, 'city': 60}, 'xp': 73}
+
+-- Reckless Balanced seed 270: reached Mucky Swamp day 60.3, Pine lv6, Bog Iron Sword, copper 4
+   in {'sales': 89, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 40.0, 4, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 128, 'win': 0.961, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 223, 'hunt': 229, 'explore': 104, 'rest': 205, 'city': 72, 'defeat': 122}, 'xp': 88}
+   Looming Forest     {'arrive_day': 40.0, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 118, 'travel': 19, 'explore': 12, 'hunt': 15, 'city': 12}, 'xp': 53}
+   Mucky Swamp        {'arrive_day': 47.3, 'fights': 20, 'win': 0.7, 'defeats': 6, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 28, 'hunt': 24, 'explore': 11, 'rest': 80, 'defeat': 144, 'city': 24}, 'xp': 27}
+
+-- Reckless Brute seed 271: reached Mucky Swamp day 60.4, Pine lv6, Axe, copper 5
+   in {'sales': 73, 'quests': 40} out {'weapons': 100, 'armor': 125}
+   bosses {'Bandit Chief': ('win', 50.0, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 168, 'win': 0.958, 'defeats': 7, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 298, 'hunt': 295, 'explore': 142, 'rest': 198, 'city': 92, 'defeat': 170}, 'xp': 97}
+   Looming Forest     {'arrive_day': 50.0, 'fights': 22, 'win': 0.955, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 85, 'travel': 23, 'explore': 12, 'hunt': 23, 'defeat': 24, 'city': 12}, 'xp': 50}
+   Mucky Swamp        {'arrive_day': 57.5, 'fights': 7, 'win': 0.857, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 9, 'hunt': 7, 'explore': 5, 'rest': 20, 'defeat': 24, 'city': 4}, 'xp': 25}
+
+-- Reckless Duelist seed 272: reached Sunken Fen day 60.0, Pine lv8, Dual Blades, copper 21
+   in {'sales': 232, 'quests': 40} out {'armor': 200, 'weapons': 130}
+   bosses {'Bandit Chief': ('win', 12.7, 4, 2), 'Old Bramblehide': ('win', 47.9, 7), 'Saltwind Hermit': ('win', 58.7, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 42, 'win': 0.976, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 77, 'hunt': 66, 'explore': 51, 'rest': 59, 'city': 20, 'defeat': 26}, 'xp': 62}
+   Looming Forest     {'arrive_day': 12.7, 'fights': 22, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 25, 'hunt': 23, 'rest': 98, 'explore': 12, 'city': 12}, 'xp': 40}
+   Mucky Swamp        {'arrive_day': 19.7, 'fights': 20, 'win': 0.85, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 37, 'hunt': 27, 'explore': 25, 'defeat': 72, 'city': 20, 'rest': 94}, 'xp': 41}
+   Charred Hillside   {'arrive_day': 31.2, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 41, 'explore': 22, 'hunt': 40, 'rest': 115, 'city': 16}, 'xp': 107}
+   Hollowroot Weald   {'arrive_day': 40.9, 'fights': 21, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 25, 'hunt': 24, 'explore': 13, 'rest': 94, 'city': 12}, 'xp': 24}
+   Saltwind Coast     {'arrive_day': 47.9, 'fights': 21, 'win': 0.905, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 111, 'travel': 31, 'hunt': 25, 'explore': 23, 'city': 20, 'defeat': 48}, 'xp': 41}
+   Sunken Fen         {'arrive_day': 58.7, 'fights': 3, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 21, 'travel': 4, 'hunt': 5, 'explore': 3}, 'xp': 0}
+
+-- Reckless Tank seed 273: reached Saltwind Coast day 60.8, Pine lv7, Dagger, copper 22
+   in {'sales': 176} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 26.3, 3, 4), 'Old Bramblehide': ('timeout', 58.9, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 84, 'win': 0.964, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 147, 'explore': 74, 'hunt': 148, 'rest': 134, 'city': 48, 'defeat': 74}, 'xp': 42}
+   Looming Forest     {'arrive_day': 26.3, 'fights': 20, 'win': 0.95, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 108, 'travel': 19, 'hunt': 16, 'explore': 10, 'defeat': 24, 'city': 12}, 'xp': 58}
+   Mucky Swamp        {'arrive_day': 34.1, 'fights': 20, 'win': 0.95, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 15, 'hunt': 17, 'explore': 6, 'rest': 87, 'city': 12, 'defeat': 24}, 'xp': 28}
+   Charred Hillside   {'arrive_day': 40.9, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 34, 'hunt': 30, 'explore': 20, 'rest': 91, 'defeat': 48, 'city': 16}, 'xp': 82}
+   Hollowroot Weald   {'arrive_day': 50.9, 'fights': 21, 'win': 0.857, 'defeats': 2, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 22, 'hunt': 22, 'defeat': 48, 'city': 16, 'rest': 72, 'explore': 12}, 'xp': 40}
+   Saltwind Coast     {'arrive_day': 58.9, 'fights': 1, 'win': 0.0, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 17, 'travel': 1, 'hunt': 0, 'defeat': 24, 'city': 4}, 'xp': 0}
+
+-- Reckless Lancer seed 274: reached Mucky Swamp day 60.0, Pine lv6, Reed Pike, copper 3
+   in {'sales': 67, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 34.1, 4, 5)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 105, 'win': 0.962, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 196, 'hunt': 194, 'explore': 92, 'rest': 169, 'city': 64, 'defeat': 98}, 'xp': 76}
+   Looming Forest     {'arrive_day': 34.1, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 100, 'travel': 23, 'hunt': 21, 'explore': 13, 'city': 12}, 'xp': 42}
+   Mucky Swamp        {'arrive_day': 41.1, 'fights': 27, 'win': 0.667, 'defeats': 9, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 34, 'explore': 18, 'hunt': 28, 'defeat': 216, 'city': 36, 'rest': 122}, 'xp': 40}
+
+-- Grinder Balanced seed 275: reached Mucky Swamp day 61.2, Pine lv6, Axe, copper 18
+   in {'sales': 139, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 24.3, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.986, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 152, 'explore': 72, 'hunt': 158, 'city': 52, 'rest': 116, 'defeat': 26}, 'xp': 67}
+   Looming Forest     {'arrive_day': 24.3, 'fights': 52, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 315, 'travel': 52, 'hunt': 46, 'explore': 31, 'city': 40}, 'xp': 100}
+   Mucky Swamp        {'arrive_day': 44.5, 'fights': 28, 'win': 0.714, 'defeats': 4, 'pine_ko': 0, 'ran': 4, 'hours': {'travel': 33, 'hunt': 33, 'rest': 194, 'explore': 13, 'city': 32, 'defeat': 96}, 'xp': 40}
+
+-- Grinder Brute seed 276: reached Mucky Swamp day 60.1, Pine lv7, Axe, copper 9
+   in {'sales': 172, 'quests': 40} out {'armor': 300}
+   bosses {'Bandit Chief': ('win', 22.5, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 72, 'win': 0.986, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 131, 'hunt': 132, 'explore': 65, 'city': 48, 'rest': 131, 'defeat': 26}, 'xp': 64}
+   Looming Forest     {'arrive_day': 22.5, 'fights': 50, 'win': 0.98, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 251, 'travel': 51, 'hunt': 49, 'explore': 28, 'city': 36, 'defeat': 24}, 'xp': 109}
+   Mucky Swamp        {'arrive_day': 40.7, 'fights': 39, 'win': 0.846, 'defeats': 5, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 53, 'hunt': 47, 'explore': 28, 'rest': 185, 'defeat': 120, 'city': 32}, 'xp': 49}
+
+-- Grinder Duelist seed 277: reached Mucky Swamp day 61.5, Pine lv6, Spear, copper 30
+   in {'sales': 233, 'quests': 40} out {'armor': 290}
+   bosses {'Bandit Chief': ('win', 16.4, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 0.98, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 98, 'hunt': 99, 'explore': 45, 'rest': 85, 'defeat': 28, 'city': 32}, 'xp': 34}
+   Looming Forest     {'arrive_day': 16.4, 'fights': 51, 'win': 0.961, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 248, 'travel': 54, 'explore': 23, 'hunt': 58, 'city': 36, 'defeat': 24}, 'xp': 108}
+   Mucky Swamp        {'arrive_day': 34.9, 'fights': 53, 'win': 0.717, 'defeats': 8, 'pine_ko': 1, 'ran': 7, 'hours': {'travel': 50, 'hunt': 49, 'rest': 278, 'city': 48, 'explore': 21, 'defeat': 192}, 'xp': 53}
+
+-- Grinder Tank seed 278: reached Mucky Swamp day 60.1, Pine lv7, Hammer, copper 28
+   in {'sales': 127, 'quests': 40} out {'armor': 240}
+   bosses {'Bandit Chief': ('win', 24.5, 4, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 123, 'hunt': 123, 'explore': 62, 'rest': 196, 'city': 52, 'defeat': 26}, 'xp': 64}
+   Looming Forest     {'arrive_day': 24.5, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 276, 'travel': 53, 'hunt': 49, 'explore': 27, 'city': 36}, 'xp': 94}
+   Mucky Swamp        {'arrive_day': 42.9, 'fights': 35, 'win': 0.943, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 49, 'explore': 23, 'hunt': 47, 'rest': 240, 'defeat': 24, 'city': 28}, 'xp': 62}
+
+-- Grinder Lancer seed 279: reached Mucky Swamp day 60.3, Pine lv6, Spear, copper 43
+   in {'sales': 156, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 18.2, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 51, 'win': 0.98, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 111, 'hunt': 110, 'explore': 53, 'rest': 121, 'city': 36}, 'xp': 41}
+   Looming Forest     {'arrive_day': 18.2, 'fights': 50, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 274, 'travel': 51, 'explore': 32, 'hunt': 48, 'city': 36}, 'xp': 83}
+   Mucky Swamp        {'arrive_day': 36.5, 'fights': 41, 'win': 0.707, 'defeats': 7, 'pine_ko': 1, 'ran': 5, 'hours': {'travel': 45, 'explore': 17, 'hunt': 47, 'rest': 240, 'defeat': 177, 'city': 44}, 'xp': 43}
+
+-- Thrifty Balanced seed 280: reached Mucky Swamp day 60.5, Pine lv6, Bog Iron Sword, copper 6
+   in {'sales': 70, 'quests': 40} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 23.9, 3, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 135, 'hunt': 129, 'explore': 72, 'rest': 135, 'city': 44, 'defeat': 51}, 'xp': 49}
+   Looming Forest     {'arrive_day': 23.9, 'fights': 30, 'win': 0.933, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 179, 'travel': 33, 'hunt': 33, 'explore': 17, 'defeat': 24, 'city': 20}, 'xp': 82}
+   Mucky Swamp        {'arrive_day': 36.7, 'fights': 47, 'win': 0.681, 'defeats': 4, 'pine_ko': 0, 'ran': 11, 'hours': {'travel': 61, 'hunt': 52, 'explore': 31, 'defeat': 96, 'city': 36, 'rest': 297}, 'xp': 70}
+
+-- Thrifty Brute seed 281: reached Lush Expanse day 60.4, Pine lv4, Axe, copper 3
+   in {'sales': 87} out {'weapons': 100}
+   bosses {'Bandit Chief': ('lose', 60.4, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.955, 'defeats': 8, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 337, 'hunt': 309, 'explore': 190, 'rest': 294, 'city': 116, 'defeat': 196}, 'xp': 82}
+
+-- Thrifty Duelist seed 282: reached Saltwind Coast day 60.4, Pine lv8, Obsidian Fang, copper 60
+   in {'sales': 298, 'quests': 40} out {'weapons': 300, 'armor': 55}
+   bosses {'Bandit Chief': ('win', 15.4, 4, 2), 'Old Bramblehide': ('win', 60.4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 93, 'hunt': 96, 'explore': 48, 'rest': 71, 'city': 28, 'defeat': 27}, 'xp': 61}
+   Looming Forest     {'arrive_day': 15.4, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 139, 'travel': 34, 'explore': 19, 'hunt': 31, 'city': 16}, 'xp': 97}
+   Mucky Swamp        {'arrive_day': 25.3, 'fights': 31, 'win': 0.968, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 37, 'hunt': 43, 'rest': 160, 'explore': 13, 'city': 20}, 'xp': 51}
+   Charred Hillside   {'arrive_day': 36.7, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 45, 'hunt': 43, 'rest': 146, 'explore': 24, 'defeat': 24, 'city': 20}, 'xp': 97}
+   Hollowroot Weald   {'arrive_day': 49.3, 'fights': 31, 'win': 0.968, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 38, 'explore': 22, 'rest': 124, 'hunt': 38, 'city': 20, 'defeat': 24}, 'xp': 6}
+
+-- Thrifty Tank seed 283: reached Charred Hillside day 60.0, Pine lv6, Ironbark Maul, copper 11
+   in {'sales': 108, 'quests': 40} out {'weapons': 130, 'armor': 65}
+   bosses {'Bandit Chief': ('win', 17.5, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 108, 'hunt': 106, 'explore': 53, 'rest': 91, 'city': 32, 'defeat': 24}, 'xp': 41}
+   Looming Forest     {'arrive_day': 17.5, 'fights': 30, 'win': 0.967, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 174, 'travel': 33, 'hunt': 29, 'explore': 21, 'city': 24, 'defeat': 24}, 'xp': 70}
+   Mucky Swamp        {'arrive_day': 30.2, 'fights': 42, 'win': 0.81, 'defeats': 7, 'pine_ko': 4, 'ran': 1, 'hours': {'travel': 65, 'hunt': 58, 'explore': 39, 'rest': 235, 'defeat': 168, 'city': 44}, 'xp': 58}
+   Charred Hillside   {'arrive_day': 55.6, 'fights': 10, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 15, 'explore': 6, 'hunt': 16, 'rest': 64, 'city': 4}, 'xp': 5}
+
+-- Thrifty Lancer seed 284: reached Mucky Swamp day 61.3, Pine lv6, Reed Pike, copper 3
+   in {'sales': 67, 'quests': 40} out {'weapons': 195}
+   bosses {'Bandit Chief': ('win', 30.7, 3, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 95, 'win': 0.968, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 171, 'hunt': 176, 'explore': 80, 'rest': 169, 'city': 60, 'defeat': 76}, 'xp': 55}
+   Looming Forest     {'arrive_day': 30.7, 'fights': 30, 'win': 0.933, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 169, 'defeat': 48, 'city': 24, 'travel': 27, 'hunt': 19, 'explore': 20}, 'xp': 96}
+   Mucky Swamp        {'arrive_day': 43.5, 'fights': 26, 'win': 0.577, 'defeats': 8, 'pine_ko': 0, 'ran': 3, 'hours': {'travel': 29, 'explore': 17, 'defeat': 192, 'city': 36, 'rest': 131, 'hunt': 22}, 'xp': 12}
+
+-- Careless Balanced seed 285: reached Lush Expanse day 60.4, Pine lv5, Sword, copper 4
+   in {'sales': 62} out {'weapons': 85}
+   bosses {'Bandit Chief': ('lose', 58.4, 5, 7)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 158, 'win': 0.956, 'defeats': 7, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 313, 'hunt': 318, 'explore': 156, 'city': 136, 'rest': 351, 'defeat': 171}, 'xp': 114}
+
+-- Careless Brute seed 286: reached Mucky Swamp day 60.4, Pine lv6, Axe, copper 5
+   in {'sales': 51} out {'weapons': 100, 'armor': 90}
+   bosses {'Bandit Chief': ('win', 37.0, 4, 5)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 110, 'win': 0.964, 'defeats': 4, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 186, 'hunt': 176, 'rest': 230, 'explore': 107, 'city': 84, 'defeat': 100}, 'xp': 73}
+   Looming Forest     {'arrive_day': 37.0, 'fights': 25, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 121, 'travel': 25, 'explore': 16, 'hunt': 23, 'city': 16}, 'xp': 84}
+   Mucky Swamp        {'arrive_day': 45.4, 'fights': 23, 'win': 0.565, 'defeats': 6, 'pine_ko': 1, 'ran': 4, 'hours': {'travel': 27, 'explore': 18, 'hunt': 19, 'rest': 123, 'defeat': 144, 'city': 28}, 'xp': 39}
+
+-- Careless Duelist seed 287: reached Charred Hillside day 60.9, Pine lv6, Axe, copper 3
    in {'sales': 57, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 42.4, 4, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 125, 'win': 0.968, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 184, 'hunt': 178, 'explore': 99, 'rest': 338, 'city': 112, 'defeat': 100}, 'xp': 74}
-   Looming Forest     {'arrive_day': 42.4, 'fights': 42, 'win': 0.976, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 283, 'travel': 33, 'explore': 17, 'city': 44, 'hunt': 33, 'defeat': 24}, 'xp': 85}
+   bosses {'Bandit Chief': ('win', 18.1, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 47, 'win': 0.979, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 97, 'hunt': 101, 'explore': 45, 'rest': 118, 'city': 40, 'defeat': 28}, 'xp': 34}
+   Looming Forest     {'arrive_day': 18.1, 'fights': 25, 'win': 0.92, 'defeats': 2, 'pine_ko': 2, 'ran': 0, 'hours': {'rest': 157, 'travel': 33, 'explore': 15, 'hunt': 32, 'city': 24, 'defeat': 48}, 'xp': 76}
+   Mucky Swamp        {'arrive_day': 31.0, 'fights': 28, 'win': 0.679, 'defeats': 3, 'pine_ko': 0, 'ran': 6, 'hours': {'travel': 35, 'hunt': 34, 'explore': 14, 'rest': 170, 'defeat': 72, 'city': 28}, 'xp': 47}
+   Charred Hillside   {'arrive_day': 45.7, 'fights': 19, 'win': 0.579, 'defeats': 5, 'pine_ko': 1, 'ran': 3, 'hours': {'travel': 39, 'explore': 11, 'rest': 121, 'hunt': 44, 'city': 28, 'defeat': 120}, 'xp': 50}
 
--- Cautious Brute seed 266: reached Lush Expanse day 60.3, Pine lv4, Dagger, copper 5
-   in {'sales': 21} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 54.0, 4, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 143, 'win': 0.965, 'defeats': 5, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 279, 'hunt': 279, 'explore': 141, 'rest': 460, 'city': 160, 'defeat': 123}, 'xp': 77}
+-- Careless Tank seed 288: reached Hollowroot Weald day 60.0, Pine lv7, Staff, copper 3
+   in {'sales': 95, 'quests': 40} out {'armor': 195}
+   bosses {'Bandit Chief': ('win', 8.6, 3, 1)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 26, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 56, 'hunt': 56, 'explore': 30, 'rest': 41, 'city': 16}, 'xp': 49}
+   Looming Forest     {'arrive_day': 8.6, 'fights': 26, 'win': 0.923, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 144, 'travel': 23, 'hunt': 20, 'explore': 15, 'city': 20, 'defeat': 31}, 'xp': 35}
+   Mucky Swamp        {'arrive_day': 19.1, 'fights': 42, 'win': 0.762, 'defeats': 7, 'pine_ko': 4, 'ran': 3, 'hours': {'travel': 51, 'hunt': 46, 'explore': 27, 'rest': 185, 'defeat': 168, 'city': 44}, 'xp': 41}
+   Charred Hillside   {'arrive_day': 40.8, 'fights': 25, 'win': 0.8, 'defeats': 4, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 42, 'explore': 29, 'defeat': 96, 'city': 36, 'rest': 148, 'hunt': 31}, 'xp': 79}
+   Hollowroot Weald   {'arrive_day': 56.7, 'fights': 5, 'win': 0.6, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 13, 'explore': 9, 'rest': 18, 'hunt': 10, 'defeat': 24, 'city': 4}, 'xp': 20}
 
--- Cautious Duelist seed 267: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 3
-   in {'sales': 85, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 12.6, 3, 1)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 61, 'hunt': 64, 'rest': 108, 'explore': 31, 'city': 32}, 'xp': 47}
-   Looming Forest     {'arrive_day': 12.6, 'fights': 40, 'win': 0.975, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 245, 'travel': 45, 'hunt': 49, 'explore': 18, 'city': 44, 'defeat': 32}, 'xp': 80}
-   Mucky Swamp        {'arrive_day': 30.6, 'fights': 43, 'win': 0.744, 'defeats': 7, 'pine_ko': 1, 'ran': 4, 'hours': {'travel': 57, 'hunt': 58, 'defeat': 168, 'city': 64, 'rest': 332, 'explore': 25}, 'xp': 62}
+-- Careless Lancer seed 289: reached Lush Expanse day 60.2, Pine lv4, Spear, copper 3
+   in {'sales': 55} out {'weapons': 95}
+   bosses {'Bandit Chief': ('lose', 60.2, 4, 8)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 176, 'win': 0.955, 'defeats': 8, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 266, 'hunt': 264, 'explore': 134, 'rest': 438, 'city': 140, 'defeat': 196}, 'xp': 77}
 
--- Cautious Tank seed 268: reached Looming Forest day 60.5, Pine lv5, Hammer, copper 1
-   in {'sales': 38, 'quests': 40} out {'armor': 240}
-   bosses {'Bandit Chief': ('win', 45.5, 4, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 125, 'win': 0.968, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 197, 'hunt': 193, 'rest': 371, 'city': 124, 'explore': 105, 'defeat': 96}, 'xp': 65}
-   Looming Forest     {'arrive_day': 45.5, 'fights': 29, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 237, 'travel': 34, 'explore': 19, 'city': 36, 'hunt': 32}, 'xp': 71}
+-- Steady Balanced seed 290: reached Mucky Swamp day 60.1, Pine lv6, Bog Iron Sword, copper 9
+   in {'sales': 82, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 46.5, 5, 6)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 138, 'win': 0.964, 'defeats': 5, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 232, 'hunt': 214, 'rest': 303, 'explore': 135, 'city': 104, 'defeat': 123}, 'xp': 119}
+   Looming Forest     {'arrive_day': 46.5, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 170, 'travel': 35, 'explore': 20, 'hunt': 34, 'city': 24}, 'xp': 70}
+   Mucky Swamp        {'arrive_day': 58.3, 'fights': 1, 'win': 0.0, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 3, 'hunt': 4, 'explore': 0, 'defeat': 24, 'city': 4, 'rest': 8}, 'xp': 0}
 
--- Cautious Lancer seed 269: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 3
-   in {'sales': 85, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 16.8, 4, 2)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 62, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 78, 'explore': 45, 'hunt': 73, 'rest': 131, 'city': 44, 'defeat': 26}, 'xp': 62}
-   Looming Forest     {'arrive_day': 16.8, 'fights': 46, 'win': 0.913, 'defeats': 1, 'pine_ko': 0, 'ran': 3, 'hours': {'rest': 341, 'travel': 57, 'explore': 28, 'hunt': 55, 'city': 52, 'defeat': 24}, 'xp': 105}
-   Mucky Swamp        {'arrive_day': 40.0, 'fights': 27, 'win': 0.556, 'defeats': 6, 'pine_ko': 1, 'ran': 6, 'hours': {'travel': 24, 'explore': 6, 'hunt': 28, 'rest': 240, 'city': 40, 'defeat': 144}, 'xp': 37}
+-- Steady Brute seed 291: reached Charred Hillside day 60.1, Pine lv7, Axe, copper 6
+   in {'sales': 252, 'quests': 40} out {'weapons': 100, 'armor': 245}
+   bosses {'Bandit Chief': ('win', 17.2, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 88, 'explore': 48, 'hunt': 84, 'rest': 122, 'city': 36, 'defeat': 28}, 'xp': 45}
+   Looming Forest     {'arrive_day': 17.2, 'fights': 31, 'win': 0.935, 'defeats': 2, 'pine_ko': 2, 'ran': 0, 'hours': {'rest': 131, 'travel': 42, 'explore': 20, 'hunt': 42, 'defeat': 48, 'city': 24}, 'xp': 69}
+   Mucky Swamp        {'arrive_day': 30.0, 'fights': 36, 'win': 0.806, 'defeats': 4, 'pine_ko': 0, 'ran': 3, 'hours': {'travel': 51, 'hunt': 51, 'explore': 17, 'defeat': 96, 'city': 36, 'rest': 199}, 'xp': 62}
+   Charred Hillside   {'arrive_day': 48.7, 'fights': 30, 'win': 0.967, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 42, 'hunt': 40, 'explore': 23, 'rest': 147, 'city': 20}, 'xp': 83}
 
--- Reckless Balanced seed 270: reached Mucky Swamp day 60.1, Pine lv5, Bog Iron Sword, copper 13
-   in {'sales': 65, 'quests': 40} out {'weapons': 195, 'armor': 30}
-   bosses {'Bandit Chief': ('win', 50.2, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 168, 'win': 0.958, 'defeats': 7, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 267, 'hunt': 271, 'explore': 127, 'rest': 272, 'city': 92, 'defeat': 170}, 'xp': 68}
-   Looming Forest     {'arrive_day': 50.2, 'fights': 20, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 115, 'travel': 23, 'hunt': 21, 'explore': 12, 'city': 12}, 'xp': 69}
-   Mucky Swamp        {'arrive_day': 57.8, 'fights': 8, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 7, 'hunt': 10, 'rest': 37, 'explore': 1}, 'xp': 0}
+-- Steady Duelist seed 292: reached Charred Hillside day 60.1, Pine lv6, Spear, copper 0
+   in {'sales': 81, 'quests': 40} out {'armor': 240}
+   bosses {'Bandit Chief': ('win', 21.5, 3, 3)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 116, 'hunt': 111, 'explore': 62, 'rest': 124, 'city': 48, 'defeat': 50}, 'xp': 41}
+   Looming Forest     {'arrive_day': 21.5, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 159, 'travel': 41, 'hunt': 39, 'explore': 24, 'city': 24}, 'xp': 74}
+   Mucky Swamp        {'arrive_day': 33.5, 'fights': 41, 'win': 0.732, 'defeats': 5, 'pine_ko': 2, 'ran': 6, 'hours': {'travel': 68, 'hunt': 61, 'rest': 265, 'explore': 38, 'defeat': 120, 'city': 48}, 'xp': 66}
+   Charred Hillside   {'arrive_day': 58.5, 'fights': 1, 'win': 0.0, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 1, 'explore': 1, 'hunt': 0, 'defeat': 24, 'city': 4, 'rest': 8}, 'xp': 0}
 
--- Reckless Brute seed 271: reached Lush Expanse day 60.0, Pine lv4, Axe, copper 3
-   in {'sales': 57} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 60.0, 4, 9)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 189, 'win': 0.952, 'defeats': 9, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 351, 'hunt': 352, 'explore': 172, 'rest': 230, 'city': 112, 'defeat': 218}, 'xp': 88}
+-- Steady Tank seed 293: reached Charred Hillside day 60.0, Pine lv7, Hammer, copper 50
+   in {'sales': 291, 'quests': 40} out {'armor': 375}
+   bosses {'Bandit Chief': ('win', 15.6, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 52, 'win': 0.981, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 84, 'explore': 37, 'hunt': 90, 'rest': 98, 'city': 32, 'defeat': 27}, 'xp': 49}
+   Looming Forest     {'arrive_day': 15.6, 'fights': 31, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 217, 'travel': 31, 'hunt': 35, 'explore': 14, 'city': 28}, 'xp': 72}
+   Mucky Swamp        {'arrive_day': 29.1, 'fights': 31, 'win': 0.935, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 39, 'hunt': 29, 'rest': 203, 'explore': 31, 'city': 28, 'defeat': 24}, 'xp': 71}
+   Charred Hillside   {'arrive_day': 43.9, 'fights': 24, 'win': 0.917, 'defeats': 2, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 53, 'explore': 35, 'rest': 179, 'hunt': 45, 'city': 28, 'defeat': 48}, 'xp': 71}
 
--- Reckless Duelist seed 272: reached Sunken Fen day 60.7, Pine lv8, Dual Blades, copper 22
-   in {'sales': 125} out {'armor': 90, 'weapons': 130}
-   bosses {'Bandit Chief': ('win', 5.8, 3, 1), 'Old Bramblehide': ('lose', 42.7, 7), 'Saltwind Hermit': ('win', 58.0, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 21, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 38, 'hunt': 33, 'explore': 25, 'rest': 31, 'city': 8}, 'xp': 41}
-   Looming Forest     {'arrive_day': 5.8, 'fights': 21, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 93, 'travel': 30, 'explore': 15, 'hunt': 30, 'city': 12}, 'xp': 50}
-   Mucky Swamp        {'arrive_day': 13.4, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 18, 'explore': 12, 'hunt': 13, 'defeat': 58, 'city': 16, 'rest': 84}, 'xp': 48}
-   Charred Hillside   {'arrive_day': 21.8, 'fights': 20, 'win': 0.9, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 39, 'hunt': 37, 'explore': 22, 'rest': 100, 'defeat': 48, 'city': 16}, 'xp': 69}
-   Hollowroot Weald   {'arrive_day': 32.7, 'fights': 21, 'win': 0.905, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 24, 'explore': 21, 'hunt': 19, 'rest': 112, 'defeat': 48, 'city': 16}, 'xp': 46}
-   Saltwind Coast     {'arrive_day': 42.7, 'fights': 21, 'win': 0.762, 'defeats': 5, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 51, 'hunt': 52, 'explore': 22, 'defeat': 120, 'city': 28, 'rest': 95}, 'xp': 25}
-   Sunken Fen         {'arrive_day': 58.0, 'fights': 4, 'win': 0.75, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 26, 'travel': 5, 'hunt': 7, 'defeat': 24, 'city': 4}, 'xp': 17}
+-- Steady Lancer seed 294: reached Charred Hillside day 60.9, Pine lv6, Reed Pike, copper 7
+   in {'sales': 103, 'quests': 40} out {'weapons': 195, 'armor': 30}
+   bosses {'Bandit Chief': ('win', 32.0, 4, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 95, 'win': 0.968, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 163, 'explore': 77, 'hunt': 174, 'rest': 204, 'city': 72, 'defeat': 72}, 'xp': 67}
+   Looming Forest     {'arrive_day': 32.0, 'fights': 30, 'win': 0.933, 'defeats': 1, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 167, 'travel': 35, 'hunt': 33, 'explore': 18, 'city': 24, 'defeat': 24}, 'xp': 82}
+   Mucky Swamp        {'arrive_day': 44.5, 'fights': 30, 'win': 0.8, 'defeats': 4, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 37, 'hunt': 34, 'explore': 19, 'rest': 136, 'defeat': 96, 'city': 28}, 'xp': 28}
+   Charred Hillside   {'arrive_day': 59.1, 'fights': 2, 'win': 0.5, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 3, 'explore': 2, 'hunt': 2, 'defeat': 24, 'city': 4, 'rest': 8}, 'xp': 3}
 
--- Reckless Tank seed 273: reached Hollowroot Weald day 60.1, Pine lv7, Hammer, copper 3
-   in {'sales': 128, 'quests': 40} out {'armor': 150, 'weapons': 120}
-   bosses {'Bandit Chief': ('win', 33.0, 4, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 105, 'win': 0.962, 'defeats': 4, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 187, 'explore': 86, 'hunt': 190, 'rest': 165, 'city': 60, 'defeat': 98}, 'xp': 70}
-   Looming Forest     {'arrive_day': 33.0, 'fights': 20, 'win': 0.95, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 105, 'travel': 39, 'hunt': 37, 'explore': 19, 'city': 12, 'defeat': 24}, 'xp': 40}
-   Mucky Swamp        {'arrive_day': 42.8, 'fights': 20, 'win': 0.95, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 22, 'explore': 14, 'hunt': 18, 'rest': 82, 'defeat': 24, 'city': 12}, 'xp': 57}
-   Charred Hillside   {'arrive_day': 50.0, 'fights': 21, 'win': 0.905, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 32, 'hunt': 27, 'rest': 97, 'explore': 22, 'defeat': 48, 'city': 16}, 'xp': 60}
-   Hollowroot Weald   {'arrive_day': 60.0, 'fights': 0, 'win': 0.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 1, 'explore': 1}, 'xp': 0}
+-- Cautious Balanced seed 295: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 3
+   in {'sales': 79, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 22.2, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 62, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 97, 'explore': 46, 'rest': 197, 'hunt': 100, 'city': 60, 'defeat': 27}, 'xp': 35}
+   Looming Forest     {'arrive_day': 22.2, 'fights': 42, 'win': 0.976, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 301, 'travel': 54, 'hunt': 52, 'explore': 29, 'city': 52, 'defeat': 24}, 'xp': 100}
+   Mucky Swamp        {'arrive_day': 43.5, 'fights': 23, 'win': 0.652, 'defeats': 4, 'pine_ko': 0, 'ran': 4, 'hours': {'travel': 35, 'hunt': 36, 'explore': 11, 'rest': 187, 'city': 32, 'defeat': 96}, 'xp': 39}
 
--- Reckless Lancer seed 274: reached Looming Forest day 60.0, Pine lv5, Reed Pike, copper 7
-   in {'sales': 58} out {'weapons': 195}
-   bosses {'Bandit Chief': ('win', 56.9, 5, 9)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 190, 'win': 0.958, 'defeats': 8, 'pine_ko': 3, 'ran': 0, 'hours': {'travel': 289, 'hunt': 295, 'explore': 137, 'rest': 337, 'city': 108, 'defeat': 194}, 'xp': 100}
-   Looming Forest     {'arrive_day': 56.9, 'fights': 7, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 51, 'travel': 8, 'explore': 2, 'hunt': 10, 'city': 4}, 'xp': 43}
+-- Cautious Brute seed 296: reached Mucky Swamp day 60.8, Pine lv6, Axe, copper 4
+   in {'sales': 101, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 24.6, 3, 2)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 64, 'win': 0.984, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 111, 'hunt': 95, 'explore': 68, 'rest': 219, 'city': 64, 'defeat': 27}, 'xp': 48}
+   Looming Forest     {'arrive_day': 24.6, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 287, 'travel': 42, 'hunt': 35, 'city': 44, 'explore': 26}, 'xp': 91}
+   Mucky Swamp        {'arrive_day': 42.6, 'fights': 32, 'win': 0.812, 'defeats': 4, 'pine_ko': 1, 'ran': 2, 'hours': {'travel': 31, 'hunt': 29, 'defeat': 96, 'city': 36, 'rest': 225, 'explore': 18}, 'xp': 39}
 
--- Grinder Balanced seed 275: reached Mucky Swamp day 61.5, Pine lv6, Axe, copper 11
-   in {'sales': 64, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 29.8, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 93, 'win': 0.978, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 179, 'explore': 89, 'hunt': 183, 'city': 64, 'rest': 143, 'defeat': 50}, 'xp': 71}
-   Looming Forest     {'arrive_day': 29.8, 'fights': 52, 'win': 0.962, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 319, 'travel': 51, 'hunt': 50, 'explore': 25, 'city': 44, 'defeat': 48}, 'xp': 98}
-   Mucky Swamp        {'arrive_day': 52.1, 'fights': 13, 'win': 0.615, 'defeats': 4, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 13, 'explore': 8, 'rest': 82, 'hunt': 10, 'defeat': 96, 'city': 16}, 'xp': 29}
-
--- Grinder Brute seed 276: reached Lush Expanse day 60.1, Pine lv4, Dagger, copper 3
-   in {'sales': 44} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 59.5, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 180, 'win': 0.961, 'defeats': 7, 'pine_ko': 4, 'ran': 0, 'hours': {'travel': 319, 'hunt': 314, 'explore': 167, 'city': 136, 'rest': 330, 'defeat': 170}, 'xp': 90}
-
--- Grinder Duelist seed 277: reached Mucky Swamp day 60.4, Pine lv6, Spear, copper 11
-   in {'sales': 104, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 30.7, 3, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 93, 'win': 0.968, 'defeats': 3, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 169, 'hunt': 162, 'explore': 88, 'rest': 171, 'defeat': 76, 'city': 64}, 'xp': 47}
-   Looming Forest     {'arrive_day': 30.7, 'fights': 50, 'win': 0.98, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 199, 'travel': 61, 'explore': 31, 'hunt': 60, 'city': 32, 'defeat': 24}, 'xp': 120}
-   Mucky Swamp        {'arrive_day': 47.6, 'fights': 19, 'win': 0.684, 'defeats': 5, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 27, 'hunt': 25, 'explore': 14, 'defeat': 120, 'city': 24, 'rest': 96}, 'xp': 39}
-
--- Grinder Tank seed 278: reached Mucky Swamp day 60.1, Pine lv6, Hammer, copper 12
-   in {'sales': 77, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 40.3, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 115, 'win': 0.965, 'defeats': 3, 'pine_ko': 0, 'ran': 1, 'hours': {'travel': 211, 'hunt': 205, 'explore': 111, 'rest': 272, 'city': 88, 'defeat': 74}, 'xp': 68}
-   Looming Forest     {'arrive_day': 40.3, 'fights': 51, 'win': 0.961, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'rest': 297, 'travel': 48, 'hunt': 52, 'explore': 22, 'city': 36}, 'xp': 114}
-   Mucky Swamp        {'arrive_day': 59.2, 'fights': 4, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 2, 'explore': 2, 'rest': 15, 'hunt': 1}, 'xp': 0}
-
--- Grinder Lancer seed 279: reached Mucky Swamp day 60.0, Pine lv6, Spear, copper 0
-   in {'sales': 43, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 40.6, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 114, 'win': 0.965, 'defeats': 3, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 226, 'hunt': 225, 'explore': 114, 'rest': 241, 'city': 88, 'defeat': 76}, 'xp': 60}
-   Looming Forest     {'arrive_day': 40.6, 'fights': 50, 'win': 0.96, 'defeats': 2, 'pine_ko': 2, 'ran': 0, 'hours': {'rest': 248, 'travel': 54, 'explore': 24, 'hunt': 53, 'defeat': 48, 'city': 36}, 'xp': 91}
-   Mucky Swamp        {'arrive_day': 59.9, 'fights': 1, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 1, 'explore': 1}, 'xp': 0}
-
--- Thrifty Balanced seed 280: reached Lush Expanse day 60.0, Pine lv4, Sword, copper 3
-   in {'sales': 44} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 56.5, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 195, 'win': 0.959, 'defeats': 8, 'pine_ko': 3, 'ran': 0, 'hours': {'travel': 329, 'hunt': 309, 'explore': 188, 'rest': 292, 'city': 120, 'defeat': 195}, 'xp': 80}
-
--- Thrifty Brute seed 281: reached Lush Expanse day 60.0, Pine lv4, Axe, copper 3
-   in {'sales': 94} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 59.9, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 180, 'win': 0.956, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 317, 'hunt': 293, 'explore': 182, 'rest': 326, 'city': 120, 'defeat': 196}, 'xp': 84}
-
--- Thrifty Duelist seed 282: reached Looming Forest day 60.2, Pine lv5, Dual Blades, copper 49
-   in {'sales': 71, 'quests': 40} out {'weapons': 130}
-   bosses {'Bandit Chief': ('win', 52.9, 5, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 157, 'win': 0.962, 'defeats': 6, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 317, 'hunt': 316, 'explore': 158, 'rest': 223, 'city': 104, 'defeat': 147}, 'xp': 101}
-   Looming Forest     {'arrive_day': 52.9, 'fights': 19, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 95, 'travel': 29, 'hunt': 28, 'explore': 14, 'city': 8}, 'xp': 38}
-
--- Thrifty Tank seed 283: reached Lush Expanse day 60.0, Pine lv4, Dagger, copper 15
-   in {'sales': 75} out {}
-   bosses {'Bandit Chief': ('lose', 57.1, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 167, 'win': 0.958, 'defeats': 7, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 335, 'hunt': 332, 'explore': 175, 'rest': 308, 'city': 116, 'defeat': 168}, 'xp': 86}
-
--- Thrifty Lancer seed 284: reached Lush Expanse day 60.1, Pine lv4, Spear, copper 3
-   in {'sales': 70} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 54.9, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.961, 'defeats': 7, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 327, 'hunt': 319, 'explore': 168, 'rest': 334, 'city': 116, 'defeat': 172}, 'xp': 78}
-
--- Careless Balanced seed 285: reached Lush Expanse day 61.4, Pine lv4, Sword, copper 3
-   in {'sales': 40} out {'weapons': 85}
-   bosses {'Bandit Chief': ('lose', 61.4, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 173, 'win': 0.954, 'defeats': 8, 'pine_ko': 3, 'ran': 0, 'hours': {'travel': 317, 'hunt': 312, 'explore': 160, 'city': 144, 'rest': 341, 'defeat': 195}, 'xp': 90}
-
--- Careless Brute seed 286: reached Lush Expanse day 60.3, Pine lv5, Axe, copper 3
-   in {'sales': 37} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 58.2, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 180, 'win': 0.956, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 287, 'hunt': 261, 'rest': 393, 'explore': 167, 'city': 136, 'defeat': 196}, 'xp': 100}
-
--- Careless Duelist seed 287: reached Charred Hillside day 60.5, Pine lv7, Axe, copper 3
-   in {'sales': 68, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 25.6, 3, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 68, 'win': 0.971, 'defeats': 2, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 135, 'hunt': 139, 'explore': 64, 'rest': 163, 'city': 56, 'defeat': 52}, 'xp': 51}
-   Looming Forest     {'arrive_day': 25.6, 'fights': 25, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 155, 'travel': 23, 'hunt': 24, 'explore': 12, 'city': 20}, 'xp': 79}
-   Mucky Swamp        {'arrive_day': 35.4, 'fights': 34, 'win': 0.794, 'defeats': 5, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 43, 'explore': 23, 'hunt': 42, 'defeat': 120, 'city': 36, 'rest': 180}, 'xp': 55}
-   Charred Hillside   {'arrive_day': 53.9, 'fights': 9, 'win': 0.667, 'defeats': 2, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 18, 'hunt': 14, 'rest': 55, 'explore': 13, 'defeat': 48, 'city': 12}, 'xp': 46}
-
--- Careless Tank seed 288: reached Mucky Swamp day 60.9, Pine lv5, Axe, copper 12
-   in {'sales': 65, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 46.3, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 132, 'win': 0.962, 'defeats': 5, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 255, 'hunt': 237, 'explore': 145, 'rest': 244, 'city': 104, 'defeat': 120}, 'xp': 94}
-   Looming Forest     {'arrive_day': 46.3, 'fights': 26, 'win': 0.962, 'defeats': 1, 'pine_ko': 1, 'ran': 0, 'hours': {'rest': 145, 'travel': 27, 'explore': 13, 'hunt': 27, 'defeat': 24, 'city': 20}, 'xp': 53}
-   Mucky Swamp        {'arrive_day': 57.0, 'fights': 5, 'win': 0.6, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 6, 'hunt': 6, 'rest': 26, 'explore': 1, 'defeat': 48, 'city': 8}, 'xp': 0}
-
--- Careless Lancer seed 289: reached Lush Expanse day 60.0, Pine lv5, Spear, copper 3
-   in {'sales': 53} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 56.9, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 186, 'win': 0.957, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 295, 'hunt': 286, 'explore': 149, 'rest': 372, 'city': 136, 'defeat': 196}, 'xp': 106}
-
--- Steady Balanced seed 290: reached Mucky Swamp day 60.0, Pine lv6, Bog Iron Sword, copper 1
-   in {'sales': 56, 'quests': 40} out {'weapons': 195, 'armor': 55}
-   bosses {'Bandit Chief': ('win', 38.6, 4, 5)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 115, 'win': 0.965, 'defeats': 4, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 197, 'hunt': 186, 'rest': 239, 'explore': 113, 'city': 88, 'defeat': 99}, 'xp': 81}
-   Looming Forest     {'arrive_day': 38.6, 'fights': 30, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 186, 'travel': 54, 'hunt': 45, 'explore': 37, 'city': 28}, 'xp': 77}
-   Mucky Swamp        {'arrive_day': 53.2, 'fights': 9, 'win': 0.889, 'defeats': 1, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 28, 'hunt': 28, 'explore': 12, 'defeat': 24, 'city': 12, 'rest': 60}, 'xp': 8}
-
--- Steady Brute seed 291: reached Lush Expanse day 61.0, Pine lv4, Axe, copper 3
-   in {'sales': 41} out {'weapons': 100}
-   bosses {'Bandit Chief': ('lose', 61.0, 4, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.955, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 317, 'explore': 158, 'hunt': 315, 'rest': 336, 'city': 136, 'defeat': 196}, 'xp': 87}
-
--- Steady Duelist seed 292: reached Charred Hillside day 60.3, Pine lv7, Dual Blades, copper 27
-   in {'sales': 199, 'quests': 40} out {'armor': 200, 'weapons': 130}
-   bosses {'Bandit Chief': ('win', 22.0, 4, 3)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 73, 'win': 0.973, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 122, 'hunt': 120, 'explore': 63, 'rest': 119, 'city': 48, 'defeat': 50}, 'xp': 84}
-   Looming Forest     {'arrive_day': 22.0, 'fights': 31, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 142, 'travel': 46, 'hunt': 38, 'explore': 27, 'city': 24}, 'xp': 59}
-   Mucky Swamp        {'arrive_day': 33.5, 'fights': 30, 'win': 0.933, 'defeats': 1, 'pine_ko': 1, 'ran': 1, 'hours': {'travel': 39, 'hunt': 37, 'explore': 19, 'rest': 150, 'defeat': 24, 'city': 24}, 'xp': 64}
-   Charred Hillside   {'arrive_day': 45.7, 'fights': 29, 'win': 0.931, 'defeats': 2, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 52, 'explore': 31, 'rest': 143, 'hunt': 48, 'city': 28, 'defeat': 48}, 'xp': 65}
-
--- Steady Tank seed 293: reached Lush Expanse day 60.0, Pine lv4, Dagger, copper 3
-   in {'sales': 30} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 56.6, 4, 7)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 179, 'win': 0.961, 'defeats': 7, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 301, 'explore': 150, 'hunt': 306, 'rest': 374, 'city': 132, 'defeat': 171}, 'xp': 86}
-
--- Steady Lancer seed 294: reached Lush Expanse day 60.0, Pine lv5, Spear, copper 3
-   in {'sales': 57} out {'weapons': 95}
-   bosses {'Bandit Chief': ('lose', 60.0, 5, 8)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 178, 'win': 0.955, 'defeats': 8, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 313, 'explore': 161, 'hunt': 304, 'rest': 328, 'city': 136, 'defeat': 192}, 'xp': 106}
-
--- Cautious Balanced seed 295: reached Mucky Swamp day 60.1, Pine lv6, Axe, copper 36
-   in {'sales': 68, 'quests': 40} out {'armor': 195}
-   bosses {'Bandit Chief': ('win', 35.5, 3, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 104, 'win': 0.971, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 149, 'explore': 74, 'rest': 302, 'hunt': 149, 'city': 96, 'defeat': 75}, 'xp': 46}
-   Looming Forest     {'arrive_day': 35.5, 'fights': 41, 'win': 0.976, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 339, 'travel': 53, 'hunt': 59, 'city': 52, 'explore': 22}, 'xp': 107}
-   Mucky Swamp        {'arrive_day': 57.3, 'fights': 6, 'win': 0.667, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 7, 'explore': 4, 'hunt': 6, 'rest': 44, 'city': 4}, 'xp': 0}
-
--- Cautious Brute seed 296: reached Lush Expanse day 60.0, Pine lv4, Dagger, copper 4
-   in {'sales': 37} out {'armor': 90}
-   bosses {'Bandit Chief': ('lose', 60.0, 4, 6)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 148, 'win': 0.959, 'defeats': 6, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 257, 'hunt': 238, 'explore': 145, 'rest': 488, 'city': 160, 'defeat': 147}, 'xp': 71}
-
--- Cautious Duelist seed 297: reached Mucky Swamp day 60.8, Pine lv6, Spear, copper 5
+-- Cautious Duelist seed 297: reached Mucky Swamp day 60.2, Pine lv5, Spear, copper 3
    in {'sales': 72, 'quests': 40} out {'armor': 245}
    bosses {'Bandit Chief': ('win', 15.8, 3, 1)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 65, 'hunt': 71, 'rest': 168, 'explore': 29, 'city': 40}, 'xp': 35}
-   Looming Forest     {'arrive_day': 15.8, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 310, 'travel': 47, 'hunt': 48, 'city': 52, 'explore': 22}, 'xp': 76}
-   Mucky Swamp        {'arrive_day': 35.7, 'fights': 38, 'win': 0.658, 'defeats': 4, 'pine_ko': 0, 'ran': 9, 'hours': {'travel': 49, 'hunt': 41, 'explore': 27, 'rest': 329, 'city': 52, 'defeat': 106}, 'xp': 54}
+   Looming Forest     {'arrive_day': 15.8, 'fights': 40, 'win': 0.975, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 307, 'travel': 38, 'hunt': 40, 'city': 40, 'explore': 15}, 'xp': 65}
+   Mucky Swamp        {'arrive_day': 34.1, 'fights': 38, 'win': 0.658, 'defeats': 4, 'pine_ko': 0, 'ran': 9, 'hours': {'travel': 51, 'explore': 26, 'rest': 339, 'hunt': 47, 'city': 56, 'defeat': 105}, 'xp': 48}
 
--- Cautious Tank seed 298: reached Mucky Swamp day 60.2, Pine lv6, Hammer, copper 9
-   in {'sales': 79, 'quests': 40} out {'armor': 245}
-   bosses {'Bandit Chief': ('win', 38.5, 4, 4)}
-   Lush Expanse       {'arrive_day': 0.0, 'fights': 104, 'win': 0.971, 'defeats': 3, 'pine_ko': 1, 'ran': 0, 'hours': {'travel': 160, 'hunt': 157, 'rest': 336, 'explore': 86, 'city': 104, 'defeat': 75}, 'xp': 64}
-   Looming Forest     {'arrive_day': 38.5, 'fights': 40, 'win': 0.975, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 285, 'travel': 39, 'hunt': 35, 'city': 40, 'explore': 24}, 'xp': 98}
-   Mucky Swamp        {'arrive_day': 56.1, 'fights': 6, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 10, 'hunt': 10, 'rest': 68, 'explore': 4, 'city': 8}, 'xp': 6}
+-- Cautious Tank seed 298: reached Mucky Swamp day 60.1, Pine lv5, Hammer, copper 0
+   in {'sales': 65, 'quests': 40} out {'armor': 245}
+   bosses {'Bandit Chief': ('win', 40.4, 3, 4)}
+   Lush Expanse       {'arrive_day': 0.0, 'fights': 105, 'win': 0.971, 'defeats': 3, 'pine_ko': 2, 'ran': 0, 'hours': {'travel': 182, 'hunt': 177, 'rest': 319, 'explore': 103, 'city': 108, 'defeat': 75}, 'xp': 58}
+   Looming Forest     {'arrive_day': 40.4, 'fights': 40, 'win': 0.975, 'defeats': 0, 'pine_ko': 0, 'ran': 1, 'hours': {'rest': 273, 'travel': 40, 'hunt': 41, 'explore': 21, 'city': 40}, 'xp': 91}
+   Mucky Swamp        {'arrive_day': 57.7, 'fights': 5, 'win': 0.6, 'defeats': 0, 'pine_ko': 0, 'ran': 2, 'hours': {'travel': 3, 'hunt': 2, 'rest': 48, 'city': 4, 'explore': 1}, 'xp': 0}
 
--- Cautious Lancer seed 299: reached Mucky Swamp day 60.1, Pine lv6, Spear, copper 11
-   in {'sales': 104, 'quests': 40} out {'armor': 245}
+-- Cautious Lancer seed 299: reached Mucky Swamp day 60.1, Pine lv6, Spear, copper 3
+   in {'sales': 76, 'quests': 40} out {'armor': 245}
    bosses {'Bandit Chief': ('win', 13.6, 3, 1)}
    Lush Expanse       {'arrive_day': 0.0, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'travel': 73, 'explore': 38, 'hunt': 68, 'rest': 105, 'city': 36}, 'xp': 34}
-   Looming Forest     {'arrive_day': 13.6, 'fights': 41, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 298, 'travel': 41, 'hunt': 35, 'explore': 25, 'city': 44}, 'xp': 92}
-   Mucky Swamp        {'arrive_day': 32.0, 'fights': 37, 'win': 0.649, 'defeats': 5, 'pine_ko': 1, 'ran': 8, 'hours': {'travel': 55, 'explore': 27, 'hunt': 51, 'rest': 356, 'city': 56, 'defeat': 130}, 'xp': 67}
+   Looming Forest     {'arrive_day': 13.6, 'fights': 40, 'win': 1.0, 'defeats': 0, 'pine_ko': 0, 'ran': 0, 'hours': {'rest': 318, 'travel': 44, 'hunt': 40, 'city': 48, 'explore': 25}, 'xp': 81}
+   Mucky Swamp        {'arrive_day': 33.4, 'fights': 37, 'win': 0.757, 'defeats': 5, 'pine_ko': 1, 'ran': 4, 'hours': {'travel': 55, 'explore': 28, 'hunt': 52, 'rest': 320, 'city': 56, 'defeat': 130}, 'xp': 55}
 
    by personality (furthest area, Pine lv, defeats, weapons bought, gate tries):
-   Steady    20 bots  area  1.2 (Looming Forest)  Pine  5.3  defeats  8.3  weapons bought 15/20  Wren's weapon 9/20  armor   96c  gate tries 5.3
-             skills learned 5.3  skill uses per fight 1.89
-   Cautious  20 bots  area  1.4 (Looming Forest)  Pine  5.3  defeats  4.7  weapons bought 0/20  Wren's weapon 15/20  armor  203c  gate tries 3.9
-             skills learned 5.0  skill uses per fight 1.73
-   Reckless  15 bots  area  2.3 (Mucky Swamp)  Pine  5.7  defeats 10.3  weapons bought 11/15  Wren's weapon 8/15  armor   98c  gate tries 6.3
-             skills learned 5.7  skill uses per fight 1.83
-   Grinder   15 bots  area  1.7 (Mucky Swamp)  Pine  6.0  defeats  6.1  weapons bought 0/15  Wren's weapon 13/15  armor  217c  gate tries 3.4
-             skills learned 6.5  skill uses per fight 1.91
-   Thrifty   15 bots  area  0.7 (Looming Forest)  Pine  4.6  defeats  7.8  weapons bought 12/15  Wren's weapon 4/15  armor    8c  gate tries 6.7
-             skills learned 4.5  skill uses per fight 1.70
-   Careless  15 bots  area  1.1 (Looming Forest)  Pine  5.1  defeats  8.2  weapons bought 9/15  Wren's weapon 6/15  armor   85c  gate tries 6.4
-             skills learned 4.9  skill uses per fight 1.85
+   Steady    20 bots  area  2.4 (Mucky Swamp)  Pine  6.2  defeats  8.8  weapons bought 14/20  Wren's weapon 17/20  armor  144c  gate tries 3.4
+             skills learned 7.0  skill uses per fight 2.25
+   Cautious  20 bots  area  1.8 (Mucky Swamp)  Pine  5.7  defeats  5.0  weapons bought 0/20  Wren's weapon 18/20  armor  221c  gate tries 2.1
+             skills learned 5.4  skill uses per fight 2.12
+   Reckless  15 bots  area  3.2 (Charred Hillside)  Pine  6.7  defeats 10.4  weapons bought 11/15  Wren's weapon 11/15  armor  130c  gate tries 5.2
+             skills learned 7.0  skill uses per fight 2.16
+   Grinder   15 bots  area  1.9 (Mucky Swamp)  Pine  6.2  defeats  6.1  weapons bought 0/15  Wren's weapon 13/15  armor  267c  gate tries 2.0
+             skills learned 6.7  skill uses per fight 2.22
+   Thrifty   15 bots  area  2.3 (Mucky Swamp)  Pine  6.2  defeats  7.4  weapons bought 15/15  Wren's weapon 12/15  armor   20c  gate tries 4.1
+             skills learned 7.3  skill uses per fight 2.06
+   Careless  15 bots  area  1.7 (Mucky Swamp)  Pine  5.5  defeats  9.1  weapons bought 11/15  Wren's weapon 7/15  armor   93c  gate tries 5.1
+             skills learned 5.4  skill uses per fight 2.07
 
    fatten plan (per bot, averages): crafted, runes learned, passives, bags
-   Steady    crafted  16.9  runes  1.1  web passives  0.0  bags 0.0
-   Cautious  crafted  17.1  runes  0.7  web passives  0.0  bags 0.0
-   Reckless  crafted  17.2  runes  1.0  web passives  0.0  bags 0.0
-   Grinder   crafted  20.6  runes  1.5  web passives  0.0  bags 0.0
-   Thrifty   crafted  20.3  runes  0.9  web passives  0.0  bags 0.0
-   Careless  crafted  14.9  runes  0.7  web passives  0.0  bags 0.0
-   most made: Herb Poultice 1528, Moss Drop 108, Muck Oil 90, oiled_Muck Oil 88, rune_r_petal_feint 51, rune_r_barkhide 23, Bog Tonic 20, rune_r_hunters_mark 6, rune_r_brace 6, Wisp Light Tonic 6, rune_r_leech 5, Lurker Bane 5, rune_r_stone_skin 5, Warden Helm 4, rune_r_thorn_coat 4, Hawk Bane 4, Quill Bane 4, rune_r_briar_rush 3, rune_r_cinder_guard 3, rune_r_second_breath 2, rune_r_skyfall 2, rune_r_venom_jab 2, rune_r_mire_grip 2, rune_r_flame_edge 2, Fen Draught 2
-   fights by enemy count (squads): 1 enemy 88.3%, 2 enemy  6.9%, 3 enemy  4.9%
+   Steady    crafted  15.1  runes  1.9  web passives  0.0  bags 0.0
+   Cautious  crafted  16.7  runes  0.8  web passives  0.0  bags 0.0
+   Reckless  crafted  16.8  runes  1.7  web passives  0.1  bags 0.0
+   Grinder   crafted  18.6  runes  1.9  web passives  0.1  bags 0.0
+   Thrifty   crafted  17.1  runes  2.3  web passives  0.0  bags 0.0
+   Careless  crafted  14.3  runes  1.1  web passives  0.0  bags 0.0
+   most made: Herb Poultice 1293, Muck Oil 197, oiled_Muck Oil 196, Moss Drop 78, rune_r_petal_feint 31, rune_r_barkhide 30, Bog Tonic 27, rune_r_hunters_mark 16, rune_r_sweep 13, rune_r_brace 11, rune_r_mire_grip 8, rune_r_leech 8, rune_r_venom_jab 8, Lurker Bane 8, Hawk Bane 8, Wisp Light Tonic 7, rune_r_cinder_guard 7, Warden Helm 6, rune_pr_bark_heart 6, rune_r_second_breath 6, rune_r_hawk_eye 6, rune_r_briar_rush 5, rune_r_stone_skin 4, rune_r_thorn_coat 4, rune_pr_mire_patience 3
+   fights by enemy count (squads): 1 enemy 81.7%, 2 enemy 12.6%, 3 enemy  5.7%
 
    skill uses by build:
-   Balanced  precise 3861, r_petal_feint 1057, lunge 677, bash 614, guard 582, pounce 205, slam 77, roar 22, resolve 11, r_stone_skin 9, r_barkhide 8, counter 4
-   Brute     bash 1579, crush 1398, guard 297, r_petal_feint 160, shatter 129, slam 89, roar 55, resolve 52, bulwark 8, second_wind 4, counter 4, r_barkhide 2, rampage 2
-   Duelist   precise 3707, cuts 492, flurry 446, r_petal_feint 379, slam 335, riposte 248, guard 225, bash 148, crush 132, r_leech 123, lunge 90, pounce 55, r_barkhide 33, r_second_breath 21, r_hunters_mark 16, r_stone_skin 15, r_venom_jab 10, roar 8
-   Tank      slam 3956, r_petal_feint 1758, bulwark 120, fury 90, stonewall 73, resolve 52, r_barkhide 42, lunge 41, r_leech 21, r_second_breath 3, r_stone_skin 2
-   Lancer    precise 3498, pounce 1383, lunge 777, r_petal_feint 209, slam 144, guard 75, r_barkhide 62, r_hunters_mark 23, roar 16, resolve 12, counter 11, r_venom_jab 10, r_stone_skin 7, bulwark 4, stonewall 3, defiance 1, deflect 1
+   Balanced  precise 3163, bash 1581, guard 820, r_petal_feint 611, lunge 540, pounce 420, r_sweep 272, slam 219, r_barkhide 68, r_mire_grip 19, roar 12, stonewall 2
+   Brute     bash 1799, crush 1244, shatter 450, r_petal_feint 307, slam 221, fury 158, rampage 104, roar 75, cataclysm 55, r_leech 30, bulwark 13, r_barkhide 7
+   Duelist   precise 3911, cuts 496, flurry 417, slam 367, guard 250, riposte 247, r_petal_feint 170, lunge 146, pounce 98, roar 74, r_leech 48, r_pierce 45, bulwark 41, counter 36, r_barkhide 28, r_hunters_mark 16, stonewall 7, r_stone_skin 6
+   Tank      slam 4545, r_petal_feint 728, bash 267, r_sweep 243, crush 180, r_leech 169, stonewall 152, bulwark 149, r_mire_grip 147, resolve 100, r_barkhide 85, roar 45, second_wind 43, fury 23, r_brace 12, r_second_breath 10, r_stone_skin 7, r_cinder_guard 7
+   Lancer    precise 3468, pounce 1442, lunge 1032, guard 479, slam 373, r_petal_feint 136, r_leech 62, r_venom_jab 40, r_barkhide 39, resolve 18, r_mire_grip 16, counter 11, r_second_breath 3, r_stone_skin 3
 
    enemy record across bots (win/lose/ran), levels (diff = enemy - Pine):
-   Charred Hillside|Crag Hawk                 [101, 7, 3]    win  91%   enemy lv  5.0  Pine lv  6.6  diff  -1.6 (-4..+0)
-   Charred Hillside|Ember Sprite              [80, 5, 4]     win  90%   enemy lv  5.1  Pine lv  6.5  diff  -1.4 (-4..+0)
-   Charred Hillside|Obsidian Crawler          [35, 1, 1]     win  95%   enemy lv  5.0  Pine lv  6.5  diff  -1.5 (-3..+0)
-   Charred Hillside|Stone Warden              [61, 4, 1]     win  92%   enemy lv  5.1  Pine lv  6.5  diff  -1.4 (-3..+0)
-   Hollowroot Weald|Bark Sprite               [13, 1, 0]     win  93%   enemy lv  4.8  Pine lv  7.0  diff  -2.2 (-3..-1)
-   Hollowroot Weald|Grass Sprite              [20, 3, 1]     win  83%   enemy lv  5.0  Pine lv  6.9  diff  -2.0 (-3..+0)
-   Hollowroot Weald|Old Bramblehide           [0, 4, 0]      win   0%   enemy lv  6.0  Pine lv  7.0  diff  -1.0 (-1..-1)
-   Hollowroot Weald|Spore Puff                [21, 0, 1]     win  95%   enemy lv  5.0  Pine lv  6.9  diff  -2.0 (-3..-1)
-   Hollowroot Weald|Thicket Lurker            [38, 0, 0]     win 100%   enemy lv  4.9  Pine lv  6.9  diff  -2.1 (-3..+0)
-   Looming Forest|Bark Sprite                 [397, 6, 2]    win  98%   enemy lv  3.0  Pine lv  4.7  diff  -1.7 (-4..+1)
-   Looming Forest|Dust Sprite                 [49, 0, 0]     win 100%   enemy lv  3.2  Pine lv  4.7  diff  -1.5 (-4..+1)
-   Looming Forest|Glade Wisp                  [302, 7, 1]    win  97%   enemy lv  3.0  Pine lv  4.7  diff  -1.7 (-4..+1)
-   Looming Forest|Grass Sprite                [860, 7, 13]   win  98%   enemy lv  3.0  Pine lv  4.6  diff  -1.7 (-4..+1)
-   Looming Forest|Mire Toad                   [15, 2, 0]     win  88%   enemy lv  3.1  Pine lv  4.6  diff  -1.5 (-3..+0)
-   Looming Forest|Muddle Sprite               [153, 0, 5]    win  97%   enemy lv  3.0  Pine lv  4.6  diff  -1.7 (-4..+1)
-   Looming Forest|Rock Sprite                 [83, 0, 0]     win 100%   enemy lv  2.9  Pine lv  4.6  diff  -1.7 (-4..+1)
-   Looming Forest|Thistle Bee                 [104, 1, 5]    win  95%   enemy lv  2.9  Pine lv  4.7  diff  -1.8 (-4..+1)
-   Lush Expanse|Bandit Chief                  [60, 465, 0]   win  11%   enemy lv  4.0  Pine lv  3.4  diff  +0.6 (-1..+3)
-   Lush Expanse|Flower Sprite                 [1738, 2, 3]   win 100%   enemy lv  3.0  Pine lv  3.0  diff  -0.0 (-3..+3)
-   Lush Expanse|Grass Sprite                  [6132, 0, 0]   win 100%   enemy lv  2.0  Pine lv  3.0  diff  -1.0 (-4..+2)
-   Lush Expanse|Muddle Sprite                 [2583, 0, 2]   win 100%   enemy lv  4.0  Pine lv  3.0  diff  +1.0 (-2..+4)
-   Lush Expanse|Rock Sprite                   [1624, 2, 0]   win 100%   enemy lv  4.0  Pine lv  3.0  diff  +1.0 (-2..+4)
-   Mucky Swamp|Mire Toad                      [73, 25, 14]   win  65%   enemy lv  5.0  Pine lv  5.5  diff  -0.5 (-2..+2)
-   Mucky Swamp|Muddle Sprite                  [482, 119, 79] win  71%   enemy lv  5.0  Pine lv  5.5  diff  -0.5 (-3..+2)
-   Mucky Swamp|Reed Stalker                   [158, 39, 14]  win  75%   enemy lv  5.1  Pine lv  5.6  diff  -0.5 (-3..+2)
-   Mucky Swamp|Spore Puff                     [120, 11, 8]   win  86%   enemy lv  4.9  Pine lv  5.7  diff  -0.8 (-3..+1)
-   Mucky Swamp|Thicket Lurker                 [129, 27, 7]   win  79%   enemy lv  5.0  Pine lv  5.6  diff  -0.6 (-3..+2)
-   Saltwind Coast|Grass Sprite                [4, 0, 0]      win 100%   enemy lv  7.2  Pine lv  7.0  diff  +0.2 (-1..+1)
-   Saltwind Coast|Saltwind Hermit             [1, 0, 0]      win 100%   enemy lv  6.0  Pine lv  7.0  diff  -1.0 (-1..-1)
-   Saltwind Coast|Sand Skitter                [15, 7, 0]     win  68%   enemy lv  6.9  Pine lv  7.0  diff  -0.1 (-1..+1)
-   Saltwind Coast|Tidepool Snapper            [3, 1, 0]      win  75%   enemy lv  7.2  Pine lv  7.0  diff  +0.2 (-1..+1)
-   Sunken Fen|Mire Toad                       [2, 1, 0]      win  67%   enemy lv  6.7  Pine lv  7.0  diff  -0.3 (-1..+1)
-   Sunken Fen|Reed Stalker                    [1, 0, 0]      win 100%   enemy lv  6.0  Pine lv  7.0  diff  -1.0 (-1..-1)
+   Charred Hillside|Crag Hawk                 [140, 19, 1]   win  88%   enemy lv  5.0  Pine lv  6.5  diff  -1.6 (-4..+1)
+   Charred Hillside|Ember Sprite              [128, 5, 5]    win  93%   enemy lv  5.0  Pine lv  6.6  diff  -1.6 (-4..+1)
+   Charred Hillside|Obsidian Crawler          [71, 6, 2]     win  90%   enemy lv  5.0  Pine lv  6.5  diff  -1.5 (-4..+1)
+   Charred Hillside|Stone Warden              [109, 3, 1]    win  96%   enemy lv  5.1  Pine lv  6.7  diff  -1.6 (-4..+1)
+   Hollowroot Weald|Bark Sprite               [29, 6, 0]     win  83%   enemy lv  5.0  Pine lv  7.4  diff  -2.4 (-4..+0)
+   Hollowroot Weald|Glade Wisp                [6, 0, 0]      win 100%   enemy lv  4.5  Pine lv  7.2  diff  -2.7 (-4..-1)
+   Hollowroot Weald|Grass Sprite              [48, 7, 4]     win  81%   enemy lv  4.8  Pine lv  7.5  diff  -2.7 (-4..-1)
+   Hollowroot Weald|Old Bramblehide           [2, 4, 2]      win  25%   enemy lv  6.0  Pine lv  7.6  diff  -1.6 (-2..-1)
+   Hollowroot Weald|Spore Puff                [67, 1, 2]     win  96%   enemy lv  5.0  Pine lv  7.5  diff  -2.4 (-4..-1)
+   Hollowroot Weald|Thicket Lurker            [62, 4, 0]     win  94%   enemy lv  5.0  Pine lv  7.7  diff  -2.7 (-4..+0)
+   Looming Forest|Bark Sprite                 [641, 12, 7]   win  97%   enemy lv  3.0  Pine lv  4.4  diff  -1.4 (-4..+1)
+   Looming Forest|Dust Sprite                 [69, 0, 1]     win  99%   enemy lv  3.0  Pine lv  4.6  diff  -1.6 (-4..+0)
+   Looming Forest|Glade Wisp                  [364, 15, 2]   win  96%   enemy lv  3.0  Pine lv  4.4  diff  -1.5 (-4..+1)
+   Looming Forest|Grass Sprite                [1206, 15, 14] win  98%   enemy lv  3.0  Pine lv  4.4  diff  -1.4 (-4..+1)
+   Looming Forest|Mire Toad                   [26, 0, 2]     win  93%   enemy lv  2.8  Pine lv  4.4  diff  -1.6 (-3..+1)
+   Looming Forest|Muddle Sprite               [184, 1, 5]    win  97%   enemy lv  3.1  Pine lv  4.4  diff  -1.3 (-4..+1)
+   Looming Forest|Rock Sprite                 [127, 0, 1]    win  99%   enemy lv  2.9  Pine lv  4.4  diff  -1.5 (-4..+1)
+   Looming Forest|Thistle Bee                 [128, 10, 4]   win  90%   enemy lv  3.0  Pine lv  4.4  diff  -1.4 (-4..+1)
+   Lush Expanse|Bandit Chief                  [85, 271, 0]   win  24%   enemy lv  4.0  Pine lv  3.2  diff  +0.8 (-1..+3)
+   Lush Expanse|Flower Sprite                 [1189, 2, 3]   win 100%   enemy lv  3.0  Pine lv  2.6  diff  +0.4 (-2..+3)
+   Lush Expanse|Grass Sprite                  [4352, 0, 0]   win 100%   enemy lv  2.0  Pine lv  2.7  diff  -0.7 (-4..+2)
+   Lush Expanse|Muddle Sprite                 [1802, 0, 2]   win 100%   enemy lv  4.0  Pine lv  2.6  diff  +1.4 (-2..+4)
+   Lush Expanse|Rock Sprite                   [1176, 2, 0]   win 100%   enemy lv  4.0  Pine lv  2.7  diff  +1.3 (-2..+4)
+   Mucky Swamp|Mire Toad                      [187, 31, 24]  win  77%   enemy lv  5.0  Pine lv  5.7  diff  -0.6 (-3..+1)
+   Mucky Swamp|Muddle Sprite                  [1024, 212, 163] win  73%   enemy lv  5.0  Pine lv  5.6  diff  -0.6 (-3..+2)
+   Mucky Swamp|Reed Stalker                   [343, 63, 25]  win  80%   enemy lv  5.0  Pine lv  5.6  diff  -0.6 (-3..+2)
+   Mucky Swamp|Spore Puff                     [226, 28, 19]  win  83%   enemy lv  5.0  Pine lv  5.7  diff  -0.7 (-3..+2)
+   Mucky Swamp|Thicket Lurker                 [256, 45, 25]  win  79%   enemy lv  5.0  Pine lv  5.6  diff  -0.6 (-3..+2)
+   Saltwind Coast|Grass Sprite                [2, 0, 0]      win 100%   enemy lv  6.5  Pine lv  8.0  diff  -1.5 (-2..-1)
+   Saltwind Coast|Saltwind Hermit             [1, 0, 0]      win 100%   enemy lv  6.0  Pine lv  8.0  diff  -2.0 (-2..-2)
+   Saltwind Coast|Sand Skitter                [30, 8, 0]     win  79%   enemy lv  7.0  Pine lv  7.7  diff  -0.8 (-2..+1)
+   Saltwind Coast|Tidepool Snapper            [2, 0, 0]      win 100%   enemy lv  7.0  Pine lv  8.0  diff  -1.0 (-1..-1)
+   Sunken Fen|Mire Toad                       [3, 0, 0]      win 100%   enemy lv  6.7  Pine lv  8.0  diff  -1.3 (-2..-1)
 
    fight shape by enemy: rounds per fight, kill-speed ratio (rounds the enemy
    would need to kill Clest / rounds Clest needed; aim ~2+), worst enemy turn
    as % of Clest's max HP (average of each fight's worst, and the single worst):
-   Charred Hillside|Crag Hawk                 rounds  6.0  kill-speed  7.8  worst turn  17% avg,  40% max  (111 fights)
-   Charred Hillside|Ember Sprite              rounds  5.4  kill-speed  6.5  worst turn  15% avg,  31% max  (89 fights)
-   Charred Hillside|Obsidian Crawler          rounds  7.7  kill-speed  5.1  worst turn  17% avg,  32% max  (37 fights)
-   Charred Hillside|Stone Warden              rounds 10.0  kill-speed  5.6  worst turn  14% avg,  38% max  (66 fights)
-   Hollowroot Weald|Bark Sprite               rounds  5.6  kill-speed  7.1  worst turn  18% avg,  37% max  (14 fights)
-   Hollowroot Weald|Grass Sprite              rounds  4.6  kill-speed  8.7  worst turn  17% avg,  36% max  (24 fights)
-   Hollowroot Weald|Old Bramblehide           rounds  4.5  kill-speed   -   worst turn  36% avg,  42% max  (4 fights)
-   Hollowroot Weald|Spore Puff                rounds  2.0  kill-speed 11.3  worst turn  16% avg,  40% max  (22 fights)
-   Hollowroot Weald|Thicket Lurker            rounds  2.7  kill-speed 12.7  worst turn  13% avg,  40% max  (38 fights)
-   Looming Forest|Bark Sprite                 rounds  9.5  kill-speed  5.5  worst turn  13% avg,  25% max  (405 fights)
-   Looming Forest|Dust Sprite                 rounds  7.7  kill-speed  7.7  worst turn  12% avg,  24% max  (49 fights)
-   Looming Forest|Glade Wisp                  rounds  6.9  kill-speed  8.3  worst turn  12% avg,  23% max  (310 fights)
-   Looming Forest|Grass Sprite                rounds  6.3  kill-speed  6.7  worst turn  12% avg,  32% max  (880 fights)
-   Looming Forest|Mire Toad                   rounds  6.8  kill-speed  5.2  worst turn  15% avg,  23% max  (17 fights)
-   Looming Forest|Muddle Sprite               rounds  6.3  kill-speed  4.9  worst turn  11% avg,  23% max  (158 fights)
-   Looming Forest|Rock Sprite                 rounds  7.1  kill-speed  7.8  worst turn   9% avg,  23% max  (83 fights)
-   Looming Forest|Thistle Bee                 rounds  5.6  kill-speed  7.9  worst turn  14% avg,  29% max  (110 fights)
-   Lush Expanse|Bandit Chief                  rounds  8.5  kill-speed  0.5  worst turn  30% avg,  41% max  (525 fights)
-   Lush Expanse|Flower Sprite                 rounds  1.9  kill-speed  9.1  worst turn  11% avg,  19% max  (1743 fights)
-   Lush Expanse|Grass Sprite                  rounds  3.0  kill-speed 12.2  worst turn   6% avg,  11% max  (6132 fights)
-   Lush Expanse|Muddle Sprite                 rounds  3.8  kill-speed  7.2  worst turn  10% avg,  15% max  (2585 fights)
-   Lush Expanse|Rock Sprite                   rounds  3.9  kill-speed  7.7  worst turn   9% avg,  14% max  (1626 fights)
-   Mucky Swamp|Mire Toad                      rounds  6.1  kill-speed  4.6  worst turn  19% avg,  38% max  (112 fights)
-   Mucky Swamp|Muddle Sprite                  rounds  6.7  kill-speed  4.4  worst turn  17% avg,  34% max  (680 fights)
-   Mucky Swamp|Reed Stalker                   rounds  6.3  kill-speed  4.4  worst turn  17% avg,  33% max  (211 fights)
-   Mucky Swamp|Spore Puff                     rounds  4.9  kill-speed  4.9  worst turn  24% avg,  40% max  (139 fights)
-   Mucky Swamp|Thicket Lurker                 rounds  5.2  kill-speed  6.2  worst turn  23% avg,  40% max  (163 fights)
-   Saltwind Coast|Grass Sprite                rounds  3.2  kill-speed  6.5  worst turn  25% avg,  40% max  (4 fights)
-   Saltwind Coast|Saltwind Hermit             rounds 18.0  kill-speed  0.7  worst turn  36% avg,  36% max  (1 fights)
-   Saltwind Coast|Sand Skitter                rounds  4.5  kill-speed  5.2  worst turn  25% avg,  40% max  (22 fights)
-   Saltwind Coast|Tidepool Snapper            rounds  4.0  kill-speed  2.6  worst turn  26% avg,  35% max  (4 fights)
-   Sunken Fen|Mire Toad                       rounds  3.7  kill-speed 10.5  worst turn  22% avg,  36% max  (3 fights)
-   Sunken Fen|Reed Stalker                    rounds  2.0  kill-speed  4.5  worst turn  22% avg,  22% max  (1 fights)
+   Charred Hillside|Crag Hawk                 rounds  5.9  kill-speed  8.6  worst turn  17% avg,  40% max  (160 fights)
+   Charred Hillside|Ember Sprite              rounds  6.9  kill-speed  5.1  worst turn  15% avg,  32% max  (138 fights)
+   Charred Hillside|Obsidian Crawler          rounds  7.4  kill-speed  5.7  worst turn  17% avg,  32% max  (79 fights)
+   Charred Hillside|Stone Warden              rounds 11.0  kill-speed  5.0  worst turn  15% avg,  40% max  (113 fights)
+   Hollowroot Weald|Bark Sprite               rounds  6.5  kill-speed  6.0  worst turn  18% avg,  35% max  (35 fights)
+   Hollowroot Weald|Glade Wisp                rounds  7.0  kill-speed  5.1  worst turn  15% avg,  27% max  (6 fights)
+   Hollowroot Weald|Grass Sprite              rounds  6.6  kill-speed  6.2  worst turn  17% avg,  39% max  (59 fights)
+   Hollowroot Weald|Old Bramblehide           rounds 54.9  kill-speed  2.5  worst turn  22% avg,  27% max  (8 fights)
+   Hollowroot Weald|Spore Puff                rounds  4.7  kill-speed  5.7  worst turn  23% avg,  40% max  (70 fights)
+   Hollowroot Weald|Thicket Lurker            rounds  4.9  kill-speed  9.2  worst turn  16% avg,  40% max  (66 fights)
+   Looming Forest|Bark Sprite                 rounds  9.2  kill-speed  6.0  worst turn  13% avg,  29% max  (660 fights)
+   Looming Forest|Dust Sprite                 rounds  7.2  kill-speed  8.6  worst turn  11% avg,  26% max  (70 fights)
+   Looming Forest|Glade Wisp                  rounds  7.4  kill-speed  7.1  worst turn  13% avg,  24% max  (381 fights)
+   Looming Forest|Grass Sprite                rounds  6.6  kill-speed  6.3  worst turn  13% avg,  28% max  (1235 fights)
+   Looming Forest|Mire Toad                   rounds  7.1  kill-speed  3.3  worst turn  16% avg,  25% max  (28 fights)
+   Looming Forest|Muddle Sprite               rounds  6.6  kill-speed  4.8  worst turn  11% avg,  25% max  (190 fights)
+   Looming Forest|Rock Sprite                 rounds  7.2  kill-speed  7.1  worst turn   9% avg,  18% max  (128 fights)
+   Looming Forest|Thistle Bee                 rounds  5.8  kill-speed  6.5  worst turn  16% avg,  35% max  (142 fights)
+   Lush Expanse|Bandit Chief                  rounds 12.0  kill-speed  0.6  worst turn  31% avg,  41% max  (356 fights)
+   Lush Expanse|Flower Sprite                 rounds  2.0  kill-speed  8.6  worst turn  12% avg,  19% max  (1194 fights)
+   Lush Expanse|Grass Sprite                  rounds  3.1  kill-speed 11.4  worst turn   6% avg,  11% max  (4352 fights)
+   Lush Expanse|Muddle Sprite                 rounds  4.0  kill-speed  6.9  worst turn  10% avg,  15% max  (1804 fights)
+   Lush Expanse|Rock Sprite                   rounds  4.0  kill-speed  7.4  worst turn   9% avg,  14% max  (1178 fights)
+   Mucky Swamp|Mire Toad                      rounds  6.7  kill-speed  4.7  worst turn  17% avg,  38% max  (242 fights)
+   Mucky Swamp|Muddle Sprite                  rounds  6.9  kill-speed  4.1  worst turn  16% avg,  34% max  (1399 fights)
+   Mucky Swamp|Reed Stalker                   rounds  7.0  kill-speed  4.0  worst turn  16% avg,  32% max  (431 fights)
+   Mucky Swamp|Spore Puff                     rounds  5.0  kill-speed  4.2  worst turn  25% avg,  40% max  (273 fights)
+   Mucky Swamp|Thicket Lurker                 rounds  5.6  kill-speed  6.5  worst turn  21% avg,  40% max  (326 fights)
+   Saltwind Coast|Grass Sprite                rounds  4.5  kill-speed  2.8  worst turn  20% avg,  24% max  (2 fights)
+   Saltwind Coast|Saltwind Hermit             rounds 13.0  kill-speed  1.2  worst turn  21% avg,  21% max  (1 fights)
+   Saltwind Coast|Sand Skitter                rounds  6.0  kill-speed  6.7  worst turn  23% avg,  39% max  (38 fights)
+   Saltwind Coast|Tidepool Snapper            rounds  2.5  kill-speed  6.3  worst turn  16% avg,  17% max  (2 fights)
+   Sunken Fen|Mire Toad                       rounds  4.3  kill-speed  9.6  worst turn  10% avg,  23% max  (3 fights)
 
    time and money by area (in-game hours per fight, incl. travel/rest/city;
    copper per day spent there, from sales and quests):
-   Lush Expanse           8.0 h per fight     0.8 copper per day
-   Looming Forest         9.9 h per fight     5.0 copper per day
-   Mucky Swamp           14.5 h per fight     1.8 copper per day
-   Charred Hillside      11.7 h per fight     8.0 copper per day
-   Hollowroot Weald      10.5 h per fight     4.8 copper per day
-   Saltwind Coast        17.8 h per fight     1.0 copper per day
-   Sunken Fen            16.5 h per fight     5.1 copper per day
+   Lush Expanse           7.8 h per fight     0.8 copper per day
+   Looming Forest        10.0 h per fight     4.9 copper per day
+   Mucky Swamp           13.8 h per fight     2.5 copper per day
+   Charred Hillside      12.2 h per fight     6.7 copper per day
+   Hollowroot Weald      11.3 h per fight     5.8 copper per day
+   Saltwind Coast        15.3 h per fight     2.0 copper per day
+   Sunken Fen            11.0 h per fight     0.0 copper per day
 
    levels by area (all fights):
-   Lush Expanse         enemy lv  2.9  Pine lv  3.0  diff  -0.1 (-4..+4)
-   Looming Forest       enemy lv  3.0  Pine lv  4.7  diff  -1.7 (-4..+1)
+   Lush Expanse         enemy lv  2.9  Pine lv  2.7  diff  +0.2 (-4..+4)
+   Looming Forest       enemy lv  3.0  Pine lv  4.4  diff  -1.4 (-4..+1)
    Mucky Swamp          enemy lv  5.0  Pine lv  5.6  diff  -0.6 (-3..+2)
-   Charred Hillside     enemy lv  5.0  Pine lv  6.5  diff  -1.5 (-4..+0)
-   Hollowroot Weald     enemy lv  4.9  Pine lv  6.9  diff  -2.0 (-3..+0)
-   Saltwind Coast       enemy lv  7.0  Pine lv  7.0  diff  -0.0 (-1..+1)
-   Sunken Fen           enemy lv  6.5  Pine lv  7.0  diff  -0.5 (-1..+1)
+   Charred Hillside     enemy lv  5.0  Pine lv  6.6  diff  -1.6 (-4..+1)
+   Hollowroot Weald     enemy lv  5.0  Pine lv  7.5  diff  -2.5 (-4..+0)
+   Saltwind Coast       enemy lv  6.9  Pine lv  7.8  diff  -0.8 (-2..+1)
+   Sunken Fen           enemy lv  6.7  Pine lv  8.0  diff  -1.3 (-2..-1)
 
    win rate by level difference (enemy - Pine):
-    -4:   99% of 106 fights
-    -3:   99% of 1376 fights
-    -2:   98% of 2640 fights
-    -1:   96% of 3930 fights
-    +0:   90% of 3767 fights
-    +1:   90% of 2578 fights
-    +2:   95% of 1352 fights
-    +3:   99% of 473 fights
-    +4:   98% of 146 fights
+    -4:   98% of 103 fights
+    -3:   99% of 979 fights
+    -2:   96% of 2636 fights
+    -1:   93% of 3697 fights
+    +0:   90% of 3629 fights
+    +1:   89% of 2295 fights
+    +2:   94% of 1211 fights
+    +3:   99% of 472 fights
+    +4:   98% of 147 fights
 
 == XP pool: 1511 XP -> Pine lv17 max
