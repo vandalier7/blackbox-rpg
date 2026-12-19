@@ -17,6 +17,7 @@ echo.
 echo Building...
 %PY% -m PyInstaller --noconfirm --clean --onedir --name ClestAndPine ^
     --hidden-import enchanting ^
+    --collect-submodules testcontent ^
     --add-data "images;images" ^
     --add-data "music;music" ^
     --add-data "ambience;ambience" ^

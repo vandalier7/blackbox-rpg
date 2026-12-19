@@ -513,7 +513,7 @@ def shop_screen(scr, game, key, on_progress=None, on_ready=None):
             game.copper -= cost
             game.bag.add(name, 1)
             getattr(game, "save_now", lambda: None)()
-            tui.sfx("coin")
+            tui.sfx("purchase")
             tui.toast(scr, f"Bought {name} for {tui_money(cost)}.",
                       border_color="green")
         return go
@@ -564,7 +564,7 @@ def shop_screen(scr, game, key, on_progress=None, on_ready=None):
             if not game.sell_to_trader(name, cost):
                 return
             getattr(game, "save_now", lambda: None)()
-            tui.sfx("coin")
+            tui.sfx("purchase")
             tab = sell_tab[0]
             tab.options[:] = sell_rows()
             menu.index = min(menu.index, len(tab.options) - 1)

@@ -1,0 +1,34 @@
+KEPTSOUGHT COMPLETIONIST QA seed 1
+Actions: 20000; goals: {'blocked': 2, 'fail': 2, 'pass': 243}
+Items actually earned: 31/198
+Lotus materials at zero next XP: 9
+Patches actually explored to 100%: 81; remaining generated: 831
+Directed links actually traveled: 413; remaining generated: 2651
+Items bought: 0; observed but unbought: 0
+Quests naturally completed: 3; remaining: 22
+
+BLOCKED AND FAILED GOALS:
+campaign/main story: blocked - trader would not buy Grass Sprite Bulb
+earned progression/Lush Expanse: fail - TypeError: 'int' object is not callable
+hunt/Lush Expanse/Flower Overgrowth: blocked - hunt rolled no encounter within retry budget
+earned progression/Ashen Foothills: fail - TypeError: 'int' object is not callable
+
+items_missing:
+Amber Candy, Antidote Salts, Ash Balm, Axe, Bark Bane, Bark Heart Rune, Bark Vest, Barkhide Rune, Bedroll, Bitter Dust, Bog Iron, Bog Iron Greatsword, Bog Iron Sword, Bog Tonic, Bow, Brace Rune, Bramble Heart, Bramble Thorn, Briar Rush Rune, Brine Salve, Cap Mushroom, Cap Salve, Chain Coif, Chain Leggings, Chainmail, Cinder Bane, Cinder Guard Rune, Dagger, Dewsilk, Dewsilk Pack, Dewsilk Twins, Drain Rune, Drake Scale, Drake Scale Mail, Drakeheart Rune, Driftwood, Dual Blades, Ember Blood Rune, Ember Flask, Ember Hatchet, Ember Oil, Fen Draught, Flame Edge Rune, Gale Step Rune, Glare Flask, Golemfist, Greater Health Potion, Greatsword, Grilled Cap, Hammer, Haste Rune, Hawk Bane, Hawk Eye Rune, Hawk Feather Boots, Health Potion, Heartwood, Heartwood Longbow, Heartwood Swing Rune, Heather Draught, Heather Smoke, Heather Sprig, Herb Poultice, Hermit Conch, Hide Pack, Hunter's Mark Rune, Imp Horn, Imp Horn Elixir, Iron Breastplate, Iron Greaves, Iron Helm, Iron Sabatons, Ironbark Maul, Kelp, Kelp Crisps, Kindle Rune, Leather Boots, Leather Cap, Leather Leggings, Leather Vest, Leech Strike Rune, Ley Vine, Light Sleeper Rune, Lily Draught, Lily Rod, Lily Tea, Lurker Bane, Lurker Hide Coat, Magma Breaker Rune, Magma Cleaver, Magma Core, Matron Cinder, Mend Rune, Mire Grip Rune, Mire Patience Rune, Moss Broth, Moss Drop, Muck Gland, Muck Oil, Obsidian Fang, Peat, Peat Wrap, Petal Feint Rune, Piercing Thrust Rune, Puffcap Spores, Queen's Bile, Quill Bane, Reed Fiber, Reed Pack, Reed Pike, Reed Smoke, Renew Rune, Resin Salve, Resin Torch, Riptide Rune, Roc Down Salve, Roc Plume, Rune Shard, Salt Oil, Sanctuary Rune, Sap Poultice, Sap Rune, Sap Snare, Scale Ward Rune, Sea Glass, Sea Salt, Second Breath Rune, Shard Bane, Shell Crack Rune, Shell Greaves, Skitter Bane, Skitter Claw, Skyfall Rune, Slag Lump, Smoke Pellet, Smudge Stick, Snapper Shell, Snare Rune, Soothe Rune, Spark Strike Rune, Spear, Spore Bomb, Spore Dust, Sprite-Glass Staff, Staff, Stalker Quill, Stamina Tonic, Stone Skin Rune, Swamp Lily, Sweeping Blow Rune, Thistle Down, Thorn Barb, Thorn Coat Rune, Thornbrand, Tidecall Rune, Toad Bane, Toad Gland, Trader's Satchel, Venom Jab Rune, Ward Draught, Ward Rune, Ward Stones, Warden Helm, Warden Stone, Windborne Rune, Windbreak, Wisp Light Tonic, Woven Satchel
+
+positive_xp_remaining:
+Bark Chip, Bog Iron, Bramble Heart, Bramble Thorn, Cap Mushroom, Charcoal Lump, Dewsilk, Drake Scale, Driftwood, Ember Ash, Ember Glass, Ember Shard, Fine Dust, Flint, Glade Dew, Hawk Feather, Heartwood, Heather Sprig, Hermit Conch, Imp Horn, Ironbark, Kelp, Lesser Golem Core, Lurker Hide, Magma Core, Matron Cinder, Muck Gland, Obsidian Shard, Peat, Puffcap Spores, Queen's Bile, Raw Iron Ore, Reed Fiber, Roc Plume, Rock Essence, Rune Shard, Sea Glass, Sea Salt, Skitter Claw, Slag Lump, Snapper Shell, Spore Dust, Sprite Dust, Stalker Quill, Sulfur, Swamp Lily, Thistle Down, Thorn Barb, Toad Gland, Warden Stone, Wisp Light
+
+areas_unbuilt:
+(none)
+
+quests_not_done:
+east_road, honest_living, looming, side_ashka, side_callum, side_dace, side_fennick, side_hermit, side_hobb, side_ines, side_juno, side_maro, side_mosk, side_nan, side_perla, side_roc, side_sedge, side_tarn, side_wick, side_wren, silver_worth, strangers
+
+unbought_seen:
+(none)
+
+rotating_offer_pool_unbought:
+Amber Resin, Ash Balm, Bark Heart Rune, Barkhide Rune, Brace Rune, Bramble Heart, Briar Rush Rune, Brine Salve, Cap Salve, Charcoal Lump, Cinder Bane, Cinder Guard Rune, Dewsilk, Drain Rune, Drake Scale, Drakeheart Rune, Ember Blood Rune, Ember Flask, Ember Glass, Ember Oil, Ember Shard, Fen Draught, Flame Edge Rune, Gale Step Rune, Glade Dew, Glowing Moss, Greater Health Potion, Haste Rune, Hawk Bane, Hawk Eye Rune, Heartwood, Heartwood Swing Rune, Heather Draught, Heather Smoke, Hermit Conch, Hunter's Mark Rune, Imp Horn Elixir, Ironbark, Kindle Rune, Leech Strike Rune, Lesser Golem Core, Light Sleeper Rune, Lily Draught, Lurker Bane, Magma Breaker Rune, Matron Cinder, Mend Rune, Mire Grip Rune, Mire Patience Rune, Muck Gland, Obsidian Shard, Old Coin, Peat Wrap, Petal Feint Rune, Piercing Thrust Rune, Pond Pearl, Queen's Bile, Quill Bane, Raw Iron Ore, Renew Rune, Riptide Rune, Roc Down Salve, Roc Plume, Rune Shard, Salt Oil, Sanctuary Rune, Sap Rune, Sap Snare, Scale Ward Rune, Sea Glass, Second Breath Rune, Shard Bane, Shell Crack Rune, Skitter Bane, Skyfall Rune, Snare Rune, Soothe Rune, Spark Strike Rune, Spore Bomb, Stone Skin Rune, Swamp Lily, Sweeping Blow Rune, Thorn Barb, Thorn Coat Rune, Thornburst Rune, Tidecall Rune, Venom Jab Rune, Ward Draught, Ward Stones, Windborne Rune, Wisp Light, Wisp Light Tonic
+
+No item, money, XP, combat strength, quest or location grants. Unreachable goals and unsupported policies are reported, not treated as completed. JSON contains every action trace and error traceback.

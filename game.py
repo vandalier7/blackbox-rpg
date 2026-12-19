@@ -1,3 +1,9 @@
+import sys as _sys
+# Other modules (saving, city, lotus) do `import game` to reach the content
+# tables; use this module even when game.py is executed directly.
+if "game" not in _sys.modules:
+    _sys.modules["game"] = _sys.modules[__name__]
+
 """
 game.py - Clest & Pine. The game's content (patch types, areas, items)
 and the game screen. The map is the worldmap.py component; all panels
@@ -197,6 +203,7 @@ def populate(area, patch, rng):
         return
     if patch.kind == humans.VILLAGE:        # people live here: nothing to
         patch.explored = 1.0                # find, nothing to fight
+        patch.day_vulnerability = patch.night_vulnerability = 0.0
         return
     rules.assign_vulnerability(patch, reset=True)
     content = PATCH_CONTENT.get(patch.kind, {})
@@ -277,6 +284,29 @@ CAMP_FUEL = 2 * 3600
 # area not listed here uses each enemy's own range.
 AREA_LEVELS = {}
 REBUILD = -5     # an action returns this when the menu has to change
+
+
+# ================================================================ expanded content
+# Everything in testcontent/ is merged into the tables above, then the
+# tables built from them are rebuilt.
+import testcontent
+TEST_PARTS = testcontent.install(globals())
+PATCH_MUSIC = {
+    (area, kind): dict(AREA_MUSIC.get(area, AREA_MUSIC["Lush Expanse"]))
+    for area, rule in RULES.items()
+    for kind in set(rule.patches) | set(rule.requires)
+}
+EQUIP = {name: "Weapon" for name in weapons.WEAPONS if name in ITEMS}
+EQUIP.update({name: item.slot for name, item in armor.ARMOR.items()})
+tui.set_word_colors({
+    **{word: weapons.ATTR_COLORS[key] for key in weapons.ATTRS
+       for word in (key, weapons.ATTR_NAMES[key])},
+    **{name: tui.rarity_color(data[1]) for name, data in ITEMS.items()},
+    **{f"<{name}>": tui.rarity_color(data["rarity"])
+       for name, data in combat.SPELLS.items()},
+    **ARMOR_WORD_STYLES,
+    "Iron": ARMOR_WORD_STYLES["Metal"],
+})
 
 
 # ================================================================ state
@@ -684,6 +714,14 @@ class Game:
         return True
 
     def main_quest_info(self):
+        """Footer of the info panel: the main quest, then (test build) the
+        side quest you most recently got or looked at in the journal."""
+        from testcontent import sidequests
+        main = self._main_quest_section()
+        side = sidequests.footer_section(self)
+        return [main, side] if side else main
+
+    def _main_quest_section(self):
         """Live title and objective of the active quest in the main story."""
         qid = story.FIRST_QUEST
         complete = True
@@ -708,6 +746,10 @@ class Game:
 
     def _stand_at_city_exit(self, name, spot=None):
         """Put the party on the patch whose exit leads to city `name`."""
+        if not spot:
+            from testcontent.world import CITY_GATE_AREAS, city_exit
+            if name in CITY_GATE_AREAS:
+                spot = city_exit(self.world, name)
         if not spot:
             # Legacy saves and fresh games remember the starting city's gate.
             for area in self.world.areas.values():
@@ -1399,6 +1441,62 @@ def describe_patch(game, area, x, y, styled=False, show_explored=True):
         return summary, lines
     return summary, "\n".join(line.text + ("  " + line.value if line.value else "")
                                for line in lines)
+
+
+def describe_area(game, area):
+    """World map Info: everything found in an area so far, without
+    amounts: resources, enemies, its village, its Lotus."""
+    items, enemies = {}, {}
+    unknown_items = unknown_enemies = False
+    villages, lotus = [], None
+    for x, y in area.cells():
+        patch = area.patch(x, y)
+        if not patch.seen:
+            continue
+        explored = patch.explored
+        complete = explored >= 1.0
+        if patch.kind == humans.VILLAGE:
+            name = humans.VILLAGES.get(area.name, "A village")
+            if name not in villages:
+                villages.append(name)
+        if patch.lotus:
+            lotus = "Claimed" if patch.lotus_claimed or lotus == "Claimed" else "Unclaimed"
+        for item, most in patch.max_resources.items():
+            open_ = rules.revealed(rules.resource_stars(most), explored, game.mods)
+            if not open_ and item not in patch.known_resources:
+                continue
+            if complete or game.knows_item(item):
+                items[item] = tui.rarity_color(ITEMS[item][1])
+            else:
+                unknown_items = True
+        for enemy, rate in patch.enemies.items():
+            open_ = rules.revealed(rules.enemy_stars(rate), explored, game.mods)
+            if not open_ and enemy not in patch.known_enemies:
+                continue
+            if complete or enemy in game.met:
+                enemies[enemy] = tui.rarity_color(
+                    combat.ENEMIES[enemy].get("rarity", "Common"))
+            else:
+                unknown_enemies = True
+    lines = [tui.DetailLine("Resources", "yellow", bold=True)]
+    lines += [tui.DetailLine(n, items[n]) for n in sorted(items)]
+    if unknown_items:
+        lines.append(tui.DetailLine("???", "gray"))
+    if not items and not unknown_items:
+        lines.append(tui.DetailLine("Nothing found yet", "gray"))
+    lines += [tui.DetailLine(""), tui.DetailLine("Enemies", "bright_red", bold=True)]
+    lines += [tui.DetailLine(n, enemies[n]) for n in sorted(enemies)]
+    if unknown_enemies:
+        lines.append(tui.DetailLine("???", "gray"))
+    if not enemies and not unknown_enemies:
+        lines.append(tui.DetailLine("None seen yet", "gray"))
+    if villages:
+        lines += [tui.DetailLine(""), tui.DetailLine("Village", "yellow", bold=True)]
+        lines += [tui.DetailLine(v) for v in villages]
+    if lotus:
+        lines += [tui.DetailLine(""),
+                  tui.DetailLine("Lotus", "magenta", value=lotus)]
+    return (f"{area.name} · city" if area.civilized else area.name), lines
 
 
 def new_world(seed=None):
@@ -2432,12 +2530,20 @@ class GameScreen:
             if self.check_quests():          # the story caught up: close the
                 panel.done = True            # map so the talk can be seen
 
-        self.run_map(worldmap.MapPanel(
+        self.run_map(self._marked(worldmap.MapPanel(
             self.scr, g.world, on_travel=on_travel, info=self.info,
             bounds=lambda c, r: self._cols(c, r)["map"],
             describe=lambda area, x, y: describe_patch(g, area, x, y,
-                                                       styled=True)))
+                                                       styled=True))))
         return REBUILD
+
+    def _marked(self, panel):
+        """Test build: show where side quests are on a map (a dot on the
+        patch, a tint on the exit toward an area with one)."""
+        from testcontent import sidequests
+        g = self.game
+        panel.painter.mark_source = lambda area: sidequests.map_marks(g, area)
+        return panel
 
     def walk_city(self):
         """The city map is the city's screen. The Lotus opens the real
@@ -2746,6 +2852,8 @@ class GameScreen:
         first = not any(q.state != "locked"
                         for q in self.game.quests.quests.values())
         q = self.game.quests.start(id, self.game)
+        from testcontent import sidequests
+        sidequests.note_viewed(self.game, id)
         tui.sfx("quest_new")
         if not first:
             # every quest after the very first one is announced
@@ -2786,15 +2894,24 @@ class GameScreen:
         w = min(40, left_w)
         self.info.align = "center"          # the journal's info is centered
         try:
-            tui.TabbedMenu(self.scr, x, y, w, left_h,
-                           [tui.Tab("Quests", quest_opts),
-                            tui.Tab("Convos", talk_opts)],
-                           title="Journal", border_color="yellow",
-                           layout=lambda c, r: (self._cols(c, r)["left"][0],
-                                                self._cols(c, r)["left"][1],
-                                                min(40, self._cols(c, r)["left"][2]),
-                                                self._cols(c, r)["left"][3]),
-                           desc_panel=self.info).run()
+            menu = tui.TabbedMenu(self.scr, x, y, w, left_h,
+                                  [tui.Tab("Quests", quest_opts),
+                                   tui.Tab("Convos", talk_opts)],
+                                  title="Journal", border_color="yellow",
+                                  layout=lambda c, r: (self._cols(c, r)["left"][0],
+                                                       self._cols(c, r)["left"][1],
+                                                       min(40, self._cols(c, r)["left"][2]),
+                                                       self._cols(c, r)["left"][3]),
+                                  desc_panel=self.info)
+            from testcontent import sidequests
+            draw_desc = menu.draw_desc
+
+            def draw_desc_and_note():
+                # looking at a side quest makes it the one the Info shows
+                sidequests.note_viewed(g, getattr(menu.selected, "quest_id", None))
+                draw_desc()
+            menu.draw_desc = draw_desc_and_note
+            menu.run()
         finally:
             self.info.align = "left"
 
@@ -2820,11 +2937,15 @@ class GameScreen:
 
     def look_map(self):
         g = self.game
-        self.run_map(worldmap.MapBrowser(
-            self.scr, g.world, info=self.info,
+        # test build: a world map of every area, fitted together
+        from testcontent import sidequests, worldview
+        self.run_map(worldview.WorldMap(
+            self.scr, g, info=self.info,
             bounds=lambda c, r: self._cols(c, r)["map"],
-            describe=lambda area, x, y: describe_patch(g, area, x, y,
-                                                       styled=True)))
+            describe_patch=lambda area, x, y: describe_patch(g, area, x, y,
+                                                             styled=True),
+            describe_area=lambda area: describe_area(g, area),
+            marks=lambda area: sidequests.map_marks(g, area)))
 
     def camp(self):
         g = self.game
@@ -3746,7 +3867,7 @@ def new_game(scr):
     return Game(os.environ.get("CP_SEED"), weapon=weapon)
 
 
-def start_menu(scr):
+def start_menu(scr, *, test_mode=False):
     """Continue the saved run, or start a new one. Returns a Game, or None
     to quit."""
     import saving
@@ -3768,7 +3889,8 @@ def start_menu(scr):
                 tui.Option("Quit", lambda: (picked.append("quit"), -1)[1])]
         w, h = 30, len(opts) + 2
         tui.Menu(scr, (cols - w) // 2, (rows - h) // 2, w, h, opts,
-                 title="Clest & Pine", border_color="yellow",
+                 title="Clest & Pine: TEST" if test_mode else "Clest & Pine",
+                 border_color="yellow",
                  escape_returns=None).run()
         if not picked or picked[0] == "quit":
             return None
@@ -3786,7 +3908,16 @@ def start_menu(scr):
                 return game
 
 
-def main():
+def configure_saves(*, test_mode=False):
+    """Keep test runs separate; packaged games save beside the executable."""
+    import saving
+    saving.DIR = os.path.join(saving._BASE, "saves_test" if test_mode else "saves")
+    saving.RUN = os.path.join(saving.DIR, "run.json")
+    saving.PROGRESS = os.path.join(saving.DIR, "progress.json")
+
+
+def main(*, test_mode=False):
+    configure_saves(test_mode=test_mode)
     audio = None
     try:
         import saving
@@ -3799,7 +3930,7 @@ def main():
     except Exception:
         pass
     with tui.Terminal() as scr:
-        game = start_menu(scr)
+        game = start_menu(scr, test_mode=test_mode)
         if game is not None:
             game.play_load_sound()
             if audio is not None:

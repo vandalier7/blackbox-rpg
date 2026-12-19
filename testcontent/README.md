@@ -1,9 +1,8 @@
-# testcontent: new content for the TEST BUILD
+# testcontent: expanded base-game content
 
-`testing.py` is a copy of `game.py` that, after its own content tables are
-defined, calls `testcontent.install(globals())`. The real game (`game.py`,
-`main.py`, launcher `g`) never imports this folder. Launcher `t` starts the
-test build, which saves to `saves_test/`, never `saves/`.
+`game.py` installs this package after its own content tables are defined.
+The normal launcher (`main.py`, launcher `g`) uses `saves/`. Launcher `t`
+runs `testing.py`, the same game with isolated `saves_test/`.
 
 Each agent owns one file. Don't edit `testing.py`, `game.py`, `combat.py` or
 another agent's file: if the tables below can't express something, do it in
@@ -50,15 +49,15 @@ enemies.py
                    "round_end": fn(battle)}; an enemy uses one via `"skill": name`
 
 ## After install
-testing.py rebuilds `PATCH_MUSIC`, `EQUIP` and the item word colors, so new
+game.py rebuilds `PATCH_MUSIC`, `EQUIP` and the item word colors, so new
 areas, weapons, armor and items work without further wiring. New cities
 appear in `CITIES`, but the city screen layout (`city.py` PLACES/LAYOUT) is
 built around The City: a new city needing its own layout must patch that in
 world.py's `apply`.
 
 ## Testing headless
-From `rpg/`: `python -c "import testing"` must import cleanly. The bots
+From `rpg/`: `python -c "import game"` must import cleanly. The bots
 (`bots/playtest.py`) do `import game`; run them against the test build with
 `python -c "import testing, runpy, sys; sys.argv=['playtest.py', ...]; runpy.run_path('bots/playtest.py', run_name='__main__')"`
-(importing testing first makes `import game` return the test build).
+(both imports use the same base-game implementation).
 Or use `python bots/testplay.py [ladder|journey|tune]`, which does that for you.

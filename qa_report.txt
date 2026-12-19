@@ -1,0 +1,54 @@
+KEPTSOUGHT QA COVERAGE REPORT
+Cases: {'pass': 3453, 'blocked': 9}
+Catalog: 198 items; obtained by actions: 197; fixture items: 198
+Bought 127/127 distinct observed buyable items
+
+Coverage:
+  bag equip/unequip: 4 passed, 0 failed, 0 blocked
+  battle item: 26 passed, 0 failed, 0 blocked
+  battle render: 9 passed, 0 failed, 0 blocked
+  camp/rest: 20 passed, 0 failed, 0 blocked
+  catalog inventory: 198 passed, 0 failed, 0 blocked
+  combat branch: 1 passed, 0 failed, 0 blocked
+  cook recipe: 7 passed, 0 failed, 0 blocked
+  craft recipe: 66 passed, 0 failed, 0 blocked
+  enchant material: 57 passed, 0 failed, 0 blocked
+  enemy encounter: 32 passed, 0 failed, 0 blocked
+  equip: 39 passed, 0 failed, 0 blocked
+  feed: 14 passed, 0 failed, 0 blocked
+  forage: 1124 passed, 0 failed, 0 blocked
+  fuse rune: 42 passed, 0 failed, 0 blocked
+  hunt: 93 passed, 0 failed, 0 blocked
+  inventory boundary: 1 passed, 0 failed, 0 blocked
+  inventory recovery: 29 passed, 0 failed, 9 blocked
+  learn rune: 41 passed, 0 failed, 0 blocked
+  lotus to zero XP: 60 passed, 0 failed, 0 blocked
+  map links: 42 passed, 0 failed, 0 blocked
+  oil/repellent: 6 passed, 0 failed, 0 blocked
+  patch exploration: 904 passed, 0 failed, 0 blocked
+  phase: 6 passed, 0 failed, 0 blocked
+  quest debug progression: 25 passed, 0 failed, 0 blocked
+  rotating shop: 112 passed, 0 failed, 0 blocked
+  save roundtrip: 1 passed, 0 failed, 0 blocked
+  sell to trader: 195 passed, 0 failed, 0 blocked
+  shop offer: 262 passed, 0 failed, 0 blocked
+  shop screen: 16 passed, 0 failed, 0 blocked
+  starting weapon: 9 passed, 0 failed, 0 blocked
+  village services: 8 passed, 0 failed, 0 blocked
+  wild lotus: 4 passed, 0 failed, 0 blocked
+
+Failures and blockers:
+  [BLOCKED] seed 1 inventory recovery/Stamina Tonic/Pine: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Ward Draught/Clest: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Ward Draught/Pine: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Sap Poultice/Clest: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Sap Poultice/Pine: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Smoke Pellet/Clest: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Smoke Pellet/Pine: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Peat Wrap/Clest: not applicable to these stats
+  [BLOCKED] seed 1 inventory recovery/Peat Wrap/Pine: not applicable to these stats
+
+Catalog not obtained by gameplay actions:
+Trader's Satchel
+
+Coverage is bounded by seeds and limits. Quests use debug skips; fixtures supply resources, money and combat strength. Not every possible player input sequence is covered.

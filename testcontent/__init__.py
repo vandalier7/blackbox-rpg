@@ -1,9 +1,8 @@
 """
-testcontent - new content that only the TEST BUILD (testing.py) loads.
+testcontent - expanded content installed by the base game (game.py).
 
-game.py never imports this package, so nothing here can change the real
-game or its saves. testing.py calls install() once, right after its own
-content tables are defined, and the test build saves to saves_test/.
+game.py calls install() once, right after its own content tables are defined.
+The testing.py launcher uses the same game with saves_test/ instead of saves/.
 
 One file per kind of content, so each can be worked on separately:
 
@@ -48,7 +47,7 @@ def _merge_patches(ns, table, key):
 
 
 def install(ns):
-    """ns: testing.py's globals(). Merge every part's tables into them."""
+    """ns: game.py's globals(). Merge every part's tables into them."""
     loaded = []
     for name in PARTS:
         try:
@@ -97,9 +96,9 @@ def install(ns):
     game_module = sys.modules[ns["__name__"]]
     for mod in loaded:                      # free-form extras, last
         if hasattr(mod, "install"):
-            mod.install(game_module)        # gets the testing module itself
+            mod.install(game_module)        # gets the game module itself
         if hasattr(mod, "apply"):
-            mod.apply(ns)                   # gets testing.py's globals()
+            mod.apply(ns)                   # gets game.py's globals()
     return [m.__name__ for m in loaded]
 
 

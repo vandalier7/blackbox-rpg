@@ -1,12 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from PyInstaller.utils.hooks import collect_submodules
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
     datas=[('images', 'images'), ('music', 'music'), ('ambience', 'ambience')],
-    hiddenimports=['enchanting'],
+    hiddenimports=['enchanting'] + collect_submodules('testcontent'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

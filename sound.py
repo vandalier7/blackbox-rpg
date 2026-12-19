@@ -470,6 +470,7 @@ UI_SOUNDS = {
     "quest_new": "quest_new", "quest_step": "quest_step",
     "dawn": "dawn", "night": "night",  # one-shot time-of-day transitions
     "speed": "speed", "speed_foe": "speed_foe",     # a speed-bonus turn
+    "purchase": "purchase",                          # sounds/purchase.mp3
 }
 
 
