@@ -24,6 +24,8 @@ The enemies file places one miniboss per new area.
 """
 import random
 
+from items import materials, valuables
+
 
 # ================================================================ patch types
 
@@ -140,28 +142,8 @@ PATCH_BLURBS = {      # one line per kind, for help screens and the README
 
 # Only added where no other file has defined the name, so the items
 # thread's descriptions win. (class, rarity, description)
-NEW_ITEMS = {
-    "Sea Salt": ("Material", "Common", "PLACEHOLDER. Coarse white crystals from the shore."),
-    "Driftwood": ("Material", "Common", "PLACEHOLDER. Bleached, light, and still burns."),
-    "Kelp": ("Material", "Common", "PLACEHOLDER. Slippery ribbons from the tidepools."),
-    "Sea Glass": ("Valuable", "Uncommon", "PLACEHOLDER. Frosted green, worn smooth by the sea."),
-    "Cap Mushroom": ("Material", "Common", "PLACEHOLDER. A fat purple cap. Probably edible."),
-    "Spore Dust": ("Material", "Common", "PLACEHOLDER. Makes you sneeze, and glows a little."),
-    "Glade Dew": ("Material", "Uncommon", "PLACEHOLDER. Morning dew that never dries."),
-    "Bramble Thorn": ("Material", "Common", "PLACEHOLDER. Long, hooked and very sharp."),
-    "Peat": ("Material", "Common", "PLACEHOLDER. Cut bog earth. Burns slow and smoky."),
-    "Bog Iron": ("Material", "Uncommon", "PLACEHOLDER. Rusty lumps from the fen bottom."),
-    "Reed Fiber": ("Material", "Common", "PLACEHOLDER. Strong strands for rope and weaving."),
-    "Heather Sprig": ("Material", "Common", "PLACEHOLDER. Purple, tough, smells of honey."),
-    "Flint": ("Material", "Common", "PLACEHOLDER. Sparks when struck. Holds an edge."),
-    "Raw Iron Ore": ("Material", "Uncommon", "PLACEHOLDER. Heavy red-brown rock."),
-    "Rune Shard": ("Material", "Rare", "PLACEHOLDER. A chip off a standing stone. Hums."),
-    "Obsidian Shard": ("Material", "Uncommon", "PLACEHOLDER. Volcanic glass, sharper than steel."),
-    "Sulfur": ("Material", "Common", "PLACEHOLDER. Yellow crust. Smells awful."),
-    "Ember Glass": ("Material", "Rare", "PLACEHOLDER. Glass that stays warm in your hand."),
-    "Magma Core": ("Material", "Epic", "PLACEHOLDER. A fist of rock still glowing inside."),
-}
 
+NEW_ITEMS = {**materials.COAST, **valuables.WORLD, **materials.WORLD}
 # ================================================================ areas
 
 # name -> AreaRule arguments. PLACEHOLDER weights, sizes and danger.

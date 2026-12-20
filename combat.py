@@ -24,7 +24,7 @@ import icons
 import tui
 import weapons
 import armor
-from consumables import BATTLE_ITEMS
+from items.consumables import BATTLE_ITEMS
 
 # ---------------------------------------------------------------- numbers
 

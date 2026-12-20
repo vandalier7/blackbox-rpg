@@ -41,6 +41,8 @@ import tui
 import station
 import weapons
 
+from items.runes import RUNE_RECIPES
+
 GOLD = 10000                     # copper per gold
 SILVER = 100                      # copper per silver
 
@@ -243,8 +245,6 @@ class _MatOption(tui.ItemOption):
             out.append((amount_x, amount, None))
         return out
 
-
-RUNE_RECIPES = {"Ward Rune": {"Rock Essence": 3, "Lesser Golem Core": 1}}
 
 def can_fuse(game, rune):
     q = game.quests["honest_living"]

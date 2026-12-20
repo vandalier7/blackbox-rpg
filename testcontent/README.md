@@ -11,7 +11,7 @@ your own file's `install(game_module)` or `apply(ns)` (monkeypatch there).
 | file          | owner                         |
 |---------------|-------------------------------|
 | `world.py`    | areas, cities, patch types    |
-| `items.py`    | items, materials, weapons, armor, consumables, recipes |
+| `items.py`    | installs catalogs from `../items/` and connects effects, drops and shops |
 | `enemies.py`  | enemies, enemy skills, spawns |
 | `sidequests.py` | side quests in the areas and new cities (see its docstring) |
 | `humans.py`   | human spawns and villages in the new areas (the humans are base-game `humans.py`) |
@@ -31,7 +31,8 @@ world.py
 - `AREA_MUSIC`     area -> {"dayMusic": file, "nightMusic": file} (new areas fall back to Lush Expanse's)
 - `AREA_LEVELS`    area -> (lowest, highest) enemy level
 
-items.py
+Item registration tables (edit definitions in `../items/` by class)
+
 - `ITEMS`          name -> (class, rarity, description). Every new item needs one.
 - `WEAPONS`        name -> `weapons.Weapon(...)` (plus an ITEMS entry)
 - `ARMOR`          name -> `armor.Armor(...)` (ITEMS entry made if missing)

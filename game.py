@@ -22,16 +22,10 @@ import combat
 import enchanting
 import humans
 import lotus
-import weapons
-import armor
-import foods
-import materials
-import quest_items
-import valuables
-import item_tools
-from foods import BUFFS, FOODS, RECIPES
-from item_tools import CRAFT_RECIPES
-from consumables import BATTLE_ITEMS
+from items import armor, foods, materials, quest_items, tools, valuables, weapons
+from items.foods import BUFFS, FOODS, RECIPES
+from items.tools import CRAFT_RECIPES
+from items.consumables import BATTLE_ITEMS
 import city
 import mods
 import quests
@@ -137,7 +131,7 @@ ITEMS = {
     **materials.FINDS,
     **valuables.ITEMS,
     **materials.FUEL,
-    **item_tools.ITEMS,
+    **tools.ITEMS,
     **quest_items.DELIVERIES,
     **{name: (item.kind, "Common", item.desc) for name, item in armor.ARMOR.items()},
 }

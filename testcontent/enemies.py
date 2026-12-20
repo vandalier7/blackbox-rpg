@@ -44,6 +44,8 @@ import battle_skills
 import combat
 import weapons
 
+from items.materials import DROP_ITEMS
+
 ATTACK_WEIGHT = 3          # PLACEHOLDER: the ordinary attack's AI weight
 DOT_KINDS = ("Burning", "Poisoned")
 POISON_CAP = 3             # PLACEHOLDER: Poisoned stacks at most this high
@@ -273,29 +275,6 @@ MINIBOSSES = {   # starred enemy -> (area, patch kinds it prefers), one per area
     "Caldera Drake": ("Cinder Caldera", {"magma"}),
 }
 
-DROP_ITEMS = {   # PLACEHOLDER descriptions; same shape as game.ITEMS
-    "Thistle Down": ("Material", "Trash", "Soft fluff with a hidden sting."),
-    "Bark Chip": ("Material", "Common", "A curl of living bark. Still twitches."),
-    "Fine Dust": ("Material", "Trash", "Dust so fine it gets in everything."),
-    "Ember Ash": ("Material", "Common", "Grey ash that stays warm for days."),
-    "Skitter Claw": ("Material", "Common", "A small, sharp crab claw."),
-    "Snapper Shell": ("Material", "Common", "A thick, ridged shell."),
-    "Hermit Conch": ("Material", "Uncommon", "The Saltwind Hermit's home. Hums in the wind."),
-    "Puffcap Spores": ("Material", "Common", "Handle with care. Don't breathe in."),
-    "Wisp Light": ("Material", "Uncommon", "A little light that won't go out."),
-    "Lurker Hide": ("Material", "Common", "Mottled green hide, hard to see in leaves."),
-    "Bramble Heart": ("Material", "Uncommon", "A knot of thorns around something warm."),
-    "Toad Gland": ("Material", "Common", "Smells awful. Probably useful."),
-    "Stalker Quill": ("Material", "Common", "A long hollow quill."),
-    "Queen's Bile": ("Material", "Uncommon", "Green and glowing. Keep it corked."),
-    "Hawk Feather": ("Material", "Common", "A stiff flight feather."),
-    "Warden Stone": ("Material", "Common", "A carved stone still holding a little magic."),
-    "Roc Plume": ("Material", "Uncommon", "A feather as long as Clest's arm."),
-    "Matron Cinder": ("Material", "Uncommon", "A coal that never goes out."),
-    "Slag Lump": ("Material", "Common", "Cooled rock from the slug's trail."),
-    "Imp Horn": ("Material", "Common", "A small curled horn that smells of sulfur."),
-    "Drake Scale": ("Material", "Uncommon", "A scale still warm from the caldera."),
-}
 
 TRAITS = {
     "scorching": "Its ordinary attacks that land have a 25% chance to Burn.",

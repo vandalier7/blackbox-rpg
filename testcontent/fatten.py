@@ -9,11 +9,23 @@ Built in steps; each section below says which step it is. All numbers
 are PLACEHOLDER, all names DRAFT.
 """
 
+import sys
+
 import combat
 import lotus
 import weapons
 
 from testcontent import enemies as E
+
+from items.consumables import (BREWS, BREW_MINUTES, REPELLENTS, OILS,
+                               OIL_FIGHTS, THROWABLES)
+from items.foods import FOOD_NOW
+from items.tools import CAMP_GEAR, TORCH_REST, GEAR_MINUTES, BANES, BANE_BONUS, CHARM_MINUTES
+from items.bags import BAGS, BAG_MINUTES, MAX_BAGS
+from items.armor import ARMOR_RECIPES, ARMOR_MINUTES
+from items import runes
+from items.runes import (HEAVY3, BLADES, MELEE, RUNE_DROPS, RUNE_STACK,
+                         PASSIVE_RUNES, PASSIVE_RUNE_DROPS, PASSIVE_RUNE_DROP)
 
 _orig = {}
 
@@ -185,54 +197,6 @@ SIGNATURES = {   # shown in the bestiary / for docs
 
 
 # ====================================================== 2. HEALING AND MP
-# Small heals everywhere: one battle heal per area tier, made from that
-# area's own materials, plus MP drinks for Pine. Brewed on the crafting
-# screen like the other brews (discovered by holding every ingredient).
-# name: (rarity, description, effect, recipe). Effects as in
-# items.BATTLE_EFFECTS, plus "mp": MP restored to Pine.
-BREWS = {
-    # Lush Expanse / Looming Forest
-    "Herb Poultice": ("Common", "Crushed grass in a cloth wrap. Restores 15 HP.",
-                      {"heal": 15}, {"Grass Essence": 2}),
-    "Moss Drop": ("Common", "Glowing moss pressed into one bright drop.\n"
-                  "Restores 10 MP to Pine.", {"mp": 10}, {"Glowing Moss": 2}),
-    "Wisp Light Tonic": ("Uncommon", "A wisp's glow, stoppered in a vial.\n"
-                         "Restores 25 MP to Pine.", {"mp": 25},
-                         {"Wisp Light": 1, "Glowing Moss": 1}),
-    # Mucky Swamp: poison
-    "Bog Tonic": ("Common", "Lily steeped in swamp water. Restores 20 HP\n"
-                  "and clears Clest's debuffs.", {"heal": 20, "cleanse": True},
-                  {"Swamp Lily": 1, "Muddle Residue": 2}),
-    # Charred Hillside
-    "Resin Salve": ("Common", "Amber resin warmed over charcoal.\n"
-                    "Restores 25 HP and adds 1 Regen.", {"heal": 25, "regen": 1},
-                    {"Amber Resin": 1, "Charcoal Lump": 1}),
-    # Hollowroot Weald
-    "Cap Salve": ("Uncommon", "Mushroom paste, cool on the skin.\nRestores 30 HP.",
-                  {"heal": 30}, {"Cap Mushroom": 2, "Glowing Moss": 1}),
-    # Saltwind Coast
-    "Brine Salve": ("Uncommon", "Moss packed in sea salt. Restores 35 HP\n"
-                    "and adds 1 Regen.", {"heal": 35, "regen": 1},
-                    {"Sea Salt": 2, "Grass Essence": 2}),
-    # Sunken Fen: long fights, debuffs
-    "Peat Wrap": ("Uncommon", "A warm peat bandage. Adds 3 Regen.", {"regen": 3},
-                  {"Peat": 2, "Reed Fiber": 1}),
-    "Fen Draught": ("Uncommon", "Toad gland cut with lily. Restores 50 HP\n"
-                    "and clears Clest's debuffs.", {"heal": 50, "cleanse": True},
-                    {"Toad Gland": 2, "Swamp Lily": 1}),
-    # Briar Pass
-    "Heather Draught": ("Uncommon", "Heather steeped strong. Restores 60 HP\n"
-                        "and 10 SP.", {"heal": 60, "sp": 10},
-                        {"Heather Sprig": 2, "Grass Essence": 2}),
-    # Cinder Caldera
-    "Imp Horn Elixir": ("Rare", "Bitter and hot. Restores 100 HP.", {"heal": 100},
-                        {"Imp Horn": 1, "Sulfur": 1, "Health Potion": 1}),
-    # Windworn Highlands
-    "Roc Down Salve": ("Rare", "Feather down soaked in dew. Restores 100 HP\n"
-                       "and adds 2 Regen.", {"heal": 100, "regen": 2},
-                       {"Hawk Feather": 3, "Dewsilk": 1}),
-}
-BREW_MINUTES = 20
 
 # Pine's healing: small heals (this much or less) once Clest is below half
 # HP; anything once she's below a quarter (the base game's rule).
@@ -250,15 +214,7 @@ def regen_per_stack(game):
     return 1 + game.pine.level // 3 + (1 if has_passive(game, "pr_mire_patience") else 0)
 
 
-# Food heals a little the moment it's eaten (still not usable in battle),
-# then its buff runs as before. For Pine, SP means MP.
-FOOD_NOW = {"Toasted Radish": ("HP", 6), "Mud Cake": ("SP", 6),
-            "Moss Broth": ("HP", 12), "Amber Candy": ("SP", 10),
-            "Grilled Cap": ("HP", 10), "Kelp Crisps": ("SP", 8), "Lily Tea": ("SP", 8)}
-
-
 def _content_modules(game_module):
-    import sys
     mods = [m for m in (game_module, sys.modules.get("game")) if m is not None]
     return list({id(m): m for m in mods}.values())
 
@@ -380,36 +336,6 @@ def regen(self, minutes):
 # camp gear you carry (permanent), and repellents used from Inventory.
 REST_AMBUSH_BASE = 0.7       # every rest's ambush chance x this
 
-# Camp gear: crafted once, works while it's in the bag. "rest" multiplies
-# the rest ambush chance; "rest_heal" adds that share of every bar per hour
-# of rest (on top of the usual 5%).
-CAMP_GEAR = {
-    "Bedroll": ("Common", "Grass stuffed into a rolled hide.\nResting heals "
-                "2% more of every bar per hour.", {"rest_heal": 0.02},
-                {"Grass Essence": 4, "Wood": 2}),
-    "Windbreak": ("Common", "Ironbark slats lashed into a wall against the wind.\n"
-                  "Rest ambushes 30% less likely.", {"rest": 0.7},
-                  {"Ironbark": 3, "Wood": 2}),
-    "Ward Stones": ("Uncommon", "Warden stones set in a ring around the fire.\n"
-                    "Rest ambushes 50% less likely.", {"rest": 0.5},
-                    {"Rock Essence": 3, "Warden Stone": 1}),
-}
-TORCH_REST = 0.85            # a Resin Torch in the bag: rest ambushes x this
-GEAR_MINUTES = 40
-
-# Repellents: Light one from Inventory. "rest": the next rest's ambush
-# chance x this. "travel": travel ambushes x this for `hours`.
-REPELLENTS = {
-    "Smudge Stick": ("Common", "Smouldering spore dust on a stick.\nLight from Inventory: "
-                     "the next rest's ambush chance is halved.", {"rest": 0.5},
-                     {"Spore Dust": 2, "Wood": 1}),
-    "Reed Smoke": ("Common", "A bundle of reeds that burns slow and sour.\nLight from "
-                   "Inventory: travel ambushes halved for 8 hours.",
-                   {"travel": 0.5, "hours": 8}, {"Reed Fiber": 2, "Charcoal Lump": 1}),
-    "Heather Smoke": ("Uncommon", "Heather and charcoal. Beasts hate the smell.\n"
-                      "Light from Inventory: travel ambushes x0.3 for 12 hours.",
-                      {"travel": 0.3, "hours": 12}, {"Heather Sprig": 2, "Charcoal Lump": 1}),
-}
 
 CAMP_FOOD_BONUS = 0.5        # food eaten at a camp lasts 50% longer
 CONSUMABLE_STACK = 10        # potions, brews, repellents stack (was 1 a slot)
@@ -563,66 +489,9 @@ PLANTS = {"Grass Sprite", "Flower Sprite", "Bark Sprite", "Flower Overgrowth",
 SHELLED = {"Rock Sprite", "Tidepool Snapper", "Saltwind Hermit", "Stone Warden",
            "Obsidian Crawler", "Magma Centipede"}
 
-# Weapon oils: Pine works one into Clest's weapon; it lasts
-# OIL_FIGHTS battles. "bonus": extra damage vs that family; on each hit
-# Clest lands, "chance" to inflict the status.
-OIL_FIGHTS = 5
-OILS = {
-    "Muck Oil": ("Common", "Gland slime rubbed into the edge.\nFor 5 fights: Clest's "
-                 "hits may Poison (30%).", {"poison": 0.3},
-                 {"Muck Gland": 1, "Muddle Residue": 2}),
-    "Ember Oil": ("Uncommon", "Resin and ember shard, smoking.\nFor 5 fights: +25% damage "
-                  "to plants and sprites;\nhits may set them Burning (20%).",
-                  {"family": "plants", "bonus": 1.25, "burn": 0.2},
-                  {"Ember Shard": 1, "Amber Resin": 1}),
-    "Salt Oil": ("Uncommon", "Brine oil that eats into shell.\nFor 5 fights: +25% damage "
-                 "to shelled foes;\nhits may crack them (Exposed, 25%).",
-                 {"family": "shelled", "bonus": 1.25, "expose": 0.25},
-                 {"Sea Salt": 3, "Driftwood": 1}),
-}
+
 FAMILIES = {"plants": PLANTS, "shelled": SHELLED}
 
-# Throwables Pine uses in battle (Pine > Inventory): debuffs on the enemy.
-THROWABLES = {
-    "Bitter Dust": ("Common", "Sulfur and grit in the eyes and mouth.\n"
-                    "The enemy deals 20% less damage for 3 turns.", {"blunt": 3},
-                    {"Sulfur": 1, "Flint": 2}),
-    "Glare Flask": ("Common", "Sea glass that throws a blinding flash.\n"
-                    "The enemy's hit chance x0.7 for 3 turns.", {"dazzle": 3},
-                    {"Sea Glass": 1, "Glowing Moss": 1}),
-    "Sap Snare": ("Uncommon", "A sticky resin net full of thorns.\n"
-                  "The enemy is Slowed (SPD -4) for 3 turns.", {"slow": 3},
-                  {"Amber Resin": 2, "Bramble Thorn": 2}),
-    "Ash Balm": ("Uncommon", "Cool ash and charcoal paste. Clears debuffs\n"
-                 "(Burning too), heals 25 HP and adds Ward 10.",
-                 {"cleanse": True, "heal": 25, "ward": 10},
-                 {"Ember Ash": 2, "Charcoal Lump": 1}),
-}
-
-# Bane charms: carried in the bag, +15% damage to one family of enemies.
-BANE_BONUS = 1.15
-BANES = {
-    "Bark Bane": ("Common", "A knot of bark chips bound in twine.\n+15% damage to Bark "
-                  "Sprites and Old Bramblehide.", {"Bark Sprite", "Old Bramblehide"},
-                  {"Bark Chip": 5, "Wood": 1}),
-    "Toad Bane": ("Common", "Dried glands on a cord. +15% damage\nto Mire Toads and the "
-                  "Mire Queen.", {"Mire Toad", "Mire Queen"}, {"Toad Gland": 4}),
-    "Hawk Bane": ("Uncommon", "Hawk feathers, crossed and tied.\n+15% damage to Crag Hawks "
-                  "and the Windworn Roc.", {"Crag Hawk", "Windworn Roc"}, {"Hawk Feather": 5}),
-    "Skitter Bane": ("Uncommon", "A string of skitter claws.\n+15% damage to Sand "
-                     "Skitters.", {"Sand Skitter"}, {"Skitter Claw": 5}),
-    "Lurker Bane": ("Uncommon", "A strip of lurker hide, knotted.\n+15% damage to Thicket "
-                    "Lurkers.", {"Thicket Lurker"}, {"Lurker Hide": 3}),
-    "Quill Bane": ("Uncommon", "A fan of stalker quills.\n+15% damage to Reed Stalkers.",
-                   {"Reed Stalker"}, {"Stalker Quill": 5}),
-    "Shard Bane": ("Uncommon", "Obsidian shards wrapped in hide.\n+15% damage to Obsidian "
-                   "Crawlers and Magma Centipedes.", {"Obsidian Crawler", "Magma Centipede"},
-                   {"Obsidian Shard": 5, "Lurker Hide": 1}),
-    "Cinder Bane": ("Uncommon", "Ember ash sealed in a glass bead.\n+15% damage to Ember "
-                    "Sprites and the Cinder Matron.", {"Ember Sprite", "Cinder Matron"},
-                    {"Ember Ash": 5, "Ember Glass": 1}),
-}
-CHARM_MINUTES = 30
 
 # the enemy debuff the throwables add
 BLUNTED = 0.8
@@ -781,44 +650,6 @@ PRACTICED_KINDS = ("Consumable", "Food")
 # Crafted goods sell clearly above their ingredients.
 CRAFT_SELL_MUL, CRAFT_SELL_ADD = 1.6, 1
 
-# Bags: Pine carries up to MAX_BAGS extra bags (Status > Pine).
-MAX_BAGS = 3
-BAGS = {
-    "Woven Satchel": ("Common", "Grass woven tight into a shoulder bag.\n"
-                      "Pine carries it: +4 bag slots.", 4,
-                      {"Grass Essence": 6, "Wood": 2}),
-    "Reed Pack": ("Uncommon", "A stiff pack of plaited reed on an ironbark frame.\n"
-                  "Pine carries it: +8 bag slots.", 8, {"Reed Fiber": 6, "Ironbark": 2}),
-    "Hide Pack": ("Uncommon", "Lurker hide, stitched with reed.\n"
-                  "Pine carries it: +12 bag slots.", 12, {"Lurker Hide": 4, "Reed Fiber": 4}),
-    "Dewsilk Pack": ("Rare", "Dewsilk over a frame of hawk quills. Light as air.\n"
-                     "Pine carries it: +16 bag slots.", 16,
-                     {"Dewsilk": 6, "Hawk Feather": 4, "Lurker Hide": 2}),
-}
-BAG_MINUTES = 45
-
-# Armor recipes: name -> (rarity, kind, slot, DEF, RES, SPD, EVA, desc, needs)
-ARMOR_RECIPES = {
-    "Bark Vest": ("Uncommon", "Leather", "Chestplate", 1.0, 1, 0, 2,
-                  "Bark chips sewn over ironbark strips. Light and tough.",
-                  {"Bark Chip": 6, "Ironbark": 2}),
-    "Lurker Hide Coat": ("Uncommon", "Leather", "Chestplate", 1.4, 2, 0, 4,
-                         "A thicket cat's hide. Quiet, and hard to pin down.",
-                         {"Lurker Hide": 4, "Bramble Thorn": 2}),
-    "Hawk Feather Boots": ("Uncommon", "Leather", "Boots", 0.5, 0, 0.3, 6,
-                           "Feathered boots. Quick steps.",
-                           {"Hawk Feather": 4, "Lurker Hide": 1}),
-    "Warden Helm": ("Uncommon", "Metal", "Headgear", 1.4, 2, -0.2, 0,
-                    "A Stone Warden's shell, hammered to fit a head.",
-                    {"Warden Stone": 2, "Raw Iron Ore": 2}),
-    "Shell Greaves": ("Uncommon", "Metal", "Leg Plates", 1.6, 3, -0.2, 0,
-                      "Snapper shell plates over driftwood. Salt-proof.",
-                      {"Snapper Shell": 3, "Driftwood": 2}),
-    "Drake Scale Mail": ("Rare", "Metal", "Chestplate", 3.0, 6, -0.5, 0,
-                         "Overlapping drake scales. Fire slides off it.",
-                         {"Drake Scale": 3, "Raw Iron Ore": 4}),
-}
-ARMOR_MINUTES = 60
 
 # Defeat costs money: this share of the copper Clest carries.
 DEFEAT_COPPER = 0.25
@@ -931,7 +762,6 @@ def battle_lines(enemy, outcome, drops, *a, **kw):
 # ingredients and weapon types always show.
 MAX_RANK = 3
 RANK_POWER = 0.2             # +20% power (and healing) per rank above I
-HEAVY3 = ("Greatsword", "Axe", "Hammer")
 
 
 def _rank(game, key):
@@ -1153,101 +983,7 @@ def _skill_use_area(orig):
     return use
 
 
-# key: (name, area, weapons (None = any), attribute, SP, cooldown, power fn
-#       or None, crit bonus, handler, effect text, recipe)
-BLADES = ("Sword", "Dagger", "Dual Blades")
-MELEE = ("Sword", "Dagger", "Dual Blades", "Greatsword", "Axe", "Hammer", "Spear", "Staff")
-RUNE_SKILLS = {
-    "r_petal_feint": ("Petal Feint", "Lush Expanse", BLADES, "DEX", 6, 2,
-                      lambda a, w, c: a["DEX"] * 1.5 + w + 3, 0, _petal_feint,
-                      "Deals DEX x 1.5 + WAM + 3, then EVA + DEX for 2 enemy turns.",
-                      {"Flower Essence": 4, "Grass Sprite Bulb": 2}),
-    "r_stone_skin": ("Stone Skin", "Lush Expanse", None, "VIT", 5, 3, None, 0, _stone_skin,
-                     "Takes 30% less damage for 2 enemy turns.",
-                     {"Rock Essence": 5, "Wood": 2}),
-    "r_heartwood": ("Heartwood Swing", "Looming Forest", HEAVY3, "BRU", 8, 2,
-                    lambda a, w, c: a["BRU"] * 2.2 + w + 6, 0, _heartwood,
-                    "Deals BRU x 2.2 + WAM + 6. Against a Hardened enemy it ignores DEF "
-                    "and breaks the hardening.", {"Heartwood": 2, "Ironbark": 3}),
-    "r_barkhide": ("Barkhide", "Looming Forest", None, "VIT", 6, 4, None, 0, _barkhide,
-                   "DEF + VIT x 0.3 for 3 turns.", {"Bark Chip": 5, "Amber Resin": 1}),
-    "r_venom_jab": ("Venom Jab", "Mucky Swamp", ("Dagger", "Spear", "Bow"), "DEX", 7, 2,
-                    lambda a, w, c: a["DEX"] * 1.4 + w, 0, _venom_jab,
-                    "Deals DEX x 1.4 + WAM and Poisons (3 + DEX/5 a round, 3 rounds).",
-                    {"Muck Gland": 2, "Stalker Quill": 2}),
-    "r_leech": ("Leech Strike", "Mucky Swamp", MELEE, "BRU", 8, 3,
-                lambda a, w, c: a["BRU"] * 1.8 + w, 0, _leech,
-                "Deals BRU x 1.8 + WAM; Clest heals half the damage dealt.",
-                {"Toad Gland": 3, "Swamp Lily": 1}),
-    "r_spark": ("Spark Strike", "Charred Hillside", ("Staff", "Sword"), "TEN", 8, 2,
-                lambda a, w, c: a["TEN"] * 1.8 + w + 4, 0, _spark,
-                "Deals TEN x 1.8 + WAM + 4 and sets the enemy Burning (3 + TEN/5 a round).",
-                {"Ember Shard": 3, "Sulfur": 2}),
-    "r_brace": ("Brace", "Charred Hillside", None, "VIT", 6, 4, None, 0, _brace,
-                "The next enemy hit (within 2 enemy turns) takes at most 20% of Clest's HP.",
-                {"Warden Stone": 1, "Flint": 3}),
-    "r_hunters_mark": ("Hunter's Mark", "Hollowroot Weald", ("Bow", "Spear"), "DEX", 6, 4,
-                       None, 0, _hunters_mark,
-                       "The enemy takes 20% more damage from Clest for 3 of its turns.",
-                       {"Bramble Thorn": 3, "Lurker Hide": 1}),
-    "r_thorn_coat": ("Thorn Coat", "Hollowroot Weald", None, "VIT", 6, 4, None, 0, _thorn_coat,
-                     "For 3 enemy turns, 30% of each hit Clest takes goes back to the enemy.",
-                     {"Bramble Thorn": 5, "Cap Mushroom": 1}),
-    "r_shell_crack": ("Shell Crack", "Saltwind Coast", HEAVY3, "BRU", 9, 3,
-                      lambda a, w, c: a["BRU"] * 2.0 + w + 5, 0, _shell_crack,
-                      "Deals BRU x 2 + WAM + 5 ignoring DEF; the enemy is Exposed for 3 turns.",
-                      {"Skitter Claw": 3, "Sea Salt": 2}),
-    "r_riptide": ("Riptide", "Saltwind Coast", ("Spear", "Staff"), "DEX", 7, 3,
-                  lambda a, w, c: a["DEX"] * 1.5 + w, 0, _riptide,
-                  "Deals DEX x 1.5 + WAM; the enemy is Slowed (SPD -4) for 2 turns.",
-                  {"Driftwood": 3, "Sea Glass": 1}),
-    "r_mire_grip": ("Mire Grip", "Sunken Fen", HEAVY3 + ("Spear",), "BRU", 8, 4,
-                    lambda a, w, c: a["BRU"] * 1.6 + w, 0, _mire_grip,
-                    "Deals BRU x 1.6 + WAM; the enemy can't use its skills for 2 turns.",
-                    {"Peat": 3, "Reed Fiber": 2}),
-    "r_second_breath": ("Second Breath", "Sunken Fen", None, "TEN", 0, 5, None, 0,
-                        _second_breath, "Restores TEN x 2 + 10 SP.",
-                        {"Reed Fiber": 3, "Swamp Lily": 2}),
-    "r_flame_edge": ("Flame Edge", "Ember Ridge", BLADES + ("Axe",), "TEN", 7, 5, None, 0,
-                     _flame_edge, "For 3 turns Clest's hits deal + TEN x 0.5 + 3.",
-                     {"Ember Shard": 3, "Obsidian Shard": 2}),
-    "r_cinder_guard": ("Cinder Guard", "Ember Ridge", None, "VIT", 6, 5, None, 0, _cinder_guard,
-                       "Puts out Burning and Poison; can't be set Burning and RES +25 "
-                       "for 4 enemy turns.", {"Obsidian Shard": 3, "Charcoal Lump": 2}),
-    "r_briar_rush": ("Briar Rush", "Briar Pass", ("Dual Blades", "Dagger"), "DEX", 10, 3,
-                     lambda a, w, c: a["DEX"] * 0.7 + w, 0, _briar_rush,
-                     "3 hits of DEX x 0.7 + WAM; each may cause Bleeding (40%).",
-                     {"Bramble Thorn": 4, "Hawk Feather": 2}),
-    "r_hawk_eye": ("Hawk Eye", "Briar Pass", ("Bow", "Spear", "Dagger"), "DEX", 6, 4, None, 0,
-                   _hawk_eye, "Hit chance x1.5 and crit chance +25% for 2 turns.",
-                   {"Hawk Feather": 4, "Heather Sprig": 1}),
-    "r_magma_breaker": ("Magma Breaker", "Cinder Caldera", HEAVY3, "BRU", 12, 4,
-                        lambda a, w, c: a["BRU"] * 3.5 + w + 12, 0, _magma_breaker,
-                        "Costs 15% of current HP. Deals BRU x 3.5 + WAM + 12.",
-                        {"Slag Lump": 3, "Ember Glass": 1}),
-    "r_scale_ward": ("Scale Ward", "Cinder Caldera", None, "VIT", 8, 6, None, 0, _scale_ward,
-                     "DEF + VIT x 0.5 and RES +10 for 6 enemy turns.",
-                     {"Obsidian Shard": 3, "Slag Lump": 2}),
-    "r_skyfall": ("Skyfall", "Windworn Highlands", ("Greatsword", "Spear", "Bow"), "BRU/DEX",
-                  14, 5, lambda a, w, c: max(a["BRU"], a["DEX"]) * 3 + w + 10, 20,
-                  lambda b, s, l: _bs()._hit(b, s, l),
-                  "Deals (the higher of BRU and DEX) x 3 + WAM + 10, +20% crit chance.",
-                  {"Raw Iron Ore": 4, "Hawk Feather": 3}),
-    "r_gale_step": ("Gale Step", "Windworn Highlands", BLADES + ("Bow",), "DEX", 8, 5, None, 0,
-                    _gale_step, "EVA x2 for 2 enemy turns, and Clest acts again at once.",
-                    {"Dewsilk": 2, "Hawk Feather": 3}),
-    # hits on more than one enemy (DRAFT)
-    "r_sweep": ("Sweeping Blow", "Looming Forest", HEAVY3, "BRU", 7, 2,
-                lambda a, w, c: a["BRU"] * 1.6 + w + 4, 0, _sweep,
-                "Hits every enemy: BRU x 1.6 + WAM + 4 on the target, 60% of that on "
-                "each of the others.",
-                {"Wood": 4, "Bark Chip": 3, "Thistle Down": 1}),
-    "r_pierce": ("Piercing Thrust", "Mucky Swamp", ("Spear", "Bow"), "DEX", 6, 1,
-                 lambda a, w, c: a["DEX"] * 1.8 + w + 4, 10, _pierce,
-                 "DEX x 1.8 + WAM + 4 through the target, then half of that into the "
-                 "enemy behind it.",
-                 {"Reed Fiber": 3, "Muck Gland": 2}),
-}
+RUNE_SKILLS = runes.skills(sys.modules[__name__])
 
 
 # ---- Pine's rune spells: handler(b, rank multiplier) -> log text
@@ -1321,56 +1057,7 @@ def _thornburst(b, m):
     return "\n".join(lines) or "Nothing to hit."
 
 
-RUNE_SPELLS = {
-    "Thornburst": ("Charred Hillside", 12, _thornburst,
-                   "Thorns burst under every enemy: 6 + 2 per Pine level to each.",
-                   {"Ember Ash": 3, "Bramble Thorn": 2, "Charcoal Lump": 1}),
-    "Mend": ("Looming Forest", 6, _mend, "Heals Clest 12 + 3 per Pine level.",
-             {"Glowing Moss": 3, "Wisp Light": 1, "Heartwood": 1}),
-    "Soothe": ("Mucky Swamp", 5, _soothe, "Clears Clest's debuffs and heals 5.",
-               {"Swamp Lily": 3, "Pond Pearl": 1}),
-    "Sap": ("Charred Hillside", 7, _sap, "The enemy deals 20% less damage for 3 turns.",
-            {"Ember Ash": 3, "Hawk Feather": 2, "Charcoal Lump": 1}),
-    "Snare": ("Hollowroot Weald", 6, _snare, "The enemy is Slowed (SPD -4) for 3 turns.",
-              {"Spore Dust": 4, "Puffcap Spores": 2}),
-    "Tidecall": ("Saltwind Coast", 6, _tidecall,
-                 "Adds Regen: 1 stack, 2 below half HP, 3 below a quarter.",
-                 {"Sea Glass": 2, "Sea Salt": 3, "Glowing Moss": 1}),
-    "Drain": ("Sunken Fen", 0, _drain, "Hits the enemy for 8 + 2 per Pine level; Pine +8 MP.",
-              {"Toad Gland": 2, "Peat": 2, "Pond Pearl": 1}),
-    "Kindle": ("Ember Ridge", 8, _kindle, "Clest deals 15% more damage for 3 turns.",
-               {"Ember Ash": 4, "Ember Glass": 1}),
-    "Haste": ("Briar Pass", 8, _haste, "Clest SPD +4 for 3 turns.",
-              {"Heather Sprig": 3, "Hawk Feather": 2, "Rock Essence": 1}),
-    "Renew": ("Cinder Caldera", 12, _renew, "Clest survives the next lethal hit at 1 HP.",
-              {"Imp Horn": 2, "Ember Glass": 1}),
-    "Sanctuary": ("Windworn Highlands", 20, _sanctuary,
-                  "Neither of them takes damage for one enemy turn.",
-                  {"Rune Shard": 1, "Dewsilk": 2, "Rock Essence": 3}),
-}
-
-# Rare drops (owner: runes can drop). enemy -> {rune key: chance}. Each
-# miniboss always drops its rune.
-RUNE_DROPS = {
-    "Flower Sprite": {"r_petal_feint": 0.02}, "Rock Sprite": {"r_stone_skin": 0.02},
-    "Bark Sprite": {"r_barkhide": 0.02}, "Glade Wisp": {"Mend": 0.01},
-    "Mire Toad": {"r_leech": 0.02, "r_mire_grip": 0.01, "r_second_breath": 0.01},
-    "Reed Stalker": {"r_venom_jab": 0.02}, "Muddle Sprite": {"Soothe": 0.01},
-    "Stone Warden": {"r_brace": 0.02, "r_skyfall": 0.01}, "Ember Sprite": {"r_spark": 0.02, "r_flame_edge": 0.01},
-    "Crag Hawk": {"Sap": 0.01, "r_hawk_eye": 0.02, "Haste": 0.01},
-    "Thicket Lurker": {"r_hunters_mark": 0.02, "r_briar_rush": 0.01}, "Spore Puff": {"Snare": 0.01},
-    "Sand Skitter": {"r_riptide": 0.02}, "Tidepool Snapper": {"r_shell_crack": 0.02},
-    "Obsidian Crawler": {"r_cinder_guard": 0.02}, "Magma Centipede": {"r_magma_breaker": 0.02},
-    "Vent Imp": {"Renew": 0.01},
-    "Old Bramblehide": {"r_thorn_coat": 1.0}, "Saltwind Hermit": {"Tidecall": 1.0},
-    "Mire Queen": {"Drain": 1.0}, "Cinder Matron": {"Kindle": 1.0},
-    "Windworn Roc": {"r_gale_step": 1.0}, "Caldera Drake": {"r_scale_ward": 1.0},
-}
-# the multi-enemy runes (DRAFT rates)
-for _enemy, _key, _rate in (("Thicket Lurker", "r_sweep", 0.01), ("Bark Sprite", "r_sweep", 0.01),
-                            ("Mire Toad", "r_pierce", 0.01), ("Ember Sprite", "Thornburst", 0.01)):
-    RUNE_DROPS.setdefault(_enemy, {})[_key] = _rate
-RUNE_STACK = 10
+RUNE_SPELLS = runes.spells(sys.modules[__name__])
 
 # Slot milestones (owner, 2026-12-19): Pine's level unlocks them.
 CLEST_SLOTS_AT = (5, 10, 16, 23, 30)      # 2 -> 7 skill slots
@@ -1378,19 +1065,11 @@ PINE_SLOTS_AT = combat.PINE_SLOTS_AT       # 2 -> 6 equipped spell slots
 
 
 def rune_name(key):
-    if key in RUNE_SKILLS:
-        return RUNE_SKILLS[key][0] + " Rune"
-    if key in PASSIVE_RUNES:
-        return PASSIVE_RUNES[key][0] + " Rune"
-    return key + " Rune"
+    return runes.rune_name(key, RUNE_SKILLS)
 
 
 def _rune_table():
-    """rune item name -> ("skill"/"spell", key)."""
-    out = {rune_name(k): ("skill", k) for k in RUNE_SKILLS}
-    out.update({rune_name(k): ("spell", k) for k in RUNE_SPELLS})
-    out.update({rune_name(k): ("passive", k) for k in PASSIVE_RUNES})
-    return out
+    return runes.rune_table(RUNE_SKILLS, RUNE_SPELLS)
 
 
 def _install_runes(game_module):
@@ -1411,7 +1090,7 @@ def _install_runes(game_module):
         needs = {"skill": RUNE_SKILLS, "spell": RUNE_SPELLS, "passive": PASSIVE_RUNES}[kind][key][-1]
         lotus.RUNE_RECIPES[rune] = dict(needs)
         for m in _content_modules(game_module):
-            m.ITEMS[rune] = ("Rune", "Uncommon", "A rune. Use it from the bag to learn it.")
+            m.ITEMS[rune] = runes.ITEM
     for enemy, table in RUNE_DROPS.items():
         if enemy in combat.ENEMIES:
             drops = combat.ENEMIES[enemy].setdefault("drops", {})
@@ -1849,32 +1528,7 @@ PASSIVE_REQUIREMENTS = {
     "p_warm_blood": {"VIT": 16}, "p_last_light": {"TEN": 16},
 }
 
-# Passive runes: key: (name, areas, effect, recipe)
-PASSIVE_RUNES = {
-    "pr_bark_heart": ("Bark Heart", "Lush Expanse and Looming Forest", "DEF +2.",
-                      {"Bark Chip": 4, "Ironbark": 2, "Flower Essence": 2}),
-    "pr_ember_blood": ("Ember Blood", "Mucky Swamp and Charred Hillside",
-                       "Poison and Burning hurt Clest half as much.",
-                       {"Toad Gland": 2, "Ember Shard": 2, "Swamp Lily": 1}),
-    "pr_light_sleeper": ("Light Sleeper", "Hollowroot Weald and Saltwind Coast",
-                         "Rest ambushes 20% less likely; EVA +3.",
-                         {"Lurker Hide": 1, "Driftwood": 2, "Cap Mushroom": 2}),
-    "pr_mire_patience": ("Mire Patience", "Sunken Fen and Ember Ridge",
-                         "Each Regen stack heals 1 more.",
-                         {"Peat": 2, "Reed Fiber": 2, "Obsidian Shard": 2}),
-    "pr_drakeheart": ("Drakeheart", "Briar Pass and Cinder Caldera",
-                      "Below 30% HP: +20% damage and RES +10.",
-                      {"Heather Sprig": 2, "Slag Lump": 2, "Ember Glass": 1}),
-    "pr_windborne": ("Windborne", "Windworn Highlands",
-                     "Speed bonus: Clest's extra turns come sooner (threshold 8 -> 7).",
-                     {"Hawk Feather": 4, "Dewsilk": 2, "Raw Iron Ore": 2}),
-}
-PASSIVE_RUNE_DROPS = {
-    "Bark Sprite": "pr_bark_heart", "Mire Toad": "pr_ember_blood",
-    "Thicket Lurker": "pr_light_sleeper", "Reed Stalker": "pr_mire_patience",
-    "Magma Centipede": "pr_drakeheart", "Crag Hawk": "pr_windborne",
-}
-PASSIVE_RUNE_DROP = 0.01
+
 ENEMY_DEBUFFS_ALL = ("Poisoned", "Burning", "Bleeding", "Exposed", "Slowed", "Dazzled",
                      "Blunted", "Marked", "Stunned", "Gripped")
 

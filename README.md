@@ -84,13 +84,18 @@ Services (the current list in `CITIES` is a placeholder and will be replaced):
 |---|---|
 | `main.py` | Entry point. Runs `game.main()`. |
 | `game.py` | Merges the base `ITEMS`, rebuilds `EQUIP` after `testcontent` loads, and exposes the recipe, buff and consumable tables. Also holds world data, `Game` and `GameScreen`. |
-| `materials.py` | Resources, monster drops, uncommon finds and fuel. |
-| `quest_items.py` | Quest rewards and delivery items. |
-| `valuables.py` | Valuables for trade. |
-| `foods.py` | Meal descriptions, `FOODS`, timed `BUFFS` and cooking `RECIPES`. |
-| `item_tools.py` | Tools and non-food `CRAFT_RECIPES`. |
-| `consumables.py` | `BATTLE_ITEMS`, shared by combat and inventory. |
-| `armor.py` | Armor descriptions, equipment slots, stats and prices. |
+| `items/materials.py` | Gathered materials, enemy drops, fuel and material sell prices. |
+| `items/quest_items.py` | Quest rewards and deliveries, including Ward Rune. |
+| `items/valuables.py` | Valuables for trade. |
+| `items/foods.py` | Meals, cooking recipes, immediate restoration and timed buffs. |
+| `items/tools.py` | Resin Torch, camp gear, bane charms and their recipes. |
+| `items/consumables.py` | Potions, brews, repellents, oils, throwables and battle effects. |
+| `items/bags.py` | Bags, capacity bonuses and recipes. |
+| `items/runes.py` | Skill, spell and passive runes, synthesis recipes and drops. Battle handlers live in `testcontent/fatten.py`. |
+| `items/weapons/` | One module per class, including Barehanded. Each holds the starter, upgrades, stats, descriptions and applicable recipes. For example, `hammer.py` holds Hammer, Ironbark Maul and Golemfist. |
+| `items/armor/` | `leather.py`, `chain.py` and `metal.py` hold base gear and crafted variants. |
+| `weapons.py`, `armor.py` | Compatibility imports for the shared catalogs in `items/`. |
+| `testcontent/items.py` | Registers expanded catalogs with the game, shops and battle system. |
 | `story.py` | **All story content**: speakers, conversations, quest mods and the `QUESTS` list. Most quest work happens here. |
 | `quests.py` | The quest engine: `Quest`, `Step`, `QuestMod` and `QuestLog`. It holds no content. |
 | `mods.py` | The modifier registry. |
@@ -100,7 +105,6 @@ Services (the current list in `CITIES` is a placeholder and will be replaced):
 | `city.py` | The always-on city map (experiment): fixed 5x4 layout, place table, icon row, 5-min-per-step travel, opening hours, shop screen. |
 | `attributes.py` | The screen where Clest spends her attribute points (preview of HP, SP, speed and attack; nothing spent until Confirm). Demo only so far. |
 | `skillweb.py` | The active skill web: node states (undiscovered, unlocked, learned), the learn rule, and the pixel view with stat-colored nodes. In the game it is the Lotus "Skills" service: Pine's level-ups give Clest 1 skill point each (`Seeker.skill_points` is derived: Pine's levels above 1 minus skills learned), and learned node keys are saved in `Seeker.active_skills`. Learning does not give combat actions yet. The demo entry has unlimited points. |
-| `weapons.py` | Clest's attributes, inventory descriptions and the weapon table: each weapon's own ATK, accuracy and SPD functions (see `COMBAT_DESIGN.md`). |
 | `enchanting.py` | Enchant slots on gear (by rarity), material enchant pools, the Lotus "Enchant" screen, and `pre_enchant(game, item, rng, rarity=None)` for gear that drops already enchanted. Enchanted gear is its own item ("Enchanted Sword"), registered at runtime; its data is `game.enchanted`. |
 | `lotus.py` | The Lotus: renting (1 silver = 100 copper for 24 game hours), Pine consuming materials to level up, and the Lotus menu. Takes `(scr, game)`, so the city and the wilds can both call it. State is `game.lotus`. |
 | `worldmap.py` | Areas, patches, exits, fog, and the map screen. |

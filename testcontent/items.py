@@ -1,69 +1,18 @@
-"""
-testcontent/items.py - new materials, weapons and consumables for the
-TEST build only (testing.py). game.py is never edited: install() adds this
-content to the live tables of the modules it is given, and every effect in
-battle goes through the mod API (mods.py) or the battle's StatusBook.
+"""Install the catalogs in items/ into game, shops, drops and battle effects.
 
 Every number here is a PLACEHOLDER proposal for the balance pass.
-
-    import testcontent.items as items
-    items.install(testing_module)        # also patches game, combat, city
-
-What it adds
-    Materials   gathered in patches (PATCH_MATERIALS) or dropped by enemies
-                (ENEMY_DROPS). Pine can eat all of them at the Lotus.
-    Weapons     12, one or two per class, each with its own ATK/ACC
-                functions (weapons.WEAPONS). Sold by the Weaponsmith;
-                WEAPON_RECIPES (and BREW_RECIPES) go on the crafting
-                screen. Some have a special (SPECIALS) that hooks
-                a mod key.
-    Battle      items Pine uses through Command > Item (BATTLE_EFFECTS).
-    Camp food   cooked from new materials (RECIPES, FOODS, BUFFS).
-    Shops       Apothecary stock (it had an empty tab) and weapon stock.
-
-Materials shared with the areas thread (testcontent/world.py places them in
-its new patch kinds): Bog Iron, Raw Iron Ore, Reed Fiber, Spore Dust, Cap
-Mushroom, Glade Dew, Kelp, Sea Salt, Ember Glass, Obsidian Shard, Magma
-Core, Bramble Thorn, Sulfur, Flint. Their text here wins, whatever loads
-first.
+Effects use the mod API or the battle's StatusBook.
 """
 
 import sys
 
-import weapons
+from items import weapons
+from items.materials import MATERIALS
+from items.weapons import NEW_WEAPONS, SPECIALS, WEAPON_RECIPES
+from items.consumables import APOTHECARY, BATTLE_EFFECTS, BREW_RECIPES
+from items.foods import EXTRA_FOODS as FOODS, EXTRA_BUFFS as BUFFS, FOOD_SELL
 
-SOURCE = "testitems"          # mod source prefix for everything added here
-
-# ================================================================ materials
-
-# name -> (class, rarity, description)
-MATERIALS = {
-    # new, placed in the existing patch kinds below
-    "Ironbark": ("Material", "Uncommon", "Bark gone hard as a shield.\nRings when you knock on it."),
-    "Heartwood": ("Material", "Rare", "The dark core of a very old tree.\nStill warm."),
-    "Swamp Lily": ("Material", "Uncommon", "A pale flower that only opens\nunder muddy water."),
-    "Dewsilk": ("Material", "Uncommon", "Threads of dew a spider left behind.\nCool and strong."),
-    "Ember Shard": ("Material", "Uncommon", "A splinter of something that\nnever finished burning."),
-    # enemy drops
-    "Sprite Dust": ("Material", "Common", "What's left when a sprite gives up.\nSparkles a little."),
-    "Thorn Barb": ("Material", "Uncommon", "A hooked thorn from an Overgrowth.\nIt wants to stick."),
-    "Muck Gland": ("Material", "Uncommon", "A rubbery sac of muddle sludge.\nDon't squeeze it."),
-    # shared with the areas thread's new patches
-    "Bog Iron": ("Material", "Common", "Rusty lumps of iron from the bog.\nSoft, but it smelts."),
-    "Raw Iron Ore": ("Material", "Uncommon", "Rock streaked with real iron."),
-    "Reed Fiber": ("Material", "Common", "Long, tough reed strands.\nGood for binding."),
-    "Spore Dust": ("Material", "Common", "Fine dust from a mushroom cap.\nMakes you sneeze."),
-    "Cap Mushroom": ("Material", "Common", "A broad, meaty mushroom cap."),
-    "Glade Dew": ("Material", "Uncommon", "Dew gathered at dawn in a glade.\nTastes like mint."),
-    "Kelp": ("Material", "Common", "Slick, salty seaweed."),
-    "Sea Salt": ("Material", "Trash", "A pinch of coarse salt."),
-    "Ember Glass": ("Material", "Rare", "Glass made by a volcano.\nHot to look at."),
-    "Obsidian Shard": ("Material", "Uncommon", "Black volcanic glass with an\nedge sharper than steel."),
-    "Magma Core": ("Material", "Epic", "A fist of rock that is still molten\ninside its crust."),
-    "Bramble Thorn": ("Material", "Common", "A long thorn from a bramble."),
-    "Sulfur": ("Material", "Common", "Yellow crust. Smells like eggs."),
-    "Flint": ("Material", "Common", "Strike it on steel for a spark."),
-}
+SOURCE = "testitems"
 
 # existing patch kind -> {item: (min, max)} added to game.PATCH_CONTENT
 PATCH_MATERIALS = {
@@ -82,156 +31,6 @@ ENEMY_DROPS = {
     "Muddle Sprite": {"Sprite Dust": (0.3, 1), "Muck Gland": (0.25, 1)},
     "Flower Overgrowth": {"Thorn Barb": (1.0, 2)},
 }
-
-# ================================================================ weapons
-
-def _acc(base, mult):
-    return lambda a: float(base + a["DEX"] * mult)
-
-
-# (Weapon, rarity, shop price in copper or None, shop tab, description)
-# Class baselines for comparison (attrs all 10): Sword 20 ATK, Greatsword 28,
-# Axe 22.5, Dagger 18, Dual Blades 18, Spear 30, Bow 28, Staff 23, Hammer 25.
-NEW_WEAPONS = [
-    (weapons.Weapon("Bog Iron Sword", "Sword", lambda a: a["BRU"] * 1.6 + 6,
-                    _acc(88, 1.5), -1),
-     "Common", 320, "Blades", "Heavier than it looks, sharper than it should be."),
-    (weapons.Weapon("Thornbrand", "Sword", lambda a: a["BRU"] * 1.4 + a["DEX"] * 0.3 + 5,
-                    _acc(92, 1.5), -1, special="Barbed"),
-     "Uncommon", 700, "Blades", "Thorn Barbs set along the fuller.\nHits can cause Bleeding."),
-    (weapons.Weapon("Obsidian Fang", "Dagger", lambda a: a["BRU"] * 0.5 + a["DEX"] * 1.1 + 4,
-                    _acc(92, 2.0), 1, special="Keen"),
-     "Uncommon", 520, "Blades", "A volcanic glass edge.\n+8% critical chance."),
-    (weapons.Weapon("Dewsilk Twins", "Dual Blades",
-                    lambda a: a["BRU"] * 0.2 + a["DEX"] * 1.6 + 2, _acc(88, 2.0), 3,
-                    special="Barbed"),
-     "Uncommon", 650, "Blades", "Two thin blades bound in dewsilk.\nHits can cause Bleeding."),
-    (weapons.Weapon("Ironbark Maul", "Hammer", lambda a: a["BRU"] + a["TEN"] * 1.2 + 6,
-                    _acc(80, 1.0), -2),
-     "Common", 380, "Heavy", "A knot of ironbark on a long handle."),
-    (weapons.Weapon("Golemfist", "Hammer", lambda a: a["BRU"] * 1.1 + a["TEN"] + 7,
-                    _acc(78, 1.0), -3, special="Concussive"),
-     "Rare", 1400, "Heavy", "A golem's core set in iron.\nHits can Stun."),
-    (weapons.Weapon("Ember Hatchet", "Axe", lambda a: a["BRU"] * 1.75 + 6,
-                    _acc(86, 1.0), -2, special="Searing"),
-     "Uncommon", 600, "Heavy", "The head never cools.\nHits sear for 3 extra damage."),
-    (weapons.Weapon("Reed Pike", "Spear", lambda a: a["BRU"] * 0.4 + a["DEX"] * 1.8 + 4,
-                    _acc(88, 1.5), -3),
-     "Common", 300, "Reach", "A light spear on a bundled reed shaft.\nLess reach, quicker hands."),
-    (weapons.Weapon("Heartwood Longbow", "Bow", lambda a: a["DEX"] * 2.7 + 4,
-                    _acc(76, 2.0), -2, special="Opening Advantage"),
-     "Rare", 1200, "Reach", "Old wood that remembers how to bend."),
-    (weapons.Weapon("Sprite-Glass Staff", "Staff",
-                    lambda a: a["BRU"] * 0.5 + a["DEX"] * 0.5 + a["TEN"] + 4,
-                    _acc(90, 1.0), 0, special="Attuned"),
-     "Uncommon", 550, "Reach", "Sprite Dust fused into glass.\nPine's healing +25%."),
-    (weapons.Weapon("Lily Rod", "Staff", lambda a: a["DEX"] * 0.5 + a["TEN"] * 1.3 + 3,
-                    _acc(90, 1.0), 0, special="Lifebloom"),
-     "Uncommon", 500, "Reach", "A swamp lily that never wilts.\nHeals Clest 2 HP each hit."),
-    (weapons.Weapon("Magma Cleaver", "Greatsword", lambda a: a["BRU"] * 2.1 + 10,
-                    _acc(82, 1.0), -4, special="Searing"),
-     "Epic", None, "Heavy", "Cooled around a Magma Core.\nHits sear for 3 extra damage."),
-]
-
-# Weapon recipes: weapon -> materials. Crafted at camp or a Lotus (fed
-# into the game's CRAFT_RECIPES by install). PLACEHOLDER amounts.
-WEAPON_RECIPES = {
-    "Bog Iron Sword": {"Bog Iron": 6, "Wood": 2},
-    "Thornbrand": {"Raw Iron Ore": 4, "Thorn Barb": 3},
-    "Obsidian Fang": {"Obsidian Shard": 3, "Reed Fiber": 2},
-    "Dewsilk Twins": {"Raw Iron Ore": 3, "Dewsilk": 4},
-    "Ironbark Maul": {"Ironbark": 5, "Wood": 3},
-    "Golemfist": {"Lesser Golem Core": 2, "Raw Iron Ore": 4},
-    "Ember Hatchet": {"Ember Shard": 3, "Bog Iron": 3, "Wood": 2},
-    "Reed Pike": {"Reed Fiber": 5, "Flint": 2},
-    "Heartwood Longbow": {"Heartwood": 2, "Dewsilk": 2},
-    "Sprite-Glass Staff": {"Sprite Dust": 6, "Wood": 3},
-    "Lily Rod": {"Swamp Lily": 4, "Wood": 2},
-    "Magma Cleaver": {"Magma Core": 1, "Raw Iron Ore": 6, "Ember Glass": 2},
-}
-
-# special -> (chance per landed hit, what it does). Specials live in
-# install_specials(); Opening Advantage is the Bow's own, still unbuilt.
-SPECIALS = {
-    "Barbed": {"chance": 0.20, "bleed_turns": 3},
-    "Concussive": {"chance": 0.12},
-    "Keen": {"crit": 0.08},
-    "Searing": {"extra": 3},
-    "Attuned": {"heal_mul": 1.25},
-    "Lifebloom": {"heal": 2},
-}
-
-# ================================================================ consumables
-
-# Battle items: name -> (rarity, description, effect). Pine uses them.
-#   heal: HP to Clest     sp: SP to Clest      ward: Ward added
-#   regen: Regen stacks   cleanse: Clest's debuffs   evade: +EVA, 2 enemy turns
-#   bomb: fixed damage to the enemy (ignores DEF/RES, like thorns)
-#   bleed / stun: status on the enemy
-BATTLE_EFFECTS = {
-    "Health Potion": ("Common", "A red potion. Restores 40 HP.", {"heal": 40}),
-    "Greater Health Potion": ("Uncommon", "Thick and bitter. Restores 80 HP.", {"heal": 80}),
-    "Stamina Tonic": ("Common", "Fizzy and sharp. Restores 25 SP.", {"sp": 25}),
-    "Lily Draught": ("Uncommon", "Heals 30 HP and 15 SP.", {"heal": 30, "sp": 15}),
-    "Ward Draught": ("Uncommon", "Wraps Clest in 12 points of Ward.", {"ward": 12}),
-    "Sap Poultice": ("Common", "Sticky amber dressing. +2 Regen.", {"regen": 2}),
-    "Antidote Salts": ("Common", "Clears Clest's debuffs and heals 10 HP.",
-                       {"cleanse": True, "heal": 10}),
-    "Smoke Pellet": ("Common", "Clest +20 EVA for 2 enemy turns.", {"evade": 20}),
-    "Ember Flask": ("Uncommon", "Burns the enemy for 18 and may cause Bleeding.",
-                    {"bomb": 18, "bleed": 0.5}),
-    "Spore Bomb": ("Uncommon", "Spores in the face: 8 damage, 40% Stun.",
-                   {"bomb": 8, "stun": 0.4}),
-}
-
-# Apothecary stock: tab -> [(item, price in copper)]
-APOTHECARY = {
-    "Potions": [("Health Potion", 60), ("Greater Health Potion", 180),
-                ("Stamina Tonic", 50), ("Lily Draught", 140)],
-    "Tonics": [("Ward Draught", 160), ("Sap Poultice", 70), ("Antidote Salts", 45)],
-    "Bombs": [("Smoke Pellet", 80), ("Ember Flask", 150), ("Spore Bomb", 170)],
-}
-
-# Brewing recipes, crafted the same way. PLACEHOLDER amounts.
-BREW_RECIPES = {
-    "Health Potion": {"Grass Essence": 4, "Glowing Moss": 1},
-    "Greater Health Potion": {"Health Potion": 1, "Heartwood": 1},
-    "Stamina Tonic": {"Glade Dew": 1, "Flower Essence": 3},
-    "Lily Draught": {"Swamp Lily": 2, "Glade Dew": 1},
-    "Ward Draught": {"Rock Essence": 3, "Dewsilk": 1},
-    "Sap Poultice": {"Amber Resin": 2, "Reed Fiber": 1},
-    "Antidote Salts": {"Sea Salt": 3, "Kelp": 1},
-    "Smoke Pellet": {"Spore Dust": 3, "Charcoal Lump": 1},
-    "Ember Flask": {"Ember Shard": 1, "Sulfur": 2},
-    "Spore Bomb": {"Spore Dust": 4, "Muck Gland": 1},
-}
-
-# Camp food: (rarity, description, recipe needs, minutes, buff)
-FOODS = {
-    "Moss Broth": ("Common", "Glowing moss simmered in muddle water.\nWarms you right through.",
-                   {"Glowing Moss": 1, "Muddle Residue": 1}, 6, "Warmth"),
-    "Amber Candy": ("Uncommon", "Resin boiled with flower petals until it\nsets hard. Chewy.",
-                    {"Amber Resin": 1, "Flower Essence": 2}, 8, "Sugar Rush"),
-    "Grilled Cap": ("Common", "A mushroom cap charred on a stick.",
-                    {"Cap Mushroom": 1}, 3, "Fulfillment"),
-    "Kelp Crisps": ("Common", "Salted kelp roasted until it snaps.",
-                    {"Kelp": 1, "Sea Salt": 1}, 4, "Sweet Tooth"),
-    "Lily Tea": ("Uncommon", "Swamp lily petals steeped in dew.\nCalm and clear-headed.",
-                 {"Swamp Lily": 1, "Glade Dew": 1}, 5, "Clarity"),
-}
-
-# New buffs, same shape as game.BUFFS
-BUFFS = {
-    "Warmth": {"label": "Warm", "stat": "HP", "amount": 2, "every": 30,
-               "lasts": 240, "max": 2},
-    "Sugar Rush": {"label": "Sugar Rush", "stat": "SP", "amount": 3, "every": 5,
-                   "lasts": 45, "max": 1},
-    "Clarity": {"label": "Clear-headed", "stat": "SP", "amount": 1, "every": 10,
-                "lasts": 240, "max": 1},
-}
-
-FOOD_SELL = {"Moss Broth": 3, "Amber Candy": 9, "Grilled Cap": 2,
-             "Kelp Crisps": 2, "Lily Tea": 8}
 
 
 # ================================================================ install
@@ -253,7 +52,6 @@ def install(*content_modules):
         _install_content(m)
     if "core" not in _installed:
         _installed.add("core")
-        _install_weapons()
         _install_drops(combat)
         _install_shops(city)
         _install_battle(combat)
@@ -308,11 +106,6 @@ def _install_crafting(m):
 def _new_names():
     return (list(MATERIALS) + [w.name for w, *_ in NEW_WEAPONS]
             + list(BATTLE_EFFECTS) + list(FOODS))
-
-
-def _install_weapons():
-    for w, *_ in NEW_WEAPONS:
-        weapons.WEAPONS[w.name] = w
 
 
 def _install_drops(combat):

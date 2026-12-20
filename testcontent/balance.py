@@ -13,7 +13,8 @@ are NOT applied.
 
 import city
 import combat
-import weapons
+from items.materials import MATERIAL_SELL
+from items.weapons import SHOP_WEAPONS
 
 # ------------------------------------------------------------------ enemies
 # name -> {field: new value}. Fields as in combat.ENEMIES ("hp", "atk",
@@ -63,49 +64,7 @@ SPAWN_CHANGES = {
 
 # ------------------------------------------------------------------ economy
 # item -> copper the trader pays (city.SELL_ITEM). Only test-build items.
-# Every new Common sold for 1 copper and Uncommon for 5, while the Lotus
-# costs 100 a day and new weapons 300-1400: bots in the new areas earned
-# ~3 copper a day, never rented the Lotus after the first area and never
-# bought a weapon. Prices now rise with the area the item comes from.
-_T1, _T2, _T3 = 3, 5, 8          # Common, by area tier
-MATERIAL_SELL = {
-    # starting-area newcomers and tier 1 (Saltwind Coast, Hollowroot Weald)
-    "Bark Chip": 2, "Sprite Dust": 2, "Flint": 2,
-    "Skitter Claw": _T1, "Snapper Shell": _T1, "Kelp": _T1, "Driftwood": _T1,
-    "Lurker Hide": _T1, "Puffcap Spores": _T1, "Spore Dust": _T1,
-    "Cap Mushroom": _T1, "Bramble Thorn": _T1,
-    "Glade Dew": 15, "Wisp Light": 15, "Thorn Barb": 15, "Amber Resin": 15,
-    # tier 2 (Sunken Fen, Windworn Highlands)
-    "Toad Gland": _T2, "Stalker Quill": _T2, "Reed Fiber": _T2, "Peat": _T2,
-    "Bog Iron": _T2, "Hawk Feather": _T2, "Warden Stone": _T2,
-    "Heather Sprig": _T2,
-    "Muck Gland": 25, "Swamp Lily": 25, "Raw Iron Ore": 25,
-    # tier 3 (Ember Ridge, Cinder Caldera)
-    "Ember Ash": _T3, "Slag Lump": _T3, "Sulfur": _T3, "Imp Horn": _T3,
-    "Obsidian Shard": 35, "Ember Shard": 35,
-    # miniboss trophies (one per kill)
-    "Hermit Conch": 60, "Bramble Heart": 80, "Queen's Bile": 100,
-    "Roc Plume": 100, "Matron Cinder": 140, "Drake Scale": 150,
-    # rares / epic
-    "Heartwood": 60, "Rune Shard": 60, "Ember Glass": 80, "Magma Core": 250,
-}
 
-
-# ------------------------------------------------------------------ weapons
-# Dual Blades were trimmed in weapons.py (DEX x1.5 -> x1.1, SPD +3 -> +1);
-# Dewsilk Twins are Dual Blades too, so they get the same trim.
-WEAPON_CHANGES = {
-    # Follow the base trims (weapons.py, 2026-12-18) so upgrades stay upgrades.
-    "Dewsilk Twins": {"atk": lambda a: a["BRU"] * 0.5 + a["DEX"] * 1.1 + 4,  # was BRU x0.2 + DEX x1.6 + 2
-                      "spd": 1},                                              # was +3
-    "Reed Pike": {"atk": lambda a: a["BRU"] * 0.5 + a["DEX"] * 1.5 + 9},     # was BRU x0.4 + DEX x1.8 + 4 (weaker than the Spear)
-    "Heartwood Longbow": {"atk": lambda a: a["DEX"] * 2.2 + 9},              # was DEX x2.7 + 4
-    # Hammers scale with BRU and VIT (owner 2026-12-19): no weapon used
-    # VIT, so a VIT build had nothing that grew with it. TEN keeps the Staff.
-    "Hammer": {"atk": lambda a: a["BRU"] + a["VIT"] + 5},                    # was BRU + TEN + 5
-    "Ironbark Maul": {"atk": lambda a: a["BRU"] + a["VIT"] * 1.2 + 6},       # was BRU + TEN x1.2 + 6
-    "Golemfist": {"atk": lambda a: a["BRU"] * 1.1 + a["VIT"] + 7},           # was BRU x1.1 + TEN + 7
-}
 
 # BRU skills buffed (owner 2026-12-19): their DEX matches crit or hit
 # several times for about the same SP, so BRU builds fell behind.
@@ -121,14 +80,6 @@ SKILL_CHANGES = {
                 "Deals BRU x 3.5 + WAM + 10. On a hit the enemy is Exposed "
                 "(DEF halved) for 3 turns."),
 }
-
-# Shop weapons balance.py adds: (Weapon, rarity, price, smith tab, description).
-# Greatsword had nothing to buy after the starting one.
-SHOP_WEAPONS = [
-    (weapons.Weapon("Bog Iron Greatsword", "Greatsword", lambda a: a["BRU"] * 2.1 + 10,
-                    weapons._acc(86, 1.0), -3),
-     "Uncommon", 650, "Heavy", "Bog iron, folded thick.\nSlow, but nothing shrugs it off."),
-]
 
 
 # Weapons cost a third of what they did (owner 2026-12-19): bots earned
@@ -150,7 +101,6 @@ def install(game_module):
         targets.append(g)
     smith = city.STOCK.setdefault("weaponsmith", {})
     for w, rarity, price, tab, desc in SHOP_WEAPONS:
-        weapons.WEAPONS[w.name] = w
         for m in targets:
             m.ITEMS[w.name] = (w.cls, rarity, desc)
             m.EQUIP[w.name] = "Weapon"
@@ -167,9 +117,7 @@ def install(game_module):
         tui.set_word_colors({w.name: tui.rarity_color(r) for w, r, *_ in SHOP_WEAPONS})
     except Exception:
         pass
-    for name, changes in WEAPON_CHANGES.items():
-        for attr, value in changes.items():
-            setattr(weapons.WEAPONS[name], attr, value)
+
     import active_skills
     for key, (power, effect) in SKILL_CHANGES.items():
         active_skills.SKILLS[key].power = power
