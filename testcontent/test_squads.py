@@ -336,7 +336,7 @@ class PineIsBack(unittest.TestCase):
         g, b = pack(["Bark Sprite"], (2, 4))
         g.bag.add("Health Potion")
         b.clest.stats["HP"][0] = 10
-        b.pine_choose = lambda: ("item", "Health Potion", b.clest)
+        b._pine_declaration = ("item", "Health Potion", b.clest)
         b.play_turn(b.pine)
         self.assertGreater(b.clest.now("HP"), 10)
 
@@ -345,6 +345,7 @@ class PineMenu(unittest.TestCase):
     def menu(self, keys, spells=("Regenerate",)):
         g, b = pack(["Bark Sprite", "Thistle Bee"], (2, 4))
         b.pine.spells[:] = list(spells)
+        b.pine.spell_loadout = list(spells)
         b.pine.stats["MP"][0] = 99
         gs = testing.GameScreen(tui.Screen(out=io.StringIO()), g)
         s = combat.BattleScreen(gs.scr, gs, b)

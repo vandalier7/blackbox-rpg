@@ -880,15 +880,8 @@ class MapPanel(tui.Panel):
 
     # travelling ----------------------------------------------------
     def travel(self, kind, value):
-        """Default travel: confirm, short wait bar, then move.
-        Returns True if you actually moved."""
-        if kind == "patch":
-            question = f"Travel {self.pick}?"
-        else:
-            question = f"Travel to {value}?"
-        if not tui.confirm(self.screen, question):
-            return False
-        tui.wait(self.screen, "traveling", seconds=0.8, slots=3)
+        """Default travel: short wait bar, then move."""
+        tui.wait(self.screen, "traveling", seconds=0.4, slots=3)
         if kind == "patch":
             self.world.move(self.pick)
         else:

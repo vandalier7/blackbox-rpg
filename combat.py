@@ -1,9 +1,8 @@
 """
 combat.py - turn-based battles.
 
-Clest (Seeker) fights; you pick her actions. Pine (Keeper) acts on his own
-(KeeperAI) unless you Hold him or give him an order through Command.
-Everyone acts in order of speed each round.
+Clest (Seeker) and Pine (Keeper) are player-controlled. The squad turn
+flow collects both declarations before resolving actions in speed order.
 
 All numbers here are PLACEHOLDERS. Damage, run chance etc. go through the
 game's Mods, so skills can change them later:
@@ -49,16 +48,17 @@ REGEN_PER_STACK = 1         # HP per Regen stack at the end of a round
 HIT_DELAY = 0.25            # beat between choosing an attack and the hit
 SEEKER_SPEED_THRESHOLD = 8   # counter needed for Clest's free turn
 ENEMY_SPEED_THRESHOLD = 10  # ...and for an enemy's (a flat default)
+PINE_SLOTS_AT = (8, 15, 22, 29)  # 2 -> 6 equipped spell slots
 BASE_CRIT_CHANCE = 0.10     # COMBAT_DESIGN: Clest's base critical chance
 CRIT_MULTIPLIER = 1.5       # ...and critical damage multiplier
-REGEN_CAP = 5               # PLACEHOLDER: Pine's AI stops stacking here
+REGEN_CAP = 5               # bot policy limit; player may choose freely
 
 # Pine's spells. Only Regenerate for now; the cast code also handles
 # "heal": n and "damage": (lo, hi) entries for when more get added.
 SPELLS = {
     "Ward": {"rarity": "Uncommon", "mp": 10, "ward": 15, "target": "ally",
              "desc": "Absorbs 15 raw damage; recasting refills the barrier."},
-    "Regenerate": {"rarity": "Common", "mp": 3, "regen": 1, "target": "ally",
+    "Regenerate": {"rarity": "Common", "mp": 6, "regen": 1, "target": "ally",
                    "desc": "Adds a stack of Regen to Clest. Each stack "
                            "heals 1 HP at the end of every round."},
 }
@@ -108,9 +108,34 @@ class Fighter:
         self.drops = {}
         self.spells = ["Regenerate"] if role == "Keeper" else []
         self.spell_capacity = 2 if role == "Keeper" else 0
+        self.spell_loadout = list(self.spells)  # equipped, in hotkey order
         self.evasion = 0.0           # flat opposing rating
         self.speed_threshold = None  # extra-turn threshold: not decided
         self.crit_chance = 0.0       # enemy crits are not decided: none
+
+    def spell_slots(self):
+        """Equipped spell capacity, unlocked by the Keeper's level."""
+        if self.role != "Keeper":
+            return 0
+        return min(10, max(self.spell_capacity, 2 + sum(
+            self.level >= lv for lv in PINE_SLOTS_AT)))
+
+    def equipped_spells(self):
+        """Learned, valid spells in their equipped/hotkey order."""
+        return list(dict.fromkeys(s for s in self.spell_loadout
+                                  if s in self.spells and s in SPELLS))[:self.spell_slots()]
+
+    def equip_spell(self, name):
+        """Append a learned spell to a free slot (Lotus loadout service)."""
+        self.spell_loadout = self.equipped_spells()
+        if (name not in self.spells or name not in SPELLS
+                or name in self.spell_loadout or len(self.spell_loadout) >= self.spell_slots()):
+            return False
+        self.spell_loadout.append(name)
+        return True
+
+    def unequip_spell(self, name):
+        self.spell_loadout = [s for s in self.equipped_spells() if s != name]
 
     def now(self, stat):
         return self.stats[stat][0] if stat in self.stats else 0
@@ -326,7 +351,8 @@ class Battle:
         self.last_absorbed = 0
         self.last_defense = None
         self.regen = 0               # Regen stacks on Clest (this battle)
-        self.speed_counter = 0       # hidden: grows by the speed gap
+        self.speed_counter = 0       # Clest speed progress (also used by Pounce)
+        self.enemy_speed_counter = 0 # shared by the enemy side, not per enemy
         self.extra = None            # who has earned a free turn
         self.changed = lambda who, amount: None  # screen hook: HP popups
         self.impact = lambda target: None  # screen hook: beat, then the hit
@@ -477,7 +503,7 @@ class Battle:
     def order_of_turns(self):
         fighters = [self.clest, self.pine, self.enemy]
         return sorted((f for f in fighters if f.alive),
-                      key=lambda f: f.spd + self.rng.uniform(0, 3),
+                      key=lambda f: f.spd,
                       reverse=True)
 
     def end_round(self):
@@ -493,22 +519,39 @@ class Battle:
                 f.change("SP", SEEKER_SP_REGEN if f is self.clest else SP_REGEN)
         self.advance_speed()
 
+    def speed_leader(self):
+        """The living fastest on either side and its lead over the other side.
+        Equal opposing speed means neither side builds; Pine never competes."""
+        enemies = [e for e in getattr(self, "enemies", [self.enemy]) if e.alive]
+        if not self.clest.alive or not enemies:
+            return None, 0
+        foe = max(enemies, key=lambda e: e.spd)
+        gap = self.clest.spd - foe.spd
+        if not gap:
+            return None, 0
+        return (self.clest if gap > 0 else foe), abs(gap)
+
+    def speed_progress(self):
+        """Current builder, progress, threshold and next-round gain for the HUD."""
+        owner, gap = self.speed_leader()
+        if owner is None:
+            return None, 0, SEEKER_SPEED_THRESHOLD, 0
+        mine = owner is self.clest
+        return owner, self.speed_counter if mine else self.enemy_speed_counter, owner.speed_threshold or (SEEKER_SPEED_THRESHOLD if mine else ENEMY_SPEED_THRESHOLD), gap
+
     def advance_speed(self):
-        """The hidden speed counter. The faster of Clest and the enemy owns
-        it; it grows by the speed gap each round, and at the owner's
-        threshold they earn a free turn (self.extra). Extra over the
-        threshold is kept. Equal speed: nothing. The Keeper never takes
-        part. Thresholds: Clest 8, enemies 10 (a fighter with None never
-        earns one)."""
-        gap = self.clest.spd - self.enemy.spd
-        if gap == 0:
+        """At round end, only the leading side gains the speed gap.
+        Clest and enemies each retain their own progress; enemies share one
+        counter. Excess carries over, at most one bonus per round."""
+        owner, progress, need, gap = self.speed_progress()
+        if owner is None:
             return
-        owner = self.clest if gap > 0 else self.enemy
-        self.speed_counter += abs(gap)
-        need = owner.speed_threshold
-        if need is not None and self.speed_counter >= need:
-            self.speed_counter -= need
+        counter = "speed_counter" if owner is self.clest else "enemy_speed_counter"
+        progress += gap
+        if owner.speed_threshold is not None and progress >= need and self.extra is None:
+            progress -= need
             self.extra = owner
+        setattr(self, counter, progress)
 
     def announce_extra(self, who):
         """Say that a free turn is a speed bonus, and why it's free."""
@@ -555,7 +598,7 @@ class Battle:
 
     def end_turn(self, fighter):
         self.statuses.end_turn(fighter)
-        if fighter is self.clest:
+        if fighter is self.clest and not getattr(self, "_bonus_action", False):
             for key in list(self.cooldowns):
                 if key != self.cast_this_turn and self.cooldowns[key] > 0:
                     self.cooldowns[key] -= 1
@@ -613,9 +656,10 @@ class Battle:
         c = self.clest
         if not self.thorn_action():
             return 0
-        cost = self.attack_cost() + self.rng.randint(-1, 1)
-        c.change("SP", -max(0, min(cost, c.now("SP"))))
-        if not self.hits(c, self.enemy):
+        if not getattr(self, "_prepaid_sp", False):
+            cost = self.attack_cost() + self.rng.randint(-1, 1)
+            c.change("SP", -max(0, min(cost, c.now("SP"))))
+        if not self.enemy.alive or not self.hits(c, self.enemy):
             self.say("Clest misses!", "miss", OUR_MISS)
             return 0
         crit = self.crits(c, self.enemy)
@@ -724,37 +768,8 @@ class Battle:
         return {"rounds": rounds, "immediate": immediate, "net_loss": net_loss,
                 "ward_value": ward_value}
 
-    def keeper_ai(self):
-        """Deterministic support priorities: emergency item, useful Ward,
-        then guaranteed eligible Regen. Save expensive Ward for danger."""
-        c, p = self.clest, self.pine
-        regen = SPELLS["Regenerate"]["mp"]
-        if c.now("HP") < c.most("HP") * 0.25:
-            for item in BATTLE_ITEMS:
-                if self.game.bag.count(item):
-                    return self.use_item(item, c)
-
-        if "Ward" in p.spells and self.ward <= 3 and p.now("MP") >= SPELLS["Ward"]["mp"]:
-            threat = self.keeper_assess()
-            emergency = threat["immediate"] >= c.now("HP") * 0.25
-            attrition = (threat["rounds"] > 1.0 and
-                         threat["net_loss"] >= c.now("HP") * 0.40)
-            if threat["ward_value"] > 0 and (emergency or attrition):
-                return self.cast("Ward")
-
-        hurt = c.now("HP") < c.most("HP") * 0.9
-        if "Regenerate" in p.spells and p.now("MP") >= regen and self.regen < REGEN_CAP and (
-                self.regen == 0 or hurt):
-            return self.cast("Regenerate")
-        self.say(self.rng.choice([
-            "Pine watches\nclosely.",
-            "Pine cheers\nClest on.",
-            "Pine keeps\nhis distance.",
-        ]), "wait", QUIET)
-
     def keeper_turn(self):
-        """Pine's turn: a queued order first. On Hold he does nothing else;
-        otherwise his own AI decides."""
+        """Resolve an explicit queued order, otherwise wait."""
         if not self.pine.alive:
             return
         order, self.order = self.order, None
@@ -762,10 +777,14 @@ class Battle:
             if self.hold:
                 self.say("Pine holds.", "wait", QUIET)
                 return
-            return self.keeper_ai()
+            self.say("Pine waits.", "wait", QUIET)
+            return
         kind, what = order
         if kind == "spell":
-            self.cast(what)
+            if what in self.pine.equipped_spells():
+                self.cast(what)
+            else:
+                self.say("That spell is not equipped.", "wait", QUIET)
         elif kind == "item":
             self.use_item(what)
         else:
@@ -1001,11 +1020,36 @@ class BattleScreen:
             return False
         return self._draw_pops(now)
 
+    @property
+    def playout_rate(self):
+        return 3 if getattr(self, "fast_playout", getattr(self.b.game, "fast_playout", False)) else 1
+
+    def toggle_fast(self):
+        self.fast_playout = self.playout_rate == 1
+        self.b.game.fast_playout = self.fast_playout
+        tui.sfx("select")
+
+    def playout_wait(self, duration):
+        """Advance animation time; only F is accepted during resolution."""
+        if not getattr(self, "automatic", False):
+            time.sleep(duration)
+            return
+        remaining = duration
+        last = time.monotonic()
+        while remaining > 0:
+            key = tui.poll_key()
+            if key and key.lower() == "f":
+                self.toggle_fast()
+            time.sleep(min(0.015, remaining / self.playout_rate))
+            now = time.monotonic()
+            remaining -= (now - last) * self.playout_rate
+            last = now
+
     def impact(self, target):
         """A beat before a hit. The hit itself (sound, shake, bars dropping)
         lands together with the start of the next message."""
         self.scr.render()
-        time.sleep(HIT_DELAY)
+        self.playout_wait(HIT_DELAY)
         self._hit = target
 
     def _land_hit(self):
@@ -1025,7 +1069,7 @@ class BattleScreen:
             return False
         while self.typing and now >= self._next_at:
             self.log.shown += 1
-            self._next_at += 1 / TYPE_SPEED
+            self._next_at += 1 / (TYPE_SPEED * getattr(self, "playout_rate", 1))
             self._talk += 1
             if self._talk % 2:
                 tui.sfx("talk")
@@ -1035,14 +1079,13 @@ class BattleScreen:
     def _draw_log(self):
         p = self.big
         self.log.draw(p, self.log_top, self.log_rows)
-        if not self.typing:
+        if not self.typing and not getattr(self, "automatic", False):
             # finished: a little marker says "press a key"
             p.write(self.log_top + self.log_rows - 1, "›", fg="yellow",
                     col=p.iw - 2, bold=True)
 
     def say(self, text, icon="wait", color=QUIET):
-        """Type a log entry out. A key while typing finishes it; a key
-        after that moves on."""
+        """Type a log entry and automatically advance during playout."""
         with self.scr.lock:
             self.log.add(text, icon, color)
             self.log.shown = 0
@@ -1050,6 +1093,12 @@ class BattleScreen:
             self.draw()          # bars drop now...
             self._start_pops()   # ...the numbers pop...
             self._land_hit()     # ...with the sound and shake, as typing starts
+        if getattr(self, "automatic", False):
+            while self.typing:
+                self.playout_wait(0.025)
+                self.scr.tick()
+            self.playout_wait(0.30)
+            return
         while True:
             self.scr.render()
             key = tui.read_key()
@@ -1154,13 +1203,13 @@ class BattleScreen:
                     self.say(f"Pine will cast\n<{name}>.", "wait", QUIET)
                     return -1
                 return run
-            tui.Menu(self.scr, 6, 9, 26, len(b.pine.spells) + 3, title="Spell",
-                     layout=self.gs.popup_layout(6, 9, 26, len(b.pine.spells) + 3),
+            tui.Menu(self.scr, 6, 9, 26, len(b.pine.equipped_spells()) + 3, title="Spell",
+                     layout=self.gs.popup_layout(6, 9, 26, len(b.pine.equipped_spells()) + 3),
                      border_color="cyan", desc_panel=self.gs.info,
                      options=[tui.ItemOption(f"<{n}>", f"{s['mp']} MP", fn=pick(n),
                                              rarity=s["rarity"], desc=s["desc"],
                                              enabled=b.pine.now("MP") >= s["mp"])
-                              for n, s in SPELLS.items() if n in b.pine.spells] +
+                              for n in b.pine.equipped_spells() for s in (SPELLS[n],)] +
                      [tui.Option("Back", lambda: -1, desc="Never mind.")]).run()
             return -1 if b.order else None
 
@@ -1267,8 +1316,7 @@ class BattleScreen:
         return menu.run()
 
     def stats_panel(self):
-        """F6: Clest's stats and the enemy's side by side. (The hidden
-        speed counter stays hidden.) Any key closes it."""
+        """F6: stats and both sides' retained speed counters. Any key closes it."""
         import battle_skills
         b = self.b
         c, e = b.clest, b.enemy
@@ -1283,6 +1331,8 @@ class BattleScreen:
             ("Weapon", c.weapon.name, "-"),
             ("Attack", num(c.atk), num(e.atk)),
             ("Speed", num(round(c.spd, 2)), num(round(e.spd, 2))),
+            ("Speed counter", f"{b.speed_counter:g}/{c.speed_threshold or SEEKER_SPEED_THRESHOLD}",
+             f"{b.enemy_speed_counter:g}/{ENEMY_SPEED_THRESHOLD}"),
             ("DEF", num(c.defense), num(e.defense)),
             ("RES", f"{c.resistance:g}%", f"{e.resistance:g}%"),
             ("ACC", num(c.accuracy_rating), num(e.accuracy_rating)),

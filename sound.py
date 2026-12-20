@@ -33,7 +33,7 @@ try:
 except Exception:          # pygame not installed
     _mixer = None
 
-SOUND_DIR = "sounds"
+SOUND_DIR = str(Path(__file__).resolve().parent / "sounds")
 
 _ready = False
 _rate = 44100

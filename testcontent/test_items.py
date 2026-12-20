@@ -110,7 +110,8 @@ class ItemTests(unittest.TestCase):
         self.g.bag.add("Smoke Pellet")
         self.g.bag.add("Greater Health Potion")
         self.c.stats["HP"][0] = 5
-        self.b.keeper_ai()
+        self.b._pine_declaration = ("item", "Greater Health Potion", self.c)
+        self.b.keeper_turn()
         self.assertEqual(self.g.bag.count("Greater Health Potion"), 0)
         self.assertEqual(self.g.bag.count("Smoke Pellet"), 1)
         self.assertIn("Smoke Pellet", combat.BATTLE_ITEMS)      # restored

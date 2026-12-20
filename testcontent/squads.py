@@ -165,7 +165,7 @@ def play_turn(self, fighter, choose=None):
         who = fighter
     else:
         retarget(self)
-        who = _TARGET
+        who = getattr(self, "_resolution_target", None) or _TARGET
     try:
         with focus(self, who):
             result = _orig["play_turn"](self, fighter, choose)
@@ -181,7 +181,7 @@ def play_turn(self, fighter, choose=None):
 def order_of_turns(self):
     fighters = [self.clest, self.pine] + list(self.enemies)
     return sorted((f for f in fighters if f.alive),
-                  key=lambda f: f.spd + self.rng.uniform(0, 3), reverse=True)
+                  key=lambda f: f.spd, reverse=True)
 
 
 def _starred(e):
@@ -353,7 +353,7 @@ def _phase(b):
 #     Attacks and debuffs go at Clest's target. (Bots keep his old AI.)
 PINE_GETS_UP = 3            # DRAFT: rounds knocked out
 PINE_UP_HP = 0.25           # DRAFT
-PINE_SHARE = 0.25           # as before
+PINE_SHARE = 0.25           # ordinary enemies favor the frontliner
 PINE_HUNTER_SHARE = 0.5     # DRAFT
 PINE_HUNTERS = {"Crag Hawk", "Thicket Lurker", "Windworn Roc", "Glade Wisp",
                 "Thistle Bee", "Dust Sprite"}          # DRAFT: fast, flanking kinds
@@ -388,7 +388,7 @@ def aim(b, e):
 
 def _aimed(b):
     t = getattr(b.enemy, "intent_target", None)
-    return t if t is not None and t.alive else b.clest
+    return t if t is not None else b.clest
 
 
 def base_enemy_turn(self):
@@ -400,7 +400,7 @@ def base_enemy_turn(self):
         return None
     e.change("SP", -combat.ENEMY_ATTACK_SP)
     target = _aimed(self)
-    if not self.hits(e, target):
+    if not target.alive or not self.hits(e, target):
         self.say(f"{e.name}\nmisses {target.name}!", "miss", combat.THEIR_MISS)
         self.statuses.after_enemy_attack(target, landed=False)
         return None
@@ -416,7 +416,11 @@ def base_enemy_turn(self):
 
 def _strike(orig):
     def strike(b, skill, mult=1.0, pierce=False, sure=False, target=None, acc=1.0):
-        return orig(b, skill, mult, pierce, sure, target or _aimed(b), acc)
+        target = target or _aimed(b)
+        if not target.alive:
+            b.say(f"{skill.name}!\n{b.enemy.name} misses {target.name}!", "miss", combat.THEIR_MISS)
+            return None
+        return orig(b, skill, mult, pierce, sure, target, acc)
     return strike
 
 
@@ -477,10 +481,25 @@ def item_on(b, item, who=None):
 
 
 def keeper_turn(self):
-    choose = getattr(self, "pine_choose", None)
-    if choose is None or not self.pine.alive:
-        return _orig["keeper_turn"](self)
-    act = choose() or ("wait",)
+    act = getattr(self, "_pine_declaration", None)
+    self._pine_declaration = None
+    if act is None:
+        # Legacy headless callers may explicitly queue an order. No AI fallback.
+        order, self.order = self.order, None
+        act = (*order, None) if order else ("wait",)
+    if not self.pine.alive:
+        return
+    if act[0] == "spell" and act[1] not in self.pine.equipped_spells():
+        self.say("That spell is not equipped.", "wait", combat.QUIET)
+        return
+    if len(act) > 2 and act[2] is not None and not act[2].alive:
+        if act[0] == "spell":
+            from .turnflow import spell_cost
+            self.pine.change("MP", -spell_cost(self, act[1]))
+        elif act[0] == "item":
+            self.game.bag.take(act[1])
+        self.say(f"Pine misses!\n{act[2].name} is down.", "miss", combat.OUR_MISS)
+        return
     if act[0] == "run":
         return self.run_away()
     if act[0] == "spell":
@@ -566,7 +585,6 @@ class SquadScreen(combat.BattleScreen):
         self._enemy_cells = {}
         super().__init__(screen, game_screen, battle)
         self._announced = set()
-        battle.pine_choose = self.pine_menu
         if self.multi:
             self.draw()
 
@@ -861,7 +879,7 @@ class SquadScreen(combat.BattleScreen):
             for x, y, ch in pts[i:i + step]:
                 layer.put(x, y, ch, fg=color)
             self.scr.render()
-            time.sleep(self.ZAP_STEP_TIME)
+            self.playout_wait(self.ZAP_STEP_TIME)
         return layer
 
     def impact(self, target):
@@ -919,56 +937,91 @@ class SquadScreen(combat.BattleScreen):
     def _popup(self, x, y, w, h):
         return self.gs.popup_layout(x, y, w, h)
 
-    def pick_sprite(self, ally, action, preferred=None):
+    def pick_sprite(self, ally, action, preferred=None, *, clear_focus=False):
+        """Pick one living sprite; remember confirmations separately by scope.
+
+        True/False retain the ally/enemy API. "all" allows any living fighter.
+        Cancelling never changes a remembered choice.
+        """
         from testcontent import ui
-        choices = [self.b.game.clest, self.b.pine] if ally else alive_enemies(self.b)
+        scope = "allies" if ally is True else "enemies" if ally is False else ally
+        if scope not in ("allies", "enemies", "all"):
+            raise ValueError(f"Unknown target scope: {scope}")
+        allies = [self.b.game.clest, self.b.pine]
+        foes = alive_enemies(self.b)
+        choices = allies if scope == "allies" else foes if scope == "enemies" else allies + foes
         choices = [f for f in choices if f.alive]
         if not choices:
             return None
-        if len(choices) == 1:
-            if not ally:
-                self.b.target = choices[0]
-            return choices[0]
+        memory = getattr(self, "_target_memory", None)
+        if memory is None:
+            memory = self._target_memory = {}
         old = self.b.target
-        initial = preferred if preferred is not None else old
-        index = 0 if ally or initial not in choices else choices.index(initial)
+
+        def remember(who):
+            memory[scope] = who
+            self.b.target = who if who in foes else old
+            if clear_focus:
+                self._choosing = None
+                ui.hide_declaration_menus(self)
+
+        if len(choices) == 1:
+            with self.scr.lock:
+                remember(choices[0])
+                self._selecting = None
+                self.draw()
+                self.scr.render()
+            return choices[0]
+        initial = memory.get(scope, preferred)
+        index = choices.index(initial) if initial in choices else 0
         menus = [m for m in ui._stack if m.screen is self.scr and m.visible]
-        for m in menus:
-            m.visible = False
-        confirmed = False
+        with self.scr.lock:
+            for m in menus:
+                m.visible = False
+        confirmed = None
         try:
             while True:
-                who = self._selecting = choices[index]
-                if not ally:
-                    self.b.target = who
                 with self.scr.lock:
+                    who = self._selecting = choices[index]
+                    self.b.target = who if who in foes else old
                     self.draw()
-                    details = (self.attack_preview() if action == "Attack" else
+                    details = (self.attack_preview() if action == "Attack" and who in foes else
                                f"HP {who.now('HP')}/{who.most('HP')}")
                     self._info().show(f"{action} > {who.name}", details)
-                    ui._show_text(self.scr, "Arrows: target   Enter: confirm   Esc: back")
+                    ui._show_text(self.scr, "Arrows: target   Enter: confirm   Esc: back   F: speed")
                     self.scr.render()
                 key = tui.menus.read_key()
+                if key.lower() == "f":
+                    self.toggle_fast()
+                    continue
                 if key in ("esc", "q"):
                     return None
                 if key in ("enter", " "):
-                    confirmed = True
+                    confirmed = who
                     return who
                 if key in ("left", "up", "a", "w", "right", "down", "d", "s"):
                     step = -1 if key in ("left", "up", "a", "w") else 1
                     index = (index + step) % len(choices)
                     tui.sfx("move")
         finally:
-            self._selecting = None
-            if not confirmed:
-                self.b.target = old
-            for m in menus:
-                m.visible = True
-            if menus:
-                ui._show_hints(menus[-1])
-            else:
-                ui._hide_hints()
-            self.draw()
+            # Change target/actor markers atomically so there is no frame
+            # where focus jumps back to the declaring actor after confirmation.
+            with self.scr.lock:
+                if confirmed is None:
+                    self.b.target = old
+                else:
+                    remember(confirmed)
+                self._selecting = None
+                committing = confirmed is not None and clear_focus
+                for m in menus:
+                    if not (committing and getattr(m, "view", None) is self):
+                        m.visible = True
+                if menus and not committing:
+                    ui._show_hints(menus[-1])
+                else:
+                    ui._hide_hints()
+                self.draw()
+                self.scr.render()
 
     # ---- Pine's turn: the player picks
     def pine_menu(self):
@@ -995,14 +1048,13 @@ class SquadScreen(combat.BattleScreen):
 
         def spell_menu():
             opts = []
-            for n, sp in combat.SPELLS.items():
-                if n not in b.pine.spells:
-                    continue
+            for n in b.pine.equipped_spells():
+                sp = combat.SPELLS[n]
                 fn = targeted("spell", n, n in ALLY_SPELLS, n in {"Sap", "Snare", "Drain"})
                 opts.append(tui.ItemOption(
                     f"<{n}>", f"{sp['mp']} MP", fn=fn, rarity=sp.get("rarity", "Common"),
                     desc=sp.get("desc", ""), enabled=b.pine.now("MP") >= sp["mp"]))
-            opts = opts or [tui.Option("(no spells)", desc="Pine knows no spells yet.",
+            opts = opts or [tui.Option("(no spells)", desc="No spells equipped. Visit a Lotus.",
                                        enabled=False)]
             h = len(opts) + 3
             tui.Menu(self.scr, 6, 9, 26, h, title="Spell", border_color="cyan",
@@ -1073,7 +1125,8 @@ class SquadScreen(combat.BattleScreen):
             else:
                 who = ", ".join(names[:-1]) + f" and {names[-1]}"
             b.opening_lines = [(f"{who}\nblock the way!", combat.THEIRS)]
-        return super().run()
+        from .turnflow import run
+        return run(self)
 
 
 def gs_desc(item):
@@ -1132,7 +1185,6 @@ class _Pack(list):
 
 def battle_init(self, game, enemy, *a, **kw):
     self.pine_ward = self.pine_regen = self.pine_down = 0
-    self.pine_choose = None              # the screen sets it: the player picks
     _orig["battle_init"](self, game, enemy, *a, **kw)
     _pending["battle"] = self
 

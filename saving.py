@@ -172,6 +172,11 @@ def _dec_fighter(f, data):
         if hasattr(f, "attrs") and k in ("evasion", "accuracy_rating", "skill_points"):
             continue  # legacy stored values; Clest derives these now
         setattr(f, k, dec(v))
+    # Old saves used every learned spell in battle, so preserve that order
+    # within the new slot limit. An explicitly empty loadout stays empty.
+    if f.role == "Keeper" and "spell_loadout" not in data:
+        f.spell_loadout = list(f.spells)
+        f.spell_loadout = f.equipped_spells()
 
 
 # ---------------------------------------------------------------- save
@@ -282,6 +287,11 @@ def load():
     game.discover_recipes(notify=False)
     _dec_fighter(game.clest, prog["clest"])
     _dec_fighter(game.pine, prog["pine"])
+    # Older Active Web screens dropped learned rune skills but kept their ranks.
+    ranks = getattr(game, "fat", {}).get("runes", {})
+    if ranks:
+        from testcontent.fatten import RUNE_SKILLS
+        game.clest.active_skills.update(k for k in RUNE_SKILLS if ranks.get(k, 0) > 0)
     game.rng.setstate(dec(prog["rng"]))
     game.quests = _dec_quests(game, prog["quests"])
     game.clock.set(prog["clock"])

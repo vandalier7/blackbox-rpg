@@ -219,6 +219,7 @@ class Layer:
         self.z = 0
         self.visible = visible
         self.dim_below = False
+        self.spotlight = None  # (x, y, width, height, outside brightness)
         self.layout = None
         self._pulse_cells = set()
         self._inherit = False      # any cell with an INHERIT background?
@@ -341,6 +342,7 @@ class PixelOverlay(Layer):
     def __init__(self, x, y, w, h, visible=True):
         super().__init__(x, y, w, h, visible)
         self.pixels = {}
+        self.cover_glyphs = frozenset()  # decorative (character, foreground) pairs
 
     def clear(self):
         self.pixels.clear()
@@ -376,7 +378,7 @@ class PixelOverlay(Layer):
                 top, bottom = bg, (fg if fg is not None else "white")
             elif ch == "\u2588":
                 top = bottom = fg if fg is not None else "white"
-            elif ch == " ":
+            elif ch == " " or (ch, fg) in self.cover_glyphs:
                 top = bottom = bg
             else:
                 # Text cannot be represented by two solid mini pixels.
@@ -496,6 +498,14 @@ class Screen:
                 continue
             if layer.dim_below:
                 back = [list(map(_dim_cell, row)) for row in back]
+            if layer.spotlight is not None:
+                x, y, w, h, factor = layer.spotlight
+                for r, row in enumerate(back):
+                    for c, cell in enumerate(row):
+                        if x <= c < x + w and y <= r < y + h:
+                            continue
+                        ch, st = cell
+                        row[c] = (" ", ("black", "black", False)) if factor <= 0 else (ch, (_dim_color(st[0], factor=factor), _dim_color(st[1], True, factor=factor), *st[2:]))
             if isinstance(layer, PixelOverlay):
                 layer._composite(back, W, H, now)
                 continue
@@ -695,6 +705,15 @@ _UNIX_SEQ = {"[A": "up", "[B": "down", "[C": "right", "[D": "left",
              "OP": "f1", "OQ": "f2", "OR": "f3", "OS": "f4", "[15~": "f5",
              "[17~": "f6", "[18~": "f7", "[19~": "f8", "[20~": "f9",
              "[21~": "f10", "[23~": "f11", "[24~": "f12"}
+
+
+def poll_key():
+    """Read one already-pending terminal key, or None."""
+    try:
+        ready = msvcrt.kbhit() if IS_WIN else select.select([sys.stdin.fileno()], [], [], 0)[0]
+        return read_key(resize=False) if ready else None
+    except (OSError, ValueError):
+        return None
 
 
 def read_key(resize=True):

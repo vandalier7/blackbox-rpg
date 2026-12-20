@@ -117,16 +117,18 @@ ENTRIES = (
 )
 
 
-def search(game, query):
+def search(game, query, entries=None):
     """Case-insensitive prefix matching, each query word against any name word."""
     terms = re.findall(r"\w+", query.casefold())
-    return [entry for entry in ENTRIES if entry.known(game)
+    return [entry for entry in (ENTRIES if entries is None else entries) if entry.known(game)
             and all(any(word.startswith(term)
                         for word in re.findall(r"\w+", entry.name.casefold()))
                     for term in terms)]
 
 
 class HelpScreen:
+    title = "Help"
+
     def __init__(self, screen, game):
         self.screen, self.game = screen, game
         self.query = ""
@@ -278,7 +280,7 @@ class HelpScreen:
     def run(self):
         scr = self.screen
         try:
-            self.frame = tui.Panel(scr,0,0,1,1,title="Help",border="double",
+            self.frame = tui.Panel(scr,0,0,1,1,title=self.title,border="double",
                                    border_color="yellow",layout=self.layout("frame"),
                                    on_draw=self.draw_frame)
             self.frame.dim_below = True

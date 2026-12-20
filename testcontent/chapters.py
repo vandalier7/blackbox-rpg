@@ -1,5 +1,5 @@
 """
-chapters.py - [TEST] F1: the chapter selector (owner, 2026-12-19).
+chapters.py - [TEST] F1: cheat console (owner, 2026-12-19).
 
 Pick a main quest; the run is rebuilt as a fresh game (same world seed,
 same starting weapon) with every main quest before it finished the F8 way
@@ -12,6 +12,9 @@ Works on the main screen and in a city.
 """
 
 from unittest.mock import patch
+
+import tui
+from help_screen import Entry, HelpScreen, search
 
 _gm = {"module": None, "screen": None}
 
@@ -76,39 +79,108 @@ def jump(screen, target):
     raise _Jump()
 
 
+class CheatConsole(HelpScreen):
+    title = "Cheat Console (F1)"
+
+    def __init__(self, screen, game):
+        super().__init__(screen, game)
+        self.ids = chain(game) + [None]
+        self.chapters = [Entry(f"{i}. {game.quests[q].title if q else 'Free roam'}")
+                         for i, q in enumerate(self.ids, 1)]
+        self.items = [Entry(name) for name in sorted(_gm["module"].ITEMS, key=str.casefold)]
+        self.results = self.chapters
+        self.focus = "list"
+        self.granting = False
+        self.chapter_index = 0
+        self.picked = False
+        self.message = ""
+
+    def update_results(self):
+        self.results = search(self.game, self.query, self.items)
+        self.index = self.top = 0
+
+    def handle(self, key):
+        if key == "resize":
+            return
+        self.message = ""
+        if key == "tab" or (self.focus == "list" and key in ("left", "right")):
+            self.granting = not self.granting
+            if self.granting:
+                self.chapter_index = self.index
+                self.focus = "search"
+                self.update_results()
+            else:
+                self.results = self.chapters
+                self.focus = "list"
+                self.index, self.top = self.chapter_index, 0
+            tui.sfx("tab")
+        elif key == "esc" and not self.granting:
+            self.done = True
+            tui.sfx("back")
+        elif key == "enter" and self.focus == "list" and self.results:
+            if self.granting:
+                name = self.results[self.index].name
+                self.game.bag.add(name, force=True)
+                self.game.save_now()
+                self.message = f"Added 1 {name}"
+            else:
+                self.picked = self.done = True
+            tui.sfx("select")
+        else:
+            super().handle(key)
+
+    def draw_frame(self, panel):
+        self.draw_tabs(panel)
+        hint = ("Enter: jump   Esc: close" if not self.granting else
+                "Enter: results   Esc: close" if self.focus == "search" else
+                "Up/Down: select   Enter: add 1   Esc: search")
+        panel.write(panel.ih-1, ("Tab: switch   " + hint).center(panel.iw), fg="gray")
+
+    def draw_field(self, panel):
+        if self.granting:
+            panel.set_title("Search")
+            super().draw_field(panel)
+        else:
+            panel.set_title("Story")
+            panel.border_color = "gray"
+            panel.redraw_frame()
+            panel.clear_content()
+            panel.write(0, "Choose a starting chapter or free roam.", align="center")
+    def draw_tabs(self, panel):
+        tabs = " [ Chapters ]    Items " if not self.granting else " Chapters    [ Items ] "
+        panel.set_title(f"{self.title}  |  {tabs}")
+
+    def draw_reader(self, panel):
+        panel.clear_content()
+        if not self.results:
+            panel.set_title("Item")
+            return
+        name = self.results[self.index].name
+        if self.granting:
+            kind, rarity, desc = _gm["module"].ITEMS[name]
+            panel.set_title("Item")
+            panel.write(0, name, fg=tui.rarity_color(rarity))
+            panel.write(1, f"{kind} / {rarity}", fg="gray")
+            panel.write(2, f"In bag: {self.game.bag.count(name)}", align="right")
+            panel.text(desc, start_row=4)
+            panel.write(panel.ih-1, self.message.ljust(panel.iw), fg="green")
+        else:
+            panel.set_title("Chapter")
+            qid = self.ids[self.index]
+            q = self.game.quests[qid] if qid else None
+            detail = (q.desc or q.title) if q else "All main quests completed."
+            state = {"done": "Done", "active": "In progress"}.get(q.state, "") if q else ""
+            panel.text(f"{name}  {state}\n\n{detail}\n\nStarts a fresh run with all "
+                       "earlier chapters completed. Replaces your save after confirmation.")
+
+
 def menu(screen):
-    gm = _gm["module"]
-    tui = gm.tui
     g = screen.game
-    ids = chain(g)
-    picked = []
-
-    def pick(qid):
-        def run():
-            picked.append(qid)
-            return -1
-        return run
-
-    opts = []
-    for i, qid in enumerate(ids, 1):
-        q = g.quests[qid]
-        state = {"done": "done", "active": "in progress"}.get(q.state, "")
-        opts.append(tui.Option(f"{i}. {q.title}", pick(qid),
-                               desc=q.desc or q.title,
-                               details=(f"Now: {state}.\n\n" if state else "")
-                               + "Start a fresh run here: every main quest before "
-                                 "it is finished as if played (F8)."))
-    opts.append(tui.Option(f"{len(ids) + 1}. Free roam", pick(None),
-                           desc="After the last main quest.",
-                           details="Every main quest finished as if played (F8)."))
-    opts.append(tui.Option("Back", lambda: -1, desc="Never mind."))
-    w, h = 34, len(opts) + 2
-    tui.Menu(screen.scr, 6, 4, w, h, opts, title="Chapters (F1)", border_color="magenta",
-             layout=lambda c, r: ((c - w) // 2, max(0, (r - h) // 2), w, h),
-             desc_panel=screen.info).run()
-    if not picked:
+    console = CheatConsole(screen.scr, g)
+    console.run()
+    if not console.picked:
         return False
-    qid = picked[0]
+    qid = console.ids[console.index]
     name = g.quests[qid].title if qid else "Free roam"
     if not tui.confirm(screen.scr, f"Jump to {name}? The current run is "
                                    "replaced (the save is overwritten)."):
@@ -148,7 +220,7 @@ def _city_run(orig):
             screen = _gm["screen"]
 
             def chapters(game_):
-                "F1: chapters"
+                "F1: cheat console"
                 menu(screen)
             keys["f1"] = chapters
         kw["hotkeys"] = keys

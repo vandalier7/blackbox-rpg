@@ -394,20 +394,6 @@ def _install_battle(combat):
     if not isinstance(combat.tui, _ItemTextTui):
         combat.tui = _ItemTextTui(combat.tui)
 
-    # Pine's emergency heal looks only at healing items, best first
-    keeper_ai = Battle.keeper_ai
-
-    def keeper_ai_(self):
-        full = combat.BATTLE_ITEMS
-        heals = sorted(((n, h) for n, h in full.items() if h), key=lambda x: -x[1])
-        combat.BATTLE_ITEMS = dict(heals)
-        try:
-            return keeper_ai(self)
-        finally:
-            combat.BATTLE_ITEMS = full
-    Battle.keeper_ai = keeper_ai_
-
-
 class _ItemTextTui:
     """Stands in for the tui module inside combat.py only."""
 

@@ -147,7 +147,9 @@ class QA:
                 def hunt():
                     g.go_to_patch(area_name,x,y); p=g.world.here
                     if p.star==name and p.star_dead: return 'already defeated'
-                    if name=='Flower Overgrowth' and 'Ward' not in g.pine.spells: g.pine.spells.append('Ward')
+                    if name=='Flower Overgrowth' and 'Ward' not in g.pine.spells:
+                        g.pine.spells.append('Ward')
+                        g.pine.equip_spell('Ward')
                     before=dict(g.bag.items); gs.activity('hunting','hunt',name); self.acquired(g,before,'hunt')
                 self.case('hunt',f'{area_name}/{name}',hunt,g)
             coords=next(((x,y) for x,y in area.cells() if area.patch(x,y).kind!=humans.VILLAGE),None)

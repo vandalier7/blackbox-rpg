@@ -124,10 +124,32 @@ def description(g, name):
     return fat._gm["module"].ITEMS[name][2]
 
 
+def effect_label(name):
+    if name in fat.FOOD_NOW:
+        stat, n = fat.FOOD_NOW[name]
+        return f"+{n}{stat}"
+    if name in fat.BAGS:
+        return f"+{fat.BAGS[name][2]} slots"
+    e = squads.item_effect(name)
+    if not e and combat.BATTLE_ITEMS.get(name):
+        e = {"heal": combat.BATTLE_ITEMS[name]}
+    gains = [f"+{e[k]}{stat}" for k, stat in (("heal","HP"), ("sp","SP"), ("mp","MP")) if e.get(k)]
+    if gains:
+        return " ".join(gains)
+    if name in fat.REPELLENTS:
+        return "Repel"
+    if name in fat.OILS:
+        return "Oil"
+    return " ".join(k.title() for k in e)
+
+
 def decorate(gs, option):
     name = getattr(option, "name", None)
     if not name:
         return
+    effect = effect_label(name)
+    if effect:
+        option.kind = effect
     slot = fat._gm["module"].EQUIP.get(name)
     if slot or name in fat.BAGS:
         verb = "Equip"
@@ -266,7 +288,9 @@ def pine_status(gs, preferred=None):
             if len(worn) < fat.MAX_BAGS:
                 options.append(tui.Option(f"{len(worn)+1}  Empty", lambda: edit(len(worn)),
                                           desc="Equip a bag.", details=f"Pine can carry {fat.MAX_BAGS} bags."))
-            options.extend([tui.Separator(), tui.Option("Back", lambda: -1)])
+            options.extend([tui.Separator(), tui.Option("Spell Loadout", enabled=False,
+                                 desc="Change equipped spells and their hotkeys at a Lotus."),
+                            tui.Option("Back", lambda: -1)])
             bag_menu = tui.Menu(gs.scr, 0, 0, 1, 1, options, title=f"Bags {len(worn)}/{fat.MAX_BAGS}",
                                 layout=layout("bags"), desc_panel=gs.info, border_color="cyan")
             bag_menu.index = min(cursor, len(worn), fat.MAX_BAGS-1)
@@ -293,7 +317,7 @@ def battle_inventory(view, targeted):
     for opt in bag.options(stacked=False):
         if opt.name not in combat.BATTLE_ITEMS:
             continue
-        opt.kind = ""
+        opt.kind = effect_label(opt.name)
         opt.fn = targeted("item", opt.name, squads.item_for_ally(opt.name),
                           bool(squads.FOE_EFFECTS.intersection(squads.item_effect(opt.name))))
         options.append(opt)
@@ -301,5 +325,6 @@ def battle_inventory(view, targeted):
         options.append(tui.Option("No battle items", enabled=False, desc="No usable supplies."))
     options.append(tui.Option("Back", lambda: -1))
     height = len(options)+2
-    tui.Menu(view.scr, 6, 9, 32, height, options, title="Inventory", border_color="cyan",
+    from .turnflow import DeclarationMenu
+    DeclarationMenu(view, view.scr, 6, 9, 32, height, options, title="Inventory", border_color="cyan",
              layout=view._popup(6, 9, 32, height), desc_panel=view._info()).run()

@@ -355,6 +355,7 @@ class Menu(Panel):
                  desc_panel=None, close_on_select=False, escape_returns=-1,
                  close_on_exit=True, wrap=True, fade=False, **panel_kw):
         self.options = list(options)
+        self.hotkeys = {}
         self.fade = fade            # options with fade=True pulse (see Option)
         self._pulse_at = 0.0
         self.hl_fg, self.hl_bg = hl_fg, hl_bg
@@ -521,8 +522,11 @@ class Menu(Panel):
 
     # input
     def handle_key(self, k):
-        """Extra keys for subclasses. Return True if the key was used, or
-        a negative number to close the menu and return it."""
+        """Seek to a row without invoking it; subclasses may add keys."""
+        if k in self.hotkeys:
+            self.index = self.hotkeys[k]
+            _sfx("move")
+            return True
         return False
 
     def _close(self):

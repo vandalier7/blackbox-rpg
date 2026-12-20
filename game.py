@@ -451,6 +451,8 @@ class Game:
 
         # PLACEHOLDER stats. Clest fights (HP/SP), Pine keeps (HP/MP).
         self.mods = mods.Mods()      # skills/specs/gear hook in here
+        self.mods.add("travel.allowed", source="gate:lotus_approach",
+                      fn=lambda ok, ctx: ok and self.lotus_travel_allowed(ctx.get("to")))
         self.clest = combat.Seeker("Clest", "Seeker", self)
         self.pine = combat.Fighter("Pine", "Keeper", atk=4, defense=2,
                                    spd=8, HP=80, MP=50)
@@ -598,8 +600,68 @@ class Game:
     def at_wild_lotus(self):
         return not self.city and self.world.here.lotus and self.world.here.seen
 
+    def lotus_approach_locked(self):
+        """The commission unlocks the eastern part of the tutorial area."""
+        q = self.quests["honest_living"]
+        return q.state != "done" and not (q.state == "active" and q.step >= 2)
+
+    def lotus_approached(self):
+        """Seeing a Lotus earlier is not enough to complete the approach."""
+        if self.city or self.world.area.name != "Lush Expanse":
+            return False
+        a, x, y = self.world.area, self.world.x, self.world.y
+        return any(a.patch(lx, ly).lotus and a.patch(lx, ly).seen and
+                   max(abs(lx-x), abs(ly-y)) <= 1 for lx, ly in a.cells())
+
+    def lotus_travel_allowed(self, to):
+        """Block the Lotus's entire city-facing column (x = Lotus x - 1)
+        and the land beyond until the commission. The city and pond must
+        remain accessible. A legacy save inside may move toward the safe side.
+        """
+        if (not self.lotus_approach_locked() or self.world.area.name != "Lush Expanse"
+                or not isinstance(to, (tuple, list)) or len(to) != 3
+                or to[0] != "Lush Expanse"):
+            return True
+        a = self.world.area
+        loti = [x for x, y in a.cells() if a.patch(x, y).lotus]
+        if not loti:
+            return True
+        cutoff = min(loti) - 1
+        # Do not seal an older or exceptional map's mandatory tutorial route.
+        protected = [(x, y) for (x, y, _), dest in a.exits.items() if dest == "The City"]
+        pond = getattr(self, "pond", None)
+        if pond and pond[0] == a.name:
+            protected.append(tuple(pond[1:]))
+        if any(x >= cutoff for x, y in protected):
+            return True
+        target = (to[1], to[2])
+        if target[0] < cutoff:
+            return True
+        here = (self.world.x, self.world.y)
+        if here[0] < cutoff:
+            return False
+        # A saved position on the locked side can retreat even if terrain
+        # holes mean its shortest route briefly moves sideways or east.
+        from collections import deque
+        dist = {(x, y): 0 for x, y in a.cells() if x < cutoff}
+        queue = deque(dist)
+        while queue:
+            x, y = queue.popleft()
+            for dx, dy in worldmap.SIDES.values():
+                nxt = (x+dx, y+dy)
+                if a.inside(*nxt) and nxt not in dist:
+                    dist[nxt] = dist[x, y]+1
+                    queue.append(nxt)
+        return dist.get(target, float("inf")) < dist.get(here, float("inf"))
+
+    def wild_lotus_allowed(self):
+        silver = self.quests["silver_debt"]
+        honest = self.quests["honest_living"]
+        return silver.state != "active" and not self.lotus_approach_locked() and not (
+            honest.state == "active" and honest.step <= 5 and self.world.area.name != "Lush Expanse")
+
     def claim_lotus(self):
-        if not self.at_wild_lotus() or self.world.here.lotus_inhabitant:
+        if not self.at_wild_lotus() or not self.wild_lotus_allowed() or self.world.here.lotus_inhabitant:
             return False
         self.world.here.lotus_claimed = True
         # The dialogue identifies Rock Sprites, allowing deliberate hunts immediately.
@@ -707,7 +769,7 @@ class Game:
     def learn_rune(self, item):
         if item != "Ward Rune" or not self.bag.count(item):
             return False
-        if "Ward" in self.pine.spells or len(self.pine.spells) >= min(7,self.pine.spell_capacity):
+        if "Ward" in self.pine.spells:
             return False
         self.bag.take(item)
         self.pine.spells.append("Ward")
@@ -1930,8 +1992,9 @@ class GameScreen:
                                     f"Takes {COST['travel']} min per patch."),
                  "travel"),
             (tui.Option("Lotus" if g.world.here.lotus_claimed else "Claim Lotus",
-                        self.wild_lotus, desc="Enter the Lotus." if g.world.here.lotus_claimed
-                        else "Claim this Lotus for free.")
+                        self.wild_lotus, enabled=g.wild_lotus_allowed(),
+                        desc=("Follow the Lotus location in your current quest." if not g.wild_lotus_allowed()
+                              else "Enter the Lotus." if g.world.here.lotus_claimed else "Claim this Lotus for free."))
              if g.at_wild_lotus() else gate(camp, "camp")),
         ] + common
 
@@ -2488,13 +2551,14 @@ class GameScreen:
             # quests can rule out destinations (travel.allowed): those can
             # still be picked on the map, enter just refuses
             to = (g.world.area.name, *value) if kind == "patch" else value
+            if not g.lotus_travel_allowed(to):
+                tui.sfx("error")
+                tui.toast(self.scr, "Finish the current quest before traveling farther.",
+                          title="Travel", border_color="yellow", seconds=1.5, blink=0)
+                return
             if not g.mods.apply("travel.allowed", True,
                                 {"to": to, "pond": getattr(g, "pond", None)}):
                 tui.sfx("error")
-                return
-            question = (f"Travel {panel.pick}?" if kind == "patch"
-                        else f"Travel to {value}?")
-            if not tui.confirm(self.scr, question):
                 return
             def arrive():
                 if kind == "patch":
@@ -2515,7 +2579,7 @@ class GameScreen:
             start = 0
             if hit:
                 start, enemy = hit
-                self.timed("traveling", minutes, 0.8, stop=start)
+                self.timed("traveling", minutes, 0.4, stop=start)
                 outcome, drops = self.interrupted_fight(enemy)
                 title, color, lines = self.battle_lines(enemy, outcome, drops)
                 if outcome == "lose":
@@ -2525,7 +2589,7 @@ class GameScreen:
                 tui.report(self.scr, lines, title=title, border_color=color,
                            place=self.place_center)
             # Arrival is silent; only an interruption gets a report.
-            self.timed("traveling", minutes, 0.8, start=start, then=arrive)
+            self.timed("traveling", minutes, 0.4, start=start, then=arrive)
             g.heal_lines()  # don't carry this journey's recovery into another action
             if self.check_quests():          # the story caught up: close the
                 panel.done = True            # map so the talk can be seen
@@ -2649,6 +2713,9 @@ class GameScreen:
 
     def wild_lotus(self):
         g = self.game
+        if not g.wild_lotus_allowed():
+            tui.notify(self.scr, "Follow the Lotus location in your current quest.")
+            return
         if not g.world.here.lotus_claimed:
             if g.world.here.lotus_inhabitant:
                 if not tui.confirm(self.scr, "Hunt the Lotus inhabitant?"):
@@ -3419,11 +3486,11 @@ class GameScreen:
                 if getattr(o, "name", None) == "Ward Rune":
                     def learn():
                         if g.learn_rune("Ward Rune"):
-                            tui.notify(self.scr, "Pine learned <Ward>!")
+                            tui.notify(self.scr, "Pine learned <Ward>! Equip it at a Lotus.")
                             return -1
-                        tui.notify(self.scr, "No available spell slot, or <Ward> already learned.")
+                        tui.notify(self.scr, "<Ward> already learned.")
                     o.fn = learn
-                    o.details = f"Quest item. Learn <Ward>. Spells: {len(g.pine.spells)}/{g.pine.spell_capacity}"
+                    o.details = "Quest item. Learn <Ward>, then equip it at a Lotus."
                 if getattr(o, "name", None) in FOODS:
                     o.fn = feed(o.name)
                     o.details = (o.details + "\n\n" if o.details else "") + \

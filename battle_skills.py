@@ -263,7 +263,7 @@ def why_not(b, key):
         return "Only below 50% HP."
     if key == "last_stand" and frac >= 0.25:
         return "Only below 25% HP."
-    if c.now("SP") < sp_cost(b, skill):
+    if not getattr(b, "_prepaid_sp", False) and c.now("SP") < sp_cost(b, skill):
         return f"Needs {sp_cost(b, skill)} SP."
     return None
 
@@ -289,11 +289,15 @@ def use(b, key):
     """Clest uses a skill on her turn. Assumes why_not() was None."""
     skill = active_skills.SKILLS[key]
     c = b.clest
-    c.change("SP", -sp_cost(b, skill))
+    if not getattr(b, "_prepaid_sp", False):
+        c.change("SP", -sp_cost(b, skill))
     b.cooldowns[key] = cooldown(b, skill)
     b.cast_this_turn = key
     if skill.once_per_battle:
         b.used_once.add(key)
+    if getattr(b, "_declared_targeted", False) and not b.enemy.alive:
+        b.say(f"[{skill.name}]\nClest misses!", "miss", "red")
+        return
     HANDLERS[key](b, skill, f"[{skill.name}]")
 
 
@@ -305,11 +309,33 @@ def _hit(b, skill, label, **kw):
     return strike(b, skill, label, **kw)
 
 
-def _multi(b, skill, label, hits, **kw):
+def _multi(b, skill, label, hits, *, follow=False, after=None):
+    """Aim at launch, but resolve damage and on-hit effects at contact."""
+    c, e = b.clest, b.enemy
+    play = getattr(getattr(b, "fx", None), "play_skill_chain", None)
+    landed = False
+
+    def aim():
+        nonlocal landed
+        landed = (follow and landed) or b.hits(c, e)
+        return landed
+
+    def impact():
+        crit = b.crits(c, e, skill.crit / 100)
+        dmg = b.damage(c, e, power(b, skill), kind="skill", crit=crit)
+        if after and e.alive:
+            after(crit)
+        return crit, dmg
+
+    if play and e.alive:
+        play(skill, e, hits, aim, impact)
+        return
     for _ in range(hits):
-        if not b.enemy.alive:
+        if not e.alive:
             break
-        _hit(b, skill, label, **kw)
+        landed, crit, _ = _hit(b, skill, label, sure=follow and landed)
+        if after and landed and e.alive:
+            after(crit)
 
 
 def _slam(b, skill, label):
@@ -381,12 +407,11 @@ def _status_only(name, turns, clock, text, **data):
 
 def _pounce(b, skill, label):
     landed, _, _ = _hit(b, skill, label)
-    gap = b.clest.spd - b.enemy.spd
-    if landed and gap > 0 and b.clest.speed_threshold:
+    owner, gap = b.speed_leader()
+    if landed and owner is b.clest and b.clest.speed_threshold:
+        # Pounce adds the leading gap again; the round-end speed check
+        # generates the resulting extra turn after all declarations play.
         b.speed_counter += gap
-        if b.speed_counter >= b.clest.speed_threshold:
-            b.speed_counter -= b.clest.speed_threshold
-            b.extra = b.clest
 
 
 def _counter(b, skill, label):
@@ -415,12 +440,10 @@ def _cataclysm(b, skill, label):
 
 
 def _cuts(b, skill, label):
-    for _ in range(skill.hits):
-        if not b.enemy.alive:
-            break
-        landed, crit, _ = _hit(b, skill, label)
-        if crit and b.enemy.alive:
+    def bleed(crit):
+        if crit:
             b.statuses.add("Bleeding", b.enemy, 3, "round")
+    _multi(b, skill, label, skill.hits, after=bleed)
 
 
 def _fortress(b, skill, label):
@@ -438,9 +461,7 @@ def _last_stand(b, skill, label):
 
 
 def _whirlwind(b, skill, label):
-    landed, _, _ = _hit(b, skill, label)
-    if b.enemy.alive:
-        _hit(b, skill, label, sure=landed)
+    _multi(b, skill, label, skill.hits, follow=True)
 
 
 def _berserk(b, skill, label):

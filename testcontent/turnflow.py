@@ -1,0 +1,392 @@
+"""Declare a complete squad turn, then resolve it without further input."""
+from dataclasses import dataclass
+from pathlib import Path
+
+import active_skills
+import battle_skills
+import combat
+import tui
+from . import squads as SQ
+
+
+@dataclass
+class Declaration:
+    actor: object
+    choice: object
+    target: object = None
+    skill: str = None
+    sp: int = 0
+
+
+def spell_cost(b, name):
+    from . import fatten
+    if name in fatten.RUNE_SPELLS:
+        return max(0, combat.SPELLS[name]["mp"] - max(0, fatten._rank(b.game, name)-1))
+    return combat.SPELLS[name]["mp"]
+
+
+def key_for(i):
+    return str((i+1) % 10)
+
+
+class DeclarationMenu(tui.Menu):
+    def __init__(self, view, *args, **kwargs):
+        self.view = view
+        self.seek_submenu = {}
+        self.ui_hints = ["1-9/0 seek", "F fast" if not getattr(view, "fast_playout", False) else "F normal"]
+        super().__init__(*args, **kwargs)
+
+    def handle_key(self, k):
+        if k in self.seek_submenu:
+            row, open_at = self.seek_submenu[k]
+            self.index = row
+            self.draw()
+            tui.sfx("select")
+            result = open_at()
+            return result if result is not None else True
+        if k == "f":
+            self.view.toggle_fast()
+            self.ui_hints[-1] = "F normal" if self.view.fast_playout else "F fast"
+            from . import ui
+            ui._show_hints(self)
+            self.draw()
+            return True
+        if k == "f6":
+            self.view.stats_panel()
+            return True
+        return super().handle_key(k)
+
+
+def choose(view, actor, previous):
+    """One declaration, including its target. Esc returns to the prior pick."""
+    b = view.b
+    view._choosing = actor
+    view.draw()
+    view._turn_cue(actor) if hasattr(view, "_turn_cue") else None
+    picked = []
+    shortcuts = {}
+
+    def clear_focus(committed=False):
+        from . import ui
+        if committed or getattr(view, "_choosing", None) is not None or getattr(view, "_selecting", None) is not None:
+            with view.scr.lock:
+                if committed:
+                    ui.hide_declaration_menus(view)
+                view._choosing = view._selecting = None
+                view.draw()
+                view.scr.render()
+
+    def done(choice, target=None, skill=None):
+        picked.append(Declaration(actor, choice, target, skill))
+        clear_focus(committed=True)
+        return -2
+
+    def target_choice(choice, label, ally=False, skill=None):
+        who = view.pick_sprite(ally, label, clear_focus=True)
+        if who is None:
+            return None
+        return done(choice, who, skill)
+
+    def ability_menu(title, color, opts, initial):
+        opts.append(tui.Option("Back", lambda: -1))
+        h = len(opts) + 2
+        submenu = DeclarationMenu(view, view.scr, 0, 0, 1, 1, opts,
+                                  title=title, border="round", border_color=color,
+                                  layout=view._popup(6, 9, 28, h), desc_panel=view._info())
+        submenu.hotkeys = {key_for(i): i for i in range(len(opts) - 1)}
+        if initial is not None:
+            submenu.index = initial
+        submenu.run()
+        return -2 if picked else None
+
+    options = []
+    if actor is b.pine:
+        names = b.pine.equipped_spells()
+
+        def spells(initial=None):
+            opts = []
+            for i, name in enumerate(names):
+                cost = spell_cost(b, name)
+                sp = combat.SPELLS[name]
+                def cast(name=name):
+                    if name in SQ.ALLY_SPELLS:
+                        return target_choice(("spell", name), name, ally=True)
+                    if name in {"Sap", "Snare", "Drain"}:
+                        return target_choice(("spell", name), name)
+                    return done(("spell", name))
+                opts.append(tui.Option(f"{key_for(i)} {name}", cast,
+                                       desc=f"{name}  {cost} MP",
+                                       details=sp.get("desc", ""),
+                                       enabled=b.pine.now("MP") >= cost))
+            return ability_menu("Spell", "cyan", opts, initial)
+
+        options.append(tui.Option("Spell", spells, enabled=bool(names),
+                                  desc="Choose an equipped spell." if names else "No spells equipped.",
+                                  details="Use 1-9/0 to open and seek a spell." if names
+                                  else "Equip spells at a Lotus."))
+        for i in range(len(names)):
+            shortcuts[key_for(i)] = (0, lambda i=i: spells(i))
+
+        def items():
+            from .inventory import battle_inventory
+            def targeted(kind, name, ally=False, enemy=False):
+                def select():
+                    if ally or enemy:
+                        return target_choice((kind, name), name, ally="all" if ally and enemy else ally)
+                    return done((kind, name))
+                return select
+            battle_inventory(view, targeted)
+            return -2 if picked else None
+        options += [tui.Option("Inventory", items, desc="Use a battle item."),
+                    tui.Option("Wait", lambda: done(("wait",)), desc="Do nothing."),
+                    tui.Option("Run", lambda: done(("run",)), enabled=b.can_run,
+                               desc="Try to escape together.")]
+        title, color = "Pine", "cyan"
+    else:
+        cost = b.attack_cost()
+        options.append(tui.Option("Attack", lambda: target_choice(combat.ATTACK, "Attack"),
+                                  enabled=b.can_attack(),
+                                  desc=f"Attack  {cost-1}-{cost+1} SP",
+                                  details=view.attack_preview() if hasattr(view, "attack_preview") else ""))
+        keys = list(b.clest.equipped())
+
+        def problem(key):
+            skill = active_skills.SKILLS[key]
+            duplicate = any(d.skill == key for d in previous) and (
+                battle_skills.cooldown(b, skill) > 0 or skill.once_per_battle)
+            return "Already declared." if duplicate else b.skill_problem(key)
+
+        def skills(initial=None):
+            opts = []
+            for i, key in enumerate(keys):
+                skill = active_skills.SKILLS[key]
+                issue = problem(key)
+                cost = battle_skills.sp_cost(b, skill)
+                desc = f"{skill.name}  {cost} SP"
+                if issue:
+                    desc += "\n" + issue
+
+                def use(key=key, skill=skill):
+                    if skill.power is not None or key == "r_hunters_mark":
+                        return target_choice(combat.SKILL, skill.name, skill=key)
+                    return done(combat.SKILL, skill=key)
+
+                opts.append(tui.Option(f"{key_for(i)} {skill.name}", use,
+                                       desc=desc, details=skill.details(summary=True),
+                                       enabled=issue is None))
+            return ability_menu("Skill", "yellow", opts, initial)
+
+        options.append(tui.Option("Skill", skills, enabled=bool(keys),
+                                  desc="Choose an equipped skill.",
+                                  details="Use 1-9/0 to open and seek a skill."))
+        for i in range(len(keys)):
+            shortcuts[key_for(i)] = (1, lambda i=i: skills(i))
+        options.append(tui.Option("Defend", lambda: done(combat.DEFEND), enabled=b.can_defend(),
+                                  desc=f"Brace. +{combat.DEFEND_SP} SP."))
+        if not b.pine.alive:
+            options.append(tui.Option("Help Pine", lambda: done(SQ.HELP), desc="Revive Pine."))
+        options.append(tui.Option("Run", lambda: done(combat.RUN), enabled=b.can_run,
+                                  desc="Try to escape together."))
+        title, color = ("Clest +1" if any(d.actor is actor for d in previous) else "Clest"), "yellow"
+    menu = DeclarationMenu(view, view.scr, 0, 0, 1, 1, options,
+                           title=title, layout=view._cmd_layout(len(options)),
+                           border="round", border_color=color, desc_panel=view._info(),
+                           escape_returns=-1)
+    menu.seek_submenu = shortcuts
+    # Store the command identity rather than just the index: Help Pine can
+    # appear/disappear without moving the remembered Run/Defend selection.
+    memory = getattr(view, "_command_memory", None)
+    if memory is None:
+        memory = view._command_memory = {}
+    remembered = memory.get(actor.name)
+    if remembered is not None:
+        menu.index = next((i for i, opt in enumerate(options)
+                           if opt.label == remembered), menu.index)
+    try:
+        menu.run()
+    finally:
+        memory[actor.name] = options[menu.index].label
+        clear_focus()
+    if not picked:
+        return None
+    d = picked[0]
+    return price(b, d)
+
+
+def price(b, d):
+    if d.choice == combat.ATTACK:
+        d.sp = min(b.clest.now("SP"), max(0, b.attack_cost() + b.rng.randint(-1, 1)))
+    elif d.choice == combat.SKILL:
+        d.sp = battle_skills.sp_cost(b, active_skills.SKILLS[d.skill])
+    return d
+
+
+def resolve(b, declarations, bonus=None, after=lambda: None):
+    """One full round. Costs are committed already; dead targets never retarget.
+
+    Normal actors sort by SPD (stable ties). Bonus action follows the owner's
+    first action immediately and doesn't grant an extra round tick.
+    """
+    grouped = {}
+    for d in declarations:
+        grouped.setdefault(d.actor, []).append(d)
+    for actor in b.order_of_turns():
+        if b.result or not actor.alive:
+            continue
+        actions = grouped.get(actor, []) if actor in (b.clest, b.pine) else [None]
+        if actor is bonus and actor not in (b.clest, b.pine):
+            actions += [None]
+        view = getattr(b, "fx", None)
+        pair = (actor is bonus and len(actions) == 2 and hasattr(view, "flush_basic")
+                and (all(d.choice == combat.ATTACK for d in actions) if actor is b.clest
+                     else getattr(actor, "intent", None) == "attack"))
+        for n, d in enumerate(actions):
+            if b.result or not actor.alive:
+                break
+            b._resolution_target = d.target if d and d.target in b.enemies else None
+            b._declared_targeted = bool(b._resolution_target)
+            b._prepaid_sp = bool(d and actor is b.clest)
+            b._bonus_action = n > 0
+            b._chain_lead = pair and n == 0
+            b._animation_skill = d.skill if d else None
+            b._animation_spell = (d.choice[1] if d and actor is b.pine
+                                  and d.choice[0] == "spell" else None)
+            if pair and n and actor is not b.clest and actor.intent != "attack":
+                view.flush_basic()
+            try:
+                if actor is b.pine:
+                    act = d.choice if d else ("wait",)
+                    b._pine_declaration = (*act, d.target) if len(act) == 2 else act
+                    b.play_turn(actor)
+                elif actor is b.clest:
+                    b.pending_skill = d.skill
+                    b.play_turn(actor, lambda: d.choice)
+                else:
+                    b.play_turn(actor)
+            finally:
+                b._chain_lead = False
+                b._animation_skill = b._animation_spell = None
+                b._resolution_target = None
+                b._declared_targeted = b._prepaid_sp = b._bonus_action = False
+                b._pine_declaration = None
+                b.pending_skill = None
+            if pair and view.queued_basic:
+                if (not n and not b.result and actor.alive and b.clest.alive and b.pine.alive
+                        and any(e.alive for e in b.enemies)):
+                    continue
+                view.flush_basic()
+            after()
+            if not b.clest.alive or not any(e.alive for e in b.enemies):
+                break
+    if b.result is None:
+        b.end_round()
+        after()
+
+
+def run(view):
+    b = view.b
+    view.fast_playout = getattr(b.game, "fast_playout", False)
+    view.automatic = True
+    def after():
+        view.draw()
+        view.check_result()
+    try:
+        for line in b.opening_lines:
+            text, color = line if isinstance(line, tuple) else (line, combat.THEIRS)
+            view.say(text, "alert", color)
+        if getattr(b.enemy, "skill", None):
+            view.say(f"{b.enemy.name}\n{b.enemy.skill}!", "alert", combat.THEIRS)
+        elif not b.opening_lines:
+            view.say(f"{b.enemy.name}\nblocks the way!", "alert", combat.THEIRS)
+        after()
+        if b.opening == "ambush" and b.result is None:
+            b.play_turn(b.enemy)
+            after()
+        while b.result is None:
+            bonus, b.extra = b.extra, None
+            actors = ([b.pine] if b.pine.alive else []) + [b.clest]
+            if bonus is b.clest:
+                actors.append(b.clest)
+            picks = []
+            view.automatic = False
+            try:
+                while len(picks) < len(actors):
+                    d = choose(view, actors[len(picks)], picks)
+                    if d is None:
+                        if picks:
+                            old = picks.pop()
+                            b.clest.change("SP", old.sp)
+                            view.draw()
+                        continue
+                    b.clest.change("SP", -d.sp)
+                    picks.append(d)
+                    view.draw()
+            except BaseException:
+                for d in picks:
+                    b.clest.change("SP", d.sp)
+                raise
+            # Last declaration commits; don't show a second confirmation.
+            view._choosing = None
+            view.automatic = True
+            resolve(b, picks, bonus, after)
+            if b.extra and b.result is None:
+                b.announce_extra(b.extra)
+        return b.result
+    finally:
+        view.automatic = False
+        view._choosing = None
+        b.finish()
+
+
+def speed_notice(view, who):
+    """Open a bordered center slit, hold the title, then close the slit."""
+    import pixelart
+    b, scr = view.b, view.scr
+    player = who is b.clest
+    ink = "#62ff91" if player else "#ff536d"
+    tui.sfx("speed" if player else "speed_foe")
+    try:
+        img = pixelart.load(str(Path(__file__).resolve().parent.parent / "images" / "speedBoost.png"))
+    except (OSError, ValueError):
+        img = None
+    cells = None
+    if img:
+        overlay = pixelart.PixelImage(img.width, img.height,
+            [[(98,255,145,p[3]) if player else (255,83,109,p[3]) for p in row] for row in img.pixels])
+        cells = pixelart.to_cells(overlay, "color", transparent_bg=tui.INHERIT)
+    layer = scr.add(tui.Layer(0, 0, *scr.size()))
+
+    def draw_slice(step):
+        w, h = scr.size()
+        band = min(h, 1 + 2*step)
+        y = (h-band)//2
+        with scr.lock:
+            if (layer.w, layer.h) != (w, h):
+                layer.resize(0, 0, w, h)
+            layer.clear()
+            layer.spotlight = (0, y, w, band, 1 - 0.65 * step / 4)  # dim to 35%, never black
+            for r in range(y, y+band):
+                layer.put(0, r, " "*w, bg="#000000")
+            if band >= 7:
+                if cells:
+                    layer.blit(max(0, (w-img.width)//2), y+(band-4)//2, cells)
+                else:
+                    layer.put(max(0,(w-11)//2), y+1, "Speed Boost", fg=ink, bg="#000000")
+                name = str(who.name)
+                layer.put(max(0,(w-len(name))//2), y+band-2, name, fg=ink, bg="#000000", bold=True)
+            for r in {y, y+band-1}:
+                layer.put(0, r, "\u2501"*w, fg=ink, bg="#000000", bold=True)
+            scr.render()
+
+    try:
+        for step in range(4):
+            draw_slice(step)
+            view.playout_wait(0.045)
+        draw_slice(4)
+        view.playout_wait(1.25)
+        for step in range(3, -1, -1):
+            draw_slice(step)
+            view.playout_wait(0.045)
+    finally:
+        scr.remove(layer)
+        scr.render()

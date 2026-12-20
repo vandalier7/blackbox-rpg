@@ -247,9 +247,13 @@ class _MatOption(tui.ItemOption):
 RUNE_RECIPES = {"Ward Rune": {"Rock Essence": 3, "Lesser Golem Core": 1}}
 
 def can_fuse(game, rune):
+    q = game.quests["honest_living"]
+    if rune == "Ward Rune" and q.state == "active" and q.step == 5:
+        if not (game.at_wild_lotus() and game.world.area.name == "Lush Expanse" and
+                game.world.here.lotus_claimed):
+            return False
     return (rune in RUNE_RECIPES and rune in game.known_recipes and not game.bag.count(rune)
             and "Ward" not in game.pine.spells
-            and len(game.pine.spells) < min(7,game.pine.spell_capacity)
             and all(game.bag.count(i) >= n for i,n in RUNE_RECIPES[rune].items()))
 
 def fuse(game, rune, wild=False):
@@ -316,7 +320,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
         status.write(3, "Free" if wild else left_text(game) + ("" if expiry_paused(game) else " left"), align="right",
                      fg="green" if wild or time_left(game) > 3600 else "yellow")
         status.write(4, game.time_text(), fg="gray")
-        status.write(5, f"Spells learned: {len(pine.spells)}/{pine.spell_capacity}", fg="cyan")
+        status.write(5, f"Spells equipped: {len(pine.equipped_spells())}/{pine.spell_slots()}", fg="cyan")
         status.write(6, "Funds", fg="gray")
         status.write(6, money(game.copper, compact=True), fg="yellow", align="right")
 
@@ -584,11 +588,10 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
 
     def loadout_option():
         return tui.Option(
-            "Loadout", guard(lambda: (loadout_screen(scr, game), None)[1]),
-            desc="Choose which learned skills Clest takes into battle.",
-            details="Clest has 2 skill slots to start, up to 7. Only "
-                    "equipped skills appear in battle. Change them only "
-                    "at a Lotus.")
+            "Loadout", guard(lambda: (choose_loadout(scr, game), None)[1]),
+            desc="Equip Clest's skills or Pine's spells.",
+            details="Only equipped abilities appear in battle. Both start "
+                    "with 2 slots and gain more as Pine levels up.")
 
     def crucible():
         q = game.quests["honest_living"]
@@ -703,6 +706,96 @@ def enter(scr, game, cook=None, on_progress=None, craft=None):
         on_progress()
     game.save_now()
     run(scr, game, cook, on_progress=on_progress, craft=craft)
+
+
+def choose_loadout(scr, game):
+    """Pick the party member whose loadout to edit inside the Lotus."""
+    def layout(c, r):
+        w, h = 28, 5
+        return (c-w)//2, (r-h)//2, w, h
+    tui.Menu(scr, 0, 0, 1, 1, [
+        tui.Option("Clest", lambda: loadout_screen(scr, game), desc="Equip skills."),
+        tui.Option("Pine", lambda: spell_loadout_screen(scr, game), desc="Equip spells."),
+        tui.Option("Back", lambda: -1),
+    ], title="Loadout", border_color="magenta", layout=layout).run()
+
+
+def spell_loadout_screen(scr, game):
+    """Toggle learned spells and change battle hotkey order at the Lotus."""
+    import combat
+    from testcontent.turnflow import key_for
+    pine = game.pine
+    frame = tui.Panel(scr, 0, 0, 1, 1, title="Pine - Loadout", border="double",
+                      border_color="magenta", layout=station.at("frame"))
+    frame.dim_below = True
+    slots = tui.Panel(scr, 0, 0, 1, 1, title="Spell Slots", border="round",
+                      border_color="cyan", layout=station.at("mid"))
+    info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Spell", center_headings=True,
+                         layout=station.at("info"))
+    learned = [n for n in dict.fromkeys(pine.spells) if n in combat.SPELLS]
+    options = []
+
+    def draw_slots():
+        slots.clear_content()
+        equipped = pine.equipped_spells()
+        for i in range(pine.spell_slots()):
+            name = equipped[i] if i < len(equipped) else None
+            slots.write(i * 2, f"{key_for(i)}. {name or '(empty)'}",
+                        fg="cyan" if name else "gray")
+
+    def refresh():
+        equipped = pine.equipped_spells()
+        for name, option in zip(learned, options):
+            on = name in equipped
+            data = combat.SPELLS[name]
+            option.fg = "cyan" if on else None
+            option.desc = f"Equipped: {key_for(equipped.index(name))}" if on else "Learned"
+            option.details = (f"{data['mp']} MP\n{data['desc']}\n\n" +
+                              ("Enter: unequip\nLeft/Right: reorder" if on else "Enter: equip"))
+        draw_slots()
+
+    def toggle(name, option):
+        if name in pine.equipped_spells():
+            pine.unequip_spell(name)
+            tui.sfx("back")
+        elif not pine.equip_spell(name):
+            tui.sfx("error")
+            option.details = "All spell slots are full. Unequip a spell first."
+            return
+        refresh()
+
+    for name in learned:
+        opt = tui.Option(name)
+        opt.fn = lambda n=name, o=opt: toggle(n, o)
+        options.append(opt)
+    if not options:
+        options.append(tui.Option("No spells learned", enabled=False))
+    options.append(tui.Option("Back", lambda: -1))
+    class SpellLoadout(tui.Menu):
+        ui_hints = ["Left/Right reorder"]
+        def handle_key(self, key):
+            if key not in ("left", "right", "a", "d"):
+                return super().handle_key(key)
+            equipped = pine.equipped_spells()
+            if self.index < len(learned) and learned[self.index] in equipped:
+                i = equipped.index(learned[self.index])
+                j = i + (-1 if key in ("left", "a") else 1)
+                if 0 <= j < len(equipped):
+                    equipped[i], equipped[j] = equipped[j], equipped[i]
+                    pine.spell_loadout = equipped
+                    refresh()
+                    tui.sfx("move")
+            return True
+    slots.on_draw = lambda panel: draw_slots()
+    try:
+        refresh()
+        SpellLoadout(scr, 0, 0, 1, 1, options, title="Learned",
+                     border_color="cyan", layout=station.at("list"), desc_panel=info).run()
+    finally:
+        for panel in (info, slots, frame):
+            panel.close()
+        scr.invalidate()
+        scr.render()
 
 
 def loadout_screen(scr, game):

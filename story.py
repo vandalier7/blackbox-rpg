@@ -55,6 +55,7 @@ OPENING = tui.Conversation([
     (CLEST, "\"Probably.\" ...I pick the fire spot. Yours always smokes."),
     (PINE, "Yes, boss."),
     "They leave the city behind, into the meadow.",
+    (CLEST, "Trees have more wood. Don't bother looking in ponds."),
 ])
 
 # ---- the first weapon (picked at New Game)
@@ -465,7 +466,7 @@ def silver_pause(g):
 
 def silver_rented(g):
     import lotus
-    return bool(g.city and lotus.active(g) and
+    return bool(g.city == "The City" and lotus.active(g) and
                 lotus.state(g).get("visits", 0) > g.silver_lotus_visits)
 
 
@@ -1439,7 +1440,7 @@ QUESTS = [
                    lambda g: g.city_visits.get("trader", 0) > g.silver_trader_visits,
                    SILVER_TRADER, mods=[no_lotus()], on_start=silver_visit_start,
                    on_done=silver_loan, skip=skip_trader),
-              Step("Rent a Lotus.", silver_rented, SILVER_INSIDE,
+              Step("Rent a Lotus in the city.", silver_rented, SILVER_INSIDE,
                    on_start=silver_pause, mods=[lotus_only("Consume", "Leave")],
                    skip=skip_rent),
               Step("Consume materials until Pine reaches Level 2.",
@@ -1479,8 +1480,8 @@ QUESTS = [
           steps=[
               Step("Visit the Guild Hall.", lambda g: g.city_visits.get("guild", 0) > g.honest_guild_visit, HONEST_1, skip=skip_guild),
               Step("Acquire the Flower Overgrowth commission.", lambda g: g.honest_accepted, HONEST_2, skip=skip_commission),
-              Step("Go to the rocky patch to begin gathering materials.", lambda g: g.lotus_seen(), HONEST_3, skip=skip_find_lotus),
-              Step("Claim Lotus.", lambda g: g.lotus_claimed(), HONEST_4, skip=skip_claim_lotus),
+              Step("Go to the rocky patch to begin gathering materials.", lambda g: g.lotus_approached(), HONEST_3, skip=skip_find_lotus),
+              Step("Claim the Wild Lotus in the rocky patch of Lush Expanse.", lambda g: g.lotus_claimed(), HONEST_4, skip=skip_claim_lotus),
               Step(honest_goal, honest_ingredients, HONEST_5, skip=skip_ingredients),
               Step("Fuse the Ward Rune at the claimed Lotus and learn <Ward>.", lambda g: "Ward" in g.pine.spells, HONEST_6, skip=skip_ward),
               Step("Discover the ★ Flower Overgrowth.", lambda g: g.star_discovered(), HONEST_7, skip=skip_find_star),

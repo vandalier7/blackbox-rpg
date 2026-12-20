@@ -550,6 +550,7 @@ def open_for(scr, game):
     try:
         view.run()
     finally:
-        seeker.active_skills = tree.learned - set(tree.roots)
+        # Rune skills are learned outside this web and must survive closing it.
+        seeker.active_skills.update(tree.learned - set(tree.roots))
         for key in sorted(seeker.active_skills - before):   # fill free slots
             seeker.equip(key)

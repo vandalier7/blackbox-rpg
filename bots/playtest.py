@@ -70,15 +70,67 @@ def clest_choice(b, policy):
 
 
 def check_result(b):
-    """Same as BattleScreen.check_result, without drawing."""
+    """Same result rules as the live squad battle."""
     if b.result is not None:
         return
-    # the test build (squads.py): Pine falling only knocks him out
-    knocked_out_only = hasattr(b, "pine_choose")
-    if not b.clest.alive or (not b.pine.alive and not knocked_out_only):
+    if not b.clest.alive:
         b.result = "lose"
-    elif not b.enemy.alive:
+    elif not any(e.alive for e in b.enemies):
         b.result = "win"
+
+
+def pine_choice(b, policy=None):
+    """Bot-only support decisions. The game never chooses for Pine."""
+    from testcontent import squads, fatten, turnflow
+    p, c = b.pine, b.clest
+    if policy and policy.get("pine"):
+        act = policy["pine"](b)
+        if act:
+            return act
+    def can(name):
+        return name in p.equipped_spells() and p.now("MP") >= turnflow.spell_cost(b, name)
+    if c.now("HP") < c.most("HP") * .35:
+        for item in combat.BATTLE_ITEMS:
+            if combat.BATTLE_ITEMS[item] and b.game.bag.count(item):
+                return ("item", item, c)
+    special = fatten._spell_ai(b)
+    if special:
+        return ("spell", special, c)
+    if can("Ward") and b.ward <= 3:
+        threat = b.keeper_assess()
+        if threat["ward_value"] > 0 and (threat["immediate"] >= c.now("HP") * .25 or
+                                          threat["net_loss"] >= c.now("HP") * .4):
+            return ("spell", "Ward", c)
+    if c.now("HP") >= c.most("HP") * .5 and p.equipped_spells() and p.now("MP") < max(turnflow.spell_cost(b, n) for n in p.equipped_spells()):
+        for item in combat.BATTLE_ITEMS:
+            if squads.item_effect(item).get("mp") and b.game.bag.count(item):
+                return ("item", item, p)
+    if can("Regenerate") and b.regen < combat.REGEN_CAP and (
+            b.regen == 0 or c.now("HP") < c.most("HP")):
+        return ("spell", "Regenerate", c)
+    return ("wait",)
+
+
+def declare_round(b, policy, bonus, choose=None, on_choice=None):
+    from testcontent import turnflow, squads
+    decs = []
+    if b.pine.alive:
+        act = pine_choice(b, policy)
+        decs.append(turnflow.Declaration(b.pine, act[:2], act[2] if len(act) > 2 else None))
+    for _ in range(2 if bonus is b.clest else 1):
+        squads.retarget(b)
+        choice, name = choose() if choose else clest_choice(b, policy)
+        key, b.pending_skill = b.pending_skill, None
+        if key and any(d.skill == key for d in decs):
+            choice, name, key = (combat.ATTACK, "attack", None) if b.can_attack() else (combat.DEFEND, "defend", None)
+        import active_skills
+        targeted = choice == combat.ATTACK or (key and (active_skills.SKILLS[key].power is not None or key == "r_hunters_mark"))
+        d = turnflow.price(b, turnflow.Declaration(b.clest, choice, b.target if targeted else None, key))
+        b.clest.change("SP", -d.sp)
+        decs.append(d)
+        if on_choice:
+            on_choice(name)
+    return decs
 
 
 def fight(g, enemy, policy=None, can_run=True, max_rounds=200):
@@ -98,36 +150,16 @@ def fight(g, enemy, policy=None, can_run=True, max_rounds=200):
     mp0 = g.pine.now("MP")
     rounds = 0
 
-    def act(f):
-        # Through Battle.play_turn like BattleScreen, so statuses tick,
-        # stuns skip turns and skill cooldowns count down (calling
-        # seeker_attack/enemy_turn directly left statuses on forever).
-        if f is b.clest:
-            choice, name = clest_choice(b, policy)
-            st["clest_" + name] += 1
-            b.play_turn(f, lambda: choice)
-        else:
-            if f is not b.pine:
-                st["enemy_turns"] += 1
-            b.play_turn(f)
-        check_result(b)
-
+    from testcontent import turnflow
     check_result(b)
     while b.result is None and rounds < max_rounds:
         rounds += 1
-        for f in b.order_of_turns():
-            if b.result or not f.alive:
-                continue
-            act(f)
-            if b.result == "run":
-                break
-        if b.result in ("lose", "run"):
-            break
-        b.end_round()
-        while b.extra and b.result is None:
-            who, b.extra = b.extra, None
-            st["extra_clest" if who is b.clest else "extra_enemy"] += 1
-            act(who)
+        bonus, b.extra = b.extra, None
+        if bonus:
+            st["extra_clest" if bonus is b.clest else "extra_enemy"] += 1
+        decs = declare_round(b, policy, bonus, on_choice=lambda name: st.update(["clest_" + name]))
+        st["enemy_turns"] += len([e for e in b.enemies if e.alive]) + int(bonus in b.enemies)
+        turnflow.resolve(b, decs, bonus, lambda: check_result(b))
     b.finish()      # like BattleScreen: statuses and their mods come off
     for line in log:
         if line.startswith("Clest misses"):
@@ -167,6 +199,7 @@ def new_game(seed, weapon="Dagger", attrs=None, gear=(), ward=False):
         g.clest.attrs.update(attrs)
     if ward and "Ward" not in g.pine.spells:
         g.pine.spells.append("Ward")
+        g.pine.equip_spell("Ward")
     g.clest.refresh(fill=True)
     return g
 

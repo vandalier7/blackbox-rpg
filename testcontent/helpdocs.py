@@ -12,7 +12,7 @@ BODIES = {
     "Controls": "Arrows (or W A S D) move. Enter or Space picks. Esc or Q goes back.\n"
                 "The menu that has your keys has a heavy border and a > before its name. "
                 "The bottom edge of the screen lists the keys that work right now.\n"
-                "F6 in battle compares Clest with the enemy. F1 opens the chapter list.",
+                "F6 in battle compares Clest with the enemy. F1 opens the cheat console for chapters and items.",
     "Time of Day": "Every action takes game time: travel, exploring, cooking, resting. "
                    "Morning, afternoon, evening and night follow each other. Shops keep "
                    "hours, and more things come out after dark.",
@@ -49,10 +49,11 @@ BODIES = {
     "Accuracy": "Hit chance comes from the attacker's accuracy against the defender's "
                 "evasion. F6 shows both sides.",
     "Evasion": "Evasion makes hits miss. Smoke, Gale Step and some skills raise it.",
-    "Speed": "The faster side builds a hidden counter each round. When it fills, that "
-             "side gets a free turn (SPEED BONUS!).",
+    "Speed": "The fastest fighter (excluding Pine) builds their side's visible counter "
+             "by the gap against the fastest opponent. Clest needs 8, enemies share 10. "
+             "Each side retains its progress; equal opposing speed adds nothing.",
     "Extra Turns": "A free turn comes from speed, or from skills like Gale Step. It's "
-                   "taken right away.",
+                   "taken in the following round.",
     "Fleeing": "Run tries to get away. Being faster helps. You can't run from an ambush "
                "while asleep, or from some bosses.",
     "Defeat": "If Clest falls, the fight is lost. She and Pine wake up back in town and "
@@ -102,8 +103,9 @@ BODIES = {
                     "Lotus. Runes are learned from the bag and cost no points.",
     "Skills": "Skills cost SP and have cooldowns. Some need certain weapons. Some hit "
               "more than one enemy. [Sweeping Blow] and <Thornburst> can hit the whole pack. [Piercing Thrust] hits one extra foe.",
-    "Loadout": "Only equipped skills can be used in battle. Slots grow with Pine's "
-               "levels. Change the loadout at a Lotus.",
+    "Loadout": "Only equipped skills and spells can be used in battle. Slots grow "
+               "with Pine's levels. Change either loadout at a Lotus. Learned spells "
+               "do not take up slots until equipped.",
     "Guild Quests": "The Guild Hall has jobs. Take one, do it, come back for the reward.",
     "Starred Monsters": "A ★ marks a boss or miniboss: much tougher, with a trick of its "
                         "own. At half HP it gets furious. Prepare before you fight one.",

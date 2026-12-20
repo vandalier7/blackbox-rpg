@@ -2,6 +2,7 @@
 Test battle view with sprite meters and floating turn menus.
 """
 
+from dataclasses import dataclass
 import math
 import random
 import time
@@ -18,10 +19,62 @@ TOP_H, HUD_H = 6, 10         # log/info strip, bottom HUD
 CMD_W = 16
 STAR = "#3a4a66"
 FLOOR = "#1e3b5c"
+BACKDROP_GLYPHS = frozenset({(".", STAR), ("\u2500", FLOOR), ("\u2504", FLOOR)})
+
+# Named terminal colors or #RRGGBB. Overrides: shot > style > shared > actor.
+# A single color also tints the orb wake. A dict can set individual shades.
+ATTACK_COLOR = None
+ATTACK_COLORS = {
+    "Projectile": None,
+    "Slash": None,
+    "Bludgeon": None,
+    "Long Blades": None,
+    "Parabolic": None,
+}
+ORB_DEFAULTS = dict(body="#ffda54", trail="#edac39", tail="#ad7028", highlight="#fffad2")
+
+
+def attack_palette(style, actor_color, override=None):
+    choice = override or ATTACK_COLORS.get(style) or ATTACK_COLOR
+    if not choice and style == "Parabolic":
+        choice = ORB_DEFAULTS
+    shades = choice if isinstance(choice, dict) else {}
+    body = shades.get("body", actor_color) if shades or not choice else choice
+    return dict(body=body, trail=shades.get("trail", body),
+                tail=shades.get("tail", shades.get("trail", body)),
+                highlight=shades.get("highlight", "white"),
+                spark=shades.get("spark", body if choice else "yellow"))
+
 
 # the hit animation (seconds)
+WEAPON_EFFECTS = {
+    "Sword": "Slash", "Dagger": "Slash", "Dual Blades": "Slash",
+    "Greatsword": "Long Blades", "Axe": "Long Blades", "Spear": "Long Blades",
+    "Bow": "Projectile", "Staff": "Parabolic",
+    "Hammer": "Bludgeon", "Barehanded": "Bludgeon",
+}
+CHAIN_INTERVALS = {"Projectile": .10, "Slash": .10, "Long Blades": .20,
+                   "Parabolic": .20, "Bludgeon": math.inf}
+SKILL_EFFECTS = {}
+SPELL_EFFECTS = {"Thornburst": "Parabolic"}
+
+
+@dataclass
+class Basic:
+    attacker: object
+    target: object
+    miss: bool
+    crit: bool
+    damage: int = 0
+    message: tuple = ()
+
+
+
+_HITSTOP = object()
 SHOT_FRAMES = 9
 SHOT_FRAME = 0.016
+BLUDGEON_HITSTOP = 0.200
+BLUDGEON_CRIT_HITSTOP = 0.300
 SHOT_LEN = 4                 # pixels in the streak
 BURST_FRAMES = 3
 BURST_FRAME = 0.035
@@ -32,7 +85,7 @@ SMALL_CROSS = ("010", "111", "010")
 HEAL_LIFETIME = 1.45         # seconds per cross
 HEAL_STAGGER = 0.25           # seconds before the second cross
 HEAL_RISE_SPEED = 8.0         # mini pixels per second
-HINT = "Enter: choose   Esc: back   F6: stats"
+HINT = "Enter: choose   Esc: back   F: speed"
 NUMBERS = True               # floating combat feedback (test build)
 LOW_HP = 0.25                # party HP bars turn red, the heart beats
 ATTACK_VOICE_CHANCE = 0.4    # Clest's attack voice line, rolled as the shot launches
@@ -106,6 +159,8 @@ class FullScreen(SQ.SquadScreen):
         self._pop_layers = {}
         self._text_layers = {}
         self._crit = False
+        self._chain = None
+        self.queued_basic = self._combo = None
         self._gone = set()
         self._pine_was_up = True
         if not self.full:
@@ -119,11 +174,11 @@ class FullScreen(SQ.SquadScreen):
         self._announced = set()
         self.log = icons.IconLog()
         battle.say, battle.impact, battle.changed = self.say, self.impact, self.changed
-        battle.pine_choose = self.pine_menu
         battle.fx = self
         _last["game"] = battle.game
         _last.pop("shown", None)
         self._crit = False
+        self._chain = None
         self._gone = set()                     # fallen enemies already dissolved
         self._pine_was_up = True
         self._next_at, self._talk, self._hit = 0.0, 0, None
@@ -134,6 +189,9 @@ class FullScreen(SQ.SquadScreen):
         self.logp = tui.Panel(screen, 0, 0, 1, 1, border="round", border_color="gray",
                               title=HINT, title_color="gray", layout=self.at("log"))
         self.infop = tui.InfoPanel(screen, 0, 0, 1, 1, title="Info", layout=self.at("info"))
+        self.speed_bar = tui.Panel(screen, 0, 0, 1, 1, border=None,
+                                   layout=self.at("speed"))
+        self.speed_bar.on_draw = lambda p: self._draw_speed()
         self.stage = tui.Panel(screen, 0, 0, 1, 1, border=None, layout=self.at("stage"))
         self.party = tui.Panel(screen, 0, 0, 1, 1, title="Party", border="round",
                                border_color="yellow", layout=self.at("party"))
@@ -155,7 +213,7 @@ class FullScreen(SQ.SquadScreen):
         x, y, w, h = fx + 1, fy + 1, fw - 2, fh - 2
         info_w = max(26, min(40, w // 3))
         top = max(5, min(TOP_H, h - 18))
-        hud = min(HUD_H, h - top - 8)
+        hud = min(HUD_H, max(4, h - top - 3 - 8))
         hud_y = y + h - hud
         party_w = min(32, max(20, w // 4))
         skills_w = min(28, max(19, w // 5))
@@ -164,7 +222,8 @@ class FullScreen(SQ.SquadScreen):
             "frame": (fx, fy, fw, fh),
             "log": (x, y, w - info_w, top),
             "info": (x + w - info_w, y, info_w, top),
-            "stage": (x, y + top, w, h - top - hud),
+            "speed": (x, y + top + 1, w, 2),
+            "stage": (x, y + top + 3, w, h - top - hud - 3),
             "party": (x, hud_y, party_w, hud),
             "skills": (sx, hud_y, skills_w, hud),
             "foes": (sx + skills_w, hud_y, w - party_w - skills_w, hud),
@@ -220,7 +279,7 @@ class FullScreen(SQ.SquadScreen):
     # ---- where everyone stands on the stage
     @staticmethod
     def _dimensions(w, h):
-        return (8, 4) if h < 22 or w < 110 else (16, 8)
+        return (8, 4) if h < 19 or w < 110 else (16, 8)
 
     def _spots(self, w, h):
         pw, ph = self._dimensions(w, h)
@@ -295,11 +354,18 @@ class FullScreen(SQ.SquadScreen):
                 return 0
             return min(width, max(1, round(width * who.now(key) / max(1, who.most(key)))))
         hp, power = filled("HP"), filled(resource)
+        trail = hp
+        if enemy:
+            index = self.b.enemies.index(who)
+            bar = self._bar.get((id(self.foes), f"foe{index}", "HP"))
+            if bar and bar.ghost > bar.value:
+                self._meter_trailing = True
+                trail = min(width, max(hp + 1, round(width * bar.ghost / bar.maximum)))
         health = "#ef5454" if enemy else self.hp_color(who, "#6bda73")
         energy = "#55b5f6" if resource == "MP" else "#eaba49"
         for i in range(width):
             self.stage.write(row + self.pr_h, "\u2584", col=x+i,
-                             fg=health if i < hp else "#452f37", bg="black")
+                             fg=health if i < hp else "white" if i < trail else "#452f37", bg="black")
             if resource:
                 self.stage.write(row + self.pr_h + 1, "\u2580", col=x+i,
                                  fg=energy if i < power else "#27313c", bg="black")
@@ -312,7 +378,7 @@ class FullScreen(SQ.SquadScreen):
             self._load_sprites()
         st.clear_content()
         self._backdrop()
-        acting = b.acting
+        acting = getattr(self, "_choosing", None) or b.acting
         for who in [b.pine, b.game.clest] + list(b.enemies):
             if id(who) in self._hidden:
                 continue
@@ -326,7 +392,10 @@ class FullScreen(SQ.SquadScreen):
                 erased = self._dissolving.get(id(who))
                 if erased:
                     cells = self._masked_cells(cells, erased)
-                st.blit(st.ix + col, st.ix + row, cells, clip=(0, 0, st.w, st.h))
+                receiver, dx = getattr(self, "_recoil", (None, 0))
+                shift = dx if who is receiver else 0
+                st.blit(st.ix + col + shift, st.ix + row, cells,
+                        clip=(st.ix, st.ix, st.ix + st.iw, st.ix + st.ih))
             elif down:
                 st.write(row + self.pr_h - 1, "zzz"[:self.pr_w].center(self.pr_w),
                          fg="gray", col=col)
@@ -354,6 +423,7 @@ class FullScreen(SQ.SquadScreen):
         layer = self._pop_layers.get(panel)
         if layer is None:
             layer = tui.PixelOverlay(panel.x, panel.y, panel.w, panel.h)
+            layer.cover_glyphs = BACKDROP_GLYPHS
             self.scr.add(layer, panel.z)
             panel.children.append(layer)
             self._pop_layers[panel] = layer
@@ -373,6 +443,14 @@ class FullScreen(SQ.SquadScreen):
             self.popups.append(pop)
         self._pending = []
         self._draw_pops(now)
+
+    def _pop_tick(self, now):
+        # A bar can still be catching up after the last damage number fades.
+        if getattr(self, "_meter_trailing", False):
+            self._meter_trailing = False
+            self._draw_pops(now)
+            return True
+        return super()._pop_tick(now)
 
     def _draw_pops(self, now):
         live = [q for q in self.popups
@@ -455,11 +533,8 @@ class FullScreen(SQ.SquadScreen):
         return bool(live) or gone
 
     def speed_popup(self, who):
-        with self.scr.lock:
-            now = time.monotonic()
-            self.popups.append({"who": who, "text": "SPEED +1", "fg": "#60f4ff", "t0": now})
-            self._draw_pops(now)
-            self.scr.render()
+        from .turnflow import speed_notice
+        speed_notice(self, who)
 
     def _bar_on(self, panel, key, row, col, width, fighter, stat, fg):
         k = (id(panel), key, stat)
@@ -468,7 +543,10 @@ class FullScreen(SQ.SquadScreen):
             bar = panel.bar(row, fighter.now(stat), fighter.most(stat), fg=fg,
                             show_value=False, width=max(3, width), col=col)
             self._bar[k] = bar
-        bar.set(fighter.now(stat))
+        if bar.maximum != fighter.most(stat):
+            bar.set(fighter.now(stat), fighter.most(stat), animate=False)
+        elif bar.value != fighter.now(stat):
+            bar.set(fighter.now(stat))
         bar.draw()
 
     @staticmethod
@@ -496,7 +574,7 @@ class FullScreen(SQ.SquadScreen):
         rows = [(b.game.clest, ("HP", "green"), ("SP", "yellow"), 0),
                 (b.pine, ("HP", "green"), ("MP", "cyan"), 4)]
         for who, a, c, top in rows:
-            turn = who is b.acting
+            turn = who is (getattr(self, "_selecting", None) or getattr(self, "_choosing", None) or b.acting)
             name = ("> " if turn else "  ") + who.name
             p.write(top, name, fg="yellow" if who is b.clest else "cyan", bold=True)
             tags = []
@@ -588,14 +666,30 @@ class FullScreen(SQ.SquadScreen):
             return super()._draw_log()
         p = self.logp
         self.log.draw(p, 0, p.ih)
-        if not self.typing:
+        if not self.typing and not getattr(self, "automatic", False):
             p.write(p.ih - 1, ">", fg="yellow", col=p.iw - 2, bold=True)
+
+    def _draw_speed(self):
+        p = self.speed_bar
+        p.clear_content()
+        owner, progress, threshold, gap = self.b.speed_progress()
+        color = ("#62ff91" if owner is self.b.clest else "#ff536d") if owner else "gray"
+        width = min(p.iw, 20)
+        filled = min(width, max(0, int(width * progress / max(1, threshold))))
+        col = (p.iw - width) // 2
+        for i in range(width):
+            p.put(p.ix + col + i, p.ix, "\u2580",
+                  fg=color if i < filled else "#39404a", bg=tui.INHERIT)
+        label = owner.name if owner else "Speed tied"
+        p.write(1, label, fg=color, align="center",
+                bold=bool(owner and progress + gap >= threshold))
 
     def draw(self):
         if not self.full:
             return super().draw()
         with self.scr.lock:
             self._draw_log()
+            self._draw_speed()
             self._draw_party()
             self._draw_foes()
             self._draw_pops(time.monotonic())
@@ -615,10 +709,13 @@ class FullScreen(SQ.SquadScreen):
                          max_y=1 if strong else 0)
 
     def close(self):
+        if self._chain is not None:
+            self._chain.close()
+            self._chain = None
         if not self.full:
             return super().close()
         for p in (self.skills, self.foes, self.skill_box, self.party,
-                  self.stage, self.infop, self.logp, self.frame):
+                  self.stage, self.speed_bar, self.infop, self.logp, self.frame):
             p.close()
         self.scr.render()
 
@@ -640,6 +737,7 @@ class FullScreen(SQ.SquadScreen):
         if self.full:
             st = self.stage
             layer = tui.PixelOverlay(st.x+st.ix, st.y+st.ix, st.iw, st.ih)
+            layer.cover_glyphs = BACKDROP_GLYPHS
             self.scr.add(layer, st.z)
         else:
             cols, rows = self.scr.size()
@@ -677,7 +775,7 @@ class FullScreen(SQ.SquadScreen):
                             x, y = sx, sy+f
                         self._stamp(layer, x, y, mask, rng.choice((color, color, "white")))
                     self.scr.render()
-                time.sleep(BURST_FRAME)
+                self.playout_wait(BURST_FRAME)
         finally:
             self.scr.remove(layer)
 
@@ -698,7 +796,7 @@ class FullScreen(SQ.SquadScreen):
                     if i % 2 == 0:
                         layer.put(x, y, line, fg=color, bg="#10121c", bold=True)
                     self.scr.render()
-                time.sleep(BANNER_TIME/(blinks*2-1))
+                self.playout_wait(BANNER_TIME/(blinks*2-1))
         finally:
             self.scr.remove(layer)
 
@@ -755,7 +853,7 @@ class FullScreen(SQ.SquadScreen):
                     for c, r, color in spots[max(0,cut-8):cut]:
                         self._stamp(layer, x0+c+f, 2*y0+r-f, ("1",), color)
                     self.scr.render()
-                time.sleep(0.05)
+                self.playout_wait(0.05)
             self._gone.add(id(who))
         finally:
             self._dissolving.pop(id(who), None)
@@ -783,8 +881,19 @@ class FullScreen(SQ.SquadScreen):
 
     def changed(self, who, amount):
         """Damage stays numeric; healing gets a green mini-pixel cross."""
+        if amount < 0 and who is getattr(self, "_skill_target", None):
+            return  # One damage pop for the complete skill.
+        if amount < 0:
+            if self.queued_basic and who is self.queued_basic.target:
+                self.queued_basic.damage -= amount
+            elif self._combo and who is self._hit:
+                self._combo.damage -= amount
+                if who is self._combo.target:
+                    amount = -self._combo.damage
         self._hurt_voice(who, amount)
         if not NUMBERS or not amount:
+            if who is self._hit:
+                self._finish_chain()
             return
         if amount > 0:
             self._pending.append({"who": who, "heal": True, "fg": "#62ff91"})
@@ -794,9 +903,15 @@ class FullScreen(SQ.SquadScreen):
         else:
             text, fg = str(amount), "#ffac45" if any(who is e for e in self.b.enemies) else "#ff536d"
         self._pending.append({"who": who, "text": text, "fg": fg})
+        if who is self._hit:
+            self._finish_chain()
 
     def say(self, text, icon="wait", color=combat.QUIET):
         """Messages that deserve a moment get one before they're typed."""
+        if self.queued_basic and self.queued_basic.message:
+            if icon != "miss" or not getattr(self.b, "_bonus_action", False):
+                self.flush_basic()
+        self._finish_chain()  # Ward or perfect defense may suppress changed().
         first = str(text).split("\n")[0]
         b = self.b
         if "misses" in first or "misses" in str(text):
@@ -810,20 +925,47 @@ class FullScreen(SQ.SquadScreen):
                 tui.sfx("pine_up")
                 self.particles(b.pine, "rise", "cyan", n=6, frames=3)
             self._pine_was_up = b.pine.alive
+        if self.queued_basic:
+            self.queued_basic.message = (text, icon, color)
+            self._crit = False
+            return
+        if self._combo:
+            lead, self._combo = self._combo, None
+            misses = int(lead.miss) + int(icon == "miss")
+            summary = f"{lead.attacker.name} x2"
+            if misses:
+                summary += f" ({misses} missed)"
+            text = f"{summary}\n{lead.damage} total damage"
+            if lead.damage:
+                icon, color = "attack", combat.OURS if lead.attacker is b.clest else combat.THEIRS
         return super().say(text, icon, color)
+
+    def flush_basic(self):
+        """Play an unpaired opener when the bonus is lost or interrupted."""
+        lead, self.queued_basic = self.queued_basic, None
+        if lead is None:
+            return
+        self._crit = lead.crit
+        self.shoot(lead.attacker, lead.target, lead.miss)
+        self._crit = False
+        if lead.message:
+            super().say(*lead.message)
 
     def _miss(self, text):
         """A miss: the shot sails past, 'miss' pops, a swish."""
         b = self.b
-        if text.startswith("Clest misses"):
-            target = b.target
+        if b.acting is b.clest or b.acting is b.pine:
+            target = getattr(b, "_resolution_target", None) or b.enemy
         else:
             target = b.pine if "misses Pine" in text else b.clest
         attacker = b.acting
-        tui.sfx("miss")
+        if getattr(b, "_chain_lead", False) and attacker is not target:
+            self.queued_basic = Basic(attacker, target, True, False)
+            return
         if attacker is not None and target is not None and attacker is not target:
             try:
                 self.shoot(attacker, target, miss=True)
+                return
             except (KeyError, IndexError, AttributeError):
                 pass
         if NUMBERS and target is not None:
@@ -905,9 +1047,8 @@ class FullScreen(SQ.SquadScreen):
             if not needs_target:
                 return choice
             action = active_skills.SKILLS[skill].name if skill else "Attack"
-            target = self.pick_sprite(False, action, getattr(self, "_last_attack", None))
+            target = self.pick_sprite(False, action)
             if target is not None:
-                self._last_attack = target
                 return choice
             self.b.pending_skill = None
 
@@ -949,75 +1090,415 @@ class FullScreen(SQ.SquadScreen):
 
     @staticmethod
     def _put_pixels(layer, pixels, color):
-        for x, y in pixels:
-            layer.paint(x-layer.x, y-2*layer.y, color)
+        if isinstance(pixels, dict):
+            for (x, y), role in pixels.items():
+                layer.paint(x-layer.x, y-2*layer.y, color[role])
+        else:
+            body = color["body"] if isinstance(color, dict) else color
+            for x, y in pixels:
+                layer.paint(x-layer.x, y-2*layer.y, body)
 
-    def shoot(self, attacker, target, miss=False):
-        """Pixel streak, sparks, and silhouette flash. Never clear the stage."""
-        b = self.b
-        crit, self._crit = self._crit, False
+    def _trajectory_offset(self):
+        previous = getattr(self, "_last_offset", None)
+        self._last_offset = random.choice([v for v in (-2, -1, 0, 1, 2) if v != previous])
+        return self._last_offset
+
+    def _projectile(self, attacker, target, miss):
+        end = self._centre(target)
+        if miss:
+            ax, _ = self._centre(attacker)
+            end = (end[0]+(end[0]-ax)//3, end[1]-2)
+        path = self._path(self._centre(attacker), end)
+        path = path[min(len(path)-1, self._size(attacker)[0]//2):]
+        # Bow the middle of the flight by at most two mini pixels.
+        bend = self._trajectory_offset()
+        span = max(1, len(path)-1)
+        path = [(x, y + round(4*bend*i*(span-i)/span**2))
+                for i, (x, y) in enumerate(path)]
+        n = max(1, SHOT_FRAMES)
+        for f in range(1, n+1):
+            head = round(len(path)*f/n)
+            tail = max(0, head-SHOT_LEN)
+            yield path[max(0, head-SHOT_LEN*3):tail:3] + path[tail:head], None
+
+    def _swing_geometry(self, attacker, target, miss):
+        x, y = self._centre(target)
+        w, h = self._size(target)
+        direction = 1 if self._centre(attacker)[0] <= x else -1
+        radius = max(3, min(10, w//2, h))
+        if miss:
+            x -= direction * (w//2 + radius + 2)
+        return x, 2*y, direction, radius
+
+    def _slash_slope(self, choices):
+        previous = getattr(self, "_last_slope", None)
+        self._last_slope = random.choice([v for v in choices if v != previous])
+        return self._last_slope
+
+    def _slash(self, attacker, target, miss):
+        x, y, d, r = self._swing_geometry(attacker, target, miss)
+        slope = self._slash_slope((-1, -0.5, 0.5, 1))
+        path = [(x+d*round(i*slope), y+i) for i in range(-r, r+1)]
+        for f in range(1, 9):
+            head = min(len(path), round(len(path)*f/5))
+            tail = max(0, round(len(path)*(f-5)/4))
+            yield path[tail:head], None
+
+    def _bludgeon(self, attacker, target, miss):
+        """Sweep a tapered crescent, testing the moving round head for contact."""
+        x, y = self._corner(target)
+        w, h = self._size(target)
+        sprite = {(x+c, 2*y+r) for c, r, _ in self._sprite_pixels(self._cells(target))}
+        left = min((px for px, _ in sprite), default=x)
+        top = min((py for _, py in sprite), default=2*y)
+        radius = max(3, min(10, w//2, h))
+        thickness = max(1, round(radius*0.42))
+        if sprite and not miss:
+            # Aim at solid artwork even when the upper corner is transparent.
+            left, top = min(sprite, key=lambda pt: ((pt[0]-left)**2 + (pt[1]-top)**2, pt))
+        # Fit the windup above the target even on a short stage.
+        ceiling = 2*(self.stage.y+self.stage.ix) if self.full else 0
+        start = max(ceiling, top-round(1.6*radius))
+        bottom = top+radius
+        axis = left-radius + (-(thickness+2) if miss else 1)
+        steps = 6*radius
+        arc = []
+        trail = set()
+        last = -1
+        for f in range(1, 12):
+            head = round(steps*(f/11)**1.5)
+            contact = None
+            # Sample between frames so the head cannot skip a thin sprite.
+            for i in range(last+1, head+1):
+                t = i/steps
+                angle = math.pi*t
+                px = axis+round(radius*math.sin(angle))
+                py = start+round((bottom-start)*(1-math.cos(angle))/2)
+                arc.append((px, py))
+                width = round(thickness*t**1.35)
+                disk = {(px+a, py+b) for a in range(-width, width+1)
+                        for b in range(-width, width+1) if a*a+b*b <= width*width}
+                trail.update(disk)
+                if not miss and contact is None and not disk.isdisjoint(sprite):
+                    contact = min(disk & sprite)
+            last = head
+            yield trail.copy(), contact
+
+        # Chase the stationary head along the original arc, down to one pixel.
+        for frame in range(1, 14):
+            tail = round(steps*frame/13)
+            pixels = set()
+            for i in range(tail, steps+1):
+                px, py = arc[i]
+                width = round(thickness*((i-tail)/steps)**1.35)
+                pixels.update((px+a, py+b) for a in range(-width, width+1)
+                              for b in range(-width, width+1) if a*a+b*b <= width*width)
+            yield pixels, None
+
+    def _long_blades(self, attacker, target, miss):
+        """Draw a tall gold cut, bowed slightly beyond the target's centre."""
+        x, y, d, r = self._swing_geometry(attacker, target, miss)
+        _, h = self._size(target)
+        ceiling = 2*(self.stage.y+self.stage.ix) if self.full else 0
+        floor = ceiling+2*self.stage.ih-1 if self.full else 2*self.scr.size()[1]-1
+        reach = h+max(2, h//2)
+        top, bottom = max(ceiling, y-reach), min(floor, y+reach)
+        slope = self._slash_slope((-0.5, -0.25, 0, 0.25, 0.5))
+        rows = []
+        for py in range(top, bottom+1):
+            t = (py-y)/max(1, y-top if py < y else bottom-y)
+            px = x+d*round((py-y)*slope+r*(0.12-0.46*t*t))
+            width = 1 if abs(t)>0.82 else max(2, round(r/4))
+            rows.append([(px-d*k, py) for k in range(width)])
+        # Like Slash, finish the entire sweep before the shared impact.
+        for frame in range(1, 18):
+            head = min(len(rows), round(len(rows)*frame/9))
+            tail = max(0, round(len(rows)*(frame-9)/9))
+            yield {pt for row in rows[tail:head] for pt in row}, None
+
+    def _parabolic(self, attacker, target, miss):
+        """Constant horizontal speed with gravity in half-cell coordinates."""
+        ax, ay = self._centre(attacker)
+        bx, by = self._centre(target)
+        d = 1 if bx >= ax else -1
+        radius = max(2, min(4, self._size(attacker)[0]//5))
+        ax += d*(self._size(attacker)[0]//2+radius)
+        ay, by = 2*ay+1, 2*by
+        ceiling = 2*(self.stage.y+self.stage.ix) if self.full else 0
+        ceiling += radius
+        if miss:
+            by = max(ceiling, by-self._size(target)[1]-radius-2)
+            bx += d*self._size(target)[0]//2
+        headroom = max(0, min(ay, by)-ceiling)
+        lift = min(abs(bx-ax)*0.32, headroom)
+        lift = min(headroom, max(0, lift + self._trajectory_offset()))
+        steps = max(1, abs(bx-ax), math.ceil(abs(by-ay)+4*lift))
+        path = []
+        for i in range(steps+1):
+            t = i/steps
+            point = (round(ax+(bx-ax)*t), round(ay+(by-ay)*t-4*lift*t*(1-t)))
+            if not path or point != path[-1]:
+                path.append(point)
+        for f in range(1, 16):
+            head = max(1, round(len(path)*f/15))
+            # A continuous wake follows the same curve as the ball.
+            pixels = {}
+            length = radius*5
+            for idx in range(max(0, head-length), head):
+                px, py = path[idx]
+                age = head-1-idx
+                size = radius if age == 0 else int((radius-0.5)*(1-age/length))
+                tint = "tail" if age > length/2 else "trail" if age else "body"
+                for dx in range(-size, size+1):
+                    for dy in range(-size, size+1):
+                        if dx*dx+dy*dy <= size*size:
+                            pixels[px+dx, py+dy] = tint
+            pixels[px-1, py-1] = "highlight"
+            yield pixels, None
+
+    ATTACK_EFFECTS = {
+        "Projectile": _projectile, "Slash": _slash, "Bludgeon": _bludgeon,
+        "Long Blades": _long_blades, "Parabolic": _parabolic,
+    }
+
+    def attack_style(self, attacker):
+        if attacker is self.b.pine:
+            return SPELL_EFFECTS.get(getattr(self.b, "_animation_spell", None), "Projectile")
+        if self._is_clest(attacker):
+            basic = WEAPON_EFFECTS.get(attacker.weapon.cls, "Slash")
+            return SKILL_EFFECTS.get(getattr(self.b, "_animation_skill", None), basic)
+        return getattr(attacker, "attack_effect", "Projectile")
+
+    def _hitstop(self, target, crit):
+        """Redraw just the portraits beneath the frozen impact overlay."""
+        duration = BLUDGEON_CRIT_HITSTOP if crit else BLUDGEON_HITSTOP
+        offsets = (2, -2, 2, -1, 1, -1, 1, 0, -1, 0) if crit else (1, -1, 1, -1, 1, 0)
+        panel, row, col = self._pos(target)
+        cells = self._cells(target)
+
+        def redraw(dx):
+            with self.scr.lock:
+                self._recoil = (target, dx) if dx else (None, 0)
+                self._draw_portraits(panel)
+                if dx and not self.full and cells and not (self.multi and self.compact):
+                    # Compact panels only clear the original portrait rectangle.
+                    for r, line in enumerate(cells):
+                        panel.write(row+r, " "*len(line), col=col)
+                    x, y = panel.ix+col, panel.ix+row
+                    panel.blit(x+dx, y, cells, clip=(x, y, x+len(cells[0]), y+len(cells)))
+                self.scr.render()
+
+        try:
+            for dx in offsets:
+                redraw(dx)
+                self.playout_wait(duration/len(offsets))
+        finally:
+            if self._recoil[0] is not None:
+                redraw(0)
+
+    def _strike(self, attacker, target, style, palette, miss, crit, first, resolve, contact_hit=None):
+        """One overlay. Yield frame durations, or None at the damage boundary."""
         tui.sfx("whoosh")
-        if self._is_clest(attacker) and random.random() < ATTACK_VOICE_CHANCE:
+        if first and self._is_clest(attacker) and random.random() < ATTACK_VOICE_CHANCE:
             sound.play(random.choice(ATTACK_VOICES))
-        color = "red" if any(attacker is e for e in b.enemies) else \
-            "cyan" if attacker is b.pine else "yellow"
         layer = self._layer()
         try:
-            end = self._centre(target)
+            frames = self.ATTACK_EFFECTS[style](self, attacker, target, miss)
+            contact = None
+            for pixels, contact in frames:
+                if contact:
+                    break
+                layer.clear()
+                self._put_pixels(layer, pixels, palette)
+                yield SHOT_FRAME
+            if contact_hit:
+                if not target.alive:
+                    return
+                crit = contact_hit(miss)
             if miss:
-                ax, ay = self._centre(attacker)
-                end = (end[0]+(end[0]-ax)//3, end[1]-2)
-            path = self._path(self._centre(attacker), end)
-            start = min(len(path)-1, self._size(attacker)[0]//2)
-            path = path[start:]
-            n = max(1, SHOT_FRAMES)
-            for f in range(1, n+1):
-                head = round(len(path)*f/n)
-                with self.scr.lock:
-                    layer.clear()
-                    self._put_pixels(layer, path[max(0,head-SHOT_LEN*3):max(0,head-SHOT_LEN)][::3], color)
-                    self._put_pixels(layer, path[max(0,head-SHOT_LEN):head], color)
-                    self.scr.render()
-                time.sleep(SHOT_FRAME)
-            if miss:
+                tui.sfx("miss")
+                if NUMBERS:
+                    self._pending.append({"who": target, "text": "miss", "fg": "gray"})
+                self._start_pops()
                 return
+            if resolve:
+                # The simulation resumes here. Leave no overlay if it ends early.
+                self.scr.remove(layer)
+                layer = None
+                yield None
+                layer = self._layer()
+            self.draw()
+            self._start_pops()
             cx, cy = self._centre(target)
+            cx, py = contact or (cx, 2*cy)
             rng = random.Random()
             if crit:
-                self._crit = True
                 tui.sfx("crit")
+            tui.sfx("hit")
+            if not contact and not self.full:
+                (self.pine_box if target is self.b.pine else self.big).shake()
+            if not contact and self.full:
+                self.stage.shake(duration=0.35 if crit else 0.2, max_x=2 if crit else 1,
+                                 max_y=1 if crit else 0)
             for f in range(1, BURST_FRAMES+(2 if crit else 0)+1):
-                with self.scr.lock:
-                    layer.clear()
-                    for _ in range(12 if crit else 7):
-                        r, angle = f+rng.random(), rng.random()*math.tau
-                        x = cx+round(math.cos(angle)*r*2)
-                        y = 2*cy+round(math.sin(angle)*r*2)
-                        self._stamp(layer, x, y, rng.choice(SPARKS), rng.choice((color, "white", "yellow")))
-                    self.scr.render()
-                time.sleep(BURST_FRAME)
-            # Flash just occupied pixels; even the silhouette's holes
-            # and unpainted halves remain the original background.
-            x, y = self._corner(target)
-            with self.scr.lock:
                 layer.clear()
-                self._put_pixels(layer, ((x+c, 2*y+r) for c,r,_ in self._sprite_pixels(self._cells(target))), "#ffffff")
-                self.scr.render()
-            time.sleep(FLASH_FRAME)
+                if contact:
+                    if f > 1:
+                        for _ in range(round(BURST_FRAME/SHOT_FRAME)):
+                            pixels, _ = next(frames, (pixels, None))
+                    self._put_pixels(layer, pixels, palette)
+                for _ in range(12 if crit else 7):
+                    r, angle = f+rng.random(), rng.random()*math.tau
+                    x = cx+round(math.cos(angle)*r*2)
+                    y = py+round(math.sin(angle)*r*2)
+                    self._stamp(layer, x, y, rng.choice(SPARKS),
+                                rng.choice((palette["body"], palette["highlight"], palette["spark"])))
+                if contact and f == 1:
+                    yield _HITSTOP, crit, target
+                else:
+                    yield BURST_FRAME
+            x, y = self._corner(target)
+            flash = [(x+c, 2*y+r) for c,r,_ in self._sprite_pixels(self._cells(target))]
+            flash_frames = round(FLASH_FRAME/SHOT_FRAME) if contact else 1
+            for _ in range(flash_frames):
+                layer.clear()
+                self._put_pixels(layer, flash, "#ffffff")
+                if contact:
+                    pixels, _ = next(frames, ((), None))
+                    self._put_pixels(layer, pixels, palette)
+                yield FLASH_FRAME/flash_frames
+            if contact:
+                for pixels, _ in frames:
+                    layer.clear()
+                    self._put_pixels(layer, pixels, palette)
+                    yield SHOT_FRAME
         finally:
-            self.scr.remove(layer)
+            if layer is not None:
+                self.scr.remove(layer)
+
+    def play_skill_chain(self, skill, target, count, aim, impact):
+        attacker = self.b.clest
+        strikes = []
+
+        def contact_hit(miss):
+            crit, damage = False, 0
+            if not miss:
+                self._skill_target = target
+                try:
+                    crit, damage = impact()
+                finally:
+                    self._skill_target = None
+                    self._crit = False
+            strikes.append(Basic(attacker, target, miss, crit, damage))
+            if len(strikes) == count or not target.alive:
+                total = sum(s.damage for s in strikes)
+                if total:
+                    self._crit = any(s.crit for s in strikes)
+                    self.changed(target, -total)
+                    self._crit = False
+            return crit
+
+        for _ in self._play_chain(attacker, target, False, None, count, aim, contact_hit):
+            pass
+        total = sum(s.damage for s in strikes)
+        misses = sum(s.miss for s in strikes)
+        summary = f"[{skill.name}] x{len(strikes)}"
+        if misses:
+            summary += f" ({misses} missed)"
+        landed = misses < len(strikes)
+        super().say(f"{summary}\n{total} total damage", "attack" if landed else "miss",
+                    combat.OURS if landed else "red")
+
+    def _play_chain(self, attacker, target, miss, color, count=1, aim=None, contact_hit=None):
+        """Advance independent overlays on one playout clock. Hitstop freezes it."""
+        clest = self._is_clest(attacker)
+        style = self.attack_style(attacker)
+        actor = "cyan" if attacker is self.b.pine else "yellow" if clest else "red"
+        palette = attack_palette(style, actor, color)
+        strikes = [Basic(attacker, target, miss, self._crit and not miss) for _ in range(count)]
+        if self.queued_basic:
+            self._combo, self.queued_basic = self.queued_basic, None
+            strikes.insert(0, self._combo)
+        active = {}
+        now = launch = 0.0
+        launched = 0
+        count = len(strikes)
+        resolve_at = max((i for i, s in enumerate(strikes) if not s.miss), default=-1)
+        try:
+            while active or launched < count:
+                if aim and not target.alive:
+                    count = launched
+                if launched < count and (now >= launch or not active):
+                    strike = strikes[launched]
+                    if aim:
+                        strike.miss = not aim()
+                    shot = self._strike(attacker, strike.target, style, palette, strike.miss,
+                                        strike.crit, launched == 0, not aim and launched == resolve_at, contact_hit)
+                    active[shot] = now
+                    launched += 1
+                    launch = now + CHAIN_INTERVALS[style]
+                for shot, due in list(active.items()):
+                    if due > now:
+                        continue
+                    with self.scr.lock:
+                        delay = next(shot, -1)
+                    if delay is None:
+                        yield  # combat applies damage before the first burst
+                        with self.scr.lock:
+                            delay = next(shot, -1)
+                    if isinstance(delay, tuple) and delay[0] is _HITSTOP:
+                        self.scr.render()
+                        self._hitstop(delay[2], delay[1])
+                        delay = BURST_FRAME
+                    if delay < 0:
+                        del active[shot]
+                    else:
+                        active[shot] = now + delay
+                if not active and launched == count:
+                    break
+                due = min(active.values(), default=now if math.isinf(launch) else launch)
+                if launched < count:
+                    due = min(due, launch)
+                self.scr.render()
+                if due > now:
+                    self.playout_wait(due-now)
+                now = due
+        finally:
+            for shot in active:
+                shot.close()
+
+    def shoot(self, attacker, target, miss=False, *, color=None):
+        for _ in self._play_chain(attacker, target, miss, color):
+            pass
+
+    def _finish_chain(self):
+        if self._chain is None:
+            return
+        chain, self._chain = self._chain, None
+        self._crit = False
+        self._hit = None
+        for _ in chain:
+            pass
 
     def impact(self, target):
+        self._finish_chain()
         attacker = self.b.acting
+        if getattr(self.b, "_chain_lead", False) and attacker is not None and attacker is not target:
+            self.queued_basic = Basic(attacker, target, False, self._crit)
+            return
+        if self.queued_basic and attacker is target:
+            self.flush_basic()
+        self._hit = target
         if attacker is not None and attacker is not target:
+            chain = self._play_chain(attacker, target, False, None)
             try:
-                self.shoot(attacker, target)
-            except (KeyError, IndexError, AttributeError):
-                pass
+                next(chain)
+                self._chain = chain
+            except (KeyError, IndexError, AttributeError, StopIteration):
+                chain.close()
         else:
             self.scr.render()
-            time.sleep(combat.HIT_DELAY)
-        self._hit = target
+            self.playout_wait(combat.HIT_DELAY)
 
 
 _installed = False

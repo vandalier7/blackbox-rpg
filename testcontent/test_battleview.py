@@ -103,15 +103,14 @@ class Layout(unittest.TestCase):
 
     def test_pine_escape_ends_the_turn_and_respects_no_run(self):
         scr, b, view = screen(2)
-        keys = iter(["up", "enter"])
-        with patch.object(tui.menus, "read_key", lambda: next(keys)), patch.object(
-                b, "say"), patch.object(b.rng, "random", return_value=0), patch.object(time, "sleep"):
+        b._pine_declaration = ("run",)
+        with patch.object(b, "say"), patch.object(b.rng, "random", return_value=0), patch.object(time, "sleep"):
             self.assertEqual(b.play_turn(b.pine), "ran")
         self.assertEqual(b.result, "run")
         view.close()
         scr, b, view = screen(1)
         b.can_run = False
-        b.pine_choose = lambda: ("run",)
+        b._pine_declaration = ("run",)
         with patch.object(b, "say"):
             self.assertIsNone(b.play_turn(b.pine))
         self.assertIsNone(b.result)
@@ -168,6 +167,7 @@ class SpriteFeedback(unittest.TestCase):
     def test_ward_on_pine_with_live_skill_panel(self):
         scr, b, view = screen(3, (120, 40))
         b.pine.spells = ["Ward"]
+        b.pine.spell_loadout = list(b.pine.spells)
         frames = []
         keys = iter(["enter", "enter", "down", "enter"])
         def key():
@@ -386,6 +386,139 @@ class OneVictory(unittest.TestCase):
         self.assertEqual(b.result, "win")
         self.assertEqual(shown, ["Victory"])
         s.close()
+
+
+class AttackChains(unittest.TestCase):
+    def play_pair(self, weapon, rolls=(True, True), split=False, lethal=False):
+        from testcontent import turnflow
+        scr, b, view = screen(2)
+        b.game.equipment.setdefault("Clest", {})["Weapon"] = weapon
+        view.draw()
+        targets = b.enemies[:2] if split else [b.enemies[0]] * 2
+        if lethal:
+            targets[0].stats["HP"][0] = 1
+        hp = sum(e.now("HP") for e in b.enemies)
+        clock, launches, hits, stops = [], [], [], []
+        bar = view._bar[id(view.foes), "foe0", "HP"]
+
+        def sound(name):
+            if name == "whoosh":
+                launches.append(sum(clock))
+            elif name == "hit":
+                hits.append(bar.value)
+
+        def stop(*args):
+            clock.append(.2)
+            stops.append(sum(clock))
+
+        picks = [turnflow.Declaration(b.clest, combat.ATTACK, t) for t in targets]
+        with patch.object(b, "order_of_turns", return_value=[b.clest]), patch.object(b, "end_round"), \
+                patch.object(view, "playout_wait", clock.append), patch.object(scr, "render"), \
+                patch.object(view, "_hitstop", stop), patch("tui.sfx", sound), patch("sound.play"), \
+                patch.object(b, "hits", side_effect=rolls), patch("tui.read_key", return_value="enter"):
+            turnflow.resolve(b, picks, b.clest)
+        total = hp - sum(e.now("HP") for e in b.enemies)
+        if not lethal:
+            self.assertIn(f"{total} total damage", view.log.entries[-1][-1])
+            self.assertEqual(len(launches), 2)
+            self.assertEqual(len(hits), sum(rolls))
+        self.assertIsNone(view.queued_basic)
+        self.assertIsNone(view._combo)
+        view.close()
+        return launches, hits, stops
+
+    def test_repeat_skills_share_the_chain_clock(self):
+        import battle_skills
+        for key, count in (("flurry", 3), ("cuts", 5), ("whirlwind", 2),
+                           ("rampage", 4), ("r_briar_rush", 3)):
+            with self.subTest(skill=key):
+                scr, b, view = screen(1)
+                b.acting = b.clest
+                b.game.equipment.setdefault("Clest", {})["Weapon"] = "Sword"
+                b.clest.stats["HP"][0] = 1
+                b.enemy.stats["HP"][:] = [1000, 1000]
+                view.draw()
+                clock, launches, hp = [], [], []
+                bar = view._bar[id(view.foes), "foe0", "HP"]
+                def sound(name):
+                    if name == "hit":
+                        hp.append(b.enemy.now("HP"))
+                        self.assertEqual(bar.value, hp[-1])
+                    if name == "whoosh" and not launches:
+                        self.assertEqual(b.enemy.now("HP"), 1000)
+                    if name == "whoosh":
+                        launches.append(sum(clock))
+                with patch.object(view, "playout_wait", clock.append), patch.object(scr, "render"), \
+                        patch("tui.sfx", sound), patch("sound.play"), patch.object(b, "crits", return_value=False), \
+                        patch("tui.read_key", return_value="enter"), patch.object(b, "hits", side_effect=[True] * (count-1) + [False]):
+                    battle_skills.use(b, key)
+                self.assertEqual(len(launches), count)
+                self.assertAlmostEqual(launches[1] - launches[0], .1)
+                self.assertEqual(len(hp), count if key == "whirlwind" else count - 1)
+                self.assertTrue(all(a > b for a, b in zip([1000] + hp, hp)))
+                self.assertEqual(hp[-1], b.enemy.now("HP"))
+                total = 1000 - b.enemy.now("HP")
+                self.assertIn(f"{total} total damage", view.log.entries[-1][-1])
+                view.close()
+
+    def test_enemy_trail_survives_repeated_redraws(self):
+        scr, b, view = screen(1)
+        view.draw()
+        bar = view._bar[id(view.foes), "foe0", "HP"]
+        start = bar.value
+        b.enemy.change("HP", -20)
+        view.draw()
+        view.draw()
+        self.assertEqual((bar.fill, bar.ghost), (start - 20, start))
+        t = bar._tween[-1]
+        bar._tick(t + bar.duration / 2)
+        view.draw()
+        self.assertLess(bar.ghost, start)
+        self.assertGreater(bar.ghost, bar.fill)
+        bar._tick(t + bar.duration + .01)
+        self.assertEqual(bar.ghost, bar.fill)
+        view.close()
+
+    def test_chain_timing_and_damage(self):
+        for weapon, interval in (("Bow", .1), ("Sword", .1), ("Greatsword", .2), ("Staff", .2)):
+            with self.subTest(weapon=weapon):
+                launches, hits, _ = self.play_pair(weapon)
+                self.assertAlmostEqual(launches[1], interval)
+                self.assertGreater(hits[0], hits[1])
+        launches, hits, stops = self.play_pair("Hammer")
+        self.assertGreater(launches[1], stops[0] + .15)
+
+    def test_dead_target_is_not_retargeted(self):
+        launches, hits, _ = self.play_pair("Sword", lethal=True)
+        self.assertEqual(launches, [0, .1])
+        self.assertEqual(len(hits), 1)
+
+    def test_misses_and_split_targets(self):
+        for rolls in ((True, False), (False, True), (False, False)):
+            self.play_pair("Bow", rolls)
+        self.play_pair("Sword", split=True)
+
+    def test_projectile_paths(self):
+        scr, b, view = screen()
+        for effect in (view._projectile, view._parabolic):
+            with patch.object(view, "_trajectory_offset", side_effect=[-2, 2]):
+                a = list(effect(b.clest, b.enemy, False))
+                c = list(effect(b.clest, b.enemy, False))
+            self.assertNotEqual(a, c)
+            x, y = view._centre(b.enemy)
+            for frames in (a, c):
+                self.assertIn((x, 2*y), frames[-1][0])
+        view.close()
+
+    def test_angles(self):
+        scr, b, view = screen()
+        for effect in (view._slash, view._long_blades):
+            last = None
+            for _ in range(20):
+                pixels = list(effect(b.clest, b.enemy, False))
+                self.assertNotEqual(last, pixels)
+                last = pixels
+        view.close()
 
 
 if __name__ == "__main__":

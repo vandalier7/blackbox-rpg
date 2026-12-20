@@ -31,7 +31,7 @@ class HonestLivingTests(unittest.TestCase):
         g=self.g;q=g.quests.start("honest_living",g)
         g.city="The City";g.city_visits["guild"]=1;g.quests.check(g);self.assertEqual(q.step,1)
         self.assertTrue(g.accept_commission());self.a.patch(*self.lp).seen=False;g.quests.check(g);self.assertEqual(q.step,2)
-        g.city=None;self.a.patch(*self.lp).seen=True;g.quests.check(g);self.assertEqual(q.step,3)
+        g.go_to_patch("Lush Expanse", *self.lp);g.quests.check(g);self.assertEqual(q.step,3)
         g.world.x,g.world.y=self.lp
         self.assertTrue(g.claim_lotus());g.quests.check(g);self.assertEqual(q.step,4)
         for n in range(4):

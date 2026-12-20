@@ -168,15 +168,18 @@ Compare the final SPD of the two combatants:
 
 The faster entity is determined by comparing their final SPD values.
 
-### 5.3 Hidden speed counter
+### 5.3 Visible speed counter
 
-The faster entity owns the speed counter.
+Clest has her own counter and all enemies share one. Compare Clest with the
+fastest living enemy, excluding Pine. Only the leading side gains progress;
+the other side retains its value. The battle bar displays the current leader's
+progress, and F6 displays both.
 
-The counter accumulates the speed delta each normal combat turn:
+The leading counter accumulates the speed delta at the end of each round:
 
 `SpeedCounter += SpeedDelta`
 
-When the counter reaches the applicable Speed Threshold, the faster entity receives an additional free turn.
+When the counter reaches the applicable Speed Threshold, the faster entity receives an additional free turn in the next round.
 
 ### 5.4 Speed Threshold
 
@@ -224,7 +227,7 @@ The Keeper's role and mechanics are separate from the player's speed-triggered e
 - Accuracy is percentage-based and capped at 100%.
 - Damage fractions always round down.
 - Weapon SPD modifiers affect calculated SPD.
-- Speed delta determines the rate of hidden counter accumulation.
+- Speed delta determines the rate of visible counter accumulation.
 - The faster entity owns the counter and receives the resulting extra turn.
 - The Keeper is explicitly excluded from speed-triggered extra turns.
 
@@ -358,7 +361,7 @@ conditions. Thresholds are provisional playtest values.
 - BRU: raw combat power. DEX: weapon proficiency, critical techniques, evasion and accuracy. VIT: defense and health. TEN: determination and increasing power in dire conditions.
 - Both webs share the same Skill Point pool. Nodes are manually unlocked using Skill Points, subject to base attribute requirements and connected-node prerequisites.
 - Clest starts with 2 active combat skill slots, maximum 7. Passive skills are always active once learned, have no slot limit, have no ranks, and are exclusively acquired through the Passive Web. There are no passive runes.
-- Pine has no spell web. New spells are acquired via spell runes. Pine starts with 2 spell slots, maximum 7.
+- Pine has no spell web. New spells are acquired via spell runes, independent of equipped capacity. Pine starts with 2 equipped spell slots; levels 8, 15, 22 and 29 grant one each (maximum 6 under the current milestones). Equip or reorder spells only at a Lotus.
 - Basic actions do not occupy active skill slots. Loadouts can be changed outside combat.
 
 ### Rune Crucible

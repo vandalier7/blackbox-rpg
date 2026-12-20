@@ -84,14 +84,16 @@ class HealingAndMP(unittest.TestCase):
         c = b.clest
         c.change("HP", -(c.now("HP") - int(c.most("HP") * 0.4)))
         hp = c.now("HP")
-        b.keeper_ai()
+        b._pine_declaration = ("item", "Herb Poultice", c)
+        b.keeper_turn()
         self.assertEqual(c.now("HP"), hp + 15)
 
     def test_pine_drinks_mp_and_regains_it(self):
         b = battle("Bark Sprite", (2, 4))
         b.game.bag.add("Moss Drop", 1)
         b.pine.change("MP", -999)
-        b.keeper_ai()
+        b._pine_declaration = ("item", "Moss Drop", b.pine)
+        b.keeper_turn()
         self.assertEqual(b.pine.now("MP"), 10)
         b.end_round()
         self.assertEqual(b.pine.now("MP"), 10 + FAT.PINE_MP_PER_ROUND)
@@ -220,6 +222,32 @@ class GearAndMoney(unittest.TestCase):
 
 
 class Runes(unittest.TestCase):
+    def test_missing_rune_restored_and_preserved_by_web(self):
+        import io
+        import os
+        import saving
+        import skillweb
+        import tempfile
+        import tui
+        from unittest.mock import patch
+
+        g = testing.Game(seed=3)
+        g.fat = {"runes": {"r_briar_rush": 2, "Mend": 1, "r_barkhide": 0}}
+        g.clest.active_skills = {"slam"}
+        with tempfile.TemporaryDirectory() as folder, patch.multiple(
+                saving, DIR=folder, RUN=os.path.join(folder, "run.json"),
+                PROGRESS=os.path.join(folder, "progress.json")):
+            saving.save(g)
+            restored = saving.load()
+        self.assertEqual(restored.clest.active_skills, {"slam", "r_briar_rush"})
+        self.assertEqual(restored.clest.loadout, [])
+        self.assertTrue(restored.clest.equip("r_briar_rush"))
+        with patch.object(skillweb, "SkillWebView"):
+            skillweb.open_for(tui.Screen(out=io.StringIO()), restored)
+        self.assertIn("r_briar_rush", restored.clest.equipped())
+        self.assertEqual(restored.fat["runes"]["r_briar_rush"], 2)
+
+
     def test_recipes_use_real_items(self):
         import lotus
         for rune in FAT._rune_table():
@@ -248,11 +276,16 @@ class Runes(unittest.TestCase):
         g.bag.add("Petal Feint Rune")
         self.assertEqual(FAT.can_learn_rune(g, "Petal Feint Rune"), "Already rank III.")
 
-    def test_spell_needs_a_slot(self):
+    def test_spell_learning_does_not_require_a_loadout_slot(self):
         g = testing.Game(seed=3)
         g.pine.spells[:] = ["Regenerate", "Ward"]
+        g.pine.equip_spell("Ward")
         g.bag.add("Soothe Rune")
-        self.assertEqual(FAT.can_learn_rune(g, "Soothe Rune"), "Pine has no free spell slot.")
+        self.assertIsNone(FAT.can_learn_rune(g, "Soothe Rune"))
+        self.assertTrue(FAT.learn_rune_item(g, "Soothe Rune"))
+        self.assertIn("Soothe", g.pine.spells)
+        self.assertEqual(g.pine.equipped_spells(), ["Regenerate", "Ward"])
+        self.assertFalse(g.pine.equip_spell("Soothe"))
 
     def test_runes_drop_stack_and_are_not_food(self):
         import lotus
@@ -306,7 +339,7 @@ class Runes(unittest.TestCase):
         try:
             opt = [o for o in g.bag.options() if o.name == "Mend Rune"][0]
             self.assertIn("???", testing.ITEMS["Mend Rune"][2])
-            with patch.object(tui, "report"):
+            with patch.object(tui, "report"), patch("saving.save"):
                 opt.fn()
         finally:
             FAT._gm["screen"] = None

@@ -21,6 +21,7 @@ echo Building...
     --add-data "images;images" ^
     --add-data "music;music" ^
     --add-data "ambience;ambience" ^
+    --add-data "sounds;sounds" ^
     main.py
 if errorlevel 1 (
     echo Build failed. Check the messages above.

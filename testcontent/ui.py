@@ -87,6 +87,15 @@ def draw_tabs(self):
                fg=self.hl_fg, bg=self.hl_bg if _focused(self) else QUIET_BAR)
 
 
+def hide_declaration_menus(view):
+    # A committed battle choice is closing every level of its menu.
+    # Hide them together before any nested Menu._close() renders.
+    for menu in _stack:
+        if getattr(menu, "view", None) is view:
+            menu.visible = False
+    _hide_hints()
+
+
 def run(self):
     if getattr(self, "marker", None) == "\u203a":
         self.marker = ">"
@@ -101,7 +110,7 @@ def run(self):
         if self in _stack:
             _stack.remove(self)
         _restore(self)
-        if _stack:
+        if _stack and _stack[-1].visible:
             _style(_stack[-1], True)
             _show_hints(_stack[-1])
         else:
@@ -157,7 +166,7 @@ PANEL_HINTS = {
     "MapPanel": "Arrows: pick a patch   Enter: go there   Esc: back",
     "MapBrowser": "Arrows: look around   Esc: back",
     "SkillWebView": "Arrows: move   Enter: zoom in / learn   Esc: back",
-    "SkillPanel": "Up/Down pick a skill   Enter: use it   Esc: back",
+    "SkillPanel": "Up/Down move   1-9/0 seek   Enter use   Esc back   F speed",
 }
 
 
@@ -172,7 +181,7 @@ def _panel_run(orig):
         try:
             return orig(self, *a, **kw)
         finally:
-            if _stack:
+            if _stack and _stack[-1].visible:
                 _show_hints(_stack[-1])
             else:
                 _hide_hints()
@@ -319,14 +328,15 @@ def draw_member(self, p, who):
                 col=pad, fg="green")
         row += 1
     if not clest and row < p.ih:
-        row += int(full and p.ih - row > len(who.spells) + 1)
-        pair(row, "Spells", f"{len(who.spells)}/{who.spell_capacity}", "white")
+        equipped = who.equipped_spells()
+        row += int(full and p.ih - row > len(equipped) + 1)
+        pair(row, "Spells equipped", f"{len(equipped)}/{who.spell_slots()}", "white")
         row += 1
-        for i, spell in enumerate(who.spells):
+        for i, spell in enumerate(equipped):
             if row >= p.ih:
                 break
-            if row == p.ih - 1 and i + 1 < len(who.spells):
-                p.write(row, f"+{len(who.spells)-i} more", col=pad, fg=MUTED)
+            if row == p.ih - 1 and i + 1 < len(equipped):
+                p.write(row, f"+{len(equipped)-i} more", col=pad, fg=MUTED)
                 break
             p.put(p.ix + pad, p.ix + row, spell[:width], "cyan", p.bg)
             row += 1

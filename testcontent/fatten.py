@@ -303,30 +303,6 @@ def _install_brews(game_module):
                   "of every round, +1 for every 3 of Pine's levels.")
 
 
-def keeper_ai(self):
-    from testcontent import items as I
-    spell = _spell_ai(self)
-    if spell:
-        return self.cast(spell)
-    c, p, bag = self.clest, self.pine, self.game.bag
-    frac = c.now("HP") / max(1, c.most("HP"))
-    if BIG_BELOW <= frac < SMALL_BELOW:
-        small = [(e["heal"], n) for n, (_r, _d, e) in I.BATTLE_EFFECTS.items()
-                 if 0 < e.get("heal", 0) <= SMALL_HEAL and bag.count(n)]
-        if small:
-            missing = c.most("HP") - c.now("HP")
-            fits = [s for s in small if s[0] <= missing]
-            return self.use_item((max(fits) if fits else min(small))[1], c)
-    if frac >= MP_DRINK_ABOVE and "MP" in p.stats:
-        need = max(combat.SPELLS[s]["mp"] for s in p.spells) if p.spells else 0
-        if p.now("MP") < need:
-            drinks = [(e["mp"], n) for n, (_r, _d, e) in I.BATTLE_EFFECTS.items()
-                      if e.get("mp") and bag.count(n)]
-            if drinks:
-                return self.use_item(min(drinks)[1], p)
-    return _orig["keeper_ai"](self)
-
-
 def _extra_regen(game, share, minutes, tag):
     """Extra recovery of every bar while resting (Bedroll)."""
     for name in ("Clest", "Pine"):
@@ -1082,12 +1058,10 @@ def _cinder_guard(b, s, l):
 
 
 def _briar_rush(b, s, l):
-    for _ in range(3):
-        if not b.enemy.alive:
-            break
-        landed, _, _ = _bs()._hit(b, s, l)
-        if landed and b.enemy.alive and b.rng.random() < 0.4:
+    def bleed(crit):
+        if b.rng.random() < 0.4:
             b.statuses.add("Bleeding", b.enemy, 3, "round")
+    _bs()._multi(b, s, l, s.hits, after=bleed)
 
 
 def _hawk_eye(b, s, l):
@@ -1400,7 +1374,7 @@ RUNE_STACK = 10
 
 # Slot milestones (owner, 2026-12-19): Pine's level unlocks them.
 CLEST_SLOTS_AT = (5, 10, 16, 23, 30)      # 2 -> 7 skill slots
-PINE_SLOTS_AT = (8, 15, 22, 29)           # 2 -> 6 spell slots
+PINE_SLOTS_AT = combat.PINE_SLOTS_AT       # 2 -> 6 equipped spell slots
 
 
 def rune_name(key):
@@ -1427,7 +1401,8 @@ def _install_runes(game_module):
     for key, (name, area, weps, attr, sp, cd, power, crit, handler, effect, _n) in RUNE_SKILLS.items():
         active_skills.SKILLS[key] = active_skills.Skill(
             key, name, 0, f"A rune skill from the {area}. Scales with {attr}.", effect,
-            sp, cd, weapons=weps, power=power, crit=crit, confirmed=False)
+            sp, cd, weapons=weps, power=power, crit=crit, confirmed=False,
+            hits=3 if key == "r_briar_rush" else 1)
         battle_skills.HANDLERS[key] = handler
     for name, (area, mp, _h, effect, _n) in RUNE_SPELLS.items():
         combat.SPELLS[name] = {"rarity": "Uncommon", "mp": mp, "target": "ally",
@@ -1505,8 +1480,6 @@ def can_learn_rune(game, rune):
         return "Already learned."
     if rank >= MAX_RANK:
         return "Already rank III."
-    if kind == "spell" and not rank and len(game.pine.spells) >= min(7, game.pine.spell_capacity):
-        return "Pine has no free spell slot."
     return None
 
 
@@ -1535,7 +1508,7 @@ def learn_rune_item(game, rune):
         if rank == 1:
             if key not in game.pine.spells:
                 game.pine.spells.append(key)
-            return [f"Pine learned <{name}>!", "", RUNE_SPELLS[key][3]]
+            return [f"Pine learned <{name}>!", "Equip it at a Lotus.", "", RUNE_SPELLS[key][3]]
     return [f"{name} is now rank {'I' * rank}.",
             f"+{round(RANK_POWER * (rank - 1) * 100)}% power, cheaper to use."]
 
@@ -1610,7 +1583,7 @@ def _spell_ai(b):
     carries a nasty status. Others wait for Clest's order."""
     c, p = b.clest, b.pine
     def ok(name):
-        return name in p.spells and p.now("MP") >= max(0, RUNE_SPELLS[name][1] - (
+        return name in p.equipped_spells() and p.now("MP") >= max(0, RUNE_SPELLS[name][1] - (
             max(1, _rank(b.game, name)) - 1))
     if ok("Soothe") and any(b.statuses.has(c, s) for s in SOOTHE_FOR):
         return "Soothe"
@@ -2141,8 +2114,6 @@ def install(game_module=None):
     combat.Battle.end_round = end_round
     _boss_skills()
     # 2. healing and MP
-    _orig.update(keeper_ai=combat.Battle.keeper_ai)
-    combat.Battle.keeper_ai = keeper_ai
     _install_brews(game_module)
     # 3. rest
     _gm["module"] = game_module

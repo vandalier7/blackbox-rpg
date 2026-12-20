@@ -222,23 +222,21 @@ def pick_skill(b, careful=0.45, reserve=True, used=None):
 
 
 def pine_orders(b):
-    """Boss fights: Pine weakens the boss (Sap / Bitter Dust, Snare / Sap
-    Snare) while it isn't already. Ordinary fights: his own AI."""
-    if not combat.ENEMIES.get(b.enemy.name, {}).get("starred") or b.order:
-        return
+    """Bot boss policy: declare a debuff or return None for ordinary support."""
+    if not combat.ENEMIES.get(b.enemy.name, {}).get("starred"):
+        return None
     bag, p, e = b.game.bag, b.pine, b.enemy
     if not b.statuses.has(e, "Blunted"):
-        if "Sap" in p.spells and p.now("MP") >= combat.SPELLS["Sap"]["mp"]:
-            b.order = ("spell", "Sap")
-            return
+        if "Sap" in p.equipped_spells() and p.now("MP") >= combat.SPELLS["Sap"]["mp"]:
+            return ("spell", "Sap", e)
         if bag.count("Bitter Dust"):
-            b.order = ("item", "Bitter Dust")
-            return
+            return ("item", "Bitter Dust", e)
     if not b.statuses.has(e, "Slowed"):
-        if "Snare" in p.spells and p.now("MP") >= combat.SPELLS["Snare"]["mp"]:
-            b.order = ("spell", "Snare")
-        elif bag.count("Sap Snare"):
-            b.order = ("item", "Sap Snare")
+        if "Snare" in p.equipped_spells() and p.now("MP") >= combat.SPELLS["Snare"]["mp"]:
+            return ("spell", "Snare", e)
+        if bag.count("Sap Snare"):
+            return ("item", "Sap Snare", e)
+    return None
 
 
 def set_level(g, level):
@@ -306,6 +304,7 @@ def ladder(fights=300, seed=7, builds=("Balanced", "Brute", "Duelist")):
                     full_heal(g)
                     if "Ward" not in g.pine.spells and combat.ENEMIES[enemy].get("starred"):
                         g.pine.spells.append("Ward")
+                        g.pine.equip_spell("Ward")
                     e = combat.make_enemy(enemy, g.rng, levels)
                     r = fight(g, e, can_run=False)
                     r.pop("battle")
@@ -417,6 +416,7 @@ class Journey:
         self.c[f"pack_{len(names)}"] += 1
         if combat.ENEMIES[name].get("starred") and "Ward" not in g.pine.spells:
             g.pine.spells.append("Ward")
+            g.pine.equip_spell("Ward")
         pine_level = g.pine.level
         equip_skills(g, SKILL_ORDER[self.build])
         reckless = self.personality in ("Reckless", "Careless")
@@ -426,9 +426,8 @@ class Journey:
             alive = [e for e in b.enemies if e.alive]
             if len(alive) > 1:                          # finish off the weakest first
                 b.target = min(alive, key=lambda e: e.now("HP"))
-            pine_orders(b)
             return pick_skill(b, careful, not reckless, used)
-        r = fight(g, enemy, {"run_below": self.p["run"], "skill": skill}, can_run=can_run)
+        r = fight(g, enemy, {"run_below": self.p["run"], "skill": skill, "pine": pine_orders}, can_run=can_run)
         b = r.pop("battle")
         hp = max(1, g.clest.most("HP"))
         m = self.metrics[(self.area, name)]
@@ -1037,6 +1036,7 @@ def measure(enemy, area, fights=60, seed=11, builds=("Balanced", "Brute", "Dueli
         g.rng = random.Random(f"tune:{seed}:{enemy}:{build}")
         if combat.ENEMIES[enemy].get("starred") and "Ward" not in g.pine.spells:
             g.pine.spells.append("Ward")
+            g.pine.equip_spell("Ward")
         for _ in range(fights):
             full_heal(g)
             r = fight(g, combat.make_enemy(enemy, g.rng, levels), can_run=False)

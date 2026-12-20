@@ -22,7 +22,7 @@ import tui
 
 GREY = "#6b6f76"
 ROWS_FOR = 7                 # size the squares so seven skills fit
-HELP = "Enter: use  Esc: back"
+HELP = "1-9/0: seek  Enter: use  Esc: back"
 
 _tree = None
 
@@ -74,6 +74,7 @@ class SkillPanel(tui.Panel):
         self.info = info
         self.index = 0
         self.focused = False
+        self._problem = None
         super().__init__(screen, 0, 0, 1, 1, border=None, bg=bg, layout=layout,
                          on_draw=lambda p: self.draw())
         self.draw()
@@ -81,6 +82,9 @@ class SkillPanel(tui.Panel):
     # ---- state
     def keys(self):
         return self.b.clest.equipped()
+
+    def problem(self, key):
+        return (self._problem or self.b.skill_problem)(key)
 
     def big(self):
         """3x3 squares on two rows each, when seven fit."""
@@ -95,7 +99,7 @@ class SkillPanel(tui.Panel):
         left = min(total, b.cooldowns.get(key, 0))
         used = sk.once_per_battle and key in b.used_once
         ready = left == 0 and not used
-        usable = ready and b.skill_problem(key) is None   # SP, weapon, HP gate
+        usable = ready and self.problem(key) is None   # SP, weapon, HP gate
         return ready, usable, total, left
 
     # ---- drawing
@@ -142,12 +146,13 @@ class SkillPanel(tui.Panel):
             selected = self.focused and i == self.index
             text = marks(total, left)
             if big:
-                self._name(y, text_x, sk.name, name_fg, selected)
+                self._name(y, text_x, f"{(i+1)%10} {sk.name}", name_fg, selected)
                 self._marks(y + 1, text_x, text, ready, a, b)
             elif ready or selected or not total:
-                self._name(y, text_x, sk.name, name_fg, selected)
+                self._name(y, text_x, f"{(i+1)%10} {sk.name}", name_fg, selected)
             else:
-                self._marks(y, text_x, text, ready, a, b)
+                self.write(y, f"{(i+1)%10} ", fg=GREY, col=text_x)
+                self._marks(y, text_x + 2, text, ready, a, b)
 
     def _name(self, row, col, name, fg, selected):
         if selected:
@@ -170,7 +175,7 @@ class SkillPanel(tui.Panel):
         key = keys[self.index]
         sk = active_skills.SKILLS[key]
         ready, usable, total, left = self.state(key)
-        problem = self.b.skill_problem(key)
+        problem = self.problem(key)
         cost = battle_skills.sp_cost(self.b, sk)
         head = f"[{sk.name}]  {cost} SP"
         if left:
@@ -180,13 +185,17 @@ class SkillPanel(tui.Panel):
         self.info.show(head, sk.details(summary=True) + "\n\n" + HELP)
 
     # ---- input
-    def run(self):
-        """Pick a skill. Returns its key, or None for Esc."""
+    def run(self, start=None, problem=None, on_fast=None):
+        """Pick a skill, optionally seeking to a hotkey first. Enter confirms."""
         keys = self.keys()
         if not keys:
             tui.sfx("error")
             return None
         self.focused = True
+        old_problem = self._problem
+        self._problem = problem
+        if start is not None:
+            self.index = max(0, min(len(keys)-1, start))
         try:
             while True:
                 with self.screen.lock:
@@ -195,7 +204,14 @@ class SkillPanel(tui.Panel):
                     self.screen.render()
                 k = tui.read_key()
                 k = k.lower() if len(k) == 1 else k
-                if k in ("up", "w"):
+                if k in "1234567890" and len(k) == 1:
+                    index = (int(k)-1) % 10
+                    if index < len(keys):
+                        self.index = index
+                        tui.sfx("move")
+                elif k == "f" and on_fast is not None:
+                    on_fast()
+                elif k in ("up", "w"):
                     self.index = (self.index - 1) % len(keys)
                     tui.sfx("move")
                 elif k in ("down", "s"):
@@ -203,7 +219,7 @@ class SkillPanel(tui.Panel):
                     tui.sfx("move")
                 elif k in ("enter", " "):
                     key = keys[self.index]
-                    if self.b.skill_problem(key):
+                    if self.problem(key):
                         tui.sfx("error")
                         continue
                     tui.sfx("select")
@@ -212,6 +228,7 @@ class SkillPanel(tui.Panel):
                     tui.sfx("back")
                     return None
         finally:
+            self._problem = old_problem
             self.focused = False
             with self.screen.lock:
                 self.draw()

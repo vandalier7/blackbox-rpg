@@ -490,6 +490,7 @@ class Completionist(QA):
                 elif g.quests[qid].step==5:
                     if not g.bag.count('Ward Rune'): self.make_recipe('Ward Rune')
                     self.act('learn Ward',lambda:require(g.learn_rune('Ward Rune'),'Ward not learned'))
+                    self.act('equip Ward',lambda:require(g.pine.equip_spell('Ward'),'Ward not equipped'))
             elif step==4:
                 if g.rock_quest_kills<4 or g.bag.count('Rock Essence')<3:self.obtain('Rock Essence',max(3,g.bag.count('Rock Essence')+1))
                 else:self.obtain('Lesser Golem Core',1)
@@ -764,27 +765,27 @@ class HeadlessBattle:
             if not b.clest.alive:b.result='lose'
             elif not any(e.alive for e in getattr(b,'enemies',[b.enemy])):b.result='win'
             else:SQ.retarget(b)
-        def turn(f):
+        from bots.playtest import declare_round
+        from testcontent import turnflow
+        def pine_policy(b):
             item=bot.battle_item_queue
-            if f is b.pine and item and b.game.bag.count(item):
-                who=b.clest if SQ.item_for_ally(item) else b.enemy
-                b.pine_choose=lambda:('item',item,who)
-                prior=b.game.bag.count(item)
-                try:b.play_turn(f)
-                finally:b.pine_choose=None
-                if b.game.bag.count(item)<prior:bot.used.add(('battle',item));bot.battle_item_queue=None
-            else:b.play_turn(f,choose) if f is b.clest else b.play_turn(f)
-            result()
+            if item and b.game.bag.count(item):
+                return ('item',item,b.clest if SQ.item_for_ally(item) else b.enemy)
+        def clest_policy():
+            return choose(), "action"
         try:
             result()
-            if b.opening=='ambush' and not b.result:turn(b.enemy)
+            if b.opening=='ambush' and not b.result:
+                b.play_turn(b.enemy);result()
             for _ in range(bot.args.rounds):
                 if b.result:break
-                for f in b.order_of_turns():
-                    if not b.result and f.alive:turn(f)
-                if not b.result:b.end_round();result()
-                while b.extra and not b.result:
-                    who,b.extra=b.extra,None;turn(who)
+                bonus,b.extra=b.extra,None
+                item=bot.battle_item_queue
+                prior=b.game.bag.count(item) if item else 0
+                picks=declare_round(b,{"pine":pine_policy},bonus,choose=clest_policy)
+                turnflow.resolve(b,picks,bonus,result)
+                if item and b.game.bag.count(item)<prior:
+                    bot.used.add(('battle',item));bot.battle_item_queue=None
             require(b.result is not None,f'combat timed out against {names}')
             return b.result
         finally:b.finish()

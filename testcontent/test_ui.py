@@ -82,6 +82,7 @@ class PartyCards(unittest.TestCase):
     def test_party_columns_and_compact_layout(self):
         g = testing.Game(seed=3)
         g.pine.spells = ["Regenerate", "Ward"]
+        g.pine.spell_loadout = list(g.pine.spells)
         g.quests.start("opening", g)
         for size in ((80, 24), (120, 40), (166, 42)):
             s = scr()
