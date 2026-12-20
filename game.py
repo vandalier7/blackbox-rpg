@@ -24,6 +24,14 @@ import humans
 import lotus
 import weapons
 import armor
+import foods
+import materials
+import quest_items
+import valuables
+import item_tools
+from foods import BUFFS, FOODS, RECIPES
+from item_tools import CRAFT_RECIPES
+from consumables import BATTLE_ITEMS
 import city
 import mods
 import quests
@@ -118,42 +126,19 @@ def update_area_audio(audio, game, now):
     audio.update(now, area, slots.get("nightMusic" if night else "dayMusic"), ambience)
 
 # item name -> (class, rarity, description). Classes are free-form.
+# Keep the original iteration order for menus and seeded selections.
 ITEMS = {
-    "Wood": ("Material", "Common", "A chunky portion of a felled tree."),
-    "Grass Essence": ("Material", "Trash", "A blade of grass.\nFaintly glows in the dark."),
-    "Flower Essence": ("Material", "Trash", "A flower petal.\nPulsates with pink light."),
-    "Ward Rune": ("Quest", "Uncommon", "Use to teach Pine <Ward>."),
-    "Ley Vine": ("Quest", "Uncommon", "A vine from the Flower Overgrowth. Deliver it to the Guild."),
-    "Rock Essence": ("Material", "Common", "A pebble carrying a trace of magic."),
-    "Lesser Golem Core": ("Material", "Uncommon", "A small, dense core of living stone."),
-    "Muddle Residue": ("Material", "Common", "A thick brown sludge.\nIt smells kinda sweet?"),
-    "Grass Sprite Bulb": ("Material", "Trash", "The bulb of a grass sprite."),
-    "Toasted Radish": ("Food", "Trash", "The bulb of a grass sprite toasted "
-                       "over an open flame.\nTastes like radishes, so let's "
-                       "call it that."),
-    "Dagger": ("Dagger", "Common", "PLACEHOLDER. The cheapest one on the stall."),
-    # PLACEHOLDER weapons, one per class (the owner's ten; Barehanded is no
-    # item). Their numbers live in weapons.py.
-    "Sword": ("Sword", "Common", "PLACEHOLDER. A plain, honest blade."),
-    "Greatsword": ("Greatsword", "Common", "PLACEHOLDER. Slow, and it hits like a door."),
-    "Axe": ("Axe", "Common", "PLACEHOLDER. Meant for trees, works on other things."),
-    "Dual Blades": ("Dual Blades", "Common", "PLACEHOLDER. A matched pair, light and quick."),
-    "Spear": ("Spear", "Common", "PLACEHOLDER. Reach is its own kind of armor."),
-    "Bow": ("Bow", "Common", "PLACEHOLDER. Quiet, and kind to the shoulders."),
-    "Staff": ("Staff", "Common", "PLACEHOLDER. A walking stick that means it."),
-    "Hammer": ("Hammer", "Common", "PLACEHOLDER. Heavy, blunt, and honest."),
-    "Mud Cake": ("Food", "Common", "Muddle residue boiled down until it's "
-                 "thick and dark.\nSurprisingly sweet."),
-    # PLACEHOLDER uncommon finds, so exploration has something to turn up
-    "Glowing Moss": ("Material", "Uncommon", "PLACEHOLDER. Soft and faintly lit."),
-    "Amber Resin": ("Material", "Uncommon", "PLACEHOLDER. Sticky, warm-colored sap."),
-    "Pond Pearl": ("Valuable", "Uncommon", "PLACEHOLDER. Small and cloudy."),
-    "Old Coin": ("Valuable", "Uncommon", "PLACEHOLDER. Nobody's face you know."),
-    "Charcoal Lump": ("Material", "Uncommon", "PLACEHOLDER. Leftover from the fire."),
-    "Resin Torch": ("Tool", "Common", "A stick of wood with amber resin pressed "
-                    "into one end.\nBurns slow and bright."),
-    "Trader's Satchel": ("Quest", "Uncommon", "Heavy with ledgers and a little coin. "
-                         "Hollis in Fernhold is waiting for it."),
+    **materials.RESOURCES,
+    **quest_items.REWARDS,
+    **materials.DROPS,
+    **foods.ROASTED,
+    **weapons.ITEMS,
+    **foods.BOILED,
+    **materials.FINDS,
+    **valuables.ITEMS,
+    **materials.FUEL,
+    **item_tools.ITEMS,
+    **quest_items.DELIVERIES,
     **{name: (item.kind, "Common", item.desc) for name, item in armor.ARMOR.items()},
 }
 
@@ -222,48 +207,23 @@ COST = {"travel": 20, "build_camp": 30, "cook": 15}
 # Equipment: item -> the slot it goes in. Its picture is
 # images/items/<item>.png, falling back to images/items/generic<Class>.png
 # (e.g. genericDagger.png for anything of class Dagger).
-EQUIP = {name: "Weapon" for name in weapons.WEAPONS if name in ITEMS}
+def _equipment_slots():
+    slots = {name: "Weapon" for name in weapons.WEAPONS if name in ITEMS}
+    slots.update({name: item.slot for name, item in armor.ARMOR.items()})
+    return slots
+
+
+EQUIP = _equipment_slots()
 
 # New Game: the player picks Clest's first weapon (owner 2026-12-18, so
 # every build can start with a weapon that fits it). One of each class.
 STARTING_WEAPONS = ("Dagger", "Sword", "Dual Blades", "Greatsword", "Axe",
                     "Hammer", "Spear", "Staff", "Bow")
 STARTING_WEAPON = "Dagger"          # the default (old saves, CP_SEED runs)
-EQUIP.update({name: item.slot for name, item in armor.ARMOR.items()})
 
-# Food effects over time. Each stack restores `amount` of `stat` every
-# `every` game minutes for `lasts` minutes; up to `max` stacks at once,
-# each keeping its own timer (eating past the max replaces the oldest, so
-# max 1 = not stackable, eating again just restarts it).
-BUFFS = {
-    "Fulfillment": {"label": "Fulfilled", "stat": "HP", "amount": 1,
-                    "every": 30, "lasts": 360, "max": 5},
-    "Sweet Tooth": {"label": "Sweet Tooth", "stat": "SP", "amount": 2,   # PLACEHOLDER name
-                    "every": 5, "lasts": 60, "max": 1},
-}
-# Eating (from the bag): food -> the buff it gives
-FOODS = {"Toasted Radish": "Fulfillment", "Mud Cake": "Sweet Tooth"}
-
-# Cooking at camp: raw item -> what it becomes (one for one). PLACEHOLDER
-#   food -> needs (ingredient -> amount), rarity of the recipe itself
-#   minutes: how long one takes (roasting is quick, boiling down is slower)
-RECIPES = {
-    "Toasted Radish": {"needs": {"Grass Sprite Bulb": 1}, "rarity": "Trash",
-                       "minutes": 2},
-    "Mud Cake": {"needs": {"Muddle Residue": 1}, "rarity": "Common",
-                 "minutes": 4},
-}
-
-# Crafting at camp or a Lotus: item -> needs (ingredient -> amount), the
-# rarity of the recipe, minutes for one. Crafted things aren't food, and
-# Pine won't eat them. PLACEHOLDER numbers.
 # Crafting stays locked until this quest reaches this step (owner
 # 2026-12-18): Pine shows Clest how in "Into the Looming Forest".
 CRAFT_QUEST, CRAFT_QUEST_STEP = "looming", 2
-CRAFT_RECIPES = {
-    "Resin Torch": {"needs": {"Wood": 2, "Amber Resin": 1}, "rarity": "Common",
-                    "minutes": 10},
-}
 
 
 def recipe_catalog():
@@ -296,8 +256,7 @@ PATCH_MUSIC = {
     for area, rule in RULES.items()
     for kind in set(rule.patches) | set(rule.requires)
 }
-EQUIP = {name: "Weapon" for name in weapons.WEAPONS if name in ITEMS}
-EQUIP.update({name: item.slot for name, item in armor.ARMOR.items()})
+EQUIP = _equipment_slots()
 tui.set_word_colors({
     **{word: weapons.ATTR_COLORS[key] for key in weapons.ATTRS
        for word in (key, weapons.ATTR_NAMES[key])},

@@ -24,6 +24,7 @@ import icons
 import tui
 import weapons
 import armor
+from consumables import BATTLE_ITEMS
 
 # ---------------------------------------------------------------- numbers
 
@@ -62,9 +63,6 @@ SPELLS = {
                    "desc": "Adds a stack of Regen to Clest. Each stack "
                            "heals 1 HP at the end of every round."},
 }
-
-# usable in battle: item -> HP restored. No food: meals are for camp.
-BATTLE_ITEMS = {"Health Potion": 40}
 
 # enemies (from the old enemies.py, plus PLACEHOLDER speed, evasion and SP).
 # ACC and EVA are opposed ratings. Neither scales with level yet.

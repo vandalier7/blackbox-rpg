@@ -918,9 +918,11 @@
  },
  "bag": {
   "items": {
-   "Toasted Radish": 2
+   "Toasted Radish": 2,
+   "Amber Resin": 1
   },
   "ever": [
+   "Amber Resin",
    "Briar Rush Rune",
    "Dagger",
    "Grass Sprite Bulb",

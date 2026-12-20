@@ -122,3 +122,19 @@ def weapon_for(item):
 def floor(x):
     """Damage and derived numbers always round down."""
     return int(math.floor(x + 1e-9))
+
+
+# Inventory descriptions for the starting weapons.
+ITEMS = {
+    "Dagger": ("Dagger", "Common", "PLACEHOLDER. The cheapest one on the stall."),
+    # PLACEHOLDER weapons, one per class (the owner's ten; Barehanded is no
+    # item). Their numbers live in weapons.py.
+    "Sword": ("Sword", "Common", "PLACEHOLDER. A plain, honest blade."),
+    "Greatsword": ("Greatsword", "Common", "PLACEHOLDER. Slow, and it hits like a door."),
+    "Axe": ("Axe", "Common", "PLACEHOLDER. Meant for trees, works on other things."),
+    "Dual Blades": ("Dual Blades", "Common", "PLACEHOLDER. A matched pair, light and quick."),
+    "Spear": ("Spear", "Common", "PLACEHOLDER. Reach is its own kind of armor."),
+    "Bow": ("Bow", "Common", "PLACEHOLDER. Quiet, and kind to the shoulders."),
+    "Staff": ("Staff", "Common", "PLACEHOLDER. A walking stick that means it."),
+    "Hammer": ("Hammer", "Common", "PLACEHOLDER. Heavy, blunt, and honest."),
+}
