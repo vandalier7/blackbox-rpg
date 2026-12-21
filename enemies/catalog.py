@@ -57,6 +57,10 @@ HUMANS = {
                    "gear": {"Staff": 0.12, "Hammer": 0.05, "Leather Cap": 0.05}},
 }
 
+# Scripted Pair. PLACEHOLDER stats and loot until the roles get their own kits.
+HUMANS["Seeker"] = dict(HUMANS["Bandit"], pair_keeper="Keeper")
+HUMANS["Keeper"] = dict(HUMANS["Hedge Mage"])
+
 GATE_BOSS = "Bandit Chief"
 
 GATE_ENEMY = {     # a human (coin, ambush warning) and a starred boss
@@ -191,6 +195,8 @@ ATTACK_EFFECTS = {
     "Rock Sprite": "Bludgeon",
     "Flower Overgrowth": "Long Blades",
     "Muddle Sprite": "Parabolic",
+    "Seeker": "Slash",
+    "Keeper": "Parabolic",
     "Bandit": "Slash",
     "Poacher": "Projectile",
     "Deserter": "Long Blades",

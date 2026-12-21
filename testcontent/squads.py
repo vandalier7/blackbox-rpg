@@ -233,10 +233,28 @@ def run_away(self):
         return _orig["run_away"](self)
 
 
+def pair_keeper(name):
+    return combat.ENEMIES.get(name, {}).get("pair_keeper")
+
+
+def victory_targets(b):
+    """A Pair fights until its Seeker falls, regardless of current focus."""
+    if len(b.enemies) == 2:
+        for seeker, partner in (b.enemies, b.enemies[::-1]):
+            if pair_keeper(kind(seeker)) == kind(partner):
+                return [seeker]
+    return b.enemies
+
+
+def defeated_enemies(b):
+    targets = victory_targets(b)
+    return [e for e in b.enemies if e in targets or not e.alive]
+
+
 def roll_each(self):
     """[(kind, drops)] for every enemy, each rolled on its own."""
     out = []
-    for e in self.enemies:
+    for e in defeated_enemies(self):
         real = e.name
         e.name = kind(e)
         try:
@@ -285,6 +303,9 @@ def solo_only(name):
 def pick_pack(game, leader, levels, pool=None):
     """Names to fight: the leader, plus 0-2 companions from `pool`
     (default: this patch's ordinary enemies)."""
+    keeper = pair_keeper(leader)
+    if keeper:
+        return [leader, keeper]
     if leader in ADDS:
         return [leader] + list(ADDS[leader])[:MAX_ENEMIES - 1]
     if solo_only(leader):
@@ -1097,22 +1118,23 @@ class SquadScreen(combat.BattleScreen):
         b = self.b
         if b.result is not None:
             return
+        won = not any(e.alive for e in victory_targets(b))
         for e in b.enemies:
             if not e.alive and id(e) not in self._announced and \
-                    any(x.alive for x in b.enemies):
+                    not won:
                 self._announced.add(id(e))
                 tui.sfx("hit")
                 self.say(f"{e.name}\ndefeated!", "win", combat.OURS)
         retarget(b)
         if not b.clest.alive:              # Pine falling only knocks him out
             b.result = "lose"
-        elif not any(e.alive for e in b.enemies):
+        elif won:
             b.result = "win"
             tui.sfx("victory")
             if not self.show_victory_message:
                 return
             if self.multi:
-                last = [e for e in b.enemies if id(e) not in self._announced]
+                last = [e for e in defeated_enemies(b) if id(e) not in self._announced]
                 who = last[0].name if len(last) == 1 else "The pack"
                 self.say(f"{who}\ndefeated!", "win", combat.OURS)
             else:
@@ -1148,7 +1170,8 @@ def _fight(orig):
         area = g.world.area.name
         band = levels or _gm["module"].AREA_LEVELS.get(area)
         names = [enemy_name]
-        if enemy_name in ADDS or (not humans.is_human(enemy_name) and opening is None):
+        if pair_keeper(enemy_name) or enemy_name in ADDS or (
+                not humans.is_human(enemy_name) and opening is None):
             names = pick_pack(g, enemy_name, band)
         if len(names) == 1:
             return orig(self, enemy_name, can_run, ambush, opening, levels)

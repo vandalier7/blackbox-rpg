@@ -2,8 +2,8 @@
  "version": 1,
  "world": {
   "area": "Lush Expanse",
-  "x": 5,
-  "y": 3,
+  "x": 6,
+  "y": 2,
   "areas": {
    "Lush Expanse": {
     "known_enemies": [],
@@ -267,7 +267,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -320,7 +320,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -335,7 +335,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -351,7 +351,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -418,7 +418,7 @@
        "known_enemies": [
         "Rock Sprite"
        ],
-       "regrown_at": 0.0,
+       "regrown_at": 68100.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1201,7 +1201,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 60000.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1218,7 +1218,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1303,7 +1303,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1322,7 +1322,7 @@
        "known_enemies": [
         "Bandit"
        ],
-       "regrown_at": 58800.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1338,7 +1338,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 57600.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1437,7 +1437,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
+       "regrown_at": 70500.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1505,7 +1505,6 @@
   }
  },
  "game": {
-  "east_road_beaten": true,
   "known_recipes": {
    "__s": [
     "Moss Broth",
@@ -1520,7 +1519,7 @@
   "pending_recipe_discoveries": [],
   "equipment": {
    "Clest": {
-    "Weapon": "Enchanted Greatsword"
+    "Weapon": "Greatsword +1"
    },
    "Pine": {}
   },
@@ -1574,7 +1573,7 @@
        "HP"
       ]
      },
-     0.833333333333333
+     0.16666666666666607
     ],
     [
      {
@@ -1583,7 +1582,7 @@
        "SP"
       ]
      },
-     0.833333333333333
+     0.16666666666666607
     ],
     [
      {
@@ -1592,7 +1591,7 @@
        "HP"
       ]
      },
-     0.1333333333333333
+     0.30666666666666664
     ],
     [
      {
@@ -1601,7 +1600,7 @@
        "MP"
       ]
      },
-     0.20833333333333348
+     0.9416666666666669
     ]
    ]
   },
@@ -1653,13 +1652,6 @@
   "satchel_returned": true,
   "started": true,
   "loadout_visits": 0,
-  "pond": {
-   "__t": [
-    "Lush Expanse",
-    1,
-    3
-   ]
-  },
   "met": {
    "__s": [
     "Bandit",
@@ -1672,7 +1664,7 @@
    "__s": []
   },
   "enchanted": {
-   "Enchanted Greatsword": {
+   "Greatsword +1": {
     "base": "Greatsword",
     "rarity": "Common",
     "slots": [
@@ -1684,6 +1676,21 @@
        "v": 0.029
       }
      ]
+    ]
+   },
+   "Bandit's Knife +1": {
+    "base": "Bandit's Knife",
+    "rarity": "Uncommon",
+    "slots": [
+     [
+      {
+       "e": "DEX",
+       "r": "Uncommon",
+       "from": null,
+       "v": 7
+      }
+     ],
+     null
     ]
    }
   },
@@ -1697,6 +1704,14 @@
   "enchant_discards": 0,
   "enchant_count": 1,
   "steel_enchants": 0,
+  "east_road_beaten": true,
+  "pond": {
+   "__t": [
+    "Lush Expanse",
+    1,
+    3
+   ]
+  },
   "side_quests": {
    "spots": {
     "side_wren": {
@@ -1722,8 +1737,8 @@
    "seen_at": {
     "__t": [
      "Lush Expanse",
-     5,
-     3
+     6,
+     2
     ]
    }
   },
@@ -1747,16 +1762,18 @@
    "passives": []
   }
  },
+ "steel_knife_reward": true,
  "bag": {
   "items": {
    "Toasted Radish": 2,
    "Glowing Moss": 1,
    "Thorn Barb": 1,
-   "Bandit's Knife": 1
+   "Bandit's Knife +1": 1
   },
   "ever": [
    "Amber Resin",
-   "Bandit's Knife",
+   "Bandit's Knife (Quest)",
+   "Bandit's Knife +1",
    "Glowing Moss",
    "Grass Sprite Bulb",
    "Greatsword",
@@ -9233,11 +9250,11 @@
      519653026,
      127058540,
      679638613,
-     35
+     40
     ]
    },
    null
   ]
  },
- "clock": 68100.0
+ "clock": 70500.0
 }

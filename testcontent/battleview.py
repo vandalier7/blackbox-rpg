@@ -1014,7 +1014,7 @@ class FullScreen(SQ.SquadScreen):
         g.register_victory(SQ.kind(b.enemies[0]), drops)
         drops.credited = True
         b.roll_drops = lambda: drops           # GameScreen.fight asks again
-        names = [str(e.name) for e in b.enemies]
+        names = [str(e.name) for e in SQ.defeated_enemies(b)]
         who = names[0] if len(names) == 1 else f"{names[0]} and {len(names) - 1} more"
         title, color, lines = self.gs.battle_lines(
             SQ.kind(b.enemies[0]) if len(names) == 1 else who, "win", dict(drops))
