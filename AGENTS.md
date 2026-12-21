@@ -25,3 +25,6 @@ interface, not a web dashboard.
   120×40 and a wide size such as 166×42. Test resizing, long labels, active
   quests, unknown entries, full inventories and buffed characters. Run
   `python -m unittest discover -s tests -v` before committing.
+
+- Keep function-key shortcuts hidden. Never list or teach them in the UI,
+  help, tutorials, notifications, or player documentation.

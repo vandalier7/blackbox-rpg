@@ -37,7 +37,7 @@ FILES IN THIS FOLDER
   01_overview_and_running.txt   how to run, launcher, saves, hotkeys, tests
   02_lore_and_voices.txt     the world, Clest and Pine, how they talk (CANON)
   03_story_canon_full.txt    the owner's origin story, verbatim (CANON)
-  04_main_quests.txt         the main quest chain in order, F8 skipping
+  04_main_quests.txt         the main quest chain in order, quest skipping
   05_side_quests.txt         [TEST] side quests and rescues
   06_world.txt               areas, patches, villages, cities, lotuses,
                              exploring, encounter rates, time, camp, rest

@@ -385,9 +385,9 @@ class Passives(unittest.TestCase):
         self.assertTrue(FAT.learn_rune_item(g, "Windborne Rune"))
         self.assertEqual(FAT.can_learn_rune(g, "Windborne Rune"), "Already learned.")
         b = combat.Battle(g, combat.make_enemy("Bark Sprite", random.Random(1), (2, 4)))
-        self.assertEqual(b.clest.speed_threshold, 7)
+        self.assertEqual(b.clest.speed_threshold, 70)
         b.finish()
-        self.assertEqual(g.clest.speed_threshold, 8)
+        self.assertEqual(g.clest.speed_threshold, 80)
 
 
 class RuneSkillsInBattlePanel(unittest.TestCase):

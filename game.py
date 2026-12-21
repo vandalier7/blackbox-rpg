@@ -34,6 +34,7 @@ import story
 import station
 import tui
 import worldmap
+from quests.progression import QuestProgression
 from worldmap import AreaRule
 
 # ================================================================ content
@@ -336,7 +337,7 @@ class Bag:
         return out
 
 
-class Game:
+class Game(QuestProgression):
     CAMP_WOOD = CAMP_WOOD
 
     def __init__(self, seed=None, world=None, weapon=STARTING_WEAPON):
@@ -408,7 +409,7 @@ class Game:
                       fn=lambda ok, ctx: ok and self.lotus_travel_allowed(ctx.get("to")))
         self.clest = combat.Seeker("Clest", "Seeker", self)
         self.pine = combat.Fighter("Pine", "Keeper", atk=4, defense=2,
-                                   spd=8, HP=80, MP=50)
+                                   spd=80, HP=80, MP=50)
         enchanting.attach(self)      # enchant slots on gear (enchanting.py)
         self.rng = random.Random(seed)
         self.clock = tui.game_clock
@@ -534,117 +535,12 @@ class Game:
         return bool(area and area.inside(*spot[1:])
                     and area.patch(*spot[1:]).kind == humans.VILLAGE)
 
-    def humans_unlocked(self):
-        """Random human encounters start once the story's first human
-        fight is done (quest "strangers")."""
-        log = getattr(self, "quests", None)
-        q = log.quests.get(story.HUMANS_QUEST) if log else None
-        return q is not None and (q.state == "done" or (
-            q.state == "active" and q.step > story.HUMANS_QUEST_STEP))
-
-    def lotus_seen(self):
-        area = self.world.get("Lush Expanse")
-        return any(area.patch(*c).lotus and area.patch(*c).seen for c in area.cells())
-
-    def lotus_claimed(self):
-        area = self.world.get("Lush Expanse")
-        return any(area.patch(*c).lotus and area.patch(*c).lotus_claimed for c in area.cells())
-
-    def at_wild_lotus(self):
-        return not self.city and self.world.here.lotus and self.world.here.seen
-
-    def lotus_approach_locked(self):
-        """The commission unlocks the eastern part of the tutorial area."""
-        q = self.quests["honest_living"]
-        return q.state != "done" and not (q.state == "active" and q.step >= 2)
-
-    def lotus_approached(self):
-        """Seeing a Lotus earlier is not enough to complete the approach."""
-        if self.city or self.world.area.name != "Lush Expanse":
-            return False
-        a, x, y = self.world.area, self.world.x, self.world.y
-        return any(a.patch(lx, ly).lotus and a.patch(lx, ly).seen and
-                   max(abs(lx-x), abs(ly-y)) <= 1 for lx, ly in a.cells())
-
-    def lotus_travel_allowed(self, to):
-        """Block the Lotus's entire city-facing column (x = Lotus x - 1)
-        and the land beyond until the commission. The city and pond must
-        remain accessible. A legacy save inside may move toward the safe side.
-        """
-        if (not self.lotus_approach_locked() or self.world.area.name != "Lush Expanse"
-                or not isinstance(to, (tuple, list)) or len(to) != 3
-                or to[0] != "Lush Expanse"):
-            return True
-        a = self.world.area
-        loti = [x for x, y in a.cells() if a.patch(x, y).lotus]
-        if not loti:
-            return True
-        cutoff = min(loti) - 1
-        # Do not seal an older or exceptional map's mandatory tutorial route.
-        protected = [(x, y) for (x, y, _), dest in a.exits.items() if dest == "The City"]
-        pond = getattr(self, "pond", None)
-        if pond and pond[0] == a.name:
-            protected.append(tuple(pond[1:]))
-        if any(x >= cutoff for x, y in protected):
-            return True
-        target = (to[1], to[2])
-        if target[0] < cutoff:
-            return True
-        here = (self.world.x, self.world.y)
-        if here[0] < cutoff:
-            return False
-        # A saved position on the locked side can retreat even if terrain
-        # holes mean its shortest route briefly moves sideways or east.
-        from collections import deque
-        dist = {(x, y): 0 for x, y in a.cells() if x < cutoff}
-        queue = deque(dist)
-        while queue:
-            x, y = queue.popleft()
-            for dx, dy in worldmap.SIDES.values():
-                nxt = (x+dx, y+dy)
-                if a.inside(*nxt) and nxt not in dist:
-                    dist[nxt] = dist[x, y]+1
-                    queue.append(nxt)
-        return dist.get(target, float("inf")) < dist.get(here, float("inf"))
-
-    def wild_lotus_allowed(self):
-        silver = self.quests["silver_debt"]
-        honest = self.quests["honest_living"]
-        return silver.state != "active" and not self.lotus_approach_locked() and not (
-            honest.state == "active" and honest.step <= 5 and self.world.area.name != "Lush Expanse")
-
-    def claim_lotus(self):
-        if not self.at_wild_lotus() or not self.wild_lotus_allowed() or self.world.here.lotus_inhabitant:
-            return False
-        self.world.here.lotus_claimed = True
-        # The dialogue identifies Rock Sprites, allowing deliberate hunts immediately.
-        self.met.add("Rock Sprite")
-        for c in self.world.area.cells():
-            patch = self.world.area.patch(*c)
-            if "Rock Sprite" in patch.enemies:
-                patch.known_enemies.add("Rock Sprite")
-        return True
-
-    def star_discovered(self):
-        return any(p.star_known for a in self.world.areas.values() for row in a.grid for p in row if p.star == "Flower Overgrowth")
-
-    def star_defeated(self):
-        return any(p.star_dead for a in self.world.areas.values() for row in a.grid for p in row if p.star == "Flower Overgrowth")
-
     def discover_star(self, patch):
         if patch.star and not patch.star_known and not patch.star_dead:
             if patch.explored >= 1 or self.rng.random() < patch.explored ** 2:
                 patch.star_known = True
                 return patch.star
         return None
-
-    def rock_hunt_active(self):
-        q = self.quests["honest_living"]
-        return q.state == "active" and q.step == 4
-
-    def can_hunt_star(self, patch):
-        return patch.star and patch.star_known and not patch.star_dead and (
-            patch.star != "Flower Overgrowth" or "Ward" in self.pine.spells)
 
     def acquire(self, name, amount=1, source="dropped"):
         """Take what fits, then let the UI resolve any leftover loot."""
@@ -674,21 +570,6 @@ class Game:
         if coin:
             drops[humans.COIN] = coin
         self.event("drop", enemy=enemy, drops=drops)
-
-    def accept_commission(self):
-        q = self.quests["honest_living"]
-        if self.city == "The City" and q.state == "active" and q.step == 1:
-            self.honest_accepted = True
-            return True
-        return False
-
-    def deliver_vine(self):
-        q = self.quests["honest_living"]
-        if self.city == "The City" and q.state == "active" and q.step == 8 and not self.honest_paid and self.bag.take("Ley Vine"):
-            self.copper += story.HONEST_PAY
-            self.honest_paid = True
-            return True
-        return False
 
     def crafting_unlocked(self):
         """Crafting opens at the Looming Forest quest's crafting step."""
@@ -1775,6 +1656,7 @@ class GameScreen:
         p.bars = []
         self._vulnerability_draw = None
         self._vulnerability_stamp = None
+        self._patch_focus = {}
         if g.city:
             p.text("Streets, stalls and people.", fg="gray", align="center")
             return
@@ -1811,13 +1693,21 @@ class GameScreen:
         limit = p.ih - self._camp_height - lotus_height
         row = 1 if len(rows) + 3 < limit else 0
         if not w.area.civilized:
+            self._patch_focus["exploration"] = (col, row, width, 2)
             ExplorationLine(w.here.explored).draw(p, row, col=col, width=width, track=True)
             row += 2
+        findings_start = None
         for i, part in enumerate(rows):
             if part.text.startswith("Exit ") and row + len(rows) - i < limit:
                 row += 1
             if row >= limit:
                 break
+            if part.bold and part.text == "Resources":
+                findings_start = row
+            if part.text == "Lotus" or part.text.startswith("Exit "):
+                findings_start = None
+            if findings_start is not None:
+                self._patch_focus["findings"] = (col, findings_start, width, row - findings_start + 1)
             if part.bold and width >= len(part.text) + 6:
                 # Subtle rules define distinct sections without new boxes.
                 gap = (width - len(part.text) - 2) // 2
@@ -2597,7 +2487,7 @@ class GameScreen:
                 return
             tui.sfx("open")
             lotus.enter(scr, game, cook=self.cook, on_progress=progress,
-                        craft=self.craft)
+                        craft=self.craft, party_screen=self)
 
         def guild_place(scr, game, key):
             q = game.quests["honest_living"]
@@ -2616,16 +2506,13 @@ class GameScreen:
                 tui.report(scr, ["No available commissions."], title="Guild Hall")
 
         def silver(game):
-            "F7: +1 silver"
             game.copper += lotus.SILVER
             tui.sfx("coin")
 
         def skip(game):
-            "F8: finish the quest"
             self.skip_quest()
 
         def gift(game):
-            "F9: a random Uncommon item"
             self.give_uncommon()
 
         def actions():
@@ -2687,7 +2574,7 @@ class GameScreen:
                 self.autosave()
             return REBUILD
         lotus.run(self.scr, g, cook=self.cook, on_progress=self.check_quests, wild=True,
-                  craft=self.craft)
+                  craft=self.craft, party_screen=self)
         self.refresh()
         return REBUILD
 
@@ -2695,7 +2582,7 @@ class GameScreen:
         """Pay if needed, then go inside. Cooking there is the camp's
         cooking screen."""
         lotus.enter(self.scr, self.game, cook=self.cook,
-                    on_progress=self.check_quests)
+                    on_progress=self.check_quests, party_screen=self)
         self.refresh()
         return REBUILD
 
@@ -2740,8 +2627,8 @@ class GameScreen:
         self.refresh()
 
     def skip_quest(self):
-        """F8 (testing): finish the current quest as if it were played.
-        Each step left does what the player would have done (story.py
+        """Finish the current quest as if it were played.
+        Each step left does what the player would have done (quests/skips.py
         skip=), so money, items, gear, where you are, Pine's level and
         the quest flags end up as after a natural finish. Choices stay
         the player's: attribute and Skill Points are left to spend.
@@ -2762,7 +2649,7 @@ class GameScreen:
         return True
 
     def give_uncommon(self):
-        """F9 (testing): put one random Uncommon item in the bag (quest
+        """Put one random Uncommon item in the bag (quest
         items excluded, they would confuse the quests). Returns its name,
         or None if the bag has no room."""
         pool = sorted(n for n, v in ITEMS.items()
@@ -2770,20 +2657,19 @@ class GameScreen:
         name = random.choice(pool)
         if not self.game.bag.add(name):
             tui.sfx("error")
-            tui.toast(self.scr, "Bag full (F9)", border_color="red")
+            tui.toast(self.scr, "Bag full", border_color="red")
             return None
         tui.sfx("coin")
-        tui.toast(self.scr, f"+1 {name} (F9)", border_color="yellow")
+        tui.toast(self.scr, f"+1 {name}", border_color="yellow")
         return name
 
     def hotkey(self, k, menu):
         """Keys that work on the main screen (for testing).
-        F7: grant 1 silver.  F8: finish the current quest right away.
-        F9: a random Uncommon item."""
+        """
         if k == "f7":
             self.game.copper += lotus.SILVER
             tui.sfx("coin")
-            tui.toast(self.scr, "+1 silver (F7)", border_color="yellow")
+            tui.toast(self.scr, "+1 silver", border_color="yellow")
         elif k == "f8":
             if not self.skip_quest():
                 return True
@@ -2818,10 +2704,24 @@ class GameScreen:
     def check_quests(self):
         """After every action: steps that got done add to their quest's
         conversation, which then plays from where it left off."""
+        bet = self.game.bet
+        settling_bet = bet is not None and not bet.get("done")
         moved = self.game.quests.check(self.game)
         for q in moved:
             if not q.convo.seen:             # only if the step said something
                 self.play_convo(q.title, q.convo)
+            if q.id == "bet" and settling_bet and bet.get("pond_revealed"):
+                self.refresh()
+                tui.focuser(self.patch, "Exploration",
+                            "This bar shows how much of the patch you've explored. "
+                            "The pond is at 100% because Kroy and Mia shared "
+                            "their findings with you.",
+                            region=lambda: self._patch_focus.get("exploration"))
+                tui.focuser(self.patch, "Resources and enemies",
+                            "Exploring reveals what you can gather and which enemies "
+                            "live here. More filled dots mean more supplies or more "
+                            "frequent encounters.",
+                            region=lambda: self._patch_focus.get("findings"))
             if q.state == "done":
                 tui.sfx("quest")
                 tui.toast(self.scr, q.completion_message(),
@@ -3470,7 +3370,7 @@ class GameScreen:
     # (16 x 8 cells). The picture starts right under the top edge.
     SLOT_W, SLOT_H = 18, 10
 
-    def status(self):
+    def status(self, desc_panel=None):
         """Pick whose window to open (each is its own screen, so left and
         right are free for moving between slots)."""
         tui.Menu(self.scr, 6, 10, 14, 5, [
@@ -3481,7 +3381,7 @@ class GameScreen:
                 self.game.pine, "cyan"), desc="Pine's stats."),
                 "status.pine"),
             tui.Option("Back", lambda: -1, desc="Never mind."),
-        ], title="Status", border_color="yellow", desc_panel=self.info,
+        ], title="Status", border_color="yellow", desc_panel=desc_panel or self.info,
             layout=self.popup_layout(6, 10, 14, 5),
             close_on_select=True).run()
 
@@ -3643,11 +3543,16 @@ class GameScreen:
                 p.write(y + 1 + ph // 2, item[:w - 2].center(w - 2), fg=fg,
                         col=x + 1)
 
+        if has_slots:
+            # Fixed reference opponent, independent of the world's RNG.
+            target = combat.make_enemy("Grass Sprite", random.Random(0), levels=(1, 1))
+            preview = combat.Battle(g, target)
+
         def draw_stats(p, w):
             p.write(0, who.name, fg=color, bold=True, col=1)
             role = who.role if who.role == "Seeker" else f"{who.role}  ·  Level {who.level}"
             p.write(1, role, fg="gray", col=1)
-            compact = p.ih < 25
+            compact = p.ih < (30 if has_slots else 25)
             row = 2 if compact else 3
             barw = max(6, w - 3)
             for stat, (now, most) in who.stats.items():
@@ -3658,32 +3563,60 @@ class GameScreen:
                 p.bar(row + 1, now, most, fg=fg, show_value=False,
                       width=barw, col=1)
                 row += 2 if compact else 3
-            p.write(row, "Base stats", fg=color, col=1)
-            row += 1
-            if hasattr(who, "attrs"):                # Clest: attributes
-                for a, v in who.attrs.items():
-                    p.write(row, a, fg=weapons.ATTR_COLORS[a], col=1)
-                    p.write(row, str(v), fg=weapons.ATTR_COLORS[a],
-                            col=max(1, w - 1 - len(str(v))))
-                    row += 1
-                if not compact:
-                    row += 1
-                p.write(row, "Weapon", fg="gray", col=1)
+            if compact and has_slots:
                 wn = who.weapon.name
-                p.write(row, wn, col=max(1, w - 1 - len(wn)))
-                row += 1
-                rows_ = (("Attack", who.atk), ("DEF", who.defense),
-                         ("RES", f"{who.resistance:g}%"), ("Speed", who.spd),
-                         ("ACC", who.accuracy_rating), ("EVA", who.evasion))
+                if len(wn) + len(role) + 3 <= w:
+                    p.write(1, wn, col=w - 1 - len(wn))
+                else:
+                    p.write(row, wn, col=1)
+                    row += 1
+                stats = list(who.attrs.items()) + [
+                    ("ATK", who.atk), ("DEF", who.defense),
+                    ("RES", f"{who.resistance:g}%"), ("SPD", who.spd),
+                    ("ACC", who.accuracy_rating), ("EVA", who.evasion)]
+                for index, (label, value) in enumerate(stats):
+                    if isinstance(value, float):
+                        value = f"{round(value, 1):g}"
+                    col = 1 if index % 2 == 0 else w - 5 - len(str(value))
+                    p.write(row, f"{label} {value}", col=col,
+                            fg=weapons.ATTR_COLORS.get(label, "gray"))
+                    row += index % 2
+                rows_ = ()
             else:
+                p.write(row, "Base stats", fg=color, col=1)
+                row += 1
+                if hasattr(who, "attrs"):                # Clest: attributes
+                    for a, v in who.attrs.items():
+                        p.write(row, a, fg=weapons.ATTR_COLORS[a], col=1)
+                        p.write(row, str(v), fg=weapons.ATTR_COLORS[a],
+                                col=max(1, w - 1 - len(str(v))))
+                        row += 1
+                    if not compact:
+                        row += 1
+                    p.write(row, "Weapon", fg="gray", col=1)
+                    wn = who.weapon.name
+                    p.write(row, wn, col=max(1, w - 1 - len(wn)))
+                    row += 1
                 rows_ = (("Attack", who.atk), ("DEF", who.defense),
                          ("RES", f"{who.resistance:g}%"), ("Speed", who.spd),
                          ("ACC", who.accuracy_rating), ("EVA", who.evasion))
+            if has_slots:
+                def percent(value):
+                    return f"{round(value * 100, 1):g}%"
+
+                rows_ += (
+                    ("Crit Rate", percent(preview.crit_chance(who, target))),
+                    ("Crit Damage", percent(preview.crit_multiplier(who, target))),
+                    ("vs Grass Sprite", ""),
+                    ("Hit Chance", percent(preview.hit_chance(who, target))),
+                    ("Evasion Chance" if w >= 21 else "Evade Chance",
+                     percent(1 - preview.hit_chance(target, who))),
+                )
             for label, value in rows_:
                 if isinstance(value, float):
                     value = round(value, 1)
                     value = int(value) if value == int(value) else value
-                p.write(row, label, fg="gray", col=1)
+                p.write(row, label, fg=color if value == "" else "gray", col=1)
                 p.write(row, str(value), col=max(1, w - 1 - len(str(value))))
                 row += 1
             if not compact:
@@ -3828,10 +3761,20 @@ class GameScreen:
 
 # ================================================================ run
 
+_STARTER_DESCRIPTIONS = {
+    "Dagger": "Fastest and most accurate, with the lightest hits.",
+    "Sword": "Accurate strikes at a steady pace. Low stamina cost.",
+    "Dual Blades": "Hit harder than a dagger at a slightly slower pace.",
+    "Greatsword": "Slow, heavy swings. More accurate than an axe.",
+    "Axe": "Nearly as strong as a greatsword. Faster, but less accurate.",
+    "Hammer": "The hardest hits and the slowest swings.",
+    "Spear": "Quick, accurate thrusts that use extra stamina.",
+    "Staff": "Steady strikes that grow stronger with Tenacity.",
+    "Bow": "Powerful shots for little stamina, with the lowest accuracy.",
+}
+
+
 def _weapon_option(name, picked):
-    """One row of the New Game weapon pick: stats at the starting
-    attributes, what it grows with, and which Rank I skills fit it."""
-    import active_skills
     w = weapons.WEAPONS[name]
     start = {a: weapons.START_ATTR for a in weapons.ATTRS}
     grows = []
@@ -3842,19 +3785,13 @@ def _weapon_option(name, picked):
             grows.append(f"{a} x{per:g}")
     sp = combat.HEAVY_ATTACK_SP if w.cls in combat.HEAVY_ATTACK_CLASSES \
         else combat.LIGHT_ATTACK_SP
-    spd = f"{w.spd:+d}" if w.spd else "0"
-    fits = [f"[{sk.name}]" for sk in active_skills.SKILLS.values()
-            if sk.ring == 1 and sk.weapons is not None and sk.usable_with(w.cls)]
+    spd = weapons.base_spd(start) + w.spd
     lines = [f"ATK {weapons.floor(w.atk(start))}   ACC {weapons.floor(w.accuracy(start))}"
              f"   SPD {spd}",
              f"ATK grows with {', '.join(grows)}.",
              f"Attacks cost {sp} SP."]
-    if fits:
-        lines.append(f"Suits {', '.join(fits)}.")
-    if w.special:
-        lines.append(f"Special: {w.special} (not in the game yet).")
     return tui.Option(name, lambda: (picked.append(name), -1)[1],
-                      desc=ITEMS[name][2].replace("PLACEHOLDER. ", ""),
+                      desc=_STARTER_DESCRIPTIONS[name],
                       details="\n".join(lines))
 
 
@@ -3887,53 +3824,64 @@ def new_game(scr):
     return Game(os.environ.get("CP_SEED"), weapon=weapon)
 
 
-def start_menu(scr, *, test_mode=False):
-    """Continue the saved run, or start a new one. Returns a Game, or None
-    to quit."""
-    import saving
-    if not saving.exists():
-        while True:                                 # CP_SEED replays a world
-            game = new_game(scr)
-            if game is not None:
-                return game
-            if tui.confirm(scr, "Quit?"):
-                return None
+def _start_choice(scr, title, choices):
     picked = []
+    opts = [tui.Option(label, lambda key=key: (picked.append(key), -1)[1])
+            for key, label in choices]
     cols, rows = scr.size()
+    w, h = min(cols, 38), len(opts) + 2
+    tui.Menu(scr, (cols - w) // 2, max(0, (rows - h) // 2), w, h, opts,
+             title=title, border_color="yellow", escape_returns=-1).run()
+    return picked[0] if picked else None
+
+
+def start_menu(scr, *, test_mode=False):
+    import saving
+    title = "Clest & Pine: TEST" if test_mode else "Clest & Pine"
     while True:
-        picked.clear()
-        opts = [tui.Option("Continue", lambda: (picked.append("go"), -1)[1],
-                           desc="Pick up the saved run."),
-                tui.Option("New game", lambda: (picked.append("new"), -1)[1],
-                           desc="Start over with a new world."),
-                tui.Option("Quit", lambda: (picked.append("quit"), -1)[1])]
-        w, h = 30, len(opts) + 2
-        tui.Menu(scr, (cols - w) // 2, (rows - h) // 2, w, h, opts,
-                 title="Clest & Pine: TEST" if test_mode else "Clest & Pine",
-                 border_color="yellow",
-                 escape_returns=None).run()
-        if not picked or picked[0] == "quit":
+        choices = []
+        for slot in saving.SLOTS:
+            run, progress = saving.slot_paths(slot)
+            if os.path.exists(run) and os.path.exists(progress):
+                stamp = time.localtime(os.path.getmtime(progress))
+                status = time.strftime("%Y-%m-%d %H:%M", stamp)
+            elif os.path.exists(run) or os.path.exists(progress):
+                status = "Incomplete save"
+            else:
+                status = "Empty"
+            choices.append((slot, f"Slot {slot}   {status}"))
+        slot = _start_choice(scr, title, choices + [(None, "Quit")])
+        if slot is None:
             return None
-        if picked[0] == "go":
-            try:
-                return saving.load()
-            except Exception as e:
-                tui.sfx("error")
-                tui.notify(scr, f"Couldn't load the save: {e}",
-                           title="Continue")
-        elif tui.confirm(scr, "Start over? The saved run is replaced."):
-            game = new_game(scr)
-            if game is not None:            # backing out keeps the save
-                saving.erase()
-                return game
+        saving.select_slot(slot)
+        occupied = any(os.path.exists(path) for path in saving.slot_paths(slot))
+        if occupied:
+            actions = [("new", "New game"), (None, "Back")]
+            if saving.exists():
+                actions.insert(0, ("go", "Continue"))
+            action = _start_choice(scr, f"Slot {slot}", actions)
+            if action is None:
+                continue
+            if action == "go":
+                try:
+                    return saving.load()
+                except Exception as e:
+                    tui.sfx("error")
+                    tui.notify(scr, f"Couldn't load the save: {e}", title="Continue")
+                    continue
+        game = new_game(scr)
+        if game is None:
+            continue
+        if occupied and not tui.confirm(scr, f"Replace the save in Slot {slot}?"):
+            continue
+        return game
 
 
 def configure_saves(*, test_mode=False):
     """Keep test runs separate; packaged games save beside the executable."""
     import saving
     saving.DIR = os.path.join(saving._BASE, "saves_test" if test_mode else "saves")
-    saving.RUN = os.path.join(saving.DIR, "run.json")
-    saving.PROGRESS = os.path.join(saving.DIR, "progress.json")
+    saving.select_slot(1)
 
 
 def main(*, test_mode=False):

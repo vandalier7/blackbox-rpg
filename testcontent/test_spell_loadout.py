@@ -78,26 +78,26 @@ class SpeedRace(unittest.TestCase):
             a, e = b.enemies
             c = b.clest.spd
             b.pine.spd = 999
-            a.spd, e.spd = c - 3, c - 5
+            a.spd, e.spd = c - 30, c - 50
             b.advance_speed()
-            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (3, 0))
-            a.spd, e.spd = c + 6, c + 3
+            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (30, 0))
+            a.spd, e.spd = c + 60, c + 30
             b.advance_speed()
-            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (3, 6))
+            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (30, 60))
             a.stats["HP"][0] = 0
-            e.spd = c + 5
+            e.spd = c + 50
             b.advance_speed()
             self.assertIs(b.extra, e)
-            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (3, 1))
+            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (30, 10))
             b.extra = None
             e.spd = c
             b.advance_speed()
             self.assertIsNone(b.speed_leader()[0])
-            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (3, 1))
-            e.spd = c - 6
+            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (30, 10))
+            e.spd = c - 60
             b.advance_speed()
             self.assertIs(b.extra, b.clest)
-            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (1, 1))
+            self.assertEqual((b.speed_counter, b.enemy_speed_counter), (10, 10))
         finally:
             view.close()
 
@@ -107,8 +107,8 @@ class SpeedRace(unittest.TestCase):
                 scr, b, view = screen(2, size)
                 try:
                     for foe in b.enemies:
-                        foe.spd = b.clest.spd - 1
-                    b.speed_counter = 4
+                        foe.spd = b.clest.spd - 10
+                    b.speed_counter = 40
                     view.draw()
                     p = view.speed_bar
                     self.assertEqual(p.y, view.logp.y + view.logp.h + 1)
@@ -120,8 +120,8 @@ class SpeedRace(unittest.TestCase):
                                      ["#62ff91"] * 10 + ["#39404a"] * 10)
                     self.assertIn("Clest", "".join(ch for ch, _ in cells[p.y+1]))
                     foe = b.enemies[-1]
-                    foe.spd = b.clest.spd + 2
-                    b.enemy_speed_counter = 5
+                    foe.spd = b.clest.spd + 20
+                    b.enemy_speed_counter = 50
                     view.draw()
                     cells = scr._compose(*size)
                     self.assertEqual(cells[p.y][left][1][0], "#ff536d")

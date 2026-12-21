@@ -1,19 +1,17 @@
 """Sword weapons."""
-from .base import Weapon, _acc
+from .base import Weapon
 
-STARTER = Weapon("Sword", "Sword", lambda a: a["BRU"] * 1.5 + 5,
-                 _acc(90, 1.5), -1)
+STARTER = Weapon("Sword", "Sword", 22, 103, 0, {'BRU': 0.2})
 
 ITEMS = {
     "Sword": ("Sword", "Common", "PLACEHOLDER. A plain, honest blade."),
 }
 
 NEW_WEAPONS = [
-    (Weapon("Bog Iron Sword", "Sword", lambda a: a["BRU"] * 1.6 + 6,
-            _acc(88, 1.5), -1),
+    (Weapon("Bog Iron Sword", "Sword", 24, 103, -10, {'BRU': 0.25}),
      "Common", 320, "Blades", "Heavier than it looks, sharper than it should be."),
-    (Weapon("Thornbrand", "Sword", lambda a: a["BRU"] * 1.4 + a["DEX"] * 0.3 + 5,
-            _acc(92, 1.5), -1, special="Barbed"),
+    (Weapon("Thornbrand", "Sword", 24, 107, -10, {'BRU': 0.2, 'DEX': 0},
+            special="Barbed"),
      "Uncommon", 700, "Blades", "Thorn Barbs set along the fuller.\nHits can cause Bleeding."),
 ]
 

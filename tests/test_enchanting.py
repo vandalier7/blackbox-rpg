@@ -57,15 +57,16 @@ class EnchantTests(unittest.TestCase):
         bru = self.c.effective_attrs()["BRU"]
         rng = Mock()
         rng.choice = lambda pool: "BRU"
+        rng.randint.return_value = 4
         name, got = en.enchant(self.g, "Sword", "Wood", rng)
-        self.assertEqual(name, "Enchanted Sword")
+        self.assertEqual(name, "Sword +1")
         self.assertEqual(self.g.equipment["Clest"]["Weapon"], name)
         self.assertEqual(self.g.bag.count("Wood"), 1)
-        self.assertEqual(got, [{"e": "BRU", "r": "Common", "from": "Wood"}])
-        self.assertEqual(self.c.effective_attrs()["BRU"], bru + 2)
+        self.assertEqual(got, [{"e": "BRU", "r": "Common", "from": "Wood", "v": 4}])
+        self.assertEqual(self.c.effective_attrs()["BRU"], bru + 4)
         self.assertEqual(self.c.weapon.cls, "Sword")
-        self.assertIn("BRU +2", game.ITEMS[name][2])
-        self.assertIn("BRU +2", game.ITEMS["Wood"][2])     # pool learned
+        self.assertIn("BRU +4", game.ITEMS[name][2])
+        self.assertIn("BRU +3-5", game.ITEMS["Wood"][2])     # pool learned
         self.assertIn("???", game.ITEMS["Wood"][2])
         self.assertIsNone(en.enchant(self.g, name, "Wood"))  # 1 slot: full
         self.assertEqual(self.g.bag.count("Wood"), 1)
@@ -81,6 +82,19 @@ class EnchantTests(unittest.TestCase):
         self.assertEqual(game.EQUIP[name], "Headgear")
         self.assertIsNone(en.enchant(self.g, "Sword", "Moss That Isn't"))
 
+    def test_direct_roll_floor_beats_best_attribute_gain(self):
+        base = self.c.effective_attrs()
+        for rarity in en.RARITIES:
+            for key, attr in (("HP", "VIT"), ("DEF", "VIT"),
+                              ("SP", "TEN"), ("RES", "TEN")):
+                with self.subTest(rarity=rarity, key=key):
+                    _, high, unit = en._bounds(attr, rarity)
+                    boosted = dict(base)
+                    boosted[attr] += high // unit
+                    gain = self.c.derived(boosted)[key] - self.c.derived(base)[key]
+                    low, _, scale = en._bounds(key, rarity)
+                    self.assertGreater(low / scale, gain)
+
     def test_flat_hp_is_last_and_refreshes(self):
         self.g.mods.add("stat.max_hp", mul=2.0)
         self.c.refresh()
@@ -88,8 +102,9 @@ class EnchantTests(unittest.TestCase):
         self.give("Grass Essence")
         rng = Mock()
         rng.choice = lambda pool: "HP"
+        rng.randint.return_value = 12
         en.enchant(self.g, "Sword", "Grass Essence", rng)
-        self.assertEqual(self.c.most("HP"), before + 5)       # not doubled
+        self.assertEqual(self.c.most("HP"), before + 12)      # not doubled
 
     def test_legendary_gives_two_in_one_slot(self):
         game.ITEMS["Star Test"] = ("Material", "Legendary", "x")
@@ -108,8 +123,8 @@ class EnchantTests(unittest.TestCase):
             e.stats["HP"] = [999, 999]
             self.c.stats["HP"][0] = 10
             dmg = b.damage(self.c, e, 20, crit=True)
-            self.assertEqual(dmg, int(20 * (1.5 + 0.40)))
-            self.assertEqual(self.c.now("HP"), 10 + int(dmg * 0.08))
+            self.assertEqual(dmg, int(20 * (1.5 + got[0]["v"])))
+            self.assertEqual(self.c.now("HP"), 10 + int(dmg * got[1]["v"]))
         finally:
             game.ITEMS.pop("Star Test")
             en.POOLS.pop("Star Test")
@@ -122,7 +137,15 @@ class EnchantTests(unittest.TestCase):
         data = self.g.enchanted[name]
         self.assertEqual(game.ITEMS[name][:2], ("Sword", "Epic"))
         self.assertEqual(len(data["slots"]), 5)
-        self.assertNotIn(None, data["slots"])          # every slot used
+        self.assertTrue(any(data["slots"]))
+        self.assertNotIn([], data["slots"])
+        self.assertIn(None, data["slots"])
+        self.give(name)
+        self.give("Wood")
+        before = en.open_slots(self.g, name)
+        name, _ = en.enchant(self.g, name, "Wood")
+        self.assertEqual(name, f"Sword +{6 - before}")
+        self.assertEqual(en.open_slots(self.g, name), before - 1)
         self.assertEqual(weapons.WEAPONS[name].cls, "Sword")
         other = en.pre_enchant(self.g, "Sword", rng)
         self.assertNotEqual(other, name)
@@ -130,8 +153,62 @@ class EnchantTests(unittest.TestCase):
         for _ in range(200):     # lifesteal/crit damage need rare+ fodder
             n = en.pre_enchant(self.g, "Dagger", rng, rarity="Uncommon")
             for slot in self.g.enchanted[n]["slots"]:
-                for e in slot:
+                for e in slot or ():
                     self.assertTrue(en.can_carry(e["e"], e["r"]))
+
+    def test_discard_keeps_discovery_and_slot(self):
+        self.give("Wood")
+        def discard(effects):
+            self.assertEqual(self.g.bag.count("Wood"), 0)
+            self.assertIn(effects[0]["e"], self.g.enchant_known["Wood"])
+            self.assertEqual(en.open_slots(self.g, "Sword"), 1)
+            return False
+        self.assertEqual(en.enchant(self.g, "Sword", "Wood", decide=discard), ("Sword", []))
+        self.assertEqual(self.g.equipment["Clest"]["Weapon"], "Sword")
+        self.assertFalse(self.g.enchanted)
+        self.assertEqual(self.g.enchant_discards, 1)
+
+    def test_only_first_two_discards_have_dialogue(self):
+        self.give("Wood", 3)
+        scr = Mock()
+        scr.size.return_value = (80, 24)
+        with patch.object(en.tui, "ConversationPanel") as panel:
+            for _ in range(3):
+                en.enchant(self.g, "Sword", "Wood", decide=lambda _: False)
+                en._discard_convo(scr, self.g)
+            self.assertEqual(panel.return_value.run.call_count, 2)
+            self.assertNotEqual(panel.call_args_list[0].kwargs["title"],
+                                panel.call_args_list[1].kwargs["title"])
+
+    def test_crit_ticks(self):
+        rng = Mock()
+        rng.randint.return_value = 53
+        effect = en._effect("CRIT", "Rare", None, rng)
+        rng.randint.assert_called_once_with(40, 55)
+        self.assertEqual(en._result(effect), "Crit chance +5.3%")
+
+    def test_duplicate_upgrades_stay_separate(self):
+        def sword():
+            return en.make(self.g, "Sword", "Uncommon",
+                           [[en._effect("BRU", "Common", "Wood", self.g.rng)], None])
+        worn, spare = sword(), sword()
+        self.g.equipment["Clest"]["Weapon"] = worn
+        self.give(spare)
+        self.give("Wood")
+        upgraded, _ = en.enchant(self.g, worn, "Wood")
+        self.assertEqual(upgraded, "Sword +2")
+        self.assertEqual(self.g.equipment["Clest"]["Weapon"], upgraded)
+        self.assertEqual(self.g.bag.count(spare), 1)
+        self.assertEqual(en.open_slots(self.g, spare), 1)
+
+    def test_legacy_gear_names(self):
+        old = "Enchanted Sword"
+        self.g.enchanted[old] = {"base": "Sword", "rarity": "Uncommon",
+                                 "slots": [[{"e": "BRU", "r": "Common", "v": 4}], []]}
+        self.g.equipment["Clest"]["Weapon"] = old
+        en.restore(self.g)
+        self.assertEqual(self.g.equipment["Clest"]["Weapon"], "Sword +1")
+        self.assertEqual(en.open_slots(self.g, "Sword +1"), 1)
 
     def test_save_and_load(self):
         self.give("Wood")

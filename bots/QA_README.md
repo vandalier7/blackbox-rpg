@@ -1,13 +1,13 @@
 # Completionist QA runner
 
-`_run_qa.bat` now launches `bots/completionist.py`. It starts a fresh, ordinary game and attempts to play it as a completionist, without debug skips, grants, stat boosts, free healing, or teleporting. The existing balance bots and fixture-based diagnostic runner remain separate.
+`bots/launchers/_run_qa.bat` now launches `bots/completionist.py`. It starts a fresh, ordinary game and attempts to play it as a completionist, without debug skips, grants, stat boosts, free healing, or teleporting. The existing balance bots and fixture-based diagnostic runner remain separate.
 
-Run commands from the RPG directory:
+Run commands from the RPG directory. Reports go to `bots/results/`.
 
-- `_run_qa.bat` — seed 1, up to 20,000 actions, two coverage passes.
-- `_run_qa.bat --seed 7 --seeds 3 --max-actions 100000 --passes 4` — deeper coverage of three generated worlds.
-- `_run_qa.bat --weapon Bow` — exercise a different starting build.
-- `_run_qa.bat diagnostic` — old fixture-based component sweeper (not the completionist campaign).
+- `bots/launchers/_run_qa.bat` — seed 1, up to 20,000 actions, two coverage passes.
+- `bots/launchers/_run_qa.bat --seed 7 --seeds 3 --max-actions 100000 --passes 4` — deeper coverage of three generated worlds.
+- `bots/launchers/_run_qa.bat --weapon Bow` — exercise a different starting build.
+- `bots/launchers/_run_qa.bat diagnostic` — old fixture-based component sweeper (not the completionist campaign).
 
 The completionist records actual successful directed travel links, fully explored patches, earned catalog items, purchases, item uses, recipe outputs, Lotus materials whose next consumption yields 0 XP, naturally completed quest steps, and actual encounter names. It attempts every fixed shop offer it observes and revisits rotating stocks on later passes. The JSON trace records the seed, action, state before/after, and exception traceback. The text report lists remaining coverage gaps and blocked objectives. Save/load checkpoints use temporary saves only; the normal and test save directories are never selected by the runner.
 

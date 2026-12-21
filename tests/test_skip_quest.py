@@ -1,4 +1,4 @@
-"""F8 (skip quest) leaves the game as a played-through quest would."""
+"""Skipping a quest leaves the game as a played-through quest would."""
 import unittest
 from unittest.mock import patch
 
@@ -38,7 +38,7 @@ class SkipQuestTests(unittest.TestCase):
                 before = q.step
                 if s.check(g):
                     g.quests.check(g)
-                else:                       # a choice: move on like F8 does
+                else:                       # a choice: move on as the skip handler does
                     q.step += 1
                     if q.current and q.current.on_start:
                         q.current.on_start(g)

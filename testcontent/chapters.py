@@ -1,8 +1,8 @@
 """
-chapters.py - [TEST] F1: cheat console (owner, 2026-12-19).
+chapters.py - [TEST] Cheat console (owner, 2026-12-19).
 
 Pick a main quest; the run is rebuilt as a fresh game (same world seed,
-same starting weapon) with every main quest before it finished the F8 way
+same starting weapon) with every main quest before it finished via quest skipping
 (each step's skip=, so the state is what playing them leaves). The chosen
 quest then starts as it would in play, with its own opening talk. The
 last entry skips the whole story (free roam).
@@ -14,6 +14,7 @@ Works on the main screen and in a city.
 from unittest.mock import patch
 
 import tui
+from items import cheats
 from help_screen import Entry, HelpScreen, search
 
 _gm = {"module": None, "screen": None}
@@ -80,14 +81,16 @@ def jump(screen, target):
 
 
 class CheatConsole(HelpScreen):
-    title = "Cheat Console (F1)"
+    title = "Cheat Console"
 
     def __init__(self, screen, game):
         super().__init__(screen, game)
         self.ids = chain(game) + [None]
         self.chapters = [Entry(f"{i}. {game.quests[q].title if q else 'Free roam'}")
                          for i, q in enumerate(self.ids, 1)]
-        self.items = [Entry(name) for name in sorted(_gm["module"].ITEMS, key=str.casefold)]
+        self.items = [Entry(name) for name in cheats.ITEMS]
+        self.items.extend(Entry(name) for name in sorted(_gm["module"].ITEMS, key=str.casefold))
+        self.destinations = None
         self.results = self.chapters
         self.focus = "list"
         self.granting = False
@@ -96,13 +99,61 @@ class CheatConsole(HelpScreen):
         self.message = ""
 
     def update_results(self):
-        self.results = search(self.game, self.query, self.items)
+        entries = self.items if self.destinations is None else self.destinations
+        self.results = search(self.game, self.query, entries)
         self.index = self.top = 0
+
+    def choose_destination(self, title, choices):
+        self.destination_title = title
+        self.choices = choices
+        self.destinations = [Entry(name) for name in choices]
+        self.query, self.cursor, self.focus = "", 0, "list"
+        self.update_results()
+
+    def use_cheat(self, name):
+        g = self.game
+        if name == cheats.LEVEL:
+            cheats.level_up(g)
+            g.save_now()
+            self.message = f"Pine reached level {g.pine.level}!"
+            return
+        self.item_state = self.query, self.cursor, self.index, self.top
+        if name == cheats.LOTUS:
+            choices = cheats.revealed_lotuses(g.world)
+            if choices:
+                self.choose_destination("Revealed Lotuses", choices)
+            else:
+                self.message = "No Lotuses revealed yet."
+        else:
+            self.choose_destination("Wild areas", {n: n for n in sorted(g.world.rules)})
+
+    def handle_destination(self, key):
+        if key == "esc":
+            self.destinations = None
+            self.query, self.cursor, index, top = self.item_state
+            self.update_results()
+            self.index, self.top, self.focus = index, top, "list"
+            tui.sfx("back")
+        elif key == "enter" and self.focus == "list" and self.results:
+            choice = self.choices[self.results[self.index].name]
+            tui.sfx("select")
+            if isinstance(choice, str):
+                self.choose_destination(choice, cheats.tiles(self.game.world.get(choice)))
+            else:
+                self.game.go_to_patch(*choice)
+                self.game.save_now()
+                raise _Jump()
+        else:
+            if self.focus == "list" and len(key) == 1 and key.isprintable():
+                self.focus = "search"
+            super().handle(key)
 
     def handle(self, key):
         if key == "resize":
             return
         self.message = ""
+        if self.destinations is not None:
+            return self.handle_destination(key)
         if key == "tab" or (self.focus == "list" and key in ("left", "right")):
             self.granting = not self.granting
             if self.granting:
@@ -120,9 +171,12 @@ class CheatConsole(HelpScreen):
         elif key == "enter" and self.focus == "list" and self.results:
             if self.granting:
                 name = self.results[self.index].name
-                self.game.bag.add(name, force=True)
-                self.game.save_now()
-                self.message = f"Added 1 {name}"
+                if name in cheats.ITEMS:
+                    self.use_cheat(name)
+                else:
+                    self.game.bag.add(name, force=True)
+                    self.game.save_now()
+                    self.message = f"Added 1 {name}"
             else:
                 self.picked = self.done = True
             tui.sfx("select")
@@ -131,9 +185,14 @@ class CheatConsole(HelpScreen):
 
     def draw_frame(self, panel):
         self.draw_tabs(panel)
+        panel.write(panel.ih-1, " " * panel.iw)
+        if self.destinations is not None:
+            panel.write(panel.ih-1, "Type to filter   Arrows: move   Enter: select   Esc: cancel",
+                        align="center", fg="gray")
+            return
         hint = ("Enter: jump   Esc: close" if not self.granting else
                 "Enter: results   Esc: close" if self.focus == "search" else
-                "Up/Down: select   Enter: add 1   Esc: search")
+                "Up/Down: select   Enter: add/use   Esc: search")
         panel.write(panel.ih-1, ("Tab: switch   " + hint).center(panel.iw), fg="gray")
 
     def draw_field(self, panel):
@@ -150,12 +209,35 @@ class CheatConsole(HelpScreen):
         tabs = " [ Chapters ]    Items " if not self.granting else " Chapters    [ Items ] "
         panel.set_title(f"{self.title}  |  {tabs}")
 
+    def draw_list(self, panel):
+        super().draw_list(panel)
+        if self.granting and self.destinations is None:
+            for row, entry in enumerate(self.results[self.top:self.top + panel.ih]):
+                if entry.name in cheats.ITEMS:
+                    selected = self.focus == "list" and self.top + row == self.index
+                    text = ("> " if selected else "  ") + entry.name
+                    panel.write(row, text.ljust(panel.iw), fg="black" if selected else "red",
+                                bg="red" if selected else None)
+
     def draw_reader(self, panel):
         panel.clear_content()
         if not self.results:
             panel.set_title("Item")
             return
         name = self.results[self.index].name
+        if self.destinations is not None:
+            panel.set_title(self.destination_title)
+            panel.text(name + "\n\n" + ("Enter to choose a tile." if isinstance(self.choices[name], str)
+                                       else "Enter to teleport here."))
+            return
+        if self.granting and name in cheats.ITEMS:
+            kind, color, desc = cheats.ITEMS[name]
+            panel.set_title("Item")
+            panel.write(0, name, fg=color)
+            panel.write(1, kind, fg=color)
+            panel.text(desc, start_row=4)
+            panel.write(panel.ih-1, self.message, fg="green")
+            return
         if self.granting:
             kind, rarity, desc = _gm["module"].ITEMS[name]
             panel.set_title("Item")
@@ -220,7 +302,7 @@ def _city_run(orig):
             screen = _gm["screen"]
 
             def chapters(game_):
-                "F1: cheat console"
+                "Cheat console"
                 menu(screen)
             keys["f1"] = chapters
         kw["hotkeys"] = keys

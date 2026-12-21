@@ -17,6 +17,30 @@ def fixture(size=(120, 40)):
 
 
 class TurnFlow(unittest.TestCase):
+    def test_battle_cheats(self):
+        for size, outcome in [((80, 24), "win"), ((120, 40), "run"), ((166, 42), "win")]:
+            g, b = fixture()
+            b.can_run = False
+            scr = tui.Screen(out=io.StringIO())
+            scr.size = lambda: size
+            view = combat.BattleScreen(scr, game.GameScreen(scr, g), b)
+            for ally in (b.clest, b.pine):
+                ally.change("HP", -10)
+            keys = iter(["f1", "esc", "f1", "down", "down", "enter",
+                         "1", "f1"] + (["down"] if outcome == "run" else []) + ["enter"])
+            def read():
+                key = next(keys)
+                if key == "esc":
+                    frame = scr._compose(*size)
+                    self.assertIn("Restore Full HP", "".join(c[0] for row in frame for c in row))
+                return key
+            with patch.object(tui.menus, "read_key", read), patch.object(tui, "sfx"), patch.object(view, "say"):
+                self.assertEqual(turnflow.run(view), outcome)
+            for ally in (b.clest, b.pine):
+                self.assertEqual(ally.now("HP"), ally.most("HP"))
+            self.assertTrue(all(e.alive == (outcome == "run") for e in b.enemies))
+            view.close()
+
     def test_two_clest_actions_are_adjacent_and_one_round_tick(self):
         g,b = fixture()
         seen = []
@@ -59,9 +83,9 @@ class TurnFlow(unittest.TestCase):
     def test_fastest_enemy_counter_does_not_depend_on_pack_size(self):
         _,b=fixture()
         a,c=b.enemies
-        a.spd=c.spd=b.clest.spd+6
+        a.spd=c.spd=b.clest.spd+60
         b.advance_speed()
-        self.assertEqual(b.enemy_speed_counter,6)
+        self.assertEqual(b.enemy_speed_counter,60)
         a.stats["HP"][0]=0
         b.advance_speed()
         self.assertIs(b.extra,c)

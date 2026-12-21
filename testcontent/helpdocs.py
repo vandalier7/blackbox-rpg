@@ -11,8 +11,7 @@ import help_screen as H
 BODIES = {
     "Controls": "Arrows (or W A S D) move. Enter or Space picks. Esc or Q goes back.\n"
                 "The menu that has your keys has a heavy border and a > before its name. "
-                "The bottom edge of the screen lists the keys that work right now.\n"
-                "F6 in battle compares Clest with the enemy. F1 opens the cheat console for chapters and items.",
+                "The bottom edge shows common controls.",
     "Time of Day": "Every action takes game time: travel, exploring, cooking, resting. "
                    "Morning, afternoon, evening and night follow each other. Shops keep "
                    "hours, and more things come out after dark.",
@@ -44,16 +43,12 @@ BODIES = {
                "for it.",
     "Attacking": "Attack costs a little SP. The Info box shows, for the target, the "
                  "chance to hit, about how much it will do, and the crit chance.",
-    "Defending": "Defend restores SP and braces Clest. If she's hit that round she loses "
-                 "a little of it again.",
-    "Accuracy": "Hit chance comes from the attacker's accuracy against the defender's "
-                "evasion. F6 shows both sides.",
-    "Evasion": "Evasion makes hits miss. Smoke, Gale Step and some skills raise it.",
-    "Speed": "The fastest fighter (excluding Pine) builds their side's visible counter "
-             "by the gap against the fastest opponent. Clest needs 8, enemies share 10. "
-             "Each side retains its progress; equal opposing speed adds nothing.",
-    "Extra Turns": "A free turn comes from speed, or from skills like Gale Step. It's "
-                   "taken in the following round.",
+    "Defending": "Defend restores SP and braces Clest. Each hit costs "
+                 "6 SP, up to 10 SP per Defend.",
+    "Accuracy": "Higher accuracy makes attacks more likely to land.",
+    "Evasion": "Higher evasion helps you dodge attacks.",
+    "Speed": "Faster fighters act first. Outspeeding your foes earns extra turns.",
+    "Extra Turns": "Fill the speed bar to act twice next round. Pine cannot earn extra turns from speed.",
     "Fleeing": "Run tries to get away. Being faster helps. You can't run from an ambush "
                "while asleep, or from some bosses.",
     "Defeat": "If Clest falls, the fight is lost. She and Pine wake up back in town and "
@@ -93,12 +88,11 @@ BODIES = {
                    "more XP.",
     "Keeper Leveling": "Pine's levels raise his HP and MP and give Clest attribute and "
                        "skill points. Some levels open skill and spell slots.",
-    "Attributes": "Clest has BRU, DEX, VIT and TEN. Weapons scale with them. Points come "
-                  "from Pine's levels; spend them at a Lotus (Attributes).",
-    "Brutality": "BRU: raw strength. Heavy weapons and BRU skills hit harder with it.",
-    "Dexterity": "DEX: speed and precision. Blades, spears and bows love it.",
-    "Vitality": "VIT: HP and toughness. Hammers and guarding skills use it.",
-    "Tenacity": "TEN: SP, focus and fire. Staves and burning skills use it.",
+    "Attributes": "Each time Pine levels up, Clest gets 3 points to spend at a Lotus.",
+    "Brutality": "Raises brute force damage.",
+    "Dexterity": "Raises damage with finesse weapons.",
+    "Vitality": "Raises health and defense.",
+    "Tenacity": "Raises stamina and resistance.",
     "Skill Points": "One skill point a Pine level. Spend them on the skill webs at a "
                     "Lotus. Runes are learned from the bag and cost no points.",
     "Skills": "Skills cost SP and have cooldowns. Some need certain weapons. Some hit "

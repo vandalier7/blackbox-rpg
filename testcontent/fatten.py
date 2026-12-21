@@ -11,6 +11,9 @@ are PLACEHOLDER, all names DRAFT.
 
 import sys
 
+from passive_skills import PASSIVE_NODES, PASSIVE_EDGES, PASSIVE_REQUIREMENTS
+from statuses import DOTS, SOOTHE_FOR, ENEMY_DEBUFFS_ALL
+
 import combat
 import lotus
 import weapons
@@ -122,7 +125,6 @@ def play_turn(self, fighter, *a, **k):
 
 
 # ---- boss signatures (each one's counter is its area's answer)
-DOTS = ("Burning", "Poisoned", "Bleeding")
 OVERGROWTH = 0.06          # Old Bramblehide heals this share each round...
 
 
@@ -164,10 +166,10 @@ def _boss_skills():
 
     # Windworn Roc: a stronger tailwind that a slow can break
     # (answer: Snare, Sap Snare, Haste)
-    S["tailwind"].do = E._self("Hasted", 4, "rides the wind. SPD +6!", spd=6)
+    S["tailwind"].do = E._self("Hasted", 4, "rides the wind. SPD +60!", spd=60)
     S["tailwind"].when = lambda b, e: not b.statuses.has(e, "Hasted") and \
         not b.statuses.has(e, "Slowed")
-    S["tailwind"].desc = "SPD +6 for 4 turns (not while Slowed)."
+    S["tailwind"].desc = "SPD +60 for 4 turns (not while Slowed)."
 
     # Cinder Matron: hotter fire (answer: Cinder Guard, Ash Balm)
     def firestorm(b, skill):
@@ -190,7 +192,7 @@ SIGNATURES = {   # shown in the bestiary / for docs
     "Old Bramblehide": "Overgrowth heals 6%/round unless it is Burning, Poisoned or Bleeding.",
     "Saltwind Hermit": "Shell Fortress: 40% less damage until its shell is cracked (Exposed).",
     "Mire Queen": "Poison 5/round x2 and a 20% swallow heal. Answer: cures.",
-    "Windworn Roc": "Tailwind SPD +6; a Slow breaks it.",
+    "Windworn Roc": "Tailwind SPD +60; a Slow breaks it.",
     "Cinder Matron": "Burning 5/round. Answer: fire resistance.",
     "Caldera Drake": "Fire Breath 160% ignoring DEF. Answer: Brace, barriers.",
 }
@@ -545,7 +547,7 @@ def _install_weakening(game_module):
                                            f"{b.enemy.name} is Dazzled!"))
             if e.get("slow"):
                 extra.append(_enemy_status(b, "Slowed", e["slow"],
-                                           f"{b.enemy.name} is Slowed!", spd=4))
+                                           f"{b.enemy.name} is Slowed!", spd=40))
         return "\n".join([x for x in [out] + extra if x])
     I.apply_effect = apply_effect
 
@@ -854,7 +856,7 @@ def _shell_crack(b, s, l):
 
 def _riptide(b, s, l):
     landed, _, _ = _bs()._hit(b, s, l)
-    if landed and b.enemy.alive and b.statuses.add("Slowed", b.enemy, 2, "own", spd=4):
+    if landed and b.enemy.alive and b.statuses.add("Slowed", b.enemy, 2, "own", spd=40):
         _bs()._say(b, f"{b.enemy.name}\nis swept off its feet. Slowed!", "alert")
 
 
@@ -1004,7 +1006,7 @@ def _sap(b, m):
 
 
 def _snare(b, m):
-    s = b.statuses.add("Slowed", b.enemy, 3, "own", spd=round(4 * m))
+    s = b.statuses.add("Slowed", b.enemy, 3, "own", spd=round(4 * m) * 10)
     return f"{b.enemy.name} is Slowed!" if s else f"{b.enemy.name} resists!"
 
 
@@ -1029,7 +1031,7 @@ def _kindle(b, m):
 
 
 def _haste(b, m):
-    b.statuses.add("Hasted", b.clest, 3, "own", spd=round(4 * m))
+    b.statuses.add("Hasted", b.clest, 3, "own", spd=round(4 * m) * 10)
     return "Clest SPD up!"
 
 
@@ -1253,8 +1255,6 @@ def cast(self, spell, target=None):
     self.say(f"Pine: <{spell}>!\n{text}", [spell, "spell"], combat.OURS)
 
 
-SOOTHE_FOR = ("Poisoned", "Burning", "Bleeding", "Dazzled", "Rooted", "Slowed", "Sapped",
-              "Weakened", "Exposed")
 
 
 def _spell_ai(b):
@@ -1472,65 +1472,6 @@ def crucible_screen(scr, game, wild=False):
 
 
 # ===================================================== 6b. PASSIVES
-# The Passive Web (COMBAT_DESIGN.md): its own circle with the four
-# attribute roots, branches outward and hybrids between them. It shares
-# the active web's Skill Point pool; passives have no slots and no ranks
-# and are always on once learned. Plus PASSIVE RUNES, one every two areas
-# (owner, 2026-12-19: overrides the doc's "no passive runes"), learned
-# from the bag like the other runes, costing no Skill Points.
-
-# key: (name, x, y, effect). Names and effects DRAFT.
-PASSIVE_NODES = {
-    "BRU": ("Brutality", 0, -7, "Root: raw combat power."),
-    "DEX": ("Dexterity", 7, 0, "Root: precision and agility."),
-    "VIT": ("Vitality", 0, 7, "Root: defense and health."),
-    "TEN": ("Tenacity", -7, 0, "Root: determination."),
-    "p_heavy_hands": ("Heavy Hands", 0, -19, "Clest deals 5% more damage."),
-    "p_steady_aim": ("Steady Aim", 19, 0, "ACC +8."),
-    "p_thick_skin": ("Thick Skin", 0, 19, "Max HP +10%."),
-    "p_deep_breath": ("Deep Breath", -19, 0, "+1 SP every round in battle."),
-    "p_bonebreaker": ("Bonebreaker", 0, -31, "Critical hits deal x1.7 instead of x1.5."),
-    "p_opportunist": ("Opportunist", 22, -22, "+15% damage to an enemy with a debuff."),
-    "p_keen_edge": ("Keen Edge", 31, 0, "Crit chance +5%."),
-    "p_light_feet": ("Light Feet", 22, 22, "EVA +3, SPD +1."),
-    "p_iron_will": ("Iron Will", 0, 31, "25% chance to shrug off a Stun."),
-    "p_second_skin": ("Second Skin", -22, 22, "Start every battle with Ward 8."),
-    "p_grit": ("Grit", -31, 0, "+15% damage while below half HP."),
-    "p_bloodlust": ("Bloodlust", -22, -22, "Heal 5% of max HP after winning a fight."),
-    "p_overpower": ("Overpower", 0, -43, "Clest's hits ignore 3 of the enemy's DEF."),
-    "p_flow": ("Flow", 43, 0, "After a critical hit, the next skill costs 3 less SP."),
-    "p_warm_blood": ("Warm Blood", 0, 43, "Healing Clest receives is 20% stronger."),
-    "p_last_light": ("Last Light", -43, 0, "Once per battle, survive a killing blow at 1 HP."),
-}
-PASSIVE_EDGES = (
-    ("BRU", "DEX"), ("DEX", "VIT"), ("VIT", "TEN"), ("TEN", "BRU"),
-    ("BRU", "p_heavy_hands"), ("DEX", "p_steady_aim"), ("VIT", "p_thick_skin"),
-    ("TEN", "p_deep_breath"),
-    ("p_heavy_hands", "p_bonebreaker"), ("p_steady_aim", "p_keen_edge"),
-    ("p_thick_skin", "p_iron_will"), ("p_deep_breath", "p_grit"),
-    ("p_heavy_hands", "p_opportunist"), ("p_opportunist", "p_steady_aim"),
-    ("p_steady_aim", "p_light_feet"), ("p_light_feet", "p_thick_skin"),
-    ("p_thick_skin", "p_second_skin"), ("p_second_skin", "p_deep_breath"),
-    ("p_deep_breath", "p_bloodlust"), ("p_bloodlust", "p_heavy_hands"),
-    ("p_bonebreaker", "p_overpower"), ("p_keen_edge", "p_flow"),
-    ("p_iron_will", "p_warm_blood"), ("p_grit", "p_last_light"),
-)
-# base attribute needed (PROPOSED): ring 1 10, ring 2 13 (hybrids 12 in
-# both), ring 3 16
-PASSIVE_REQUIREMENTS = {
-    "p_heavy_hands": {"BRU": 10}, "p_steady_aim": {"DEX": 10},
-    "p_thick_skin": {"VIT": 10}, "p_deep_breath": {"TEN": 10},
-    "p_bonebreaker": {"BRU": 13}, "p_keen_edge": {"DEX": 13},
-    "p_iron_will": {"VIT": 13}, "p_grit": {"TEN": 13},
-    "p_opportunist": {"BRU": 12, "DEX": 12}, "p_light_feet": {"DEX": 12, "VIT": 12},
-    "p_second_skin": {"VIT": 12, "TEN": 12}, "p_bloodlust": {"TEN": 12, "BRU": 12},
-    "p_overpower": {"BRU": 16}, "p_flow": {"DEX": 16},
-    "p_warm_blood": {"VIT": 16}, "p_last_light": {"TEN": 16},
-}
-
-
-ENEMY_DEBUFFS_ALL = ("Poisoned", "Burning", "Bleeding", "Exposed", "Slowed", "Dazzled",
-                     "Blunted", "Marked", "Stunned", "Gripped")
 
 
 def has_passive(game, key):
@@ -1633,7 +1574,7 @@ def _passive_mods(game):
     mods.add("stat.evasion", source=src, fn=lambda v, ctx: v + 3 * (
         has("p_light_feet") + has("pr_light_sleeper")) if who_me(ctx) else v)
     mods.add("stat.spd", source=src,
-             fn=lambda v, ctx: v + 1 if who_me(ctx) and has("p_light_feet") else v)
+             fn=lambda v, ctx: v + 10 if who_me(ctx) and has("p_light_feet") else v)
     mods.add("combat.defense", source=src, fn=lambda v, ctx: max(0.0, v - 3)
              if has("p_overpower") and ctx.get("attacker") == me() else v)
     mods.add("stat.defense", source=src,
@@ -1672,7 +1613,7 @@ def _passive_battle_start(b):
         b.ward = max(b.ward, 8)
     if has_passive(g, "pr_windborne") and b.clest.speed_threshold:
         b._fat_threshold = b.clest.speed_threshold
-        b.clest.speed_threshold = max(1, b.clest.speed_threshold - 1)
+        b.clest.speed_threshold = max(10, b.clest.speed_threshold - 10)
 
 
 def _passive_battle_end(b):

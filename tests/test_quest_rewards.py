@@ -15,7 +15,7 @@ class QuestRewardTests(unittest.TestCase):
                            reward_items={"Wood": 2})
         q = quests.Quest("q", "Test", tui.Conversation([]), steps=[step])
         self.assertEqual(q.completion_message(), "Quest done: Test\n+1 gold 3 silver\n+2 Wood")
-        self.assertIn("(F8)", q.completion_message(skipped=True))
+        self.assertEqual(q.completion_message(skipped=True), q.completion_message())
 
     def test_main_quest_payments(self):
         log = quests.QuestLog(story.QUESTS)

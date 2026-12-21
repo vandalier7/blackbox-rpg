@@ -73,7 +73,7 @@ Services (the current list in `CITIES` is a placeholder and will be replaced):
 - The city layout is **hand-made and the same every run** (not randomized).
 - No confirm popup. Each icon shows **"Closes in N min"** (or "Closed · 5 AM"). A patch can hold several places. The map is small and not a full rectangle (holes are `None` in `KINDS`; wilds will get random shapes later) with the exit on the west edge for now (placeholder).
 - Patches are 5x5 pixels. A gold dot per place shows on patches you're not standing on (1 centre; 2 left and right of centre; 3 two top corners and bottom middle; 4 corners; always inside the patch, never on its border). Walk wait bar: 0.5s for one step, +0.2s per extra step. The map border follows the shape.
-- Built as an experiment in `city.py` (demo: "City map"; `[` and `]` skip 1 and 4 hours). In the game, the city map **is** the city's screen (no menu first). The game's actions (Inventory, Status, Journal, Quit) sit in an Actions panel left of the map: walk off the map's left edge (or esc) to reach it, right/esc comes back, and nothing wraps past the leftmost. F7 gives 1 silver there.  the Lotus place opens the real Lotus screen (`city.run(..., places={"lotus": fn})`), the West Gate leaves, every other place opens its PLACEHOLDER shop screen. Layout, icons (`images/city/`), texts and hours are PLACEHOLDER data at the top of `city.py`.
+- Built as an experiment in `city.py` (demo: "City map"; `[` and `]` skip 1 and 4 hours). In the game, the city map **is** the city's screen (no menu first). The game's actions (Inventory, Status, Journal, Quit) sit in an Actions panel left of the map: walk off the map's left edge (or esc) to reach it, right/esc comes back, and nothing wraps past the leftmost. The Lotus place opens the real Lotus screen (`city.run(..., places={"lotus": fn})`), the West Gate leaves, every other place opens its PLACEHOLDER shop screen. Layout, icons (`images/city/`), texts and hours are PLACEHOLDER data at the top of `city.py`.
 - Entering a place opens a **full screen**: shop details and the small icon on the left, a **tabbed list** of what it offers in the middle (left/right switch tabs, up/down pick), the Info panel on the right. The two smiths list PLACEHOLDER items (`STOCK` in `city.py`); buying isn't built yet.
 
 ---
@@ -96,8 +96,9 @@ Services (the current list in `CITIES` is a placeholder and will be replaced):
 | `items/armor/` | `leather.py`, `chain.py` and `metal.py` hold base gear and crafted variants. |
 | `weapons.py`, `armor.py` | Compatibility imports for the shared catalogs in `items/`. |
 | `testcontent/items.py` | Registers expanded catalogs with the game, shops and battle system. |
-| `story.py` | **All story content**: speakers, conversations, quest mods and the `QUESTS` list. Most quest work happens here. |
-| `quests.py` | The quest engine: `Quest`, `Step`, `QuestMod` and `QuestLog`. It holds no content. |
+| `story.py` | Compatibility imports and the combined quest list. |
+| `quests/` | Main definitions in `main.py`, dialogue and checks in `story.py`, skips in `skips.py`, gates in `gates.py`, side quests in `side.py`, and gameplay rules in `progression.py`. |
+| `quests/engine.py` | The quest engine: `Quest`, `Step`, `QuestMod` and `QuestLog`. It holds no content. |
 | `mods.py` | The modifier registry. |
 | `rules.py` | Exploration, encounters, finds, foraging and regrowth formulas, all built from mod keys. |
 | `combat.py` | `Fighter`, `ENEMIES`, `SPELLS`, `BATTLE_ITEMS`, `Battle` (rules) and `BattleScreen` (drawing). |
@@ -178,7 +179,7 @@ game.mods.remove_source("skill:keen_eye")                # all of its mods go
 
 Quests are the most changeable part of the game. The engine is small on purpose: **a quest is data plus small functions**, and nearly every shape comes from combining the same few fields.
 
-### 5.1 The pieces (`quests.py`)
+### 5.1 The pieces (`quests/engine.py`)
 
 ```python
 Quest(id, title, convo, desc="", goal="", steps=(), mods=(),
@@ -235,8 +236,6 @@ QuestMod(name, key, fn=None, add=0.0, mul=1.0, ends=None)
 4. When the last step is done, every one of the quest's mods turns off, `on_finish` runs, and `next` starts.
 5. The menu is rebuilt (`_then_check` returns `REBUILD`), so gating changes take effect immediately.
 
-**F8** (testing) finishes the current quest instantly and starts `next`.
-
 ### 5.3 Conversations
 
 These are written in `story.py` as a list:
@@ -276,7 +275,7 @@ Every shape below uses only the fields above. The first group already appears in
 
 | Shape | How |
 |---|---|
-| Parallel quests | Start several. `QuestLog.check` advances every active quest (but F8 and the toast show only the first). |
+| Parallel quests | Start several. `QuestLog.check` advances every active quest (but the toast shows only the first). |
 | Side quest started by the world | Call `start_quest(id)` from any action or `on_done`, e.g. on entering a patch or meeting an NPC. |
 | "Do any one of these" | `check=lambda g: a(g) or b(g)`, with `lines=fn` reacting to which one happened |
 | "Do all of these, any order" | One step whose check is `all(...)`, with a live goal listing what's left |
@@ -295,15 +294,15 @@ Every shape below uses only the fields above. The first group already appears in
 | Quest flags / memory | Ad hoc fields on `Game` (`bet`, `cooked`, `eaten`) | Add a generic `game.flags` dict for quest state, so new quests don't add fields to `Game` |
 | More event types | Only `encounter` and `drop` | Fire `game.event(...)` for travel, cook, eat, equip, level, synthesize, buy |
 
-When you extend the engine, keep it **content-free**: `quests.py` must not know any quest by name.
+When you extend the engine, keep it **content-free**: `quests/engine.py` must not know any quest by name.
 
 ### 5.5 Recipe: adding a quest
 
-1. In `story.py`, write the conversation and each step's lines. **The owner writes the dialogue.** Mark anything you draft with `# DRAFT`.
+1. In `quests/story.py`, write the conversation and each step's lines. **The owner writes the dialogue.** Mark anything you draft with `# DRAFT`.
 2. Write each step's `check` as a function that reads state. If the state doesn't exist yet, add it to `Game` (prefer a flag, see above).
 3. Gate with `only(...)` / `block(...)` mods, and bend rules with mods on existing keys. If no key exists, add one in the formula (section 4).
-4. Add the `Quest(...)` to `QUESTS` and link it with `next=` from the quest before it.
-5. Test: play to it, or press F8 on the quests before it. Check the journal text, gating and conversation continuation.
+4. Add the `Quest(...)` to `QUESTS` in `quests/main.py` and link it with `next=` from the quest before it.
+5. Test: play to it. Check the journal text, gating and conversation continuation.
 
 ---
 
@@ -345,7 +344,7 @@ When you extend the engine, keep it **content-free**: `quests.py` must not know 
 - **PLACEHOLDER** marks numbers and text waiting for real values. **DRAFT** marks dialogue not written by the owner. Never remove either mark without the owner's approval.
 - **Creative content (dialogue, names, art, story beats) belongs to the owner.** Propose it, mark it, and don't treat it as final.
 - **Pine's voice:** deadpan and often sarcastic. His praise is sometimes sincere and sometimes not, and it should be hard to tell which.
-- Keep `tui/` and `quests.py` free of game content. Content lives in `story.py` and the data tables listed in Section 3.
+- Keep `tui/` and `quests/engine.py` free of game content. Content lives in `story.py` and the data tables listed in Section 3.
 - Keep the code plain and commented. Python standard library only (PNGs are decoded by `pixelart.py` itself). Don't add dependencies.
 
 ---
@@ -369,10 +368,9 @@ When you extend the engine, keep it **content-free**: `quests.py` must not know 
 ## 10. Running and testing
 
 - Run: `python main.py` (or `launch.bat` on Windows) in a large terminal window.
-- F7 on the main screen grants 1 silver (100 copper). F8 finishes the current quest. F6 on Clest's turn in a battle shows her stats and the enemy's side by side (the hidden speed counter stays hidden).
 - To test without the opening, set `game.started = True` after creating the `Game` and force what you need. The engine can be driven headless with pexpect plus pyte, rendering screens to images.
 
-**Weapons as items:** the nine weapon classes that are items (Sword, Greatsword, Axe, Dagger, Dual Blades, Spear, Bow, Staff, Hammer) are in `ITEMS` and equip into Clest's Weapon slot (`EQUIP` is built from `weapons.WEAPONS`). Their descriptions are PLACEHOLDER. The Weaponsmith in the city sells them (PLACEHOLDER prices, three tabs: Blades, Heavy, Reach), and buying them is real: copper is taken and the item goes to the bag. At New Game the player picks Clest's first weapon, one of the nine (`STARTING_WEAPONS` in game.py; the pick screen shows ATK/ACC/SPD at the starting attributes, what ATK grows with, attack SP, and which Rank I skills fit). The opening story names that weapon (`story.personalize`, `story.bet_pond`); `Game.starting_weapon` is saved, and old saves and `Game()` default to the Dagger.
+**Weapons as items:** the nine weapon classes that are items (Sword, Greatsword, Axe, Dagger, Dual Blades, Spear, Bow, Staff, Hammer) are in `ITEMS` and equip into Clest's Weapon slot (`EQUIP` is built from `weapons.WEAPONS`). Their descriptions are PLACEHOLDER. The Weaponsmith in the city sells them (PLACEHOLDER prices, three tabs: Blades, Heavy, Reach), and buying them is real: copper is taken and the item goes to the bag. The title menu offers three independent autosave slots. Existing saves remain in Slot 1. At New Game the player picks Clest's first weapon, one of the nine (`STARTING_WEAPONS` in game.py; the pick screen shows ATK/ACC/SPD at the starting attributes, what ATK grows with, attack SP, and a short description of the weapon). The opening story names that weapon (`story.personalize`, `story.bet_pond`); `Game.starting_weapon` is saved, and old saves and `Game()` default to the Dagger.
 
 **Level-up loop pieces:** Clest's attribute points are spent in the Lotus (the **Attributes** service; nowhere else). The Merchandise Trader's Sell tab buys any item you carry, one at a time, except Trash (`SELL` and `SELL_ITEM` in `city.py`: Common 1, Uncommon 5 copper, cooked food a little more; Rare and up are PLACEHOLDER guesses; mod key `shop.sell`). `AREA_LEVELS` in `game.py` can limit the levels enemies spawn at per area (empty now; `combat.make_enemy(name, rng, levels)` squeezes the enemy's own range into it). Enemy levels in Lush: Grass Sprite 1 to 3, Flower Sprite 2 to 4, Muddle Sprite 3 to 5, Rock Sprite 3 to 5. Rock Sprites inhabit dirt patches, dropping 1–2 Common Rock Essence (guaranteed) and an Uncommon Lesser Golem Core (25% chance). Consuming XP: Trash 1, Common 3, Uncommon 7 (PLACEHOLDER), each repeat of the same item worth 1 less (`CONSUME['step']`); at 0 the item no longer appears in the Consume list.
 

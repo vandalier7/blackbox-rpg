@@ -6,6 +6,8 @@ REWARDS = {
 }
 
 DELIVERIES = {
+    "Bandit's Knife (Quest)": ("Quest", "Uncommon", "The knife from the cart. "
+                       "Someone fed it something."),
     "Trader's Satchel": ("Quest", "Uncommon", "Heavy with ledgers and a little coin. "
                          "Hollis in Fernhold is waiting for it."),
 }

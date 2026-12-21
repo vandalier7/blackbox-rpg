@@ -1,6 +1,6 @@
 """Test build: the Map is a world map.
 
-Discovered areas, fitted together (worldfit). F10 previews the whole world
+Discovered areas, fitted together (worldfit). Preview mode shows the whole world
 without changing discovery; each visible patch is 2x2 pixels, no gaps. Arrows pick an area the way the skill tree
 picks a node (the camera glides there); the Info panel sums the area up.
 Enter zooms into the area (the old per-area map, in the same panel);
@@ -372,9 +372,9 @@ class WorldMap(tui.Panel):
                 self.write(row, text, fg=run_look[1], bg=run_look[2], col=run_col)
         line = self.ih - 2
         self.write(line, self.sel[:self.iw], fg="yellow", align="center")
-        controls = "arrows: area  enter: open  F10: reveal  esc: back"
+        controls = "arrows: area  enter: open  esc: back"
         if len(controls) > self.iw:
-            controls = "arrows  enter  F10: reveal  esc"
+            controls = "arrows  enter  esc"
         self.write(line + 1, controls[:self.iw], fg="gray", align="center")
         info_key = (self.sel, self.reveal_all)
         if self.info is not None and getattr(self, "_info_key", None) != info_key:

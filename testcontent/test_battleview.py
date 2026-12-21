@@ -274,66 +274,69 @@ class PixelCompositing(unittest.TestCase):
         scr.remove(high)
         self.assertEqual(scr._compose(4, 4)[1][1], ("\u2584", ("red", None, False)))
 
-    def test_heal_cross_keeps_unpainted_pixels_and_expires(self):
+    def test_heal_blocks_and_restores_sprite(self):
+        from effects import heal
         for size in ((76, 23), (80, 24), (120, 40), (166, 42)):
             scr, b, view = screen(1, size)
             view.draw()
             before = scr._compose(*size)
-            view.changed(b.pine, 37)
-            view._start_pops()
-            self.assertNotIn("+37", text(scr))
-            self.assertTrue(view.popups[0]["heal"])
-            p, _, _ = view._pos(b.pine)
-            layer = view._pop_layers[p]
-            self.assertTrue(layer.pixels)
-            after = scr._compose(*size)
-            self.assertTrue(any("#62ff91" in cell[1][:2] for row in after for cell in row))
-            for y in range(size[1]):
-                for x in range(size[0]):
-                    if (x-layer.x,y-layer.y) not in layer.pixels:
-                        self.assertEqual(after[y][x], before[y][x])
-            view._draw_pops(view.popups[0]["t0"]+BV.HEAL_LIFETIME+BV.HEAL_STAGGER+0.01)
-            self.assertEqual(scr._compose(*size), before)
-            view.close()
-            self.assertNotIn(layer, scr.layers)
+            existing = list(scr.layers)
+            frames, waits = [], []
 
+            def capture(delay):
+                layer = [v for v in scr.layers if v not in existing][-1]
+                frames.append({(x, 2*y+i) for (x,y), pair in layer.pixels.items()
+                               for i, color in enumerate(pair) if color == "#62ff91"})
+                waits.append(delay)
 
-    def test_heal_crosses_stagger_rise_and_expire_independently(self):
-        for size in ((76, 23), (80, 24), (120, 40), (166, 42)):
-            scr, b, view = screen(1, size)
-            view.changed(b.pine, 25)
-            view._start_pops()
-            t0 = view.popups[0]["t0"]
-            p, _, _ = view._pos(b.pine)
-            layer = view._pop_layers[p]
-
-            def pixels_at(age):
-                view._draw_pops(t0+age)
-                return {(x, 2*y+i) for (x,y), pair in layer.pixels.items()
-                        for i, color in enumerate(pair) if color == "#62ff91"}
-
-            first = pixels_at(0)
-            self.assertTrue(first)
-            before_second = pixels_at(BV.HEAL_STAGGER-0.01)
-            self.assertEqual(len(before_second), len(first))
-            self.assertLess(min(y for _,y in before_second), min(y for _,y in first))
-            both = pixels_at(BV.HEAL_STAGGER+0.01)
-            self.assertEqual(len(both), len(first)*2)
-            self.assertEqual(len(pixels_at(view.POP_TIME+0.01)), len(first)*2)
-            self.assertEqual(len(pixels_at(BV.HEAL_LIFETIME+0.01)), len(first))
-            self.assertFalse(pixels_at(BV.HEAL_LIFETIME+BV.HEAL_STAGGER+0.01))
+            with patch.object(scr, "render"), patch.object(view, "playout_wait", capture):
+                with view.action_effects():
+                    view.changed(b.pine, 37)
+                    self.assertFalse(frames)
+                self.assertAlmostEqual(sum(waits), 1.0)
+                self.assertTrue(frames[0])
+                self.assertEqual(len(frames[-1]), len(frames[0]))
+                self.assertEqual(max(map(len, frames)), 2*len(frames[0]))
+                self.assertLess(min(y for _,y in frames[-1]), min(y for _,y in frames[0]))
+                self.assertEqual(scr._compose(*size), before)
+                self.assertFalse(view.popups)
             view.close()
 
-    def test_damage_does_not_cancel_healing_crosses(self):
-        scr, b, view = screen(1)
-        view.changed(b.pine, 20)
-        view._start_pops()
-        heal = view.popups[0]
-        view.changed(b.pine, -5)
-        view._start_pops()
-        self.assertIn(heal, view.popups)
-        self.assertTrue(any(q.get("text") == "-5" for q in view.popups))
-        view.close()
+    def test_shading_preserves_black_and_skips_transparent_halves(self):
+        from tui.core import _dim_color
+        cells = [[("\u2580", ("#000000", tui.INHERIT, False)),
+                  ("\u2584", ("black", None, False))]]
+        pixels = list(BV.FullScreen._sprite_pixels(cells))
+        self.assertEqual([(x, y, _dim_color(c, factor=.75)) for x, y, c in pixels],
+                         [(0, 0, "#000000"), (1, 1, "#000000")])
+
+    def test_bleed_two_masks_and_target_only_shading(self):
+        from effects import bleed
+        scr, b, view = screen(2)
+        self.addCleanup(view.close)
+        view.draw()
+        before = scr._compose(*scr.size())
+        existing = list(scr.layers)
+        expected = {(x,y) for y,row in enumerate(("010","010","111","111","010"))
+                    for x,c in enumerate(row) if c=="1"}
+        def capture(delay):
+            shade, layer = [v for v in scr.layers if v not in existing]
+            red = {(x, 2*y+i) for (x,y), pair in layer.pixels.items()
+                   for i, color in enumerate(pair) if color == "#ff394d"}
+            self.assertEqual(len(red), 2*len(expected))
+            for _ in range(2):
+                dx, dy = min(x for x,y in red), min(y for x,y in red)
+                drop = {(x+dx,y+dy) for x,y in expected}
+                self.assertTrue(drop <= red)
+                red -= drop
+            x,y = view._corner(b.pine)
+            self.assertTrue(shade.pixels)
+            self.assertEqual(set(shade.pixels), {(x+dx-shade.x,y+dy//2-shade.y)
+                for dx,dy,_ in view._sprite_pixels(view._cells(b.pine))})
+            self.assertNotEqual(scr._compose(*scr.size()), before)
+        with patch.object(scr, "render"), patch.object(view, "playout_wait", capture):
+            bleed.play(view, b.pine, sfx=None)
+        self.assertEqual(scr._compose(*scr.size()), before)
 
 
 class HitsFly(unittest.TestCase):

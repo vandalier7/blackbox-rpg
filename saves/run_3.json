@@ -1,0 +1,1828 @@
+{
+ "version": 1,
+ "world": {
+  "seed": 668384330,
+  "areas": {
+   "Lush Expanse": {
+    "w": 7,
+    "h": 7,
+    "holes": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      6,
+      6
+     ]
+    ],
+    "exits": [
+     [
+      0,
+      3,
+      "west",
+      "The City"
+     ],
+     [
+      6,
+      1,
+      "east",
+      "Looming Forest"
+     ]
+    ],
+    "grid": [
+     [
+      {
+       "kind": "void",
+       "seed": 0.8814960343250177,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.6741839514837,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7125534207788283,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.9206103661842884,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.6900460135181705,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.6109678879345941,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7214076252230773,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "void",
+       "seed": 0.8424361736492765,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.2917841126006787,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.9419449534176753,
+       "max_resources": {
+        "Wood": 144,
+        "Amber Resin": 6
+       },
+       "enemies": {
+        "Grass Sprite": 0.16
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.37,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.05680780028125321,
+       "max_resources": {
+        "Wood": 3,
+        "Grass Essence": 36,
+        "Glowing Moss": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.278
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.22,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.3057261368552544,
+       "max_resources": {
+        "Flower Essence": 26,
+        "Grass Essence": 8,
+        "Glowing Moss": 5
+       },
+       "enemies": {
+        "Flower Sprite": 0.197
+       },
+       "lotus": false,
+       "day_vulnerability": 0.05,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.30617483136283896,
+       "max_resources": {
+        "Muddle Residue": 23,
+        "Pond Pearl": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.33
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.29,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.31353997181057214,
+       "max_resources": {
+        "Flower Essence": 59,
+        "Grass Essence": 11,
+        "Glowing Moss": 14
+       },
+       "enemies": {
+        "Flower Sprite": 0.292
+       },
+       "lotus": false,
+       "day_vulnerability": 0.06,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "void",
+       "seed": 0.7153694425100722,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.5089581190924756,
+       "max_resources": {
+        "Wood": 100,
+        "Amber Resin": 3
+       },
+       "enemies": {
+        "Grass Sprite": 0.192
+       },
+       "lotus": false,
+       "day_vulnerability": 0.18,
+       "night_vulnerability": 0.44,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.18796860391190118,
+       "max_resources": {
+        "Grass Essence": 43,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.315
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.18577697346457533,
+       "max_resources": {
+        "Muddle Residue": 19,
+        "Pond Pearl": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.351
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.28,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.7689351822924501,
+       "max_resources": {
+        "Wood": 3,
+        "Grass Essence": 28,
+        "Glowing Moss": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.343
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.9726473006531401,
+       "max_resources": {
+        "Muddle Residue": 7,
+        "Old Coin": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.191,
+        "Rock Sprite": 0.258
+       },
+       "lotus": false,
+       "day_vulnerability": 0.15,
+       "night_vulnerability": 0.11,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.9170696015860164,
+       "max_resources": {
+        "Muddle Residue": 4,
+        "Old Coin": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.195,
+        "Rock Sprite": 0.261
+       },
+       "lotus": false,
+       "day_vulnerability": 0.25,
+       "night_vulnerability": 0.12,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "meadow",
+       "seed": 0.46006878248344396,
+       "max_resources": {
+        "Flower Essence": 57,
+        "Grass Essence": 13,
+        "Glowing Moss": 5,
+        "Wood": 30
+       },
+       "enemies": {
+        "Flower Sprite": 0.19,
+        "Grass Sprite": 0.311
+       },
+       "lotus": false,
+       "day_vulnerability": 0.06,
+       "night_vulnerability": 0.15,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.6759131501776254,
+       "max_resources": {
+        "Muddle Residue": 27,
+        "Pond Pearl": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.339
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.22,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.7112832485562006,
+       "max_resources": {
+        "Wood": 3,
+        "Grass Essence": 46,
+        "Glowing Moss": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.266
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.08556209524407521,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 31,
+        "Glowing Moss": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.357
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.27,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.8305858806939002,
+       "max_resources": {
+        "Muddle Residue": 3,
+        "Old Coin": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.153,
+        "Rock Sprite": 0.224
+       },
+       "lotus": false,
+       "day_vulnerability": 0.24,
+       "night_vulnerability": 0.11,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.3038901087149324,
+       "max_resources": {
+        "Muddle Residue": 2,
+        "Old Coin": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.196,
+        "Rock Sprite": 0.24
+       },
+       "lotus": true,
+       "day_vulnerability": 0.23,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.3668808312676306,
+       "max_resources": {
+        "Muddle Residue": 7,
+        "Old Coin": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.191,
+        "Rock Sprite": 0.237
+       },
+       "lotus": false,
+       "day_vulnerability": 0.21,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "grass",
+       "seed": 0.38721335661118683,
+       "max_resources": {
+        "Wood": 4,
+        "Grass Essence": 34,
+        "Glowing Moss": 6
+       },
+       "enemies": {
+        "Grass Sprite": 0.303
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "meadow",
+       "seed": 0.31177205144956677,
+       "max_resources": {
+        "Flower Essence": 37,
+        "Grass Essence": 6,
+        "Glowing Moss": 6
+       },
+       "enemies": {
+        "Flower Sprite": 0.209
+       },
+       "lotus": false,
+       "day_vulnerability": 0.07,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": "Flower Overgrowth"
+      },
+      {
+       "kind": "grass",
+       "seed": 0.14620170098952967,
+       "max_resources": {
+        "Grass Essence": 24,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.336
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.9297513344032649,
+       "max_resources": {
+        "Wood": 4,
+        "Grass Essence": 45,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.269
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.9634988275318732,
+       "max_resources": {
+        "Grass Essence": 31,
+        "Glowing Moss": 7
+       },
+       "enemies": {
+        "Grass Sprite": 0.354
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.27,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.9131536752511713,
+       "max_resources": {
+        "Muddle Residue": 2,
+        "Old Coin": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.158,
+        "Rock Sprite": 0.267
+       },
+       "lotus": false,
+       "day_vulnerability": 0.15,
+       "night_vulnerability": 0.11,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.22770532968542379,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.2371945051156965,
+       "max_resources": {
+        "Wood": 128,
+        "Amber Resin": 12
+       },
+       "enemies": {
+        "Grass Sprite": 0.126
+       },
+       "lotus": false,
+       "day_vulnerability": 0.17,
+       "night_vulnerability": 0.47,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.12265768040347058,
+       "max_resources": {
+        "Wood": 135,
+        "Amber Resin": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.12
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.47,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.019637156776959208,
+       "max_resources": {
+        "Wood": 143,
+        "Amber Resin": 12
+       },
+       "enemies": {
+        "Grass Sprite": 0.125
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.35,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.07871383472592586,
+       "max_resources": {
+        "Wood": 123,
+        "Amber Resin": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.165
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.42,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.2972152129129736,
+       "max_resources": {
+        "Wood": 140,
+        "Amber Resin": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.141
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.36,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.6357959905220967,
+       "max_resources": {
+        "Muddle Residue": 24,
+        "Pond Pearl": 3
+       },
+       "enemies": {
+        "Muddle Sprite": 0.289
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.27,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7159275380929278,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "meadow",
+       "seed": 0.46523168488647937,
+       "max_resources": {
+        "Flower Essence": 23,
+        "Grass Essence": 6,
+        "Glowing Moss": 18
+       },
+       "enemies": {
+        "Flower Sprite": 0.269
+       },
+       "lotus": false,
+       "day_vulnerability": 0.06,
+       "night_vulnerability": 0.22,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.834112566781161,
+       "max_resources": {
+        "Wood": 100,
+        "Amber Resin": 6
+       },
+       "enemies": {
+        "Grass Sprite": 0.19
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.44,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.7403675347950605,
+       "max_resources": {
+        "Wood": 110,
+        "Amber Resin": 3
+       },
+       "enemies": {
+        "Grass Sprite": 0.153
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.37,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.7434975654008634,
+       "max_resources": {
+        "Grass Essence": 58,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.275
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.6005160454938208,
+       "max_resources": {
+        "Wood": 4,
+        "Grass Essence": 58,
+        "Glowing Moss": 6
+       },
+       "enemies": {
+        "Grass Sprite": 0.288
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.22,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.34319818843180727,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.5722692438173869,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ]
+    ]
+   },
+   "Looming Forest": {
+    "w": 7,
+    "h": 7,
+    "holes": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      6,
+      6
+     ]
+    ],
+    "exits": [
+     [
+      0,
+      4,
+      "west",
+      "Lush Expanse"
+     ],
+     [
+      4,
+      0,
+      "north",
+      "Charred Hillside"
+     ],
+     [
+      2,
+      6,
+      "south",
+      "Mucky Swamp"
+     ],
+     [
+      6,
+      3,
+      "east",
+      "Hollowroot Weald"
+     ]
+    ],
+    "grid": [
+     [
+      {
+       "kind": "void",
+       "seed": 0.30937619785315207,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.002396776473438389,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.3613812955826671,
+       "max_resources": {
+        "Wood": 92,
+        "Amber Resin": 11,
+        "Ironbark": 2,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Grass Sprite": 0.192,
+        "Bark Sprite": 0.111,
+        "Bandit": 0.038,
+        "Poacher": 0.038,
+        "Glade Wisp": 0.115
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.47,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.8794457927594035,
+       "max_resources": {
+        "Wood": 122,
+        "Amber Resin": 13,
+        "Ironbark": 3,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.129,
+        "Bark Sprite": 0.108,
+        "Bandit": 0.033,
+        "Poacher": 0.04,
+        "Glade Wisp": 0.099
+       },
+       "lotus": false,
+       "day_vulnerability": 0.17,
+       "night_vulnerability": 0.39,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.2899426939680314,
+       "max_resources": {
+        "Wood": 142,
+        "Amber Resin": 14,
+        "Ironbark": 6
+       },
+       "enemies": {
+        "Grass Sprite": 0.194,
+        "Bark Sprite": 0.125,
+        "Bandit": 0.041,
+        "Poacher": 0.05,
+        "Glade Wisp": 0.099
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.44,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7371024754121315,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.8238278060092358,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "void",
+       "seed": 0.3362168198099448,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.2561374040068466,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.6061297311301536,
+       "max_resources": {
+        "Grass Essence": 54,
+        "Glowing Moss": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.298,
+        "Bandit": 0.049,
+        "Poacher": 0.042,
+        "Thistle Bee": 0.136
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.8243953087967921,
+       "max_resources": {
+        "Wood": 127,
+        "Amber Resin": 9,
+        "Ironbark": 7,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.135,
+        "Bark Sprite": 0.138,
+        "Bandit": 0.033,
+        "Poacher": 0.045,
+        "Glade Wisp": 0.079
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.49,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.5962727387311502,
+       "max_resources": {
+        "Grass Essence": 50,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.352,
+        "Bandit": 0.031,
+        "Poacher": 0.048,
+        "Thistle Bee": 0.118
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.9385175094297165,
+       "max_resources": {
+        "Wood": 3,
+        "Grass Essence": 35,
+        "Glowing Moss": 8
+       },
+       "enemies": {
+        "Grass Sprite": 0.36,
+        "Bandit": 0.042,
+        "Poacher": 0.045,
+        "Thistle Bee": 0.114
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.36944803990986974,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "void",
+       "seed": 0.029798305689703874,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.31834457222387647,
+       "max_resources": {
+        "Wood": 96,
+        "Amber Resin": 8,
+        "Ironbark": 7,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.191,
+        "Bark Sprite": 0.159,
+        "Bandit": 0.033,
+        "Poacher": 0.042,
+        "Glade Wisp": 0.102
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.48,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.8591094203788464,
+       "max_resources": {
+        "Wood": 127,
+        "Amber Resin": 9,
+        "Ironbark": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.195,
+        "Bark Sprite": 0.146,
+        "Bandit": 0.051,
+        "Poacher": 0.059,
+        "Glade Wisp": 0.111
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.34,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.8737323090009553,
+       "max_resources": {
+        "Grass Essence": 45,
+        "Glowing Moss": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.285,
+        "Bandit": 0.045,
+        "Poacher": 0.055,
+        "Thistle Bee": 0.094
+       },
+       "lotus": false,
+       "day_vulnerability": 0.15,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.9160972298344537,
+       "max_resources": {
+        "Wood": 2,
+        "Grass Essence": 46,
+        "Glowing Moss": 7
+       },
+       "enemies": {
+        "Grass Sprite": 0.286,
+        "Bandit": 0.05,
+        "Poacher": 0.051,
+        "Thistle Bee": 0.127
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.8617096641024407,
+       "max_resources": {
+        "Wood": 2,
+        "Grass Essence": 40,
+        "Glowing Moss": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.349,
+        "Bandit": 0.049,
+        "Poacher": 0.048,
+        "Thistle Bee": 0.107
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.22,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.8157412312092002,
+       "max_resources": {
+        "Wood": 138,
+        "Amber Resin": 5,
+        "Ironbark": 5,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.176,
+        "Bark Sprite": 0.124,
+        "Bandit": 0.059,
+        "Poacher": 0.04,
+        "Glade Wisp": 0.083
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.31,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "void",
+       "seed": 0.8314660611543125,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.06913733943734068,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 22,
+        "Glowing Moss": 5
+       },
+       "enemies": {
+        "Grass Sprite": 0.241,
+        "Bandit": 0.037,
+        "Poacher": 0.059,
+        "Thistle Bee": 0.109
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.9679243901196002,
+       "max_resources": {
+        "Wood": 110,
+        "Amber Resin": 10,
+        "Ironbark": 7,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.186,
+        "Bark Sprite": 0.134,
+        "Bandit": 0.048,
+        "Poacher": 0.047,
+        "Glade Wisp": 0.083
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.41,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.5864795770244585,
+       "max_resources": {
+        "Wood": 94,
+        "Amber Resin": 5,
+        "Ironbark": 5,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Grass Sprite": 0.164,
+        "Bark Sprite": 0.175,
+        "Bandit": 0.044,
+        "Poacher": 0.032,
+        "Glade Wisp": 0.088
+       },
+       "lotus": false,
+       "day_vulnerability": 0.17,
+       "night_vulnerability": 0.34,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.6779711155395153,
+       "max_resources": {
+        "Wood": 147,
+        "Amber Resin": 14,
+        "Ironbark": 3,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.141,
+        "Bark Sprite": 0.163,
+        "Bandit": 0.031,
+        "Poacher": 0.041,
+        "Glade Wisp": 0.1
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.35,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.7259995979082374,
+       "max_resources": {
+        "Muddle Residue": 18,
+        "Pond Pearl": 1,
+        "Swamp Lily": 3,
+        "Bog Iron": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.289,
+        "Mire Toad": 0.077,
+        "Bandit": 0.053,
+        "Poacher": 0.038
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.25817092954274545,
+       "max_resources": {
+        "Wood": 105,
+        "Amber Resin": 18,
+        "Ironbark": 9,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.18,
+        "Bark Sprite": 0.16,
+        "Bandit": 0.058,
+        "Poacher": 0.048,
+        "Glade Wisp": 0.08
+       },
+       "lotus": false,
+       "day_vulnerability": 0.18,
+       "night_vulnerability": 0.47,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "grass",
+       "seed": 0.17937469464677092,
+       "max_resources": {
+        "Grass Essence": 24,
+        "Glowing Moss": 8
+       },
+       "enemies": {
+        "Grass Sprite": 0.241,
+        "Bandit": 0.051,
+        "Poacher": 0.033,
+        "Thistle Bee": 0.11
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.28,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.1935702019068083,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 58,
+        "Glowing Moss": 11
+       },
+       "enemies": {
+        "Grass Sprite": 0.355,
+        "Bandit": 0.038,
+        "Poacher": 0.053,
+        "Thistle Bee": 0.096
+       },
+       "lotus": false,
+       "day_vulnerability": 0.15,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.9608798964009638,
+       "max_resources": {
+        "Wood": 104,
+        "Amber Resin": 8,
+        "Ironbark": 2,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.178,
+        "Bark Sprite": 0.107,
+        "Bandit": 0.051,
+        "Poacher": 0.036,
+        "Glade Wisp": 0.096
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.43,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.29288584305063126,
+       "max_resources": {
+        "Wood": 134,
+        "Amber Resin": 15,
+        "Ironbark": 2,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.133,
+        "Bark Sprite": 0.168,
+        "Bandit": 0.033,
+        "Poacher": 0.032,
+        "Glade Wisp": 0.074
+       },
+       "lotus": false,
+       "day_vulnerability": 0.2,
+       "night_vulnerability": 0.41,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.08479288618637404,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 46,
+        "Glowing Moss": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.268,
+        "Bandit": 0.059,
+        "Poacher": 0.033,
+        "Thistle Bee": 0.086
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.37938318698330487,
+       "max_resources": {
+        "Wood": 132,
+        "Amber Resin": 16,
+        "Ironbark": 10,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Grass Sprite": 0.186,
+        "Bark Sprite": 0.121,
+        "Bandit": 0.043,
+        "Poacher": 0.043,
+        "Glade Wisp": 0.118
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.32,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "grass",
+       "seed": 0.6947417574874135,
+       "max_resources": {
+        "Wood": 1,
+        "Grass Essence": 22,
+        "Glowing Moss": 11
+       },
+       "enemies": {
+        "Grass Sprite": 0.27,
+        "Bandit": 0.034,
+        "Poacher": 0.06,
+        "Thistle Bee": 0.084
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.2869070044812082,
+       "max_resources": {
+        "Wood": 133,
+        "Amber Resin": 8,
+        "Ironbark": 9,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Grass Sprite": 0.166,
+        "Bark Sprite": 0.102,
+        "Bandit": 0.047,
+        "Poacher": 0.042,
+        "Glade Wisp": 0.092
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.34,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.4735228701693045,
+       "max_resources": {
+        "Muddle Residue": 40,
+        "Pond Pearl": 4,
+        "Swamp Lily": 3,
+        "Bog Iron": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.368,
+        "Mire Toad": 0.064,
+        "Bandit": 0.057,
+        "Poacher": 0.049
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.5227973625640665,
+       "max_resources": {
+        "Wood": 93,
+        "Amber Resin": 18,
+        "Ironbark": 4
+       },
+       "enemies": {
+        "Grass Sprite": 0.19,
+        "Bark Sprite": 0.103,
+        "Bandit": 0.036,
+        "Poacher": 0.05,
+        "Glade Wisp": 0.069
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.34,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "village",
+       "seed": 0.8876965305339463,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": 0.0,
+       "night_vulnerability": 0.0,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.3048272163159341,
+       "max_resources": {
+        "Muddle Residue": 4,
+        "Bog Iron": 10,
+        "Flint": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.183,
+        "Rock Sprite": 0.196,
+        "Dust Sprite": 0.172,
+        "Bandit": 0.047,
+        "Poacher": 0.04
+       },
+       "lotus": false,
+       "day_vulnerability": 0.19,
+       "night_vulnerability": 0.11,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.6692858321988002,
+       "max_resources": {
+        "Muddle Residue": 8,
+        "Old Coin": 2,
+        "Bog Iron": 2,
+        "Flint": 8
+       },
+       "enemies": {
+        "Muddle Sprite": 0.166,
+        "Rock Sprite": 0.25,
+        "Dust Sprite": 0.176,
+        "Bandit": 0.055,
+        "Poacher": 0.06
+       },
+       "lotus": false,
+       "day_vulnerability": 0.19,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7836873494851535,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "void",
+       "seed": 0.13977303475132685,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.011707627280936217,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.9702227107798567,
+       "max_resources": {
+        "Wood": 101,
+        "Amber Resin": 4,
+        "Ironbark": 9
+       },
+       "enemies": {
+        "Grass Sprite": 0.167,
+        "Bark Sprite": 0.136,
+        "Bandit": 0.05,
+        "Poacher": 0.031,
+        "Glade Wisp": 0.073
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.43,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.1019529337426448,
+       "max_resources": {
+        "Muddle Residue": 3,
+        "Bog Iron": 3,
+        "Flint": 8
+       },
+       "enemies": {
+        "Muddle Sprite": 0.172,
+        "Rock Sprite": 0.206,
+        "Dust Sprite": 0.136,
+        "Bandit": 0.059,
+        "Poacher": 0.04
+       },
+       "lotus": false,
+       "day_vulnerability": 0.17,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.06328726498656079,
+       "max_resources": {
+        "Wood": 97,
+        "Amber Resin": 6,
+        "Ironbark": 5,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Grass Sprite": 0.137,
+        "Bark Sprite": 0.151,
+        "Bandit": 0.035,
+        "Poacher": 0.047,
+        "Glade Wisp": 0.092
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.38,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.6457716315749632,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.929591368713276,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ]
+    ]
+   }
+  },
+  "layout_version": 2,
+  "origins": {
+   "Lush Expanse": [
+    0,
+    0
+   ],
+   "Looming Forest": [
+    7,
+    -3
+   ]
+  }
+ }
+}

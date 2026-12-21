@@ -16,11 +16,11 @@ battle adapts down to 80x24. Windows Terminal is the target.
 
 START SCREEN
 ------------
-Continue (if a save exists) or New game. New Game asks you to pick Clest's
-first weapon from all 9 weapon classes (Dagger, Sword, Dual Blades,
-Greatsword, Axe, Hammer, Spear, Staff, Bow); the pick screen shows ATK /
-ACC / SPD at starting attributes, what ATK grows with, attack SP and which
-Rank I skills fit. Esc backs out and keeps an existing save. The opening
+Choose one of three slots. Empty slots start a new game. Occupied slots
+show the last save time and offer Continue or New game. Compare starting
+ATK, ACC, SPD, ATK growth and SP cost before picking a weapon.
+Esc backs out. Replacing a run requires confirmation after the pick.
+The opening
 story then names that weapon. Old saves and bots default to the Dagger.
 
 SAVES
@@ -31,19 +31,12 @@ Lotus services, cooking, equipping, every fight, quitting).
   TEST: rpg/saves_test/run.json + progress.json (the real save is never
         touched by the test build)
 run.json = seed + every area built so far (shape, exits, patches as
-generated). progress.json = everything else. Delete the folder to start
-fresh. Env var CP_SEED fixes the seed of a new game.
+generated). progress.json = everything else. Slot 1 uses the original filenames.
+Slots 2 and 3 add _2 or _3 before .json. Audio settings are shared.
+Env var CP_SEED fixes the seed of a new game.
 A plain attribute added to Game is saved automatically; non-plain data
 needs code in saving.py.
 
-HOTKEYS (testing aids that ship in the game)
---------------------------------------------
-  F7  (main screen or city) +1 silver (100 copper)
-  F8  finish the current quest instantly, leaving the same state as if it
-      had been played (every remaining step runs its skip function), then
-      start the next quest. [TEST] in an area/city with an active side
-      quest, F8 finishes that side quest instead.
-  F6  on Clest's turn in battle: her stats next to the enemy's.
 Normal controls: arrow keys / WASD, Enter, Esc. Menus: up/down, Enter;
 tabbed screens: left/right switch tabs. In finished conversations up/down
 scroll 3 rows per press.

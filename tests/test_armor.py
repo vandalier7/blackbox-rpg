@@ -23,15 +23,15 @@ class ArmorTests(unittest.TestCase):
         self.b = combat.Battle(self.g, self.e)
 
     def test_ratings_are_opposing_and_speed_independent(self):
-        self.assertEqual(self.c.accuracy_rating, 105)
+        self.assertEqual(self.c.accuracy_rating, 100)
         self.assertEqual(self.c.evasion, 10)
-        self.assertAlmostEqual(self.b.hit_chance(self.c, self.e), 105/117)
+        self.assertAlmostEqual(self.b.hit_chance(self.c, self.e), .88)
         self.assertAlmostEqual(self.b.hit_chance(self.e, self.c), 100/110)
         self.e.spd = 999
         self.assertAlmostEqual(self.b.hit_chance(self.e, self.c), 100/110)
         self.c.attrs["DEX"] = 20
-        self.assertEqual(self.c.evasion, 20)
-        self.assertEqual(self.c.accuracy_rating, 120)
+        self.assertEqual(self.c.evasion, 10)
+        self.assertEqual(self.c.accuracy_rating, 100)
         self.assertAlmostEqual(weapons.hit_probability(100, 50), 2/3)
         self.assertEqual(weapons.hit_probability(100, 0), 1)
         self.assertEqual(weapons.hit_probability(0, 0), 0)
@@ -39,9 +39,9 @@ class ArmorTests(unittest.TestCase):
     def test_armor_totals_and_unstackable(self):
         self.assertEqual(len(armor.ARMOR), 11)
         for kind, expected in (
-            ("Leather", (3.5, 7, 7, 18)),
-            ("Chain", (4.5, 11.5, 6.2, 11)),
-            ("Metal", (7, 9, 5, 10)),
+            ("Leather", (3.5, 7, 90, 18)),
+            ("Chain", (4.5, 11.5, 82, 11)),
+            ("Metal", (7, 9, 70, 10)),
         ):
             self.g.equipment["Clest"] = {a.slot: n for n,a in armor.ARMOR.items()
                                          if a.kind == kind}
@@ -111,7 +111,7 @@ class ArmorTests(unittest.TestCase):
         self.assertEqual(lotus.money(10123), "1 gold 1 silver 23 copper")
         self.assertEqual(lotus.money(10123, compact=True), "1g 1s 23c")
         self.c.attrs["DEX"] = 25
-        self.assertIn("ATK 33", city._stats_line("Dagger", self.c.attrs))
+        self.assertIn("ATK 32.2", city._stats_line("Dagger", self.c))
         scr=tui.Screen(out=io.StringIO())
         scr.size=Mock(return_value=(80,24))
         self.g.main_quest_info=lambda: ("Main Quest", "A Bet in the Lush Expanse\nReveal the pond and search for pearls.")
@@ -152,6 +152,10 @@ class ArmorTests(unittest.TestCase):
             saving.save(self.g)
             with open(saving.PROGRESS,encoding="utf-8") as f:
                 data=json.load(f)
+            for key in ("clest", "pine"):
+                data[key].pop("_speed_version")
+            data["clest"]["speed_threshold"] = 8
+            data["pine"]["spd"] = 8
             data["clest"]["evasion"]=0
             data["pine"].pop("accuracy_rating",None)
             with open(saving.PROGRESS,"w",encoding="utf-8") as f:
@@ -159,6 +163,10 @@ class ArmorTests(unittest.TestCase):
             loaded=saving.load()
             self.assertEqual(loaded.clest.evasion,13)
             self.assertEqual(loaded.pine.accuracy_rating,90)
+            self.assertEqual((loaded.clest.speed_threshold, loaded.pine.spd), (80, 80))
+            saving.save(loaded)
+            again = saving.load()
+            self.assertEqual((again.clest.speed_threshold, again.pine.spd), (80, 80))
 
     def test_all_starter_armor_icons_resolve(self):
         import pixelart

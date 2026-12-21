@@ -23,6 +23,7 @@ import time
 import icons
 import tui
 import weapons
+from spells import SPELLS
 import armor
 from items.consumables import BATTLE_ITEMS
 
@@ -37,64 +38,37 @@ HEAVY_ATTACK_SP = 4
 HEAVY_ATTACK_CLASSES = ("Greatsword", "Axe", "Spear", "Hammer")
 SEEKER_SP_REGEN = 1         # COMBAT_DESIGN: Clest regains 1 SP per round
 DEFEND_SP = 20              # Defend gets this much SP back
-DEFEND_HIT_SP = 10          # ...but loses this much of it if attacked
+DEFEND_HIT_SP = 6
+DEFEND_SP_CAP = 10          # total loss across all hits during one Defend
 ENEMY_ATTACK_SP = 8
 ENEMY_REST_SP = 12
 SP_REGEN = 3                # enemies' per-round SP (unchanged placeholder)
 RUN_BASE = 0.5
-RUN_PER_SPEED = 0.05        # per point of speed over the enemy
+SPEED_SCALE = weapons.SPEED_SCALE
+RUN_PER_SPEED = 0.05 / SPEED_SCALE        # per point of speed over the enemy
 DAMAGE_NUMBERS = False      # numbers popping over the portraits (off)
 TYPE_SPEED = 45             # battle log characters per second
 REGEN_PER_STACK = 1         # HP per Regen stack at the end of a round
 HIT_DELAY = 0.25            # beat between choosing an attack and the hit
-SEEKER_SPEED_THRESHOLD = 8   # counter needed for Clest's free turn
-ENEMY_SPEED_THRESHOLD = 10  # ...and for an enemy's (a flat default)
+SEEKER_SPEED_THRESHOLD = 8 * SPEED_SCALE   # counter needed for Clest's free turn
+ENEMY_SPEED_THRESHOLD = 10 * SPEED_SCALE  # ...and for an enemy's (a flat default)
 PINE_SLOTS_AT = (8, 15, 22, 29)  # 2 -> 6 equipped spell slots
 BASE_CRIT_CHANCE = 0.10     # COMBAT_DESIGN: Clest's base critical chance
 CRIT_MULTIPLIER = 1.5       # ...and critical damage multiplier
 REGEN_CAP = 5               # bot policy limit; player may choose freely
 
-# Pine's spells. Only Regenerate for now; the cast code also handles
-# "heal": n and "damage": (lo, hi) entries for when more get added.
-SPELLS = {
-    "Ward": {"rarity": "Uncommon", "mp": 10, "ward": 15, "target": "ally",
-             "desc": "Absorbs 15 raw damage; recasting refills the barrier."},
-    "Regenerate": {"rarity": "Common", "mp": 6, "regen": 1, "target": "ally",
-                   "desc": "Adds a stack of Regen to Clest. Each stack "
-                           "heals 1 HP at the end of every round."},
-}
-
 # enemies (from the old enemies.py, plus PLACEHOLDER speed, evasion and SP).
 # ACC and EVA are opposed ratings. Neither scales with level yet.
-ENEMIES = {
-    "Grass Sprite": {"accuracy": 80, "level": (1, 3), "hp": 60, "atk": 9, "defense": 2,
-                     "spd": 7, "evasion": 7, "sp": 30,
-                     "drops": {"Grass Essence": (0.2, 3),
-                               "Grass Sprite Bulb": (0.5, 2)}},
-    "Flower Sprite": {"accuracy": 100, "level": (2, 4), "hp": 35, "atk": 17, "defense": 1,
-                      "spd": 12, "evasion": 12, "sp": 30,
-                      "drops": {"Flower Essence": (0.5, 3)}},
-    "Rock Sprite": {"accuracy": 85, "level": (3, 5), "hp": 90, "atk": 12, "defense": 4,
-                    "spd": 5, "evasion": 4, "sp": 40,
-                    "drops": {"Rock Essence": (1.0, 1),
-                              "Lesser Golem Core": (0.25, 1)}},
-    "Flower Overgrowth": {"accuracy": 105, "level": (4, 4), "hp": 120, "atk": 20,
-                          "defense": 1, "spd": 10, "evasion": 8, "sp": 40,
-                          "starred": True, "skill": "Thorny Battlefield",
-                          "rarity": "Uncommon",
-                          "drops": {"Ley Vine": (1.0, 1), "Glowing Moss": (1.0, 1)}},
-    "Muddle Sprite": {"accuracy": 90, "level": (3, 5), "hp": 85, "atk": 13, "defense": 3,
-                      "spd": 6, "evasion": 6, "sp": 40,
-                      "drops": {"Muddle Residue": (0.5, 2)}},
-}
+from enemies.catalog import BASE_ENEMIES
 
+ENEMIES = BASE_ENEMIES.copy()
 
 # ---------------------------------------------------------------- fighters
 
 class Fighter:
     """Anyone in a battle. stats: {"HP": [now, max], "SP": [...], ...}"""
 
-    def __init__(self, name, role, atk=5, defense=1, spd=5, level=1,
+    def __init__(self, name, role, atk=5, defense=1, spd=50, level=1,
                  resistance=0.0, accuracy=90.0, **stats):
         self.name = name
         self.role = role
@@ -152,8 +126,7 @@ class Fighter:
 
 
 class Seeker(Fighter):
-    """Clest. Four attributes (BRU, DEX, VIT, TEN) give her HP, SP and base
-    speed; her equipped weapon gives ATK, accuracy and a speed modifier
+    """Clest. Four attributes (BRU, DEX, VIT, TEN) give her HP, SP, DEF and RES; her equipped weapon gives ATK, accuracy and a speed modifier
     (weapons.py). Everything goes through the game's Mods.
         mod keys: stat.max_hp  stat.max_sp  stat.spd  stat.defense  stat.resistance
                   stat.crit_chance  attr.BRU/DEX/VIT/TEN  seeker.skill_slots (ctx: who)
@@ -186,12 +159,12 @@ class Seeker(Fighter):
         """Her attributes with battle buffs (mod keys attr.BRU etc.)."""
         return {k: self._mod("attr." + k, v) for k, v in self.attrs.items()}
 
-    def derived(self, attrs=None):
+    def derived(self, attrs=None, *, weapon=None):
         """HP, SP, SPD and ATK for these attributes (default: hers, with
         attr.* mods) with the equipped weapon, through the Mods. Pass attrs
         to preview changes."""
         a = attrs or self.effective_attrs()
-        w = self.weapon
+        w = weapon or self.weapon
         gear = armor.bonuses(self.game.equipment.get(self.name, {}))
         return {
             # flat HP/SP (enchants) go on last, after every other mod
@@ -237,7 +210,7 @@ class Seeker(Fighter):
         return max(0.0, min(1.0, float(self._mod("stat.crit_chance", BASE_CRIT_CHANCE))))
 
     def accuracy(self, evasion):
-        return weapons.hit_probability(self.accuracy_rating, evasion)
+        return min(100.0, max(50.0, self.accuracy_rating - evasion)) / 100
 
     # ---- attributes
     def refresh(self, fill=False):
@@ -293,7 +266,7 @@ class Seeker(Fighter):
         import skillweb
         pine = getattr(self.game, "pine", None)
         earned = ((pine.level if pine else 1) - 1) * weapons.SKILL_POINTS_PER_LEVEL
-        return earned - len(self.active_skills) * skillweb.LEARN_COST
+        return earned - sum(skillweb.learn_cost(k) for k in self.active_skills)
 
 
 def enemy_label(name):
@@ -316,6 +289,7 @@ def make_enemy(name, rng, levels=None):
                 HP=e["hp"] + bonus * 6, SP=e["sp"])
     f.evasion = e.get("evasion", 0)
     f.speed_threshold = e.get("speed_threshold", ENEMY_SPEED_THRESHOLD)
+    f.attack_effect = e.get("attack_effect", "Projectile")
     f.drops = e["drops"]
     f.starred = e.get("starred", False)
     f.skill = e.get("skill")
@@ -344,6 +318,7 @@ class Battle:
         self.hold = False            # Pine waits for orders
         self.order = None            # ("spell", name) / ("item", name)
         self.result = None           # "win" / "lose" / "run"
+        self.defend_sp_lost = 0
         self.defending = False       # Clest defended this round
         self.ward = 0
         self.last_absorbed = 0
@@ -371,6 +346,11 @@ class Battle:
         return c
 
     # ---- helpers
+    def crit_multiplier(self, attacker, defender, kind="attack"):
+        return max(1.0, float(self.game.mods.apply(
+            "combat.crit_multiplier", CRIT_MULTIPLIER,
+            self.ctx(attacker=attacker.name, defender=defender.name, kind=kind))))
+
     def damage(self, attacker, defender, base, kind="attack", crit=False, pierce=False):
         # kind: attack (ordinary, varies -1/0/+1), skill, thorns or bleed
         # (fixed: no DEF, RES or Defend). pierce: ignore DEF.
@@ -380,10 +360,7 @@ class Battle:
         # and Defend (the general crit/status ordering is still open).
         dmg = max(1.0, float(base) + (self.rng.randint(-1, 1) if kind == "attack" else 0))
         if crit:
-            # mod key combat.crit_multiplier (ctx: attacker, defender, kind)
-            dmg *= max(1.0, float(self.game.mods.apply(
-                "combat.crit_multiplier", CRIT_MULTIPLIER,
-                self.ctx(attacker=attacker.name, defender=defender.name, kind=kind))))
+            dmg *= self.crit_multiplier(attacker, defender, kind)
         dmg = max(0.0, float(self.game.mods.apply(
             "combat.damage", dmg, self.ctx(attacker=attacker.name,
                                             defender=defender.name, kind=kind))))
@@ -449,23 +426,27 @@ class Battle:
 
     def report_incoming_hit(self, target, dmg, source, defended=False):
         """One log entry per impact: absorption and any HP loss resolve together."""
+        cost = 0
+        if defended:
+            cost = min(DEFEND_HIT_SP, DEFEND_SP_CAP - self.defend_sp_lost, target.now("SP"))
+            if cost:
+                target.change("SP", -cost)
+                self.defend_sp_lost += cost
+        loss = f"\n-{cost:g} SP" if cost else ""
         if self.last_absorbed:
             if dmg == 0:
-                self.say(f"Ward absorbs {self.last_absorbed:g} damage.", "defend", "cyan")
+                self.say(f"Ward absorbs {self.last_absorbed:g} damage.{loss}", "defend", "cyan")
             else:
-                self.say(f"Ward destroyed!\n{target.name} receives {dmg} damage.",
+                self.say(f"Ward destroyed!\n{target.name} receives {dmg} damage.{loss}",
                          "attack", THEIRS)
             return
-        text = f"{source}\n{target.name} -{dmg} HP"
-        if self.last_defense:
-            text = self.last_defense + f"\n{target.name} -{dmg} HP"
-        if defended:
-            text += f"\n-{DEFEND_HIT_SP} SP"
+        text = f"{self.last_defense or source}\n{target.name} -{dmg} HP{loss}"
         self.say(text, "attack" if dmg else "defend", THEIRS if dmg else OURS)
 
     def hit_chance(self, attacker, defender):
-        """Both sides use the same opposing ACC/EVA rating calculation."""
-        chance = weapons.hit_probability(attacker.accuracy_rating, defender.evasion)
+        """Clest subtracts EVA. Other actors use opposing ratings."""
+        chance = (attacker.accuracy(defender.evasion) if attacker is self.clest
+                  else weapons.hit_probability(attacker.accuracy_rating, defender.evasion))
         result = self.game.mods.apply(
             "combat.hit_chance", chance,
             self.ctx(attacker=attacker.name, defender=defender.name))
@@ -647,6 +628,7 @@ class Battle:
         if not self.thorn_action():
             return
         self.clest.change("SP", DEFEND_SP)
+        self.defend_sp_lost = 0
         self.defending = True
         self.say(f"Clest braces\n+{DEFEND_SP} SP", "defend", OURS)
 
@@ -806,8 +788,6 @@ class Battle:
         self.impact(target)
         dmg = self.damage(e, target, e.atk)
         defended = target is self.clest and self.defending
-        if defended:
-            self.clest.change("SP", -DEFEND_HIT_SP)
         self.report_incoming_hit(target, dmg, f"{e.name} hits!", defended)
         self.statuses.after_enemy_attack(target, landed=True)
         return target
@@ -1028,7 +1008,7 @@ class BattleScreen:
         tui.sfx("select")
 
     def playout_wait(self, duration):
-        """Advance animation time; only F is accepted during resolution."""
+        """Advance animation time and defer the cheat menu until the action ends."""
         if not getattr(self, "automatic", False):
             time.sleep(duration)
             return
@@ -1036,7 +1016,9 @@ class BattleScreen:
         last = time.monotonic()
         while remaining > 0:
             key = tui.poll_key()
-            if key and key.lower() == "f":
+            if key == "f1":
+                self._cheat_pending = True
+            elif key and key.lower() == "f":
                 self.toggle_fast()
             time.sleep(min(0.015, remaining / self.playout_rate))
             now = time.monotonic()
@@ -1287,8 +1269,8 @@ class BattleScreen:
                                "Change the loadout at the Lotus."),
             tui.Option("Defend", defend,
                        desc=f"Brace and catch your breath. +{DEFEND_SP} SP.",
-                       details=f"If the enemy hits her this round, she "
-                               f"loses {DEFEND_HIT_SP} of it again."),
+                       details=f"Each hit costs {DEFEND_HIT_SP} SP, "
+                               f"up to {DEFEND_SP_CAP} SP per Defend."),
             tui.Separator(),
             tui.Option("Command", lambda: self.command_menu(),
                        desc="Give Pine an order.",
@@ -1314,7 +1296,7 @@ class BattleScreen:
         return menu.run()
 
     def stats_panel(self):
-        """F6: stats and both sides' retained speed counters. Any key closes it."""
+        """Stats and both sides' retained speed counters. Any key closes it."""
         import battle_skills
         b = self.b
         c, e = b.clest, b.enemy
@@ -1330,7 +1312,7 @@ class BattleScreen:
             ("Attack", num(c.atk), num(e.atk)),
             ("Speed", num(round(c.spd, 2)), num(round(e.spd, 2))),
             ("Speed counter", f"{b.speed_counter:g}/{c.speed_threshold or SEEKER_SPEED_THRESHOLD}",
-             f"{b.enemy_speed_counter:g}/{ENEMY_SPEED_THRESHOLD}"),
+             f"{b.enemy_speed_counter:g}/{e.speed_threshold or ENEMY_SPEED_THRESHOLD}"),
             ("DEF", num(c.defense), num(e.defense)),
             ("RES", f"{c.resistance:g}%", f"{e.resistance:g}%"),
             ("ACC", num(c.accuracy_rating), num(e.accuracy_rating)),

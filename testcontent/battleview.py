@@ -2,12 +2,17 @@
 Test battle view with sprite meters and floating turn menus.
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import math
 import random
 import time
 
 import combat
+import effects
+from effects.particles import SPARKS, particles as render_particles
+from hit_effects import Reaction
+from statuses import GOOD_STATUSES
 import icons
 import sound
 import tui
@@ -79,25 +84,45 @@ SHOT_LEN = 4                 # pixels in the streak
 BURST_FRAMES = 3
 BURST_FRAME = 0.035
 FLASH_FRAME = 0.045
-SPARKS = (("1",), ("11",), ("010", "111", "010"))
-HEAL_CROSS = ("00100", "00100", "11111", "00100", "00100")
-SMALL_CROSS = ("010", "111", "010")
-HEAL_LIFETIME = 1.45         # seconds per cross
-HEAL_STAGGER = 0.25           # seconds before the second cross
-HEAL_RISE_SPEED = 8.0         # mini pixels per second
 HINT = "Enter: choose   Esc: back   F: speed"
 NUMBERS = True               # floating combat feedback (test build)
 LOW_HP = 0.25                # party HP bars turn red, the heart beats
 ATTACK_VOICE_CHANCE = 0.4    # Clest's attack voice line, rolled as the shot launches
 HURT_VOICE_CHANCE = 0.2      # Clest's hurt voice line, rolled per hit taken
 HURT_VOICE_BELOW = 0.5       # hurt voice only rolls while under this fraction of HP
+WEAPON_HIT_SOUNDS = {
+    "Sword": "slash", "Dagger": "slash", "Dual Blades": "slash",
+    "Greatsword": "crash", "Axe": "strongBluntHit", "Spear": "preciseHit",
+    "Hammer": "strongBluntHit", "Bow": "preciseHit", "Staff": "buzzMagicHit",
+    "Barehanded": "bluntHit",
+}
+SKILL_HIT_SOUNDS = {
+    "bash": "strongBluntHit", "precise": "preciseHit", "slam": "crash",
+    "crush": "strongBluntHit", "flurry": "slash", "lunge": "preciseHit",
+    "guard": "slash", "fury": "strongBluntHit", "shatter": "crash",
+    "pounce": "slash", "rampage": "bluntHit", "cataclysm": "crashMagicHit",
+    "cuts": "slash", "whirlwind": "slash",
+    "r_petal_feint": "slash", "r_heartwood": "strongBluntHit",
+    "r_venom_jab": "preciseHit", "r_leech": "buzzMagicHit", "r_spark": "buzzMagicHit",
+    "r_shell_crack": "crash", "r_riptide": "crashMagicHit", "r_mire_grip": "bluntHit",
+    "r_briar_rush": "slash", "r_magma_breaker": "crashMagicHit",
+    "r_skyfall": "crash", "r_sweep": "slash", "r_pierce": "preciseHit",
+}
+SKILL_CAST_SOUNDS = {
+    "roar": "powerup", "bulwark": "generateBuff", "defiance": "powerup",
+    "resolve": "heal", "riposte": "instantBuff", "stonewall": "generateBuff",
+    "unbroken": "powerup", "counter": "instantBuff", "second_wind": "heal",
+    "fortress": "generateBuff", "last_stand": "powerup", "deflect": "instantBuff",
+    "endure": "buff", "berserk": "powerup",
+    "r_stone_skin": "generateBuff", "r_barkhide": "buff", "r_brace": "instantBuff",
+    "r_hunters_mark": "buzzMagicHit", "r_thorn_coat": "generateBuff",
+    "r_second_breath": "heal", "r_flame_edge": "windupFire", "r_cinder_guard": "windupFire",
+    "r_hawk_eye": "instantBuff", "r_scale_ward": "generateBuff", "r_gale_step": "instantBuff",
+}
+
 ATTACK_VOICES = ("clestAttack1", "clestAttack2")   # sounds/clestAttack1.mp3 etc.
 HURT_VOICE = "clestHurt"                           # sounds/clestHurt.mp3
 BANNER_TIME = 0.5
-GOOD_STATUSES = {"Hasted", "Kindled", "Barkhide", "Scale Ward", "Braced", "Thorn Coat",
-                 "Flame Edge", "Cinder Guard", "Hawk Eye", "Sanctuary", "Unbroken",
-                 "Smoke", "Counter", "Riposte", "Counterguard", "Deflect", "Iron Skin",
-                 "Bark Skin", "Hardened", "Burrowed", "Enraged", "Berserk"}
 
 
 def _sounds():
@@ -160,6 +185,8 @@ class FullScreen(SQ.SquadScreen):
         self._text_layers = {}
         self._crit = False
         self._chain = None
+        self._effect_queue = []
+        self._action_depth = 0
         self.queued_basic = self._combo = None
         self._gone = set()
         self._pine_was_up = True
@@ -432,14 +459,11 @@ class FullScreen(SQ.SquadScreen):
         return layer
 
     def _start_pops(self):
-        # A new damage popup must not cut a still-rising heal short (or
-        # vice versa). Refresh only feedback of the same kind per fighter.
         now = time.monotonic()
         for pop in self._pending:
             pop["t0"] = now
             self.popups = [q for q in self.popups
-                           if q["who"] is not pop["who"]
-                           or bool(q.get("heal")) != bool(pop.get("heal"))]
+                           if q["who"] is not pop["who"]]
             self.popups.append(pop)
         self._pending = []
         self._draw_pops(now)
@@ -454,8 +478,7 @@ class FullScreen(SQ.SquadScreen):
 
     def _draw_pops(self, now):
         live = [q for q in self.popups
-                if now - q["t0"] < (HEAL_LIFETIME + HEAL_STAGGER
-                                    if q.get("heal") else self.POP_TIME)]
+                if now - q["t0"] < self.POP_TIME]
         gone = len(live) != len(self.popups)
         self.popups = live
         for layer in [*self._pop_layers.values(), *self._text_layers.values()]:
@@ -480,22 +503,6 @@ class FullScreen(SQ.SquadScreen):
             w, h = self._size(q["who"])
             rise = int(now - q["t0"] > self.POP_TIME*.4)
             y = row + h//2 - rise
-            if q.get("heal"):
-                # Two offset crosses rise from the feet, independently
-                # timed. Holes in both masks preserve the underlying art.
-                shape = SMALL_CROSS if w <= 8 else HEAL_CROSS
-                layer = self._pop_layer(p)
-                width = len(shape[0])
-                x = p.ix + col + max(0, (w - 2*width - 1)//2)
-                top = 2*p.ix
-                start_y = min(2*(p.ix+row+h) - len(shape),
-                              2*(p.ix+p.ih) - len(shape))
-                for i in range(2):
-                    age = now - q["t0"] - i*HEAL_STAGGER
-                    if 0 <= age < HEAL_LIFETIME:
-                        py = max(top, start_y - int(age*HEAL_RISE_SPEED))
-                        layer.stamp(x+i*(width+1), py, shape, q["fg"])
-                continue
             width = len(q["text"])
             # Find the nearest clear side, even in a tightly packed trio.
             best = None
@@ -697,16 +704,13 @@ class FullScreen(SQ.SquadScreen):
                 self.skills.draw()
 
     def _land_hit(self):
-        if not self.full:
-            return super()._land_hit()
         target, self._hit = self._hit, None
         if target is None:
             return
         tui.sfx("hit")
         strong = self._crit
         self._crit = False
-        self.stage.shake(duration=0.35 if strong else 0.2, max_x=2 if strong else 1,
-                         max_y=1 if strong else 0)
+        self._hitstop(target, strong)
 
     def close(self):
         if self._chain is not None:
@@ -750,34 +754,7 @@ class FullScreen(SQ.SquadScreen):
         # Effects use absolute screen mini-pixels, layers use local ones.
         layer.stamp(x-layer.x, y-2*layer.y, mask, color)
 
-    def particles(self, who, kind="burst", color="yellow", n=8, frames=4, shapes=SPARKS):
-        """Mini-pixel bursts, rising buffs and falling debuffs."""
-        try:
-            cx, cy = self._centre(who)
-            x0, y0 = self._corner(who)
-        except (KeyError, AttributeError):
-            return
-        w, h = self._size(who)
-        rng = random.Random()
-        seeds = [(x0+rng.randrange(max(1,w)), 2*y0+rng.randrange(max(1,2*h)),
-                  rng.random()*math.tau, rng.choice(shapes)) for _ in range(n)]
-        layer = self._layer()
-        try:
-            for f in range(1, frames+1):
-                with self.scr.lock:
-                    layer.clear()
-                    for sx, sy, angle, mask in seeds:
-                        if kind == "burst":
-                            x, y = cx+round(math.cos(angle)*f*2), 2*cy+round(math.sin(angle)*f*2)
-                        elif kind == "rise":
-                            x, y = sx, sy-f*2
-                        else:
-                            x, y = sx, sy+f
-                        self._stamp(layer, x, y, mask, rng.choice((color, color, "white")))
-                    self.scr.render()
-                self.playout_wait(BURST_FRAME)
-        finally:
-            self.scr.remove(layer)
+    particles = render_particles
 
     def banner(self, text, color="yellow", blinks=2):
         """Important words in the log strip, never over the sprites."""
@@ -809,12 +786,14 @@ class FullScreen(SQ.SquadScreen):
                     continue
                 ch, style = cell
                 fg, bg = style[:2]
-                if ch in ("\u2580", "\u2588"):
-                    yield c, 2*r, fg
-                if ch in ("\u2584", "\u2588"):
-                    yield c, 2*r+1, fg
-                elif ch == "\u2580" and bg is not None:
-                    yield c, 2*r+1, bg
+                if ch not in ("\u2580", "\u2584", "\u2588"):
+                    continue
+                top = bg if ch == "\u2584" else fg
+                bottom = bg if ch == "\u2580" else fg
+                if top not in (None, tui.INHERIT):
+                    yield c, 2*r, top
+                if bottom not in (None, tui.INHERIT):
+                    yield c, 2*r+1, bottom
 
     @classmethod
     def _masked_cells(cls, cells, erased):
@@ -860,13 +839,50 @@ class FullScreen(SQ.SquadScreen):
             self.scr.remove(layer)
             self._draw_portraits()
 
-    def on_status(self, who, name):
-        good = name in GOOD_STATUSES
-        tui.sfx("buff" if good else "debuff")
-        self.particles(who, "rise" if good else "drip", "cyan" if good else "magenta",
-                       n=5, frames=3, shapes=SPARKS if good else (("1",), ("1", "1")))
+    def on_skill_cast(self, key):
+        if key in SKILL_CAST_SOUNDS:
+            sound.play(SKILL_CAST_SOUNDS[key])
 
-    # ---- Clest's voice lines (mp3s in the sounds folder)
+    def on_status(self, who, name):
+        # Each hit still applies its stack. Only queue the first visual per target.
+        for play, args, _ in self._effect_queue:
+            if play is effects.status and args[0] is who and args[1] == name:
+                return
+        audible = getattr(self.b, "_executing_skill", None) not in SKILL_CAST_SOUNDS
+        self._queue_effect(effects.status, who, name, audible=audible, duration=effects.DURATION)
+
+    def _queue_effect(self, play, *args, **kwargs):
+        self._effect_queue.append((play, args, kwargs))
+        if not self._action_depth and not self.queued_basic:
+            self._play_effects()
+
+    @contextmanager
+    def action_effects(self):
+        """Keep mechanics immediate, but defer feedback through nested chains."""
+        self._action_depth += 1
+        try:
+            yield
+        except BaseException:
+            self._effect_queue.clear()
+            raise
+        finally:
+            self._action_depth -= 1
+        if not self._action_depth and not self.queued_basic:
+            self._play_effects()
+
+    def _play_effects(self):
+        if not self._effect_queue:
+            return
+        self._finish_chain()
+        pending, self._effect_queue = self._effect_queue, []
+        for play, args, kwargs in pending:
+            play(self, *args, **kwargs)
+
+
+    def on_status_tick(self, who, name):
+        effects.status(self, who, name, audible=False, duration=effects.DURATION, intensity=4)
+
+    # ---- Clest's voice lines
     def _is_clest(self, who):
         return who is self.b.clest or who is self.b.game.clest
 
@@ -896,7 +912,7 @@ class FullScreen(SQ.SquadScreen):
                 self._finish_chain()
             return
         if amount > 0:
-            self._pending.append({"who": who, "heal": True, "fg": "#62ff91"})
+            self._queue_effect(effects.heal.play, who)
             return
         if self._crit:
             text, fg = f"{amount}!", "#ffea45"
@@ -923,7 +939,7 @@ class FullScreen(SQ.SquadScreen):
                 tui.sfx("pine_down")
             elif not self._pine_was_up and b.pine.alive:
                 tui.sfx("pine_up")
-                self.particles(b.pine, "rise", "cyan", n=6, frames=3)
+                effects.buff.play(self, b.pine, intensity=6, sfx=None)
             self._pine_was_up = b.pine.alive
         if self.queued_basic:
             self.queued_basic.message = (text, icon, color)
@@ -950,6 +966,8 @@ class FullScreen(SQ.SquadScreen):
         self._crit = False
         if lead.message:
             super().say(*lead.message)
+        if not self._action_depth:
+            self._play_effects()
 
     def _miss(self, text):
         """A miss: the shot sails past, 'miss' pops, a swish."""
@@ -1149,18 +1167,21 @@ class FullScreen(SQ.SquadScreen):
         x, y = self._corner(target)
         w, h = self._size(target)
         sprite = {(x+c, 2*y+r) for c, r, _ in self._sprite_pixels(self._cells(target))}
-        left = min((px for px, _ in sprite), default=x)
+        direction = -1 if any(attacker is e for e in self.b.enemies) else 1
+        edge = (min((px for px, _ in sprite), default=x) if direction == 1
+                else max((px for px, _ in sprite), default=x+w-1))
         top = min((py for _, py in sprite), default=2*y)
         radius = max(3, min(10, w//2, h))
         thickness = max(1, round(radius*0.42))
         if sprite and not miss:
             # Aim at solid artwork even when the upper corner is transparent.
-            left, top = min(sprite, key=lambda pt: ((pt[0]-left)**2 + (pt[1]-top)**2, pt))
+            edge, top = min(sprite, key=lambda pt: (
+                (pt[0]-edge)**2 + (pt[1]-top)**2, direction*pt[0], pt[1]))
         # Fit the windup above the target even on a short stage.
         ceiling = 2*(self.stage.y+self.stage.ix) if self.full else 0
         start = max(ceiling, top-round(1.6*radius))
         bottom = top+radius
-        axis = left-radius + (-(thickness+2) if miss else 1)
+        axis = edge - direction * (radius + (thickness+2 if miss else -1))
         steps = 6*radius
         arc = []
         trail = set()
@@ -1172,7 +1193,7 @@ class FullScreen(SQ.SquadScreen):
             for i in range(last+1, head+1):
                 t = i/steps
                 angle = math.pi*t
-                px = axis+round(radius*math.sin(angle))
+                px = axis+direction*round(radius*math.sin(angle))
                 py = start+round((bottom-start)*(1-math.cos(angle))/2)
                 arc.append((px, py))
                 width = round(thickness*t**1.35)
@@ -1180,7 +1201,7 @@ class FullScreen(SQ.SquadScreen):
                         for b in range(-width, width+1) if a*a+b*b <= width*width}
                 trail.update(disk)
                 if not miss and contact is None and not disk.isdisjoint(sprite):
-                    contact = min(disk & sprite)
+                    contact = min(disk & sprite, key=lambda pt: (direction*pt[0], pt[1]))
             last = head
             yield trail.copy(), contact
 
@@ -1269,39 +1290,45 @@ class FullScreen(SQ.SquadScreen):
             return SKILL_EFFECTS.get(getattr(self.b, "_animation_skill", None), basic)
         return getattr(attacker, "attack_effect", "Projectile")
 
-    def _hitstop(self, target, crit):
-        """Redraw just the portraits beneath the frozen impact overlay."""
-        duration = BLUDGEON_CRIT_HITSTOP if crit else BLUDGEON_HITSTOP
-        offsets = (2, -2, 2, -1, 1, -1, 1, 0, -1, 0) if crit else (1, -1, 1, -1, 1, 0)
+    def _shift_receiver(self, target, dx):
         panel, row, col = self._pos(target)
+        self._recoil = (target, dx) if dx else (None, 0)
+        self._draw_portraits(panel)
+        if self.full or not dx:
+            return
         cells = self._cells(target)
+        if cells:
+            for r, line in enumerate(cells):
+                panel.write(row+r, " "*len(line), col=col)
+            x, y = panel.ix+col, panel.ix+row
+            panel.blit(x+dx, y, cells, clip=(x, y, x+len(cells[0]), y+len(cells)))
 
-        def redraw(dx):
-            with self.scr.lock:
-                self._recoil = (target, dx) if dx else (None, 0)
-                self._draw_portraits(panel)
-                if dx and not self.full and cells and not (self.multi and self.compact):
-                    # Compact panels only clear the original portrait rectangle.
-                    for r, line in enumerate(cells):
-                        panel.write(row+r, " "*len(line), col=col)
-                    x, y = panel.ix+col, panel.ix+row
-                    panel.blit(x+dx, y, cells, clip=(x, y, x+len(cells[0]), y+len(cells)))
-                self.scr.render()
-
+    def _hitstop(self, target, crit):
+        duration = BLUDGEON_CRIT_HITSTOP if crit else BLUDGEON_HITSTOP
+        count = 10 if crit else 6
+        reaction = Reaction(self, target, crit)
         try:
-            for dx in offsets:
-                redraw(dx)
-                self.playout_wait(duration/len(offsets))
+            for frame in range(count):
+                with self.scr.lock:
+                    reaction.step(frame if crit else frame * 4 // count)
+                    self.scr.render()
+                self.playout_wait(duration/count)
         finally:
-            if self._recoil[0] is not None:
-                redraw(0)
+            with self.scr.lock:
+                reaction.close()
 
     def _strike(self, attacker, target, style, palette, miss, crit, first, resolve, contact_hit=None):
         """One overlay. Yield frame durations, or None at the damage boundary."""
+        # Capture at launch: the handler can return before the impact frame.
+        cue = None
+        if attacker is self.b.clest:
+            key = getattr(self.b, "_executing_skill", None) or getattr(self.b, "_animation_skill", None)
+            cue = SKILL_HIT_SOUNDS.get(key) or WEAPON_HIT_SOUNDS.get(attacker.weapon.cls)
         tui.sfx("whoosh")
         if first and self._is_clest(attacker) and random.random() < ATTACK_VOICE_CHANCE:
             sound.play(random.choice(ATTACK_VOICES))
         layer = self._layer()
+        reaction = None
         try:
             frames = self.ATTACK_EFFECTS[style](self, attacker, target, miss)
             contact = None
@@ -1334,12 +1361,10 @@ class FullScreen(SQ.SquadScreen):
             rng = random.Random()
             if crit:
                 tui.sfx("crit")
+            if cue:
+                sound.play(cue)
             tui.sfx("hit")
-            if not contact and not self.full:
-                (self.pine_box if target is self.b.pine else self.big).shake()
-            if not contact and self.full:
-                self.stage.shake(duration=0.35 if crit else 0.2, max_x=2 if crit else 1,
-                                 max_y=1 if crit else 0)
+            reaction = Reaction(self, target, crit)
             for f in range(1, BURST_FRAMES+(2 if crit else 0)+1):
                 layer.clear()
                 if contact:
@@ -1356,7 +1381,10 @@ class FullScreen(SQ.SquadScreen):
                 if contact and f == 1:
                     yield _HITSTOP, crit, target
                 else:
+                    if not contact:
+                        reaction.step(f-1)
                     yield BURST_FRAME
+            reaction.close()
             x, y = self._corner(target)
             flash = [(x+c, 2*y+r) for c,r,_ in self._sprite_pixels(self._cells(target))]
             flash_frames = round(FLASH_FRAME/SHOT_FRAME) if contact else 1
@@ -1373,10 +1401,16 @@ class FullScreen(SQ.SquadScreen):
                     self._put_pixels(layer, pixels, palette)
                     yield SHOT_FRAME
         finally:
+            if reaction is not None:
+                reaction.close()
             if layer is not None:
                 self.scr.remove(layer)
 
     def play_skill_chain(self, skill, target, count, aim, impact):
+        with self.action_effects():
+            self._skill_chain(skill, target, count, aim, impact)
+
+    def _skill_chain(self, skill, target, count, aim, impact):
         attacker = self.b.clest
         strikes = []
 
@@ -1513,6 +1547,16 @@ def install(game_module=None):
     _sounds()
     import battle_skills
     B = combat.Battle
+    orig_turn = B.play_turn
+
+    def play_turn(b, fighter, choose=None):
+        scope = getattr(getattr(b, "fx", None), "action_effects", None)
+        if scope is None:
+            return orig_turn(b, fighter, choose)
+        with scope():
+            return orig_turn(b, fighter, choose)
+
+    B.play_turn = play_turn
     orig_crits = B.crits
     orig_add = battle_skills.StatusBook.add
 
@@ -1526,8 +1570,7 @@ def install(game_module=None):
     def add(book, name, holder, *a, **kw):
         s = orig_add(book, name, holder, *a, **kw)
         fx = getattr(book.b, "fx", None)
-        if s is not None and fx is not None and getattr(fx, "full", False) \
-                and name not in ("Counter",):
+        if s is not None and fx is not None and getattr(fx, "full", False):
             fx.on_status(holder, name)
         return s
 

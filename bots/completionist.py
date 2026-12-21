@@ -813,7 +813,7 @@ def main():
     p.add_argument('--seed',type=int,default=1);p.add_argument('--seeds',type=int,default=1)
     p.add_argument('--weapon',choices=G.STARTING_WEAPONS,default='Sword')
     p.add_argument('--max-actions',type=int,default=20000);p.add_argument('--attempts',type=int,default=30);p.add_argument('--max-consume',type=int,default=200);p.add_argument('--rounds',type=int,default=200);p.add_argument('--passes',type=int,default=2);p.add_argument('--checkpoint',type=int,default=100)
-    p.add_argument('--report',default=str(ROOT/'completionist_report.json'));args=p.parse_args()
+    p.add_argument('--report',default=str(ROOT/'bots'/'results'/'completionist_report.json'));args=p.parse_args()
     if min(args.seeds,args.max_actions,args.attempts,args.max_consume,args.rounds,args.passes,args.checkpoint)<1:p.error('limits must be positive')
     failed=False
     for seed in range(args.seed,args.seed+args.seeds):

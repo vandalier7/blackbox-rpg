@@ -1,0 +1,40 @@
+HAMMER | VIT efficiency 100% vs 60% | 100 seeds 42-141 | Pine waits
+Starting ATK 38. Added BRU x1.35. Added VIT x1.15 vs x0.69. HP and DEF unchanged per build.
+Pairs show full / reduced efficiency. Boss change in percentage points, rounds on wins only.
+DPR is damage per round against Immortal Grass over 100 rounds. SP is per battle.
+
++15 | Flower Overgrowth
+BRU VIT   HP  DEF     ATK pair       Win pair       Change   Win rounds     SP pair
+ 15   0  100  2.0   58.25/ 58.25   18.0%/ 18.0%   +0.0pp   4.44/ 4.44   16.29/ 16.29
+ 10   5  125  3.0   57.25/ 54.95   47.0%/ 40.0%   -7.0pp   4.55/ 5.03   18.31/ 20.23
+  0  15  175  5.0   55.25/ 48.35   96.0%/ 89.0%   -7.0pp   4.96/ 5.79   20.12/ 23.72
+
++30 | Flower Overgrowth
+BRU VIT   HP  DEF     ATK pair       Win pair       Change   Win rounds     SP pair
+ 30   0  100  2.0   78.50/ 78.50   57.0%/ 57.0%   +0.0pp   3.26/ 3.26   13.63/ 13.63
+ 20  10  150  4.0   76.50/ 71.90   99.0%/ 89.0%  -10.0pp   3.57/ 4.26   14.17/ 17.72
+  0  30  250  8.0   72.50/ 58.70  100.0%/100.0%   +0.0pp   4.47/ 4.84   17.83/ 19.24
+
++30 | Immortal Grass
+BRU VIT   HP  DEF     ATK pair       DPR pair       Change     SP pair
+ 30   0  100  2.0   78.50/ 78.50   62.02/ 62.02    +0.00  363.02/363.02
+ 20  10  150  4.0   76.50/ 71.90   60.39/ 56.36    -4.03  363.02/363.02
+  0  30  250  8.0   72.50/ 58.70   57.14/ 45.76   -11.38  363.02/363.02
+
++45 | Flower Overgrowth
+BRU VIT   HP  DEF     ATK pair       Win pair       Change   Win rounds     SP pair
+ 45   0  100  2.0   98.75/ 98.75   65.0%/ 65.0%   +0.0pp   2.97/ 2.97   12.63/ 12.63
+ 30  15  175  5.0   95.75/ 88.85  100.0%/100.0%   +0.0pp   3.30/ 3.30   13.08/ 13.08
+  0  45  325 11.0   89.75/ 69.05  100.0%/100.0%   +0.0pp   3.30/ 4.50   13.08/ 17.97
+
++60 | Flower Overgrowth
+BRU VIT   HP  DEF     ATK pair       Win pair       Change   Win rounds     SP pair
+ 60   0  100  2.0  119.00/119.00   92.0%/ 92.0%   +0.0pp   2.18/ 2.18    8.94/  8.94
+ 40  20  200  6.0  115.00/105.80  100.0%/100.0%   +0.0pp   2.27/ 3.30    8.99/ 13.08
+  0  60  400 14.0  107.00/ 79.40  100.0%/100.0%   +0.0pp   3.30/ 3.58   13.08/ 14.17
+
++60 | Immortal Grass
+BRU VIT   HP  DEF     ATK pair       DPR pair       Change     SP pair
+ 60   0  100  2.0  119.00/119.00   95.39/ 95.39    +0.00  363.02/363.02
+ 40  20  200  6.0  115.00/105.80   92.13/ 84.06    -8.07  363.02/363.02
+  0  60  400 14.0  107.00/ 79.40   85.61/ 62.83   -22.79  363.02/363.02

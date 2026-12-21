@@ -29,6 +29,35 @@ def key_for(i):
     return str((i+1) % 10)
 
 
+class _EndBattle(Exception):
+    """Leave nested command and target menus without committing a turn."""
+
+
+def battle_cheats(view):
+    b = view.b
+    if b.result is not None:
+        return
+    cols, rows = view.scr.size()
+    w, h = min(28, cols), 5
+    options = [tui.Option("Win", lambda: -2),
+               tui.Option("Run", lambda: -3),
+               tui.Option("Restore Full HP", lambda: -4)]
+    choice = tui.Menu(view.scr, (cols-w)//2, max(0, (rows-h)//2), w, h,
+                      options, title="Battle Cheats", border="round",
+                      border_color="yellow", escape_returns=-1).run()
+    if choice == -4:
+        for ally in (b.clest, b.pine):
+            ally.change("HP", ally.most("HP"))
+        view.draw()
+    elif choice in (-2, -3):
+        if choice == -2:
+            for enemy in b.enemies:
+                enemy.change("HP", -enemy.now("HP"))
+            tui.sfx("victory")
+        b.result = "win" if choice == -2 else "run"
+        raise _EndBattle()
+
+
 class DeclarationMenu(tui.Menu):
     def __init__(self, view, *args, **kwargs):
         self.view = view
@@ -36,7 +65,17 @@ class DeclarationMenu(tui.Menu):
         self.ui_hints = ["1-9/0 seek", "F fast" if not getattr(view, "fast_playout", False) else "F normal"]
         super().__init__(*args, **kwargs)
 
+    def run(self):
+        try:
+            return super().run()
+        except _EndBattle:
+            self.close()
+            raise
+
     def handle_key(self, k):
+        if k == "f1":
+            battle_cheats(self.view)
+            return True
         if k in self.seek_submenu:
             row, open_at = self.seek_submenu[k]
             self.index = row
@@ -93,6 +132,8 @@ def choose(view, actor, previous):
         submenu = DeclarationMenu(view, view.scr, 0, 0, 1, 1, opts,
                                   title=title, border="round", border_color=color,
                                   layout=view._popup(6, 9, 28, h), desc_panel=view._info())
+        # Disabled skills already explain the restriction in the info panel.
+        submenu.show_error_hint = title != "Skill"
         submenu.hotkeys = {key_for(i): i for i in range(len(opts) - 1)}
         if initial is not None:
             submenu.index = initial
@@ -287,9 +328,15 @@ def run(view):
     b = view.b
     view.fast_playout = getattr(b.game, "fast_playout", False)
     view.automatic = True
+    def pending_cheat():
+        if getattr(view, "_cheat_pending", False):
+            view._cheat_pending = False
+            battle_cheats(view)
+
     def after():
         view.draw()
         view.check_result()
+        pending_cheat()
     try:
         for line in b.opening_lines:
             text, color = line if isinstance(line, tuple) else (line, combat.THEIRS)
@@ -303,6 +350,7 @@ def run(view):
             b.play_turn(b.enemy)
             after()
         while b.result is None:
+            pending_cheat()
             bonus, b.extra = b.extra, None
             actors = ([b.pine] if b.pine.alive else []) + [b.clest]
             if bonus is b.clest:
@@ -331,6 +379,8 @@ def run(view):
             resolve(b, picks, bonus, after)
             if b.extra and b.result is None:
                 b.announce_extra(b.extra)
+        return b.result
+    except _EndBattle:
         return b.result
     finally:
         view.automatic = False

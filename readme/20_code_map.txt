@@ -18,9 +18,10 @@ GAME MODULES
                  explore/forage/hunt/travel/camp/cook/craft/inventory/status/
                  journal/help/fight/city walking/hotkeys), start menu,
                  weapon pick, main().
-  story.py       ALL story content: speakers, conversations, quest mods,
-                 skip functions, the QUESTS list (FIRST_QUEST = "opening").
-  quests.py      quest engine (Quest, Step, QuestMod, QuestLog). No content.
+  story.py       Compatibility imports and combined quest list.
+  quests/        main.py, side.py and gates.py define quests. story.py holds
+                 dialogue and checks, skips.py handles skips, progression.py gates gameplay.
+  quests/engine.py      quest engine (Quest, Step, QuestMod, QuestLog). No content.
   mods.py        the modifier registry (add/remove_source/apply).
   rules.py       exploring, encounters, finds, foraging, regrowth, camp
                  vulnerability, rest/travel ambushes, stars. All via mods.
@@ -71,12 +72,12 @@ MOD API (mods.py)  - the "one rule" (README section 1 and 4)
   actions: explore, forage, forage.<class>, hunt, travel, camp, lotus,
   map, inventory, status, status.clest, status.pine, journal).
 
-QUEST ENGINE (quests.py; details rpg/README.md section 5)
+QUEST ENGINE (quests/engine.py; details rpg/README.md section 5)
   Quest(id, title, convo, desc, goal, steps, mods, on_start, on_finish, next)
   Step(goal, check, lines, mods, on_start, on_done, skip)
   QuestMod(name, key, fn/add/mul, ends(kind, data))
   QuestLog: deep copy of story.QUESTS per game; states locked/active/done;
-  check() after every action advances steps; skip() for F8.
+  check() after every action advances steps; skip() for quest completion.
   Gating helpers in story.py: only(*actions), block(*actions),
   lotus_only(*services), no_lotus().
   Events: game.event("encounter"/"drop", ...).
@@ -105,6 +106,6 @@ TESTS
   python -m unittest discover -s tests -v       (base)
   python -m unittest testcontent.test_enemies testcontent.test_items
          testcontent.test_world testcontent.test_sidequests   (test build)
-  Notable: test_convo (speaker sides), test_skip_quest (F8 state),
+  Notable: test_convo (speaker sides), test_skip_quest (skipped quest state),
   test_looming, test_humans, test_enchanting, test_battle_skills,
   test_skill_web, test_crits, test_art, test_rock_sprite (pins drops).

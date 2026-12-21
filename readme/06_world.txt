@@ -88,7 +88,7 @@ FITTED WORLD + WORLD MAP  [TEST]  (testcontent/worldfit.py, worldview.py)
 - Gap filler: the gaps between areas, and holes inside them, are drawn as
   solid grey rock on the world map (worldfit.fill_gaps: a closing of
   everything placed, up to 4 patches wide; shown near patches you've
-  seen, or all of it with F10). They belong to no area, so they can't
+  seen). They belong to no area, so they can't
   be entered. Once every area is built the filler is final: it is saved
   in run.json (World.filler) and never changes.
 

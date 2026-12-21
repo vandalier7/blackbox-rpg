@@ -68,10 +68,8 @@ SPAWN_CHANGES = {
 
 # BRU skills buffed (owner 2026-12-19): their DEX matches crit or hit
 # several times for about the same SP, so BRU builds fell behind.
-# key -> (power, effect text). Bash was an owner-confirmed value.
+# key -> (power, effect text).
 SKILL_CHANGES = {
-    "bash": (lambda a, w, c: a["BRU"] * 2.5 + w + 5,                          # was BRU x2
-             "Deals BRU x 2.5 + WAM + 5."),
     "crush": (lambda a, w, c: a["BRU"] * 3 + w + 8,                           # was BRU x2.5
               "Deals BRU x 3 + WAM + 8, ignoring the enemy's DEF."),
     "fury": (lambda a, w, c: a["BRU"] * 2 + a["TEN"] + w,                     # was BRU x1.5

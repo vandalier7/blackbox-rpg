@@ -34,7 +34,7 @@ def wait_for_big_window():
                 last = (cols, rows)
                 lines = [
                     "Please maximize the window",
-                    "(or press F11) to continue.",
+                    "to continue.",
                     "",
                     "If it is still too small,",
                     "lower the font size (Ctrl + scroll).",

@@ -44,6 +44,11 @@ _sfx_volume = 0.8
 _music_volume = 0.6
 _ambience_volume = 0.45 * 0.8
 _muted = False
+WAV_TARGET_DB = -25.0    # weighted 200 ms level, before per-cue gains
+WAV_PEAK_DB = -2.0
+SYNTH_TRIM_DB = -6.0
+IMPACT_CUES = {"slash", "preciseHit", "strongBluntHit", "bluntHit", "blunt_hit",
+               "crash", "crashMagicHit", "buzzMagicHit", "hit"}
 
 
 # ------------------------------------------------------------------ setup
@@ -59,7 +64,7 @@ def init(sound_dir=SOUND_DIR):
     try:
         _mixer.pre_init(44100, -16, 2, 512)
         _mixer.init()
-        _mixer.set_num_channels(16)
+        _mixer.set_num_channels(32)  # overlapping swings, impact layers and voices
         _mixer.set_reserved(6)  # two music and four layered ambience channels
         _rate, _, _channels = _mixer.get_init()
     except Exception:
@@ -77,8 +82,45 @@ def init(sound_dir=SOUND_DIR):
     return True
 
 
+def _level_wav(clip, name):
+    """Measure a filtered copy, then apply a single gain to the original PCM."""
+    rate, fmt, channels = _mixer.get_init()
+    if fmt != -16:
+        return clip
+    pcm = array("h", clip.get_raw())
+    if not pcm:
+        return clip
+    # Approximate hearing sensitivity. Bass counts less than bright tones.
+    # Four overlapping 50 ms steps let sustained tones build up more energy
+    # than short attacks, without penalizing silence at the end of the file.
+    step = max(1, rate // 20)
+    blocks = [0.0] * math.ceil(len(pcm) / (step * channels))
+    alpha = 1 - math.exp(-2 * math.pi * 500 / rate)
+    for channel in range(channels):
+        low = 0.0
+        samples = pcm[channel::channels]
+        for i in range(0, len(samples), step):
+            energy = 0.0
+            for sample in samples[i:i+step]:
+                low += alpha * (sample - low)
+                high = sample - low
+                energy += high * high
+            blocks[i // step] += energy
+    loudest = max(sum(blocks[i:i+4]) for i in range(len(blocks)))
+    rms = math.sqrt(loudest / (4 * step * channels))
+    if not rms:
+        return clip
+    peak = max(max(pcm), -min(pcm))
+    target = WAV_TARGET_DB + (3 if name in IMPACT_CUES else 0)
+    gain = min(32767 * 10 ** (target / 20) / rms,
+               32767 * 10 ** (WAV_PEAK_DB / 20) / peak,
+               4.0)  # avoid amplifying near-silence by more than 12 dB
+    return _mixer.Sound(buffer=array("h", (int(v * gain) for v in pcm)))
+
+
 def _prewarm():
-    for name in list(PRESETS):
+    wavs = [k for k, path in list(_overrides.items()) if str(path).lower().endswith(".wav")]
+    for name in dict.fromkeys(wavs + list(PRESETS)):
         try:
             _get(name)
         except Exception:
@@ -226,6 +268,8 @@ def _get(name):
         path = name
     if path:
         snd = _mixer.Sound(path)
+        if str(path).lower().endswith(".wav"):
+            snd = _level_wav(snd, name)
     elif name in PRESETS:
         made = PRESETS[name]()
         if made and isinstance(made[0], list):
@@ -259,6 +303,10 @@ def play(name, volume=1.0):
         return
     if isinstance(snd, list):
         snd = random.choice(snd)
+    if name in PRESETS and name not in _overrides:
+        volume *= 10 ** (SYNTH_TRIM_DB / 20)
+    if name == "hit":
+        volume *= 10 ** (-8 / 20)
     ch = snd.play()
     if ch is not None:
         ch.set_volume(max(0.0, min(1.0, volume * _sfx_volume)))

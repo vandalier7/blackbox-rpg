@@ -1,22 +1,48 @@
 {
  "version": 1,
  "world": {
-  "area": "Looming Forest",
-  "x": 0,
+  "area": "Lush Expanse",
+  "x": 1,
   "y": 3,
   "areas": {
    "Lush Expanse": {
-    "known_enemies": [
-     "Grass Sprite",
-     "Muddle Sprite",
-     "Flower Sprite",
-     "Rock Sprite",
-     "Bandit"
-    ],
+    "known_enemies": [],
     "grid": [
      [
       {
        "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Flower Essence": 31,
+        "Grass Essence": 9,
+        "Glowing Moss": 15
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Wood": 1,
+        "Grass Essence": 50,
+        "Glowing Moss": 5
+       },
        "explored": 0.0,
        "explores": 0,
        "seen": false,
@@ -30,655 +56,58 @@
       {
        "resources": {
         "Wood": 3,
-        "Grass Essence": 33,
-        "Glowing Moss": 10
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 95,
-        "Amber Resin": 18
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 2,
-        "Grass Essence": 35,
-        "Glowing Moss": 4
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 124,
-        "Amber Resin": 11
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Flower Essence": 29,
-        "Grass Essence": 13,
-        "Glowing Moss": 19
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 2,
-        "Grass Essence": 47,
-        "Glowing Moss": 4
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 33,
-        "Pond Pearl": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 141,
-        "Amber Resin": 5
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 4,
-        "Grass Essence": 33,
-        "Glowing Moss": 3
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 39,
-        "Glowing Moss": 6
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 37,
-        "Glowing Moss": 3
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 5,
-        "Old Coin": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [
-        "Rock Sprite"
-       ],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 7,
-        "Old Coin": 4
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [
-        "Rock Sprite"
-       ],
-       "regrown_at": 361500,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 35,
+        "Grass Essence": 42,
         "Glowing Moss": 7
        },
        "explored": 0.0,
        "explores": 0,
-       "seen": true,
+       "seen": false,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 362700,
+       "regrown_at": 0.0,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
-      }
-     ],
-     [
+      },
+      {
+       "resources": {
+        "Wood": 98,
+        "Amber Resin": 15
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Wood": 1,
+        "Grass Essence": 27,
+        "Glowing Moss": 3
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
       {
        "resources": {
         "Wood": 4,
-        "Grass Essence": 45,
+        "Grass Essence": 55,
         "Glowing Moss": 9
        },
        "explored": 0.0,
        "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 87420,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 99,
-        "Amber Resin": 8
-       },
-       "explored": 0.1770456083174322,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [
-        "Wood"
-       ],
-       "known_enemies": [],
-       "regrown_at": 323220,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 4,
-        "Grass Essence": 44,
-        "Glowing Moss": 4
-       },
-       "explored": 0.3926049213040788,
-       "explores": 1,
-       "seen": true,
-       "known_resources": [
-        "Grass Essence"
-       ],
-       "known_enemies": [
-        "Grass Sprite"
-       ],
-       "regrown_at": 342120,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 8,
-        "Old Coin": 5
-       },
-       "explored": 0.8205809029063141,
-       "explores": 4,
-       "seen": true,
-       "known_resources": [
-        "Muddle Residue"
-       ],
-       "known_enemies": [
-        "Muddle Sprite",
-        "Rock Sprite"
-       ],
-       "regrown_at": 311040,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 2,
-        "Old Coin": 3
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [
-        "Rock Sprite"
-       ],
-       "regrown_at": 311040,
-       "lotus_claimed": true,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 10,
-        "Old Coin": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [
-        "Rock Sprite"
-       ],
-       "regrown_at": 360300,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 141,
-        "Amber Resin": 10
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 221280,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 48,
-        "Glowing Moss": 7
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 150660,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 10,
-        "Pond Pearl": 2
-       },
-       "explored": 0.7931011962910703,
-       "explores": 3,
-       "seen": true,
-       "known_resources": [
-        "Muddle Residue"
-       ],
-       "known_enemies": [
-        "Muddle Sprite"
-       ],
-       "regrown_at": 324420,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 111,
-        "Amber Resin": 18
-       },
-       "explored": 0.3666059234865801,
-       "explores": 1,
-       "seen": true,
-       "known_resources": [
-        "Wood"
-       ],
-       "known_enemies": [],
-       "regrown_at": 340920,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Flower Essence": 48,
-        "Grass Essence": 9,
-        "Glowing Moss": 10
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 322020,
-       "lotus_claimed": false,
-       "star_known": true,
-       "star_dead": true
-      },
-      {
-       "resources": {
-        "Muddle Residue": 6,
-        "Old Coin": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [
-        "Rock Sprite"
-       ],
-       "regrown_at": 292740,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 12,
-        "Pond Pearl": 3
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 58,
-        "Glowing Moss": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Flower Essence": 41,
-        "Grass Essence": 12,
-        "Glowing Moss": 20,
-        "Wood": 27
-       },
-       "explored": 0.3860007074856399,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [
-        "Wood"
-       ],
-       "known_enemies": [
-        "Flower Sprite",
-        "Grass Sprite"
-       ],
-       "regrown_at": 150660,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 33,
-        "Pond Pearl": 1
-       },
-       "explored": 1.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [
-        "Muddle Residue",
-        "Pond Pearl"
-       ],
-       "known_enemies": [],
-       "regrown_at": 339720,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 33,
-        "Glowing Moss": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 339720,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 133,
-        "Amber Resin": 14
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 134,
-        "Amber Resin": 17
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Flower Essence": 22,
-        "Grass Essence": 10,
-        "Glowing Moss": 11
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Flower Essence": 33,
-        "Grass Essence": 5,
-        "Glowing Moss": 14
-       },
-       "explored": 0.0,
-       "explores": 0,
        "seen": false,
        "known_resources": [],
        "known_enemies": [],
@@ -691,305 +120,6 @@
      [
       {
        "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ]
-    ]
-   },
-   "Looming Forest": {
-    "known_enemies": [
-     "Bark Sprite"
-    ],
-    "grid": [
-     [
-      {
-       "resources": {
-        "Wood": 142,
-        "Amber Resin": 10,
-        "Ironbark": 7,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 121,
-        "Amber Resin": 10,
-        "Ironbark": 5,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 95,
-        "Amber Resin": 11,
-        "Ironbark": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 112,
-        "Amber Resin": 10,
-        "Ironbark": 6,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 59,
-        "Glowing Moss": 11
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 1,
-        "Grass Essence": 59,
-        "Glowing Moss": 6
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 4,
-        "Grass Essence": 56,
-        "Glowing Moss": 11
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 2,
-        "Grass Essence": 23,
-        "Glowing Moss": 10
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 150,
-        "Amber Resin": 9,
-        "Ironbark": 4
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 129,
-        "Amber Resin": 5,
-        "Ironbark": 4
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 125,
-        "Amber Resin": 11,
-        "Ironbark": 8,
-        "Heartwood": 1
-       },
        "explored": 0.0,
        "explores": 0,
        "seen": false,
@@ -1003,98 +133,7 @@
       {
        "resources": {
         "Wood": 97,
-        "Amber Resin": 12,
-        "Ironbark": 10,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 93,
-        "Amber Resin": 17,
-        "Ironbark": 2,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 102,
-        "Amber Resin": 7,
-        "Ironbark": 8,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 121,
-        "Amber Resin": 17,
-        "Ironbark": 7,
-        "Heartwood": 2
+        "Amber Resin": 8
        },
        "explored": 0.0,
        "explores": 0,
@@ -1108,9 +147,9 @@
       },
       {
        "resources": {
-        "Wood": 130,
-        "Amber Resin": 15,
-        "Ironbark": 6
+        "Flower Essence": 34,
+        "Grass Essence": 10,
+        "Glowing Moss": 20
        },
        "explored": 0.0,
        "explores": 0,
@@ -1124,9 +163,9 @@
       },
       {
        "resources": {
-        "Wood": 1,
-        "Grass Essence": 21,
-        "Glowing Moss": 12
+        "Flower Essence": 51,
+        "Grass Essence": 7,
+        "Glowing Moss": 20
        },
        "explored": 0.0,
        "explores": 0,
@@ -1134,220 +173,6 @@
        "known_resources": [],
        "known_enemies": [],
        "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 96,
-        "Amber Resin": 11,
-        "Ironbark": 9,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 141,
-        "Amber Resin": 16,
-        "Ironbark": 2,
-        "Heartwood": 2
-       },
-       "explored": 0.4087393014737456,
-       "explores": 1,
-       "seen": true,
-       "known_resources": [
-        "Wood"
-       ],
-       "known_enemies": [
-        "Bark Sprite"
-       ],
-       "regrown_at": 369900,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 135,
-        "Amber Resin": 16,
-        "Ironbark": 9
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 3,
-        "Old Coin": 4,
-        "Bog Iron": 10,
-        "Flint": 7
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 139,
-        "Amber Resin": 6,
-        "Ironbark": 9,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 2,
-        "Grass Essence": 52,
-        "Glowing Moss": 9
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 125,
-        "Amber Resin": 9,
-        "Ironbark": 8,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 121,
-        "Amber Resin": 3,
-        "Ironbark": 2,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 365100,
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -1355,291 +180,8 @@
       {
        "resources": {
         "Wood": 4,
-        "Grass Essence": 48,
-        "Glowing Moss": 9
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 365100,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 132,
-        "Amber Resin": 7,
-        "Ironbark": 10,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 118,
-        "Amber Resin": 14,
-        "Ironbark": 5,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 132,
-        "Amber Resin": 17,
-        "Ironbark": 8
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 7,
-        "Old Coin": 1,
-        "Bog Iron": 6,
-        "Flint": 7
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 117,
-        "Amber Resin": 4,
-        "Ironbark": 7
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 147,
-        "Amber Resin": 11,
-        "Ironbark": 8
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 365100,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 116,
-        "Amber Resin": 12,
-        "Ironbark": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 96,
-        "Amber Resin": 18,
-        "Ironbark": 3,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 36,
-        "Pond Pearl": 1,
-        "Swamp Lily": 3,
-        "Bog Iron": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 150,
-        "Amber Resin": 17,
-        "Ironbark": 10,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Muddle Residue": 6,
-        "Old Coin": 2,
-        "Bog Iron": 6,
-        "Flint": 6
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 150,
-        "Amber Resin": 6,
-        "Ironbark": 9,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 1.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      }
-     ],
-     [
-      {
-       "resources": {
-        "Wood": 136,
-        "Amber Resin": 5,
-        "Ironbark": 4
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
         "Grass Essence": 29,
-        "Glowing Moss": 6
+        "Glowing Moss": 7
        },
        "explored": 0.0,
        "explores": 0,
@@ -1654,9 +196,7 @@
       {
        "resources": {
         "Muddle Residue": 15,
-        "Pond Pearl": 2,
-        "Swamp Lily": 6,
-        "Bog Iron": 5
+        "Pond Pearl": 5
        },
        "explored": 0.0,
        "explores": 0,
@@ -1670,10 +210,70 @@
       },
       {
        "resources": {
-        "Muddle Residue": 8,
-        "Old Coin": 1,
-        "Bog Iron": 2,
-        "Flint": 7
+        "Wood": 4,
+        "Grass Essence": 45,
+        "Glowing Moss": 3
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      }
+     ],
+     [
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Wood": 4,
+        "Grass Essence": 48,
+        "Glowing Moss": 8
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": true,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Wood": 126,
+        "Amber Resin": 10
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": true,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Flower Essence": 29,
+        "Grass Essence": 13,
+        "Glowing Moss": 7
        },
        "explored": 0.0,
        "explores": 0,
@@ -1687,9 +287,8 @@
       },
       {
        "resources": {
-        "Wood": 95,
-        "Amber Resin": 13,
-        "Ironbark": 3
+        "Wood": 92,
+        "Amber Resin": 18
        },
        "explored": 0.0,
        "explores": 0,
@@ -1703,10 +302,8 @@
       },
       {
        "resources": {
-        "Muddle Residue": 8,
-        "Old Coin": 1,
-        "Bog Iron": 9,
-        "Flint": 6
+        "Wood": 117,
+        "Amber Resin": 11
        },
        "explored": 0.0,
        "explores": 0,
@@ -1720,11 +317,129 @@
       },
       {
        "resources": {
-        "Muddle Residue": 10,
-        "Old Coin": 2,
-        "Bog Iron": 6,
-        "Flint": 6
+        "Muddle Residue": 30,
+        "Pond Pearl": 6
        },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      }
+     ],
+     [
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Flower Essence": 58,
+        "Grass Essence": 15,
+        "Glowing Moss": 19,
+        "Wood": 30
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": true,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 21600,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 35,
+        "Pond Pearl": 1
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": true,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 38,
+        "Pond Pearl": 6
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Grass Essence": 26,
+        "Glowing Moss": 8
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 2,
+        "Old Coin": 1
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 6,
+        "Old Coin": 3
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      }
+     ],
+     [
+      {
+       "resources": {},
        "explored": 0.0,
        "explores": 0,
        "seen": false,
@@ -1737,6 +452,166 @@
       },
       {
        "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Wood": 93,
+        "Amber Resin": 17
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": true,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Flower Essence": 47,
+        "Grass Essence": 14,
+        "Glowing Moss": 18
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 2
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 6,
+        "Old Coin": 4
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 7,
+        "Old Coin": 5
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      }
+     ],
+     [
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Wood": 4,
+        "Grass Essence": 58,
+        "Glowing Moss": 7
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Flower Essence": 56,
+        "Grass Essence": 9,
+        "Glowing Moss": 16
+       },
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {
+        "Muddle Residue": 9,
+        "Old Coin": 3
+       },
        "explored": 0.0,
        "explores": 0,
        "seen": false,
@@ -1762,11 +637,46 @@
      ],
      [
       {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
+       "resources": {},
+       "explored": 0.0,
+       "explores": 0,
+       "seen": false,
+       "known_resources": [],
+       "known_enemies": [],
+       "regrown_at": 0.0,
+       "lotus_claimed": false,
+       "star_known": false,
+       "star_dead": false
+      },
+      {
        "resources": {
-        "Muddle Residue": 8,
-        "Old Coin": 4,
-        "Bog Iron": 3,
-        "Flint": 5
+        "Flower Essence": 42,
+        "Grass Essence": 5,
+        "Glowing Moss": 17
        },
        "explored": 0.0,
        "explores": 0,
@@ -1780,74 +690,8 @@
       },
       {
        "resources": {
-        "Wood": 93,
-        "Amber Resin": 16,
-        "Ironbark": 9
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 103,
-        "Amber Resin": 4,
-        "Ironbark": 7,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 131,
-        "Amber Resin": 18,
-        "Ironbark": 8,
-        "Heartwood": 1
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Wood": 114,
-        "Amber Resin": 11,
-        "Ironbark": 6,
-        "Heartwood": 2
-       },
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {
-        "Grass Essence": 56,
+        "Wood": 4,
+        "Grass Essence": 29,
         "Glowing Moss": 5
        },
        "explored": 0.0,
@@ -1861,19 +705,11 @@
        "star_dead": false
       },
       {
-       "resources": {},
-       "explored": 0.0,
-       "explores": 0,
-       "seen": false,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "lotus_claimed": false,
-       "star_known": false,
-       "star_dead": false
-      },
-      {
-       "resources": {},
+       "resources": {
+        "Wood": 2,
+        "Grass Essence": 35,
+        "Glowing Moss": 5
+       },
        "explored": 0.0,
        "explores": 0,
        "seen": false,
@@ -1903,192 +739,73 @@
  },
  "game": {
   "known_recipes": {
-   "__s": [
-    "Moss Broth",
-    "Mud Cake",
-    "Petal Feint Rune",
-    "Stone Skin Rune",
-    "Toasted Radish",
-    "Ward Rune"
-   ]
+   "__s": []
   },
   "pending_recipe_discoveries": [],
   "equipment": {
-   "Clest": {
-    "Weapon": "Dual Blades"
-   },
+   "Clest": {},
    "Pine": {}
   },
-  "starting_weapon": "Dual Blades",
-  "copper": 414,
-  "trader_material_sales": 100,
+  "starting_weapon": "Greatsword",
+  "copper": 5,
+  "trader_material_sales": 0,
   "trader_repayment_version": 1,
-  "cooked": {
-   "Toasted Radish": 8,
-   "Mud Cake": 1
-  },
+  "cooked": {},
   "crafted": {},
-  "eaten": {
-   "__d": [
-    [
-     {
-      "__t": [
-       "Clest",
-       "Toasted Radish"
-      ]
-     },
-     5
-    ],
-    [
-     {
-      "__t": [
-       "Clest",
-       "Mud Cake"
-      ]
-     },
-     1
-    ]
-   ]
-  },
+  "eaten": {},
   "buffs": {
-   "Clest": {
-    "Fulfillment": [],
-    "Sweet Tooth": []
-   },
+   "Clest": {},
    "Pine": {}
   },
   "resting": false,
-  "regen_carry": {
-   "__d": [
-    [
-     {
-      "__t": [
-       "Clest",
-       "HP"
-      ]
-     },
-     0.7599999999999936
-    ],
-    [
-     {
-      "__t": [
-       "Clest",
-       "SP"
-      ]
-     },
-     0.9199999999999982
-    ],
-    [
-     {
-      "__t": [
-       "Pine",
-       "HP"
-      ]
-     },
-     0.9680000000000248
-    ],
-    [
-     {
-      "__t": [
-       "Pine",
-       "MP"
-      ]
-     },
-     0.2300000000000022
-    ],
-    [
-     {
-      "__t": [
-       "Pine",
-       "MP+"
-      ]
-     },
-     0.0
-    ]
-   ]
-  },
+  "regen_carry": {},
   "rest_gain": {},
   "healed": {},
-  "bet": {
-   "start": 34140,
-   "end": 57600,
-   "done": true,
-   "pond_revealed": true
-  },
+  "bet": null,
   "camps": {},
   "city": null,
   "last_city": "The City",
   "last_city_exit": {
    "__t": [
     "Lush Expanse",
-    0,
-    5
+    1,
+    3
    ]
   },
-  "city_visits": {
-   "trader": 2,
-   "guild": 2
-  },
-  "debts": {
-   "Merchandise Trader": 0
-  },
-  "rock_quest_kills": 4,
+  "city_visits": {},
+  "debts": {},
+  "rock_quest_kills": 0,
   "honest_guild_visit": 0,
-  "honest_accepted": true,
-  "honest_paid": true,
-  "wren_spot": {
-   "__t": [
-    "Looming Forest",
-    0,
-    4
-   ]
-  },
+  "honest_accepted": false,
+  "honest_paid": false,
+  "wren_spot": null,
   "wren_paid": false,
   "cart_spot": null,
   "cart_bandit_beaten": false,
   "satchel_returned": false,
   "started": true,
-  "loadout_visits": 1,
-  "met": {
-   "__s": [
-    "Bandit",
-    "Bark Sprite",
-    "Flower Overgrowth",
-    "Flower Sprite",
-    "Grass Sprite",
-    "Muddle Sprite",
-    "Rock Sprite"
+  "loadout_visits": 0,
+  "pond": {
+   "__t": [
+    "Lush Expanse",
+    2,
+    3
    ]
   },
+  "met": {
+   "__s": []
+  },
   "noticed": {
-   "__s": [
-    "Grass Essence",
-    "Muddle Residue",
-    "Pond Pearl",
-    "Wood"
-   ]
+   "__s": []
   },
   "enchanted": {},
   "enchant_known": {},
   "enchant_unlocked": false,
   "enchant_intro": false,
-  "pond": {
-   "__t": [
-    "Lush Expanse",
-    1,
-    5
-   ]
-  },
+  "enchant_count": 0,
+  "steel_enchants": 0,
   "side_quests": {
-   "spots": {
-    "side_wren": {
-     "__t": [
-      "Looming Forest",
-      0,
-      4
-     ]
-    }
-   },
+   "spots": {},
    "kills": {},
    "paid": [],
    "handed": [],
@@ -2100,61 +817,20 @@
    "travel": [
     1.0,
     0
-   ],
-   "bags": [],
-   "runes": {},
-   "passives": [
-    "p_thick_skin"
    ]
   },
   "lotus": {
-   "until": 153120,
-   "xp": 8,
-   "consumed": {
-    "Glowing Moss": 1,
-    "Thorn Barb": 2,
-    "Muddle Residue": 3,
-    "Lesser Golem Core": 2,
-    "Flower Essence": 1,
-    "Rock Essence": 2,
-    "Pond Pearl": 2
-   },
-   "visits": 1
-  },
-  "city_pos": null,
-  "silver_trader_visits": 0,
-  "silver_lotus_visits": 0,
-  "pearl_trade_greeted": false,
-  "east_road_beaten": true
+   "until": 0,
+   "xp": 0,
+   "consumed": {}
+  }
  },
  "bag": {
   "items": {
-   "Muddle Residue": 8,
-   "Flower Essence": 2,
-   "Toasted Radish": 7,
-   "Rock Essence": 1,
-   "Old Coin": 1,
-   "Leather Vest": 1,
-   "Leather Cap": 1
+   "Greatsword": 1
   },
   "ever": [
-   "Dual Blades",
-   "Flower Essence",
-   "Glowing Moss",
-   "Grass Sprite Bulb",
-   "Leather Cap",
-   "Leather Vest",
-   "Lesser Golem Core",
-   "Ley Vine",
-   "Mud Cake",
-   "Muddle Residue",
-   "Old Coin",
-   "Pond Pearl",
-   "Rock Essence",
-   "Thorn Barb",
-   "Toasted Radish",
-   "Ward Rune",
-   "Wood"
+   "Greatsword"
   ],
   "capacity": 16
  },
@@ -2162,69 +838,76 @@
   "level": 1,
   "attrs": {
    "BRU": 10,
-   "DEX": 17,
+   "DEX": 10,
    "VIT": 10,
-   "TEN": 12
+   "TEN": 10
   },
   "points": 0,
   "active_skills": {
-   "__s": [
-    "guard",
-    "precise"
-   ]
+   "__s": []
   },
-  "loadout": [
-   "precise",
-   "guard"
-  ],
+  "loadout": [],
   "stats": {
    "HP": [
-    84,
-    110
+    100,
+    100
    ],
    "SP": [
-    57,
-    110
+    100,
+    100
    ]
   },
   "drops": {},
-  "speed_threshold": 8
+  "speed_threshold": 80,
+  "_speed_version": 1
  },
  "pine": {
   "atk": 4,
   "defense": 2,
-  "spd": 8,
+  "spd": 80,
   "resistance": 0.0,
   "accuracy_rating": 90.0,
-  "level": 4,
+  "level": 1,
   "stats": {
    "HP": [
-    33,
-    104
+    80,
+    80
    ],
    "MP": [
-    8,
-    65
+    50,
+    50
    ]
   },
   "drops": {},
   "spells": [
-   "Regenerate",
-   "Ward"
+   "Regenerate"
   ],
   "spell_capacity": 2,
+  "spell_loadout": [
+   "Regenerate"
+  ],
   "evasion": 0.0,
   "speed_threshold": null,
-  "crit_chance": 0.0
+  "crit_chance": 0.0,
+  "_speed_version": 1
  },
  "quests": {
   "quests": {
    "opening": {
-    "state": "done",
-    "step": 6,
-    "mods_on": [],
+    "state": "active",
+    "step": 0,
+    "mods_on": [
+     "sure sprite",
+     "sure bulbs",
+     "block travel",
+     "wood only",
+     "wood never empty",
+     "wood sure",
+     "wood in peace",
+     "only forage/forage.material"
+    ],
     "convo": {
-     "heard": 64,
+     "heard": 23,
      "lines": [
       [
        null,
@@ -2279,7 +962,7 @@
       [
        null,
        "center",
-       "Pine buys a pair of dual blades anyway. The cheapest one on the stall."
+       "Pine buys a greatsword anyway. The cheapest one on the stall."
       ],
       [
        "Clest",
@@ -2337,224 +1020,19 @@
        "They leave the city behind, into the meadow."
       ],
       [
-       "Pine",
-       "left",
-       "That's enough wood."
-      ],
-      [
        "Clest",
        "right",
-       "Half of it's damp. You press it. If it's cold, it's wet."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Noted."
-      ],
-      [
-       "Pine",
-       "left",
-       "Phew. That took forever."
-      ],
-      [
-       "Clest",
-       "right",
-       "Because you built it in the wind."
-      ],
-      [
-       "Pine",
-       "left",
-       "You said you'd pick the spot."
-      ],
-      [
-       "Clest",
-       "right",
-       "I did. You moved it."
-      ],
-      [
-       "Pine",
-       "left",
-       "...It looked better over there."
-      ],
-      [
-       null,
-       "center",
-       "Smoke drifts straight into Pine's face. He coughs."
-      ],
-      [
-       "Pine",
-       "left",
-       "Grass sprites out here grow bulbs. Go get us some."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Sprites. For dinner."
-      ],
-      [
-       "Pine",
-       "left",
-       "Go. I'll mind the fire."
-      ],
-      [
-       "Pine",
-       "left",
-       "Looks good on you."
-      ],
-      [
-       "Clest",
-       "right",
-       "...It's balanced wrong."
-      ],
-      [
-       "Pine",
-       "left",
-       "You've said."
-      ],
-      [
-       "Clest",
-       "right",
-       "Three. Happy?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Wow. You actually got them."
-      ],
-      [
-       "Clest",
-       "right",
-       "Before you, I ate these raw. They taste like dirt...\u00a5 and regret."
-      ],
-      [
-       "Pine",
-       "left",
-       "That's the saddest review of a vegetable I've ever heard."
-      ],
-      [
-       "Clest",
-       "right",
-       "It's accurate."
-      ],
-      [
-       "Pine",
-       "left",
-       "Give me those. I'll make them taste like something."
-      ],
-      [
-       "Clest",
-       "right",
-       "...If I get sick, I'm blaming you."
-      ],
-      [
-       "Pine",
-       "left",
-       "You always blame me."
-      ],
-      [
-       "Clest",
-       "right",
-       "You're always there."
-      ],
-      [
-       "Pine",
-       "left",
-       "Here. Toasted radish."
-      ],
-      [
-       "Clest",
-       "right",
-       "...That's a burnt bulb."
-      ],
-      [
-       "Pine",
-       "left",
-       "It's golden. In places. Eat it, it's good for you."
-      ],
-      [
-       "Clest",
-       "right",
-       "You said that about the mushroom. I was in bed for a day."
-      ],
-      [
-       "Pine",
-       "left",
-       "That was a different mushroom!"
-      ],
-      [
-       "Clest",
-       "right",
-       "It was the SAME mushroom!"
-      ],
-      [
-       "Pine",
-       "left",
-       "...A very similar mushroom."
-      ],
-      [
-       null,
-       "center",
-       "Reluctantly, she eats."
-      ],
-      [
-       "Clest",
-       "right",
-       "...It tastes like radish."
-      ],
-      [
-       "Pine",
-       "left",
-       "Told you."
-      ],
-      [
-       "Clest",
-       "right",
-       "You did NOT tell me. You said it was called radish. ...Fine. It's good."
-      ],
-      [
-       "Pine",
-       "left",
-       "Say it again."
-      ],
-      [
-       "Clest",
-       "right",
-       "...It's better than dirt and regret."
-      ],
-      [
-       "Pine",
-       "left",
-       "I'll take it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Hey. Cook me another one."
-      ],
-      [
-       "Pine",
-       "left",
-       "You're welcome."
-      ],
-      [
-       "Clest",
-       "right",
-       "I didn't say thanks!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Mhm."
+       "Trees have more wood. Don't bother looking in ponds."
       ]
      ]
     }
    },
    "bet": {
-    "state": "done",
-    "step": 4,
+    "state": "locked",
+    "step": 0,
     "mods_on": [],
     "convo": {
-     "heard": 73,
+     "heard": 0,
      "lines": [
       [
        "Clest",
@@ -2620,831 +1098,25 @@
        "Clest",
        "right",
        "...Fine."
-      ],
-      [
-       null,
-       "center",
-       "Someone's already crouched by the water: a Seeker with a sword on his back, and a Keeper beside him with a pack so tidy it looks ironed."
-      ],
-      [
-       "Kroy",
-       "left",
-       "Oh, hey! Didn't think anyone else came out this way."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Who's asking?"
-      ],
-      [
-       null,
-       "center",
-       "Mia steps right past Pine, like he isn't there, and leans in toward Clest, who has a pair of basic Dual Blades sheathed at her hips."
-      ],
-      [
-       "Mia",
-       "left",
-       "...Is that your Keeper? Him?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Unfortunately for everyone, yes."
-      ],
-      [
-       "Mia",
-       "left",
-       "Huh. I didn't know they let boys do that."
-      ],
-      [
-       "Clest",
-       "right",
-       "Nobody let him. He just won't stop."
-      ],
-      [
-       "Pine",
-       "right",
-       "Thanks, Clest. Really helpful."
-      ],
-      [
-       "Kroy",
-       "left",
-       "Keeping's more of a girl thing, right? You need the qualities."
-      ],
-      [
-       "Mia",
-       "left",
-       "Patience. Memory. Taking care of someone properly."
-      ],
-      [
-       "Pine",
-       "right",
-       "Funny. I've been practicing all three on her for years."
-      ],
-      [
-       "Mia",
-       "left",
-       "Then prove it. By four this afternoon, whoever knows this place better wins. If we win, you say it out loud: \"A woman makes the better Keeper.\""
-      ],
-      [
-       "Pine",
-       "right",
-       "...Sure. And if we win, one silver. You look like you've got tons of it."
-      ],
-      [
-       "Mia",
-       "left",
-       "We do. ...What are YOU gambling?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Her dessert."
-      ],
-      [
-       "Clest",
-       "right",
-       "My WHAT?"
-      ],
-      [
-       "Pine",
-       "right",
-       "The mud cake we haven't made yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. That's MY dessert. You can't bet my--"
-      ],
-      [
-       "Pine",
-       "right",
-       "Then I'd explore fast, if I were you."
-      ],
-      [
-       "Mia",
-       "left",
-       "One silver against a measly Mud Cake? What kind of--"
-      ],
-      [
-       "Pine",
-       "right",
-       "I'm the inferior Keeper, aren't I? Nobody bets on the losing horse unless it pays more. Those are the odds."
-      ],
-      [
-       null,
-       "center",
-       "The two groups return to the pond. Kroy and Mia look very pleased with themselves."
-      ],
-      [
-       "Kroy",
-       "left",
-       "You ready? Because this patch right here? We know EVERYTHING about it. Every sprite, every root, how deep the pond goes..."
-      ],
-      [
-       "Mia",
-       "left",
-       "Down to the last shell."
-      ],
-      [
-       "Clest",
-       "right",
-       "...This patch. One patch."
-      ],
-      [
-       "Kroy",
-       "left",
-       "The best patch!"
-      ],
-      [
-       "Pine",
-       "right",
-       "We went through four."
-      ],
-      [
-       "Pine",
-       "right",
-       "There's Grass Essence up northeast, Grass Sprite up northeast, and Wood up northeast, across the four patches surrounding this one."
-      ],
-      [
-       "Mia",
-       "left",
-       "...But you barely know anything about any of them."
-      ],
-      [
-       "Pine",
-       "right",
-       "And you don't know where any of them are."
-      ],
-      [
-       null,
-       "center",
-       "Neither side has much to say to that."
-      ],
-      [
-       "Kroy",
-       "left",
-       "So... who won?"
-      ],
-      [
-       "Mia",
-       "left",
-       "...Nobody, Kroy. It's a draw."
-      ],
-      [
-       "Kroy",
-       "left",
-       "Ha! So we won."
-      ],
-      [
-       "Mia",
-       "left",
-       "It's a draw, Kroy. ...Barely."
-      ],
-      [
-       null,
-       "center",
-       "Pine says nothing. Clest steps up beside him."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hmph. Barely still counts."
-      ],
-      [
-       "Mia",
-       "left",
-       "Keep your dessert, little Seeker. You earned it."
-      ],
-      [
-       "Clest",
-       "right",
-       "I was going to."
-      ],
-      [
-       "Mia",
-       "left",
-       "And keep him around. He's less useless than he looks."
-      ],
-      [
-       "Pine",
-       "right",
-       "Wow. Nicest thing I've heard all week."
-      ],
-      [
-       null,
-       "center",
-       "Kroy waves as the pair leave. Mia doesn't look back once."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Hey. What she said about you."
-      ],
-      [
-       "Pine",
-       "left",
-       "Hm? What?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Never mind."
-      ],
-      [
-       "Pine",
-       "left",
-       "Okay. Now, about that Muddle Residue."
-      ],
-      [
-       null,
-       "center",
-       "Back at camp, Pine boils the Muddle Residue for a long while. It thickens into something dark and sticky that smells almost like caramel."
-      ],
-      [
-       "Pine",
-       "left",
-       "See? Mud cake."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Cake-ish."
-      ],
-      [
-       "Pine",
-       "left",
-       "Cake-ish. Taste it before you judge it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Oh. It's actually sweet."
-      ],
-      [
-       "Pine",
-       "left",
-       "Told you."
-      ],
-      [
-       "Clest",
-       "right",
-       "You still bet my dessert."
-      ],
-      [
-       "Pine",
-       "left",
-       "And we kept it, didn't we?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Don't let it go to your head."
-      ],
-      [
-       "Pine",
-       "left",
-       "Too late."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Here. Half."
-      ],
-      [
-       "Pine",
-       "left",
-       "It's yours."
-      ],
-      [
-       "Clest",
-       "right",
-       "Half."
       ]
      ]
     }
    },
    "silver_debt": {
-    "state": "done",
-    "step": 6,
+    "state": "locked",
+    "step": 0,
     "mods_on": [],
     "convo": {
-     "heard": 101,
-     "lines": [
-      [
-       null,
-       "center",
-       "Clest finishes the last of her mud cake."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. How much money do we have now?"
-      ],
-      [
-       "Pine",
-       "left",
-       "5 copper."
-      ],
-      [
-       "Clest",
-       "right",
-       "..."
-      ],
-      [
-       "Clest",
-       "right",
-       "Still?!"
-      ],
-      [
-       "Pine",
-       "left",
-       "We've been busy. Not rich-busy, but busy."
-      ],
-      [
-       "Clest",
-       "right",
-       "I've been risking my life out here!"
-      ],
-      [
-       "Pine",
-       "left",
-       "You have. I'm very grateful."
-      ],
-      [
-       "Clest",
-       "right",
-       "...You're making fun of me."
-      ],
-      [
-       "Pine",
-       "left",
-       "A little."
-      ],
-      [
-       "Pine",
-       "left",
-       "Which is why we should get stronger before you risk it on something bigger."
-      ],
-      [
-       "Clest",
-       "right",
-       "Finally. Are you buying me a better weapon?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Sorry. We're getting me a Lotus."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Why do YOU get something?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Do you know what a Lotus does?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Keepers build huts on them. That's it. I never had one, remember?"
-      ],
-      [
-       "Pine",
-       "left",
-       "...Right. Come on, we're going back to the city. I'll show you."
-      ],
-      [
-       "Clest",
-       "right",
-       "How much is a Lotus, anyway?"
-      ],
-      [
-       "Pine",
-       "left",
-       "1 silver for a day."
-      ],
-      [
-       "Clest",
-       "right",
-       "And we have 5 copper."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Yeah."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Then how are we paying for it?"
-      ],
-      [
-       "Pine",
-       "left",
-       "We borrow."
-      ],
-      [
-       "Clest",
-       "right",
-       "Borrow from WHO?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Someone with money. And hopefully a soft heart. Come on."
-      ],
-      [
-       "Trader",
-       "left",
-       "Welcome! Buying or selling?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Neither, actually. We were hoping to borrow a silver."
-      ],
-      [
-       "Trader",
-       "left",
-       "...You're adventurers?"
-      ],
-      [
-       "Pine",
-       "right",
-       "We are."
-      ],
-      [
-       "Trader",
-       "left",
-       "Thought so. You've got the arms for it. Hunt much?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Oh, constantly."
-      ],
-      [
-       "Clest",
-       "right",
-       "He's the Keeper. I'm the Seeker."
-      ],
-      [
-       null,
-       "center",
-       "The trader looks at Clest, then at Pine."
-      ],
-      [
-       "Trader",
-       "left",
-       "...Huh."
-      ],
-      [
-       "Pine",
-       "right",
-       "Anyway. About the silver?"
-      ],
-      [
-       "Trader",
-       "left",
-       "I don't lend to strangers, you know."
-      ],
-      [
-       "Pine",
-       "right",
-       "Of course. We'd be very grateful, though."
-      ],
-      [
-       "Trader",
-       "left",
-       "...Tell you what. Bring me whatever you find out there. I buy anything of decent value."
-      ],
-      [
-       "Pine",
-       "right",
-       "And you'll lend us the silver?"
-      ],
-      [
-       "Trader",
-       "left",
-       "Sure. Just don't make me regret it."
-      ],
-      [
-       "Clest",
-       "right",
-       "You won't."
-      ],
-      [
-       "Pine",
-       "right",
-       "That's her thank you. It's the best one she has."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I'm standing right here."
-      ],
-      [
-       "Trader",
-       "left",
-       "Just make sure you pay me back."
-      ],
-      [
-       "Clest",
-       "right",
-       "We will. I don't owe people."
-      ],
-      [
-       null,
-       "center",
-       "Clest looks around the little round hut while Pine sets down their things."
-      ],
-      [
-       "Clest",
-       "right",
-       "So... what now?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Hand me some of what we've gathered."
-      ],
-      [
-       "Clest",
-       "right",
-       "What for?"
-      ],
-      [
-       "Pine",
-       "left",
-       "I'm going to consume it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...You're going to eat a piece of WOOD?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Consume. Not eat."
-      ],
-      [
-       "Clest",
-       "right",
-       "What's the difference?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Quite a lot, actually. Materials help Keepers grow. Things I haven't consumed before work best."
-      ],
-      [
-       "Clest",
-       "right",
-       "So we pile up wood and give you all of it?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Not quite. The more I consume of one thing, the less it gives me. Eventually, nothing."
-      ],
-      [
-       "Clest",
-       "right",
-       "Ohhh. So we need different things."
-      ],
-      [
-       "Pine",
-       "left",
-       "Look at you. Learning."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I'm going to hit you."
-      ],
-      [
-       "Pine",
-       "left",
-       "Proud of you, though."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Shut up."
-      ],
-      [
-       "Pine",
-       "left",
-       "There we go."
-      ],
-      [
-       "Clest",
-       "right",
-       "Do you feel stronger?"
-      ],
-      [
-       "Pine",
-       "left",
-       "A bit. And so do you. Come here."
-      ],
-      [
-       "Clest",
-       "right",
-       "Wait. I'm getting something?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Yes."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I can feel it. That's...\u00a5 new. ...Finally."
-      ],
-      [
-       "Pine",
-       "left",
-       "There are four things we can work on for you. Brutality, Dexterity--"
-      ],
-      [
-       "Clest",
-       "right",
-       "Brutality."
-      ],
-      [
-       "Pine",
-       "left",
-       "I haven't explained them yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "I like that one."
-      ],
-      [
-       "Pine",
-       "left",
-       "Of course you do."
-      ],
-      [
-       "Pine",
-       "left",
-       "Brutality is force. Dexterity is precision and speed. Vitality lets you take more punishment, and Tenacity lets you keep fighting longer."
-      ],
-      [
-       "Clest",
-       "right",
-       "So which one do I pick?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Whichever fits how you fight. It's your call."
-      ],
-      [
-       "Clest",
-       "right",
-       "Mine?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Yours. Choose well."
-      ],
-      [
-       "Clest",
-       "right",
-       "Done. Is that it?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Not yet. When I grow, you get to learn something new too."
-      ],
-      [
-       "Clest",
-       "right",
-       "A new move?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Exactly. Pick one."
-      ],
-      [
-       "Clest",
-       "right",
-       "Just one?"
-      ],
-      [
-       "Pine",
-       "left",
-       "For now."
-      ],
-      [
-       "Clest",
-       "right",
-       "Got it!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Look at you."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I've never had one. A real one."
-      ],
-      [
-       "Pine",
-       "left",
-       "You do now."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hehehe."
-      ],
-      [
-       "Pine",
-       "left",
-       "What?"
-      ],
-      [
-       "Clest",
-       "right",
-       "If you get stronger, I get stronger?"
-      ],
-      [
-       "Pine",
-       "left",
-       "That's the idea."
-      ],
-      [
-       "Clest",
-       "right",
-       "Then we're making you consume EVERYTHING."
-      ],
-      [
-       "Pine",
-       "left",
-       "Within reason."
-      ],
-      [
-       "Clest",
-       "right",
-       "EVERYTHING, Pine."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Wonderful."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Hey."
-      ],
-      [
-       "Pine",
-       "left",
-       "Hm?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...\u00a5Thanks."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Was that a thank you?"
-      ],
-      [
-       "Clest",
-       "right",
-       "Yeah. Don't make it weird."
-      ],
-      [
-       "Pine",
-       "left",
-       "Wouldn't dream of it. Now, about that silver we owe..."
-      ]
-     ]
+     "heard": 0,
+     "lines": []
     }
    },
    "silver_worth": {
-    "state": "done",
-    "step": 2,
+    "state": "locked",
+    "step": 0,
     "mods_on": [],
     "convo": {
-     "heard": 23,
+     "heard": 0,
      "lines": [
       [
        "Clest",
@@ -3490,86 +1162,16 @@
        "Clest",
        "right",
        "Fine. Pond. Let's go."
-      ],
-      [
-       null,
-       "center",
-       "Clest crouches at the edge of the water and squints."
-      ],
-      [
-       "Clest",
-       "right",
-       "I don't see any pearls."
-      ],
-      [
-       "Pine",
-       "left",
-       "They're not floating on top. We forage for them."
-      ],
-      [
-       "Clest",
-       "right",
-       "...And if we don't find enough?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Then we sell whatever else we dig up. Materials count too. We just need to cover the silver."
-      ],
-      [
-       "Clest",
-       "right",
-       "Easy."
-      ],
-      [
-       "Pine",
-       "left",
-       "You haven't found anything yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "Yet."
-      ],
-      [
-       "Trader",
-       "left",
-       "That's a full silver. We're square."
-      ],
-      [
-       "Clest",
-       "right",
-       "Good. I hate owing people."
-      ],
-      [
-       "Pine",
-       "right",
-       "You've mentioned."
-      ],
-      [
-       "Clest",
-       "right",
-       "...So we worked all day to end up exactly as broke as before."
-      ],
-      [
-       "Pine",
-       "right",
-       "Not exactly. You've got your first skill now."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Yeah. I do."
       ]
      ]
     }
    },
    "honest_living": {
-    "state": "done",
-    "step": 9,
+    "state": "locked",
+    "step": 0,
     "mods_on": [],
     "convo": {
-     "heard": 86,
+     "heard": 0,
      "lines": [
       [
        null,
@@ -3620,396 +1222,16 @@
        "Clest",
        "right",
        "That's worse."
-      ],
-      [
-       null,
-       "center",
-       "Clest makes a beeline for the quest board."
-      ],
-      [
-       "Clest",
-       "right",
-       "Oh. Oh, that one. Three silver."
-      ],
-      [
-       "Pine",
-       "right",
-       "And what does it say?"
-      ],
-      [
-       "Clest",
-       "right",
-       "Three silver."
-      ],
-      [
-       "Pine",
-       "right",
-       "Clest."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Fine. Overgrown Flower Sprite, Lush Expanse. Bring back a Ley Vine. Happy?"
-      ],
-      [
-       "Pine",
-       "right",
-       "And the star beside its name?"
-      ],
-      [
-       "Clest",
-       "right",
-       "I saw it. I'm choosing to look at the three silver."
-      ],
-      [
-       "Pine",
-       "right",
-       "That's a strange way to read a board."
-      ],
-      [
-       "Clest",
-       "right",
-       "It's working, isn't it? And hey, we can be careful. We're good at careful."
-      ],
-      [
-       "Pine",
-       "right",
-       "Are we."
-      ],
-      [
-       "Clest",
-       "right",
-       "...We're getting there."
-      ],
-      [
-       "Pine",
-       "right",
-       "...Fine. We'll take it."
-      ],
-      [
-       "Guild Receptionist",
-       "left",
-       "Ah, the Flower Overgrowth. Careful with that one. Its thorns cover the whole battlefield. You'll bleed just standing there."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Great."
-      ],
-      [
-       "Pine",
-       "right",
-       "Hm. Well. I'm due a new spell anyway."
-      ],
-      [
-       "Clest",
-       "right",
-       "A spell? That means a Lotus. And a Lotus means silver, and we--"
-      ],
-      [
-       "Pine",
-       "right",
-       "Don't have any. Yes."
-      ],
-      [
-       "Clest",
-       "right",
-       "So we need money to earn money."
-      ],
-      [
-       "Pine",
-       "right",
-       "Welcome to adventuring. Materials first. We'll sort the fee out later."
-      ],
-      [
-       "Clest",
-       "right",
-       "\"Later.\" You say that like it's a place."
-      ],
-      [
-       "Pine",
-       "right",
-       "It is. We'll get there eventually."
-      ],
-      [
-       null,
-       "center",
-       "Clest stops mid-step, squinting at the rocks."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. Pine, Pine. Is that--"
-      ],
-      [
-       "Pine",
-       "left",
-       "Hm? ...Oh."
-      ],
-      [
-       "Clest",
-       "right",
-       "That's a Lotus. That's a Lotus!"
-      ],
-      [
-       "Pine",
-       "left",
-       "It is. Calm down. We don't know if anyone's home."
-      ],
-      [
-       "Clest",
-       "right",
-       "Then we find out. Come on!"
-      ],
-      [
-       null,
-       "center",
-       "Clest and Pine approach the Lotus."
-      ],
-      [
-       "Clest",
-       "right",
-       "So if it's empty, it's ours? No rent?"
-      ],
-      [
-       "Pine",
-       "left",
-       "If it's empty. Wild Lotuses sometimes have inhabitants. Or someone else's Shelter."
-      ],
-      [
-       "Clest",
-       "right",
-       "Then stay behind me."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Alright."
-      ],
-      [
-       null,
-       "center",
-       "Clest goes first, low and quiet, and circles the bloom."
-      ],
-      [
-       "Clest",
-       "right",
-       "No tracks. No ashes. Nobody's slept here in weeks."
-      ],
-      [
-       "Pine",
-       "left",
-       "So we're lucky."
-      ],
-      [
-       "Clest",
-       "right",
-       "For once. I'm not complaining."
-      ],
-      [
-       "Pine",
-       "left",
-       "Right. Now, materials. We're making <Ward>. A barrier against those thorns."
-      ],
-      [
-       "Clest",
-       "right",
-       "Okay. And what do I hunt?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Rock Sprites."
-      ],
-      [
-       "Clest",
-       "right",
-       "There was a nest on the way up. I'll lead."
-      ],
-      [
-       "Pine",
-       "left",
-       "Lead on."
-      ],
-      [
-       "Pine",
-       "left",
-       "Okay. That should be everything. Back to the Lotus."
-      ],
-      [
-       "Clest",
-       "right",
-       "Finally. I want to sit on something that isn't a rock."
-      ],
-      [
-       null,
-       "center",
-       "Pine finishes creating the spell."
-      ],
-      [
-       "Pine",
-       "left",
-       "There. <Ward>."
-      ],
-      [
-       "Clest",
-       "right",
-       "So...\u00a5 I'm invincible now?"
-      ],
-      [
-       "Pine",
-       "left",
-       "No."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hard to hurt?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Yes. But don't get comfortable."
-      ],
-      [
-       "Clest",
-       "right",
-       "Fine. ...Let's go get our three silver."
-      ],
-      [
-       null,
-       "center",
-       "Clest and Pine spot an enormous mass of tangled vines and flowers. Its thorns have spread across the surrounding ground."
-      ],
-      [
-       "Clest",
-       "right",
-       "..."
-      ],
-      [
-       "Pine",
-       "left",
-       "Still worth three silver?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Ask me again in a second."
-      ],
-      [
-       "Pine",
-       "left",
-       "It hasn't noticed us. We don't have to fight it yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "Good. I'll tell you when. And Pine, stay out of the thorns."
-      ],
-      [
-       "Pine",
-       "left",
-       "Wasn't planning on it."
-      ],
-      [
-       "Clest",
-       "right",
-       "HA! We did it!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Phew...\u00a5 we did. We actually did."
-      ],
-      [
-       null,
-       "center",
-       "Clest raises a hand for a high five. Pine looks at it for a second, then smiles and slaps it."
-      ],
-      [
-       "Clest",
-       "right",
-       "Yeah!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Stay here. I'll get the Vine."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. Nice work, by the way."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Was that a compliment?"
-      ],
-      [
-       "Clest",
-       "right",
-       "It was an assessment."
-      ],
-      [
-       null,
-       "center",
-       "Pine retrieves the Ley Vine."
-      ],
-      [
-       "Guild Receptionist",
-       "left",
-       "Ah, you're back! Did you get the vine?"
-      ],
-      [
-       null,
-       "center",
-       "Clest drops the Ley Vine on the counter. The receptionist inspects it and places three silver coins down. Clest takes them and admires them."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Three silver. Pine. Look at it."
-      ],
-      [
-       "Pine",
-       "right",
-       "I'm looking."
-      ],
-      [
-       "Clest",
-       "right",
-       "We're rich!"
-      ],
-      [
-       "Pine",
-       "right",
-       "...Relatively."
-      ],
-      [
-       "Clest",
-       "right",
-       "And I'm buying bread. Right now. All of it."
-      ],
-      [
-       "Pine",
-       "right",
-       "Some of it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Fine. Most of it."
       ]
      ]
     }
    },
    "looming": {
-    "state": "active",
-    "step": 1,
+    "state": "locked",
+    "step": 0,
     "mods_on": [],
     "convo": {
-     "heard": 26,
+     "heard": 0,
      "lines": [
       [
        null,
@@ -4070,76 +1292,6 @@
        "Clest",
        "right",
        "...Now you're speaking my language."
-      ],
-      [
-       null,
-       "center",
-       "Under the first trees, a woodcutter sits on a stump, glaring into the dark."
-      ],
-      [
-       "Wren",
-       "left",
-       "Turn back, if you've got any sense."
-      ],
-      [
-       "Clest",
-       "right",
-       "Why? They're trees."
-      ],
-      [
-       "Wren",
-       "left",
-       "Trees that eat the light. I dropped my lantern in there and lost my way."
-      ],
-      [
-       "Pine",
-       "right",
-       "But you found your way out. That's something."
-      ],
-      [
-       "Wren",
-       "left",
-       "My axe didn't. It's still in there."
-      ],
-      [
-       "Clest",
-       "right",
-       "So go get it."
-      ],
-      [
-       "Wren",
-       "left",
-       "Blind? No, thank you."
-      ],
-      [
-       "Pine",
-       "right",
-       "A torch would do, actually. Some wood, a bit of amber resin."
-      ],
-      [
-       "Wren",
-       "left",
-       "You'd make one for me?"
-      ],
-      [
-       "Clest",
-       "right",
-       "For pay."
-      ],
-      [
-       "Pine",
-       "right",
-       "Clest--"
-      ],
-      [
-       "Clest",
-       "right",
-       "What? Nobody out here does anything for free."
-      ],
-      [
-       "Wren",
-       "left",
-       "Ha. Fair enough. Bring me a torch, and I'll pay."
       ]
      ]
     }
@@ -5120,11 +2272,11 @@
     }
    },
    "east_road": {
-    "state": "done",
-    "step": 2,
+    "state": "locked",
+    "step": 0,
     "mods_on": [],
     "convo": {
-     "heard": 9,
+     "heard": 0,
      "lines": [
       [
        null,
@@ -5145,31 +2297,6 @@
        null,
        "center",
        "Go in ready: Pine levelled, Clest's points spent, a skill learned, something better than cloth on her back."
-      ],
-      [
-       null,
-       "center",
-       "The wagon is right where the Guild said, wheels in the air."
-      ],
-      [
-       null,
-       "center",
-       "The chief sits on the axle, counting someone else's coins. He looks up, then past them, at the road behind."
-      ],
-      [
-       null,
-       "center",
-       "Two men step out from behind the wagon. The chief stands."
-      ],
-      [
-       null,
-       "center",
-       "The chief goes down hard. His men scatter into the brush."
-      ],
-      [
-       null,
-       "center",
-       "The wagon gets dragged off the road. East, the trees close in: the Looming Forest."
       ]
      ]
     }
@@ -5180,7 +2307,7 @@
     "title": "Starting Out",
     "quest": "opening",
     "convo": {
-     "heard": 64,
+     "heard": 23,
      "lines": [
       [
        null,
@@ -5235,7 +2362,7 @@
       [
        null,
        "center",
-       "Pine buys a pair of dual blades anyway. The cheapest one on the stall."
+       "Pine buys a greatsword anyway. The cheapest one on the stall."
       ],
       [
        "Clest",
@@ -5293,1858 +2420,9 @@
        "They leave the city behind, into the meadow."
       ],
       [
-       "Pine",
-       "left",
-       "That's enough wood."
-      ],
-      [
        "Clest",
        "right",
-       "Half of it's damp. You press it. If it's cold, it's wet."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Noted."
-      ],
-      [
-       "Pine",
-       "left",
-       "Phew. That took forever."
-      ],
-      [
-       "Clest",
-       "right",
-       "Because you built it in the wind."
-      ],
-      [
-       "Pine",
-       "left",
-       "You said you'd pick the spot."
-      ],
-      [
-       "Clest",
-       "right",
-       "I did. You moved it."
-      ],
-      [
-       "Pine",
-       "left",
-       "...It looked better over there."
-      ],
-      [
-       null,
-       "center",
-       "Smoke drifts straight into Pine's face. He coughs."
-      ],
-      [
-       "Pine",
-       "left",
-       "Grass sprites out here grow bulbs. Go get us some."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Sprites. For dinner."
-      ],
-      [
-       "Pine",
-       "left",
-       "Go. I'll mind the fire."
-      ],
-      [
-       "Pine",
-       "left",
-       "Looks good on you."
-      ],
-      [
-       "Clest",
-       "right",
-       "...It's balanced wrong."
-      ],
-      [
-       "Pine",
-       "left",
-       "You've said."
-      ],
-      [
-       "Clest",
-       "right",
-       "Three. Happy?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Wow. You actually got them."
-      ],
-      [
-       "Clest",
-       "right",
-       "Before you, I ate these raw. They taste like dirt...\u00a5 and regret."
-      ],
-      [
-       "Pine",
-       "left",
-       "That's the saddest review of a vegetable I've ever heard."
-      ],
-      [
-       "Clest",
-       "right",
-       "It's accurate."
-      ],
-      [
-       "Pine",
-       "left",
-       "Give me those. I'll make them taste like something."
-      ],
-      [
-       "Clest",
-       "right",
-       "...If I get sick, I'm blaming you."
-      ],
-      [
-       "Pine",
-       "left",
-       "You always blame me."
-      ],
-      [
-       "Clest",
-       "right",
-       "You're always there."
-      ],
-      [
-       "Pine",
-       "left",
-       "Here. Toasted radish."
-      ],
-      [
-       "Clest",
-       "right",
-       "...That's a burnt bulb."
-      ],
-      [
-       "Pine",
-       "left",
-       "It's golden. In places. Eat it, it's good for you."
-      ],
-      [
-       "Clest",
-       "right",
-       "You said that about the mushroom. I was in bed for a day."
-      ],
-      [
-       "Pine",
-       "left",
-       "That was a different mushroom!"
-      ],
-      [
-       "Clest",
-       "right",
-       "It was the SAME mushroom!"
-      ],
-      [
-       "Pine",
-       "left",
-       "...A very similar mushroom."
-      ],
-      [
-       null,
-       "center",
-       "Reluctantly, she eats."
-      ],
-      [
-       "Clest",
-       "right",
-       "...It tastes like radish."
-      ],
-      [
-       "Pine",
-       "left",
-       "Told you."
-      ],
-      [
-       "Clest",
-       "right",
-       "You did NOT tell me. You said it was called radish. ...Fine. It's good."
-      ],
-      [
-       "Pine",
-       "left",
-       "Say it again."
-      ],
-      [
-       "Clest",
-       "right",
-       "...It's better than dirt and regret."
-      ],
-      [
-       "Pine",
-       "left",
-       "I'll take it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Hey. Cook me another one."
-      ],
-      [
-       "Pine",
-       "left",
-       "You're welcome."
-      ],
-      [
-       "Clest",
-       "right",
-       "I didn't say thanks!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Mhm."
-      ]
-     ]
-    }
-   },
-   {
-    "title": "The Bet",
-    "quest": "bet",
-    "convo": {
-     "heard": 73,
-     "lines": [
-      [
-       "Clest",
-       "right",
-       "...My mouth still tastes like radish."
-      ],
-      [
-       "Pine",
-       "left",
-       "It was radish."
-      ],
-      [
-       "Clest",
-       "right",
-       "It was a bulb. ...Shut up. I want something sweet."
-      ],
-      [
-       "Pine",
-       "left",
-       "Sweet...\u00a5 Muddle residue. Boil it down, it gets thick and sweet. Like cake."
-      ],
-      [
-       "Clest",
-       "right",
-       "...The sludge? From the mud sprites?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Muddle sprites."
-      ],
-      [
-       "Clest",
-       "right",
-       "Same thing."
-      ],
-      [
-       "Pine",
-       "left",
-       "It is not-- ...okay, it's a little the same."
-      ],
-      [
-       "Clest",
-       "right",
-       "And that's cake."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Cake-ish."
-      ],
-      [
-       "Clest",
-       "right",
-       "Cake-ish."
-      ],
-      [
-       "Pine",
-       "left",
-       "You've eaten worse. There's a pond right next to us. Come on."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Fine."
-      ],
-      [
-       null,
-       "center",
-       "Someone's already crouched by the water: a Seeker with a sword on his back, and a Keeper beside him with a pack so tidy it looks ironed."
-      ],
-      [
-       "Kroy",
-       "left",
-       "Oh, hey! Didn't think anyone else came out this way."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Who's asking?"
-      ],
-      [
-       null,
-       "center",
-       "Mia steps right past Pine, like he isn't there, and leans in toward Clest, who has a pair of basic Dual Blades sheathed at her hips."
-      ],
-      [
-       "Mia",
-       "left",
-       "...Is that your Keeper? Him?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Unfortunately for everyone, yes."
-      ],
-      [
-       "Mia",
-       "left",
-       "Huh. I didn't know they let boys do that."
-      ],
-      [
-       "Clest",
-       "right",
-       "Nobody let him. He just won't stop."
-      ],
-      [
-       "Pine",
-       "right",
-       "Thanks, Clest. Really helpful."
-      ],
-      [
-       "Kroy",
-       "left",
-       "Keeping's more of a girl thing, right? You need the qualities."
-      ],
-      [
-       "Mia",
-       "left",
-       "Patience. Memory. Taking care of someone properly."
-      ],
-      [
-       "Pine",
-       "right",
-       "Funny. I've been practicing all three on her for years."
-      ],
-      [
-       "Mia",
-       "left",
-       "Then prove it. By four this afternoon, whoever knows this place better wins. If we win, you say it out loud: \"A woman makes the better Keeper.\""
-      ],
-      [
-       "Pine",
-       "right",
-       "...Sure. And if we win, one silver. You look like you've got tons of it."
-      ],
-      [
-       "Mia",
-       "left",
-       "We do. ...What are YOU gambling?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Her dessert."
-      ],
-      [
-       "Clest",
-       "right",
-       "My WHAT?"
-      ],
-      [
-       "Pine",
-       "right",
-       "The mud cake we haven't made yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. That's MY dessert. You can't bet my--"
-      ],
-      [
-       "Pine",
-       "right",
-       "Then I'd explore fast, if I were you."
-      ],
-      [
-       "Mia",
-       "left",
-       "One silver against a measly Mud Cake? What kind of--"
-      ],
-      [
-       "Pine",
-       "right",
-       "I'm the inferior Keeper, aren't I? Nobody bets on the losing horse unless it pays more. Those are the odds."
-      ],
-      [
-       null,
-       "center",
-       "The two groups return to the pond. Kroy and Mia look very pleased with themselves."
-      ],
-      [
-       "Kroy",
-       "left",
-       "You ready? Because this patch right here? We know EVERYTHING about it. Every sprite, every root, how deep the pond goes..."
-      ],
-      [
-       "Mia",
-       "left",
-       "Down to the last shell."
-      ],
-      [
-       "Clest",
-       "right",
-       "...This patch. One patch."
-      ],
-      [
-       "Kroy",
-       "left",
-       "The best patch!"
-      ],
-      [
-       "Pine",
-       "right",
-       "We went through four."
-      ],
-      [
-       "Pine",
-       "right",
-       "There's Grass Essence up northeast, Grass Sprite up northeast, and Wood up northeast, across the four patches surrounding this one."
-      ],
-      [
-       "Mia",
-       "left",
-       "...But you barely know anything about any of them."
-      ],
-      [
-       "Pine",
-       "right",
-       "And you don't know where any of them are."
-      ],
-      [
-       null,
-       "center",
-       "Neither side has much to say to that."
-      ],
-      [
-       "Kroy",
-       "left",
-       "So... who won?"
-      ],
-      [
-       "Mia",
-       "left",
-       "...Nobody, Kroy. It's a draw."
-      ],
-      [
-       "Kroy",
-       "left",
-       "Ha! So we won."
-      ],
-      [
-       "Mia",
-       "left",
-       "It's a draw, Kroy. ...Barely."
-      ],
-      [
-       null,
-       "center",
-       "Pine says nothing. Clest steps up beside him."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hmph. Barely still counts."
-      ],
-      [
-       "Mia",
-       "left",
-       "Keep your dessert, little Seeker. You earned it."
-      ],
-      [
-       "Clest",
-       "right",
-       "I was going to."
-      ],
-      [
-       "Mia",
-       "left",
-       "And keep him around. He's less useless than he looks."
-      ],
-      [
-       "Pine",
-       "right",
-       "Wow. Nicest thing I've heard all week."
-      ],
-      [
-       null,
-       "center",
-       "Kroy waves as the pair leave. Mia doesn't look back once."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Hey. What she said about you."
-      ],
-      [
-       "Pine",
-       "left",
-       "Hm? What?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Never mind."
-      ],
-      [
-       "Pine",
-       "left",
-       "Okay. Now, about that Muddle Residue."
-      ],
-      [
-       null,
-       "center",
-       "Back at camp, Pine boils the Muddle Residue for a long while. It thickens into something dark and sticky that smells almost like caramel."
-      ],
-      [
-       "Pine",
-       "left",
-       "See? Mud cake."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Cake-ish."
-      ],
-      [
-       "Pine",
-       "left",
-       "Cake-ish. Taste it before you judge it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Oh. It's actually sweet."
-      ],
-      [
-       "Pine",
-       "left",
-       "Told you."
-      ],
-      [
-       "Clest",
-       "right",
-       "You still bet my dessert."
-      ],
-      [
-       "Pine",
-       "left",
-       "And we kept it, didn't we?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Don't let it go to your head."
-      ],
-      [
-       "Pine",
-       "left",
-       "Too late."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Here. Half."
-      ],
-      [
-       "Pine",
-       "left",
-       "It's yours."
-      ],
-      [
-       "Clest",
-       "right",
-       "Half."
-      ]
-     ]
-    }
-   },
-   {
-    "title": "A Silver in Debt",
-    "quest": "silver_debt",
-    "convo": {
-     "heard": 101,
-     "lines": [
-      [
-       null,
-       "center",
-       "Clest finishes the last of her mud cake."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. How much money do we have now?"
-      ],
-      [
-       "Pine",
-       "left",
-       "5 copper."
-      ],
-      [
-       "Clest",
-       "right",
-       "..."
-      ],
-      [
-       "Clest",
-       "right",
-       "Still?!"
-      ],
-      [
-       "Pine",
-       "left",
-       "We've been busy. Not rich-busy, but busy."
-      ],
-      [
-       "Clest",
-       "right",
-       "I've been risking my life out here!"
-      ],
-      [
-       "Pine",
-       "left",
-       "You have. I'm very grateful."
-      ],
-      [
-       "Clest",
-       "right",
-       "...You're making fun of me."
-      ],
-      [
-       "Pine",
-       "left",
-       "A little."
-      ],
-      [
-       "Pine",
-       "left",
-       "Which is why we should get stronger before you risk it on something bigger."
-      ],
-      [
-       "Clest",
-       "right",
-       "Finally. Are you buying me a better weapon?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Sorry. We're getting me a Lotus."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Why do YOU get something?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Do you know what a Lotus does?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Keepers build huts on them. That's it. I never had one, remember?"
-      ],
-      [
-       "Pine",
-       "left",
-       "...Right. Come on, we're going back to the city. I'll show you."
-      ],
-      [
-       "Clest",
-       "right",
-       "How much is a Lotus, anyway?"
-      ],
-      [
-       "Pine",
-       "left",
-       "1 silver for a day."
-      ],
-      [
-       "Clest",
-       "right",
-       "And we have 5 copper."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Yeah."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Then how are we paying for it?"
-      ],
-      [
-       "Pine",
-       "left",
-       "We borrow."
-      ],
-      [
-       "Clest",
-       "right",
-       "Borrow from WHO?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Someone with money. And hopefully a soft heart. Come on."
-      ],
-      [
-       "Trader",
-       "left",
-       "Welcome! Buying or selling?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Neither, actually. We were hoping to borrow a silver."
-      ],
-      [
-       "Trader",
-       "left",
-       "...You're adventurers?"
-      ],
-      [
-       "Pine",
-       "right",
-       "We are."
-      ],
-      [
-       "Trader",
-       "left",
-       "Thought so. You've got the arms for it. Hunt much?"
-      ],
-      [
-       "Pine",
-       "right",
-       "Oh, constantly."
-      ],
-      [
-       "Clest",
-       "right",
-       "He's the Keeper. I'm the Seeker."
-      ],
-      [
-       null,
-       "center",
-       "The trader looks at Clest, then at Pine."
-      ],
-      [
-       "Trader",
-       "left",
-       "...Huh."
-      ],
-      [
-       "Pine",
-       "right",
-       "Anyway. About the silver?"
-      ],
-      [
-       "Trader",
-       "left",
-       "I don't lend to strangers, you know."
-      ],
-      [
-       "Pine",
-       "right",
-       "Of course. We'd be very grateful, though."
-      ],
-      [
-       "Trader",
-       "left",
-       "...Tell you what. Bring me whatever you find out there. I buy anything of decent value."
-      ],
-      [
-       "Pine",
-       "right",
-       "And you'll lend us the silver?"
-      ],
-      [
-       "Trader",
-       "left",
-       "Sure. Just don't make me regret it."
-      ],
-      [
-       "Clest",
-       "right",
-       "You won't."
-      ],
-      [
-       "Pine",
-       "right",
-       "That's her thank you. It's the best one she has."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I'm standing right here."
-      ],
-      [
-       "Trader",
-       "left",
-       "Just make sure you pay me back."
-      ],
-      [
-       "Clest",
-       "right",
-       "We will. I don't owe people."
-      ],
-      [
-       null,
-       "center",
-       "Clest looks around the little round hut while Pine sets down their things."
-      ],
-      [
-       "Clest",
-       "right",
-       "So... what now?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Hand me some of what we've gathered."
-      ],
-      [
-       "Clest",
-       "right",
-       "What for?"
-      ],
-      [
-       "Pine",
-       "left",
-       "I'm going to consume it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...You're going to eat a piece of WOOD?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Consume. Not eat."
-      ],
-      [
-       "Clest",
-       "right",
-       "What's the difference?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Quite a lot, actually. Materials help Keepers grow. Things I haven't consumed before work best."
-      ],
-      [
-       "Clest",
-       "right",
-       "So we pile up wood and give you all of it?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Not quite. The more I consume of one thing, the less it gives me. Eventually, nothing."
-      ],
-      [
-       "Clest",
-       "right",
-       "Ohhh. So we need different things."
-      ],
-      [
-       "Pine",
-       "left",
-       "Look at you. Learning."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I'm going to hit you."
-      ],
-      [
-       "Pine",
-       "left",
-       "Proud of you, though."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Shut up."
-      ],
-      [
-       "Pine",
-       "left",
-       "There we go."
-      ],
-      [
-       "Clest",
-       "right",
-       "Do you feel stronger?"
-      ],
-      [
-       "Pine",
-       "left",
-       "A bit. And so do you. Come here."
-      ],
-      [
-       "Clest",
-       "right",
-       "Wait. I'm getting something?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Yes."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I can feel it. That's...\u00a5 new. ...Finally."
-      ],
-      [
-       "Pine",
-       "left",
-       "There are four things we can work on for you. Brutality, Dexterity--"
-      ],
-      [
-       "Clest",
-       "right",
-       "Brutality."
-      ],
-      [
-       "Pine",
-       "left",
-       "I haven't explained them yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "I like that one."
-      ],
-      [
-       "Pine",
-       "left",
-       "Of course you do."
-      ],
-      [
-       "Pine",
-       "left",
-       "Brutality is force. Dexterity is precision and speed. Vitality lets you take more punishment, and Tenacity lets you keep fighting longer."
-      ],
-      [
-       "Clest",
-       "right",
-       "So which one do I pick?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Whichever fits how you fight. It's your call."
-      ],
-      [
-       "Clest",
-       "right",
-       "Mine?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Yours. Choose well."
-      ],
-      [
-       "Clest",
-       "right",
-       "Done. Is that it?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Not yet. When I grow, you get to learn something new too."
-      ],
-      [
-       "Clest",
-       "right",
-       "A new move?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Exactly. Pick one."
-      ],
-      [
-       "Clest",
-       "right",
-       "Just one?"
-      ],
-      [
-       "Pine",
-       "left",
-       "For now."
-      ],
-      [
-       "Clest",
-       "right",
-       "Got it!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Look at you."
-      ],
-      [
-       "Clest",
-       "right",
-       "...I've never had one. A real one."
-      ],
-      [
-       "Pine",
-       "left",
-       "You do now."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hehehe."
-      ],
-      [
-       "Pine",
-       "left",
-       "What?"
-      ],
-      [
-       "Clest",
-       "right",
-       "If you get stronger, I get stronger?"
-      ],
-      [
-       "Pine",
-       "left",
-       "That's the idea."
-      ],
-      [
-       "Clest",
-       "right",
-       "Then we're making you consume EVERYTHING."
-      ],
-      [
-       "Pine",
-       "left",
-       "Within reason."
-      ],
-      [
-       "Clest",
-       "right",
-       "EVERYTHING, Pine."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Wonderful."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Hey."
-      ],
-      [
-       "Pine",
-       "left",
-       "Hm?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...\u00a5Thanks."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Was that a thank you?"
-      ],
-      [
-       "Clest",
-       "right",
-       "Yeah. Don't make it weird."
-      ],
-      [
-       "Pine",
-       "left",
-       "Wouldn't dream of it. Now, about that silver we owe..."
-      ]
-     ]
-    }
-   },
-   {
-    "title": "A Silver's Worth",
-    "quest": "silver_worth",
-    "convo": {
-     "heard": 23,
-     "lines": [
-      [
-       "Clest",
-       "right",
-       "So. The silver."
-      ],
-      [
-       "Pine",
-       "left",
-       "Right. We owe it. Preferably before the trader remembers our faces."
-      ],
-      [
-       "Clest",
-       "right",
-       "He'll remember. I told him we don't owe people."
-      ],
-      [
-       "Pine",
-       "left",
-       "I heard. Which is why we're hunting pearls."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pearls?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Ponds have them. Small, cloudy, and the trader pays well."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Can you consume those?"
-      ],
-      [
-       "Pine",
-       "left",
-       "We're not consuming our rent."
-      ],
-      [
-       "Clest",
-       "right",
-       "Fine. Pond. Let's go."
-      ],
-      [
-       null,
-       "center",
-       "Clest crouches at the edge of the water and squints."
-      ],
-      [
-       "Clest",
-       "right",
-       "I don't see any pearls."
-      ],
-      [
-       "Pine",
-       "left",
-       "They're not floating on top. We forage for them."
-      ],
-      [
-       "Clest",
-       "right",
-       "...And if we don't find enough?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Then we sell whatever else we dig up. Materials count too. We just need to cover the silver."
-      ],
-      [
-       "Clest",
-       "right",
-       "Easy."
-      ],
-      [
-       "Pine",
-       "left",
-       "You haven't found anything yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "Yet."
-      ],
-      [
-       "Trader",
-       "left",
-       "That's a full silver. We're square."
-      ],
-      [
-       "Clest",
-       "right",
-       "Good. I hate owing people."
-      ],
-      [
-       "Pine",
-       "right",
-       "You've mentioned."
-      ],
-      [
-       "Clest",
-       "right",
-       "...So we worked all day to end up exactly as broke as before."
-      ],
-      [
-       "Pine",
-       "right",
-       "Not exactly. You've got your first skill now."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Yeah. I do."
-      ]
-     ]
-    }
-   },
-   {
-    "title": "An Honest Living",
-    "quest": "honest_living",
-    "convo": {
-     "heard": 86,
-     "lines": [
-      [
-       null,
-       "center",
-       "Clest and Pine leave the Merchandise Trader."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hey. Pine."
-      ],
-      [
-       "Pine",
-       "left",
-       "Mm?"
-      ],
-      [
-       "Clest",
-       "right",
-       "The Guild pays people to fight, right? And we--"
-      ],
-      [
-       "Pine",
-       "left",
-       "Fight. Occasionally. On a good day."
-      ],
-      [
-       "Clest",
-       "right",
-       "I'm saying it's a plan."
-      ],
-      [
-       "Pine",
-       "left",
-       "You have a plan?"
-      ],
-      [
-       "Clest",
-       "right",
-       "Don't sound so shocked. Come on."
-      ],
-      [
-       "Pine",
-       "left",
-       "I'm not shocked. I'm...\u00a5 pleasantly surprised."
-      ],
-      [
-       "Clest",
-       "right",
-       "That's worse."
-      ],
-      [
-       null,
-       "center",
-       "Clest makes a beeline for the quest board."
-      ],
-      [
-       "Clest",
-       "right",
-       "Oh. Oh, that one. Three silver."
-      ],
-      [
-       "Pine",
-       "right",
-       "And what does it say?"
-      ],
-      [
-       "Clest",
-       "right",
-       "Three silver."
-      ],
-      [
-       "Pine",
-       "right",
-       "Clest."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Fine. Overgrown Flower Sprite, Lush Expanse. Bring back a Ley Vine. Happy?"
-      ],
-      [
-       "Pine",
-       "right",
-       "And the star beside its name?"
-      ],
-      [
-       "Clest",
-       "right",
-       "I saw it. I'm choosing to look at the three silver."
-      ],
-      [
-       "Pine",
-       "right",
-       "That's a strange way to read a board."
-      ],
-      [
-       "Clest",
-       "right",
-       "It's working, isn't it? And hey, we can be careful. We're good at careful."
-      ],
-      [
-       "Pine",
-       "right",
-       "Are we."
-      ],
-      [
-       "Clest",
-       "right",
-       "...We're getting there."
-      ],
-      [
-       "Pine",
-       "right",
-       "...Fine. We'll take it."
-      ],
-      [
-       "Guild Receptionist",
-       "left",
-       "Ah, the Flower Overgrowth. Careful with that one. Its thorns cover the whole battlefield. You'll bleed just standing there."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Great."
-      ],
-      [
-       "Pine",
-       "right",
-       "Hm. Well. I'm due a new spell anyway."
-      ],
-      [
-       "Clest",
-       "right",
-       "A spell? That means a Lotus. And a Lotus means silver, and we--"
-      ],
-      [
-       "Pine",
-       "right",
-       "Don't have any. Yes."
-      ],
-      [
-       "Clest",
-       "right",
-       "So we need money to earn money."
-      ],
-      [
-       "Pine",
-       "right",
-       "Welcome to adventuring. Materials first. We'll sort the fee out later."
-      ],
-      [
-       "Clest",
-       "right",
-       "\"Later.\" You say that like it's a place."
-      ],
-      [
-       "Pine",
-       "right",
-       "It is. We'll get there eventually."
-      ],
-      [
-       null,
-       "center",
-       "Clest stops mid-step, squinting at the rocks."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. Pine, Pine. Is that--"
-      ],
-      [
-       "Pine",
-       "left",
-       "Hm? ...Oh."
-      ],
-      [
-       "Clest",
-       "right",
-       "That's a Lotus. That's a Lotus!"
-      ],
-      [
-       "Pine",
-       "left",
-       "It is. Calm down. We don't know if anyone's home."
-      ],
-      [
-       "Clest",
-       "right",
-       "Then we find out. Come on!"
-      ],
-      [
-       null,
-       "center",
-       "Clest and Pine approach the Lotus."
-      ],
-      [
-       "Clest",
-       "right",
-       "So if it's empty, it's ours? No rent?"
-      ],
-      [
-       "Pine",
-       "left",
-       "If it's empty. Wild Lotuses sometimes have inhabitants. Or someone else's Shelter."
-      ],
-      [
-       "Clest",
-       "right",
-       "Then stay behind me."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Alright."
-      ],
-      [
-       null,
-       "center",
-       "Clest goes first, low and quiet, and circles the bloom."
-      ],
-      [
-       "Clest",
-       "right",
-       "No tracks. No ashes. Nobody's slept here in weeks."
-      ],
-      [
-       "Pine",
-       "left",
-       "So we're lucky."
-      ],
-      [
-       "Clest",
-       "right",
-       "For once. I'm not complaining."
-      ],
-      [
-       "Pine",
-       "left",
-       "Right. Now, materials. We're making <Ward>. A barrier against those thorns."
-      ],
-      [
-       "Clest",
-       "right",
-       "Okay. And what do I hunt?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Rock Sprites."
-      ],
-      [
-       "Clest",
-       "right",
-       "There was a nest on the way up. I'll lead."
-      ],
-      [
-       "Pine",
-       "left",
-       "Lead on."
-      ],
-      [
-       "Pine",
-       "left",
-       "Okay. That should be everything. Back to the Lotus."
-      ],
-      [
-       "Clest",
-       "right",
-       "Finally. I want to sit on something that isn't a rock."
-      ],
-      [
-       null,
-       "center",
-       "Pine finishes creating the spell."
-      ],
-      [
-       "Pine",
-       "left",
-       "There. <Ward>."
-      ],
-      [
-       "Clest",
-       "right",
-       "So...\u00a5 I'm invincible now?"
-      ],
-      [
-       "Pine",
-       "left",
-       "No."
-      ],
-      [
-       "Clest",
-       "right",
-       "Hard to hurt?"
-      ],
-      [
-       "Pine",
-       "left",
-       "Yes. But don't get comfortable."
-      ],
-      [
-       "Clest",
-       "right",
-       "Fine. ...Let's go get our three silver."
-      ],
-      [
-       null,
-       "center",
-       "Clest and Pine spot an enormous mass of tangled vines and flowers. Its thorns have spread across the surrounding ground."
-      ],
-      [
-       "Clest",
-       "right",
-       "..."
-      ],
-      [
-       "Pine",
-       "left",
-       "Still worth three silver?"
-      ],
-      [
-       "Clest",
-       "right",
-       "...Ask me again in a second."
-      ],
-      [
-       "Pine",
-       "left",
-       "It hasn't noticed us. We don't have to fight it yet."
-      ],
-      [
-       "Clest",
-       "right",
-       "Good. I'll tell you when. And Pine, stay out of the thorns."
-      ],
-      [
-       "Pine",
-       "left",
-       "Wasn't planning on it."
-      ],
-      [
-       "Clest",
-       "right",
-       "HA! We did it!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Phew...\u00a5 we did. We actually did."
-      ],
-      [
-       null,
-       "center",
-       "Clest raises a hand for a high five. Pine looks at it for a second, then smiles and slaps it."
-      ],
-      [
-       "Clest",
-       "right",
-       "Yeah!"
-      ],
-      [
-       "Pine",
-       "left",
-       "Stay here. I'll get the Vine."
-      ],
-      [
-       "Clest",
-       "right",
-       "Pine. Nice work, by the way."
-      ],
-      [
-       "Pine",
-       "left",
-       "...Was that a compliment?"
-      ],
-      [
-       "Clest",
-       "right",
-       "It was an assessment."
-      ],
-      [
-       null,
-       "center",
-       "Pine retrieves the Ley Vine."
-      ],
-      [
-       "Guild Receptionist",
-       "left",
-       "Ah, you're back! Did you get the vine?"
-      ],
-      [
-       null,
-       "center",
-       "Clest drops the Ley Vine on the counter. The receptionist inspects it and places three silver coins down. Clest takes them and admires them."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Three silver. Pine. Look at it."
-      ],
-      [
-       "Pine",
-       "right",
-       "I'm looking."
-      ],
-      [
-       "Clest",
-       "right",
-       "We're rich!"
-      ],
-      [
-       "Pine",
-       "right",
-       "...Relatively."
-      ],
-      [
-       "Clest",
-       "right",
-       "And I'm buying bread. Right now. All of it."
-      ],
-      [
-       "Pine",
-       "right",
-       "Some of it."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Fine. Most of it."
-      ]
-     ]
-    }
-   },
-   {
-    "title": "The East Road",
-    "quest": "east_road",
-    "convo": {
-     "heard": 9,
-     "lines": [
-      [
-       null,
-       "center",
-       "Word at the Guild: the east road into the Looming Forest is shut."
-      ],
-      [
-       null,
-       "center",
-       "Bandits have turned a wagon across it and call it a toll gate. Their chief takes a silver a head, and the price goes up every time someone pays."
-      ],
-      [
-       null,
-       "center",
-       "Two men guard the chief. He opens with a heavy blow and fights harder once he's hurt."
-      ],
-      [
-       null,
-       "center",
-       "Go in ready: Pine levelled, Clest's points spent, a skill learned, something better than cloth on her back."
-      ],
-      [
-       null,
-       "center",
-       "The wagon is right where the Guild said, wheels in the air."
-      ],
-      [
-       null,
-       "center",
-       "The chief sits on the axle, counting someone else's coins. He looks up, then past them, at the road behind."
-      ],
-      [
-       null,
-       "center",
-       "Two men step out from behind the wagon. The chief stands."
-      ],
-      [
-       null,
-       "center",
-       "The chief goes down hard. His men scatter into the brush."
-      ],
-      [
-       null,
-       "center",
-       "The wagon gets dragged off the road. East, the trees close in: the Looming Forest."
-      ]
-     ]
-    }
-   },
-   {
-    "title": "Into the Looming Forest",
-    "quest": "looming",
-    "convo": {
-     "heard": 26,
-     "lines": [
-      [
-       null,
-       "center",
-       "Clest tears into a loaf of bread on the Guild Hall steps."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Oh. I forgot bread could taste like this."
-      ],
-      [
-       "Pine",
-       "left",
-       "It's just bread."
-      ],
-      [
-       "Clest",
-       "right",
-       "It's good bread. And I'm allowed an opinion with my mouth full."
-      ],
-      [
-       "Pine",
-       "left",
-       "Technically, no."
-      ],
-      [
-       "Clest",
-       "right",
-       "Technically, I don't care. So what now? Another commission?"
-      ],
-      [
-       "Pine",
-       "left",
-       "The board's empty. I was thinking the Looming Forest."
-      ],
-      [
-       "Clest",
-       "right",
-       "The dark one? Half the city won't go near it."
-      ],
-      [
-       "Pine",
-       "left",
-       "Scared?"
-      ],
-      [
-       "Clest",
-       "right",
-       "Of trees? Please. I'm asking why you want to."
-      ],
-      [
-       "Pine",
-       "left",
-       "Better materials. They sell for more."
-      ],
-      [
-       "Clest",
-       "right",
-       "...Now you're speaking my language."
-      ],
-      [
-       null,
-       "center",
-       "Under the first trees, a woodcutter sits on a stump, glaring into the dark."
-      ],
-      [
-       "Wren",
-       "left",
-       "Turn back, if you've got any sense."
-      ],
-      [
-       "Clest",
-       "right",
-       "Why? They're trees."
-      ],
-      [
-       "Wren",
-       "left",
-       "Trees that eat the light. I dropped my lantern in there and lost my way."
-      ],
-      [
-       "Pine",
-       "right",
-       "But you found your way out. That's something."
-      ],
-      [
-       "Wren",
-       "left",
-       "My axe didn't. It's still in there."
-      ],
-      [
-       "Clest",
-       "right",
-       "So go get it."
-      ],
-      [
-       "Wren",
-       "left",
-       "Blind? No, thank you."
-      ],
-      [
-       "Pine",
-       "right",
-       "A torch would do, actually. Some wood, a bit of amber resin."
-      ],
-      [
-       "Wren",
-       "left",
-       "You'd make one for me?"
-      ],
-      [
-       "Clest",
-       "right",
-       "For pay."
-      ],
-      [
-       "Pine",
-       "right",
-       "Clest--"
-      ],
-      [
-       "Clest",
-       "right",
-       "What? Nobody out here does anything for free."
-      ],
-      [
-       "Wren",
-       "left",
-       "Ha. Fair enough. Bring me a torch, and I'll pay."
+       "Trees have more wood. Don't bother looking in ponds."
       ]
      ]
     }
@@ -7156,635 +2434,635 @@
    3,
    {
     "__t": [
-     3807968721,
-     176195053,
-     2297940727,
-     1347777855,
-     598418509,
-     134174548,
-     77280081,
-     1656878292,
-     2525257183,
-     3326726015,
-     1187102094,
-     3854832732,
-     1479019119,
-     1825130492,
-     2476308238,
-     3561867265,
-     4261150788,
-     3180901796,
-     162282474,
-     3674233198,
-     2635518805,
-     3599172839,
-     3568029192,
-     3932133697,
-     2955514627,
-     4291044354,
-     3027293799,
-     1979337447,
-     1574167331,
-     2597992908,
-     3859121634,
-     2305951258,
-     2604229960,
-     316334933,
-     2629200737,
-     3418370094,
-     1797899810,
-     3472486385,
-     3232120078,
-     929756240,
-     675524890,
-     1292615039,
-     1034988528,
-     3421784906,
-     329423385,
-     1798821255,
-     900929437,
-     148596972,
-     3441376672,
-     2897578063,
-     1914948500,
-     2164494132,
-     4241839288,
-     850430108,
-     1158735720,
-     238280991,
-     3445077689,
-     3637836623,
-     1004966037,
-     1040469295,
-     4284935861,
-     1385055281,
-     1807909092,
-     1396465377,
-     2821876547,
-     896517965,
-     1709376914,
-     2193071848,
-     1404658450,
-     1648354201,
-     1700804536,
-     4135790949,
-     1347578196,
-     960736938,
-     75158581,
-     1505364951,
-     3672312653,
-     2960768672,
-     1538056330,
-     683971010,
-     3762990097,
-     3677603129,
-     4176992618,
-     1295664279,
-     858922782,
-     2306215976,
-     1180797058,
-     455005910,
-     3193894897,
-     2949579681,
-     3748832322,
-     3410941416,
-     2846652684,
-     2655628775,
-     3900468810,
-     3974353681,
-     2002261749,
-     3923553625,
-     3704892735,
-     1126082987,
-     3440676163,
-     2535155539,
-     316247119,
-     73431256,
-     1435302174,
-     318258412,
-     4220417927,
-     506947007,
-     2923189770,
-     4243183710,
-     155639192,
-     1882780363,
-     3550059521,
-     2946353737,
-     3038921743,
-     3249103451,
-     985098259,
-     3459716408,
-     1663566921,
-     1630763580,
-     3744211053,
-     2325767431,
-     49935468,
-     4006082624,
-     1436864585,
-     1635074239,
-     2603998546,
-     497520069,
-     1868639905,
-     3676673508,
-     3259891134,
-     3321993958,
-     886072143,
-     4166078414,
-     3144028475,
-     2251207012,
-     4148212282,
-     348936100,
-     1073633859,
-     2738928682,
-     1637681287,
-     2289050727,
-     4186550076,
-     3394825154,
-     535774288,
-     1791855673,
-     1532818774,
-     937270691,
-     496243578,
-     2666313034,
-     2626983335,
-     3864202809,
-     4123237115,
-     718862568,
-     190099163,
-     1524093654,
-     2743481607,
-     1878140834,
-     1814199573,
-     1164927920,
-     3852474588,
-     424148967,
-     22608458,
-     750766715,
-     105658608,
-     493767886,
-     4284283541,
-     1478139785,
-     4041240934,
-     2616557608,
-     1301605657,
-     754489589,
-     715317954,
-     3516068146,
-     1887342387,
-     114260750,
-     3783698753,
-     817393545,
-     3123703841,
-     3952165007,
-     3303682491,
-     3752203646,
-     3599344937,
-     2015296523,
-     2263630217,
-     1652847788,
-     516313861,
-     1861482082,
-     4055927482,
-     2221011908,
-     3827637764,
-     2691178732,
-     1590830455,
-     3282224557,
-     3972418602,
-     1804037334,
-     2442575441,
-     1523958639,
-     2968989672,
-     3178268168,
-     3687191140,
-     2891604197,
-     1313491010,
-     3755434717,
-     2239285065,
-     4146954759,
-     4066848497,
-     2626185642,
-     3546841139,
-     253131556,
-     3094380216,
-     1368342442,
-     230114288,
-     1524762201,
-     1441029954,
-     3448685353,
-     2921727039,
-     1533027271,
-     2993804250,
-     2508678122,
-     2762750504,
-     3093827633,
-     1395466565,
-     3662484756,
-     2910775459,
-     2446446750,
-     1857490017,
-     101583954,
-     4261400351,
-     2807759729,
-     984546538,
-     3564870095,
-     4004450987,
-     2199458721,
-     1809607900,
-     2371013787,
-     2390499541,
-     3291306331,
-     2418844392,
-     1113997854,
-     2882508854,
-     1564965040,
-     3099969570,
-     2998810662,
-     258294473,
-     1769588804,
-     3604091323,
-     3260789035,
-     4177538634,
-     210168835,
-     4135886926,
-     2409664544,
-     59163043,
-     443810900,
-     2202065065,
-     3591896983,
-     2849222450,
-     4089900692,
-     147749103,
-     2663383240,
-     2028717154,
-     2838845268,
-     4283519304,
-     1299570213,
-     2568340558,
-     3717025461,
-     438060310,
-     116900815,
-     2158946370,
-     998147848,
-     3323945028,
-     3440180549,
-     830050617,
-     2237125888,
-     2155484261,
-     1949289885,
-     406165763,
-     3568849350,
-     2598267779,
-     4175986547,
-     1191352980,
-     2944392459,
-     3075999075,
-     3069623008,
-     637671953,
-     759445423,
-     4156125365,
-     1716512077,
-     2663894023,
-     2995456804,
-     1682655294,
-     2496696785,
-     1303524200,
-     3152519525,
-     2312091697,
-     298528566,
-     885808927,
-     4135083924,
-     3774679967,
-     1240123214,
-     1402175945,
-     1469187407,
-     1464881505,
-     3340754111,
-     1795167962,
-     4003047745,
-     1860317573,
-     321033278,
-     2830870750,
-     3486017278,
-     2753818493,
-     2319408473,
-     3087505336,
-     3737799400,
-     3459504681,
-     712799417,
-     493007905,
-     2976634714,
-     4159278387,
-     491652116,
-     54535092,
-     3389264163,
-     1333944512,
-     2025909885,
-     266880803,
-     1482578914,
-     1653138199,
-     941049323,
-     4187231397,
-     2090612441,
-     4284177256,
-     3775383163,
-     230383312,
-     2650864863,
-     2563255052,
-     4270035709,
-     1852469867,
-     824707391,
-     1502136307,
-     4279550364,
-     4131610850,
-     557400866,
-     3316301002,
-     2355979357,
-     2843143136,
-     2422155489,
-     3357678201,
-     373601321,
-     2678783665,
-     4250974548,
-     2256418757,
-     1337764589,
-     2340506404,
-     4099958805,
-     1278146693,
-     3708109044,
-     1965998338,
-     528816126,
-     1367767330,
-     2259104081,
-     1595135444,
-     2380201286,
-     1506117542,
-     1034711626,
-     3400939091,
-     2429566589,
-     3329541606,
-     4054298102,
-     2026689915,
-     1959428194,
-     1832315429,
-     3612233482,
-     1498190057,
-     3849824222,
-     2363358360,
-     3418585284,
-     3864295645,
-     18467270,
-     371586637,
-     498542479,
-     1515113495,
-     2590151121,
-     3744909881,
-     2700677706,
-     2349542223,
-     2820685759,
-     3381937428,
-     205318670,
-     746726826,
-     1883384033,
-     1437603501,
-     3852285391,
-     1355450995,
-     4145123297,
-     42418492,
-     3517613139,
-     873419690,
-     840354457,
-     3904292177,
-     2415742797,
-     1066599885,
-     1956950775,
-     1930139857,
-     143287577,
-     445993802,
-     1804588393,
-     2379749208,
-     1717124751,
-     3530754593,
-     3356841253,
-     2862433639,
-     3923188978,
-     1380526562,
-     2775932700,
-     2594143029,
-     4091144931,
-     392541866,
-     1766003104,
-     3251556737,
-     1464931183,
-     3972363399,
-     501962104,
-     413798243,
-     2109488095,
-     3251144418,
-     1931454122,
-     4034873816,
-     3339075142,
-     2567286668,
-     3806619042,
-     3072222388,
-     3971851110,
-     3936162474,
-     2545496369,
-     3205228171,
-     1277863046,
-     2435640994,
-     2110963916,
-     1571556538,
-     3292448484,
-     1589494916,
-     2712591321,
-     977943290,
-     822150978,
-     1399648889,
-     3676890454,
-     772670911,
-     669113116,
-     2172263869,
-     1273954021,
-     3640718817,
-     1962230010,
-     2975251936,
-     2018793144,
-     3651542017,
-     2280592202,
-     3320487405,
-     1241527228,
-     707142427,
-     686877177,
-     2558551806,
-     3334314675,
-     2638125887,
-     2080879446,
-     2985959675,
-     572215533,
-     2075914311,
-     1933599618,
-     2931518126,
-     1438291627,
-     2250515292,
-     4015642549,
-     901320497,
-     3533861136,
-     673506196,
-     2616244942,
-     1255066736,
-     2879703411,
-     2482995914,
-     766150243,
-     2060451156,
-     1106386060,
-     3963770453,
-     1389258297,
-     4030853212,
-     1631780866,
-     849984250,
-     2803296030,
-     2405306521,
-     1287359869,
-     3242734835,
-     4170447704,
-     4006859489,
-     1198436687,
-     1470562017,
-     838160081,
-     341688056,
-     648346041,
-     1370055637,
-     3087422398,
-     3525937980,
-     3034241883,
-     4060285757,
-     2632311592,
-     1283400048,
-     1120684824,
-     3060437270,
-     1489270490,
-     1787530452,
-     922162165,
-     3020723796,
-     3845814068,
-     2323418830,
-     1374050792,
-     1423635478,
-     3778174401,
-     2958726192,
-     3152988481,
-     1647698822,
-     2811784388,
-     871447143,
-     2786960425,
-     3238254262,
-     2708085986,
-     4212836433,
-     2197666926,
-     2850203059,
-     2548600178,
-     2220359447,
-     1426852058,
-     1101431390,
-     1288451554,
-     3049378667,
-     2267444119,
-     2990085213,
-     573451604,
-     3276126208,
-     4103599523,
-     1127538583,
-     25320342,
-     3550161300,
-     3088798078,
-     3824251957,
-     4081579849,
-     3501037479,
-     2001807740,
-     3569772935,
-     1227680906,
-     1762328892,
-     647770111,
-     2181520108,
-     4261576924,
-     561874563,
-     3211939828,
-     1106109865,
-     3055252205,
-     634433522,
-     376963574,
-     746695014,
-     2610672630,
-     3152016289,
-     1725029602,
-     336991349,
-     1589216306,
-     1215935522,
-     481418633,
-     2620714876,
-     42657140,
-     3202848909,
-     2844485996,
-     3915325361,
-     931249102,
-     162386155,
-     3160916998,
-     2984577318,
-     3597334999,
-     1086339926,
-     655306020,
-     4223954618,
-     622211798,
-     1149717921,
-     991403637,
-     1550061534,
-     1541296605,
-     1145972504,
-     268087526,
-     1265685828,
-     4145050937,
-     534208064,
-     2833780776,
-     4226279658,
-     3628792799,
-     3781473594,
-     2549695802,
-     1800979654,
-     2025534168,
-     3545513774,
-     783673170,
-     408475250,
-     2565031424,
-     1464190135,
-     3118072110,
-     1396639733,
-     4275325850,
-     4131431457,
-     1890144248,
-     1909494454,
-     1006294645,
-     2719298441,
-     2957169559,
-     2514243819,
-     2101605680,
-     1282340864,
-     1609922458,
-     3780727094,
-     1967715690,
-     1067017088,
-     1810490106,
-     815005335,
-     1648051592,
-     4201198982,
-     3534821036,
-     632791926,
-     3699088797,
-     128
+     2147483648,
+     3343597283,
+     2278875783,
+     2584822517,
+     747215207,
+     2078101983,
+     1730596177,
+     1178752353,
+     2517033669,
+     395792135,
+     2996152731,
+     2562691147,
+     2822374723,
+     2939528448,
+     4265806127,
+     3459197506,
+     3084610557,
+     3907633640,
+     298907508,
+     606788786,
+     261130365,
+     1066247133,
+     3063837843,
+     1683070774,
+     3884724257,
+     4154629322,
+     3619852155,
+     4257250812,
+     2001196523,
+     3047992493,
+     4148097841,
+     2391964018,
+     2343226571,
+     2335576076,
+     2130952407,
+     4219612731,
+     868165233,
+     1376241080,
+     3854056786,
+     42872639,
+     527797506,
+     1612327604,
+     3648926348,
+     4165530760,
+     3858161826,
+     1770282015,
+     4082027062,
+     443561074,
+     1750404408,
+     1396713125,
+     2078703263,
+     3835244426,
+     4061608818,
+     173492033,
+     1504487647,
+     1653488143,
+     3677360106,
+     4042840373,
+     4036014132,
+     2439685217,
+     588652026,
+     3466822249,
+     1189695994,
+     128292769,
+     1713732242,
+     2941226732,
+     1449284150,
+     2511098592,
+     2928890579,
+     2638347652,
+     1885019708,
+     861171627,
+     190215258,
+     3038207179,
+     3343507643,
+     2623222662,
+     4047485760,
+     128457580,
+     3513029794,
+     2068608997,
+     1849304529,
+     1051741139,
+     3301335444,
+     886935557,
+     265790762,
+     615148598,
+     3936944746,
+     847528909,
+     2366582202,
+     828247748,
+     1905208007,
+     71377610,
+     197642907,
+     1198891032,
+     800437269,
+     585527208,
+     1610911120,
+     2849668636,
+     3373395931,
+     1889392616,
+     933013069,
+     991394461,
+     1739181227,
+     3235102890,
+     919129818,
+     1610332751,
+     766728184,
+     2593058891,
+     896185808,
+     703975814,
+     2458933037,
+     4110190937,
+     4269784454,
+     459744130,
+     3708067320,
+     4106690631,
+     1951313996,
+     2200515710,
+     1375128196,
+     4260060206,
+     3133581776,
+     2618340991,
+     2420919051,
+     1113044739,
+     432946100,
+     3315346808,
+     173295937,
+     4280593510,
+     4047820664,
+     1641448164,
+     1249251519,
+     2877869937,
+     3786586594,
+     2930557841,
+     3230190451,
+     499276496,
+     3484731500,
+     2556814995,
+     759934483,
+     2834699298,
+     1333844948,
+     2990179487,
+     3426182398,
+     2626053673,
+     463854109,
+     2095929068,
+     2261329277,
+     3681919979,
+     1942745472,
+     3081959967,
+     3309587129,
+     1023932681,
+     2544515093,
+     643324896,
+     2669834538,
+     3892573074,
+     10311157,
+     2044509384,
+     139726696,
+     2282949358,
+     2909110066,
+     4291522562,
+     2019023718,
+     4141801004,
+     3597555059,
+     1048190839,
+     416159318,
+     3649405196,
+     1725800546,
+     1438011459,
+     2910967851,
+     3056254112,
+     876504881,
+     2533025416,
+     1070733927,
+     1311786662,
+     817802256,
+     581460881,
+     4259383323,
+     3739350654,
+     2153530575,
+     698121964,
+     1715455561,
+     1782215623,
+     3016903956,
+     732093530,
+     3481897035,
+     433800546,
+     3906142946,
+     389687454,
+     822390915,
+     1530985648,
+     208848597,
+     1074274467,
+     810173595,
+     2685847144,
+     2552768325,
+     2234479402,
+     2577066095,
+     1746597579,
+     3988505005,
+     1927478583,
+     4101262489,
+     2849579006,
+     2848578003,
+     1202734499,
+     36379447,
+     1714270291,
+     1111768207,
+     2540240603,
+     4204533322,
+     2895813133,
+     4084575946,
+     430733769,
+     3746120368,
+     741672620,
+     949552674,
+     1727832766,
+     1506724197,
+     3171481779,
+     4218935324,
+     43665529,
+     3377720487,
+     2619164754,
+     531319949,
+     3880508146,
+     3062159803,
+     1337635702,
+     1543620595,
+     3278792035,
+     4292962215,
+     1185275986,
+     4188989025,
+     3442522570,
+     3625181339,
+     3178767880,
+     366589661,
+     200030462,
+     889145091,
+     3942231028,
+     2892806681,
+     1893763646,
+     2257294313,
+     1494029126,
+     533573597,
+     4240731539,
+     2801752652,
+     1413563304,
+     410708099,
+     3696566006,
+     714506047,
+     471565421,
+     4229378893,
+     922012790,
+     3544701653,
+     1113376169,
+     3434887183,
+     1636440215,
+     1407929795,
+     3280893021,
+     3202602003,
+     734106920,
+     3598651239,
+     311942324,
+     1253788271,
+     3914193711,
+     3168484567,
+     3056950582,
+     1510592397,
+     1691312700,
+     844405487,
+     3499120649,
+     1540233963,
+     168987305,
+     916015216,
+     2270014138,
+     3687864066,
+     2821756121,
+     3622705455,
+     23899819,
+     4071100654,
+     3979288606,
+     73283186,
+     689586691,
+     3820492681,
+     634202964,
+     4003668450,
+     2342404904,
+     515852092,
+     1743715169,
+     3642840493,
+     2927456539,
+     878171666,
+     983550023,
+     680456962,
+     3329373328,
+     1769705476,
+     2202117723,
+     298170396,
+     1307853214,
+     2678210753,
+     2362406818,
+     2480218020,
+     1323278363,
+     1126185717,
+     2754115835,
+     3317465891,
+     1786712365,
+     238537926,
+     1690581792,
+     2709444679,
+     1403097615,
+     860849351,
+     2979287222,
+     975829545,
+     2904878056,
+     1860869628,
+     4141202117,
+     2938398069,
+     1363000378,
+     1464228873,
+     361458713,
+     1439619803,
+     3474345119,
+     1967286906,
+     3359168596,
+     1249971182,
+     3333925043,
+     381625095,
+     2876239863,
+     17289,
+     4144358965,
+     2520150831,
+     1322715510,
+     2371815870,
+     3921749434,
+     1301481211,
+     2325646325,
+     3796414995,
+     1113244728,
+     2553295034,
+     4262079790,
+     1818809041,
+     380823906,
+     3014986257,
+     2613033421,
+     3436400959,
+     2298543187,
+     3407461556,
+     678337468,
+     3931879529,
+     1198775928,
+     322858918,
+     1440976403,
+     558507681,
+     1471967398,
+     3581439727,
+     1156718989,
+     4250230971,
+     8021040,
+     3153908003,
+     1613333295,
+     1501705230,
+     2808359782,
+     892601224,
+     3998684713,
+     627917519,
+     4064209490,
+     1484527944,
+     4230322635,
+     874393415,
+     3705003476,
+     390368497,
+     1086203253,
+     2456609687,
+     3334744905,
+     370220447,
+     1335520254,
+     262899113,
+     942010411,
+     3960174850,
+     4090298311,
+     3616401,
+     3502833537,
+     2151601371,
+     1215725401,
+     2407962122,
+     2764777683,
+     2578428251,
+     3701065469,
+     3397001702,
+     4005698704,
+     2272668616,
+     1724571563,
+     707200159,
+     3856965615,
+     381442229,
+     2903930038,
+     211431224,
+     1666902480,
+     3679171596,
+     2307369119,
+     3332543623,
+     266234249,
+     533037396,
+     4024174192,
+     3802461187,
+     2666319683,
+     472276942,
+     3553425069,
+     3469118272,
+     1886495523,
+     2798159390,
+     216429651,
+     1934284498,
+     22682563,
+     805680991,
+     774962318,
+     1896284505,
+     2767341992,
+     2311685128,
+     4279778890,
+     2529481985,
+     182104515,
+     244311979,
+     3586998016,
+     1470061075,
+     3658812049,
+     1975016967,
+     559789515,
+     3585579824,
+     2543805236,
+     632092858,
+     422883440,
+     2036878546,
+     3541566302,
+     1616262527,
+     2023866560,
+     1473244384,
+     688824741,
+     2955152602,
+     3211831304,
+     3037190302,
+     129662277,
+     1310638690,
+     605661436,
+     3852147760,
+     3952098859,
+     4159437553,
+     1260057475,
+     2668463738,
+     1248817499,
+     1913006433,
+     217676216,
+     3925608829,
+     3419712597,
+     4052178374,
+     366812384,
+     3024997608,
+     1695223772,
+     3554580028,
+     1734969185,
+     2768209075,
+     293995924,
+     3601277241,
+     2491015746,
+     660866439,
+     3826077647,
+     1605745374,
+     3751244043,
+     1050576769,
+     2699457231,
+     2484340632,
+     2351186742,
+     3167616120,
+     574090229,
+     922497848,
+     1305260340,
+     3017236303,
+     4105846716,
+     2706767856,
+     1627212874,
+     3937219293,
+     73404176,
+     1658837732,
+     719758184,
+     3823629049,
+     4134900392,
+     1349514484,
+     1159291532,
+     2174004417,
+     470714768,
+     3745850832,
+     4050794140,
+     588181498,
+     2568837381,
+     2504493136,
+     2886989955,
+     2624889916,
+     1654165108,
+     3522637950,
+     1643792286,
+     577356619,
+     2863760583,
+     902109567,
+     2181866513,
+     2308331712,
+     2331749953,
+     3376659480,
+     2785486302,
+     2886615876,
+     2060239194,
+     768891775,
+     3335939016,
+     627285500,
+     261880677,
+     4189234537,
+     2333771507,
+     2111577414,
+     2488646871,
+     2161973832,
+     3710705259,
+     75329538,
+     653876335,
+     198371285,
+     3545698168,
+     755992662,
+     3423360343,
+     3526174651,
+     2272706314,
+     4157771472,
+     880594794,
+     2799006470,
+     2047455577,
+     4262245470,
+     3500518732,
+     2409946749,
+     2230973540,
+     408155212,
+     4210486229,
+     585000354,
+     2613861013,
+     2494791801,
+     451142833,
+     4058051288,
+     475480237,
+     1167426714,
+     2834626261,
+     3410476914,
+     451319409,
+     132150342,
+     4090742053,
+     61994017,
+     2783130311,
+     4288563511,
+     2983441575,
+     2430942291,
+     473022791,
+     2829149448,
+     2057104965,
+     2095362062,
+     637036250,
+     2498832248,
+     4234728777,
+     931119694,
+     2190763470,
+     2803362962,
+     108188103,
+     3476839980,
+     3695336425,
+     4235277203,
+     1608172226,
+     2225167561,
+     2062350854,
+     1424917227,
+     1327718718,
+     3120060254,
+     3722212720,
+     990477610,
+     1150732756,
+     817182949,
+     3662354776,
+     1120655247,
+     2301370135,
+     1748603865,
+     3232920990,
+     3561016887,
+     3739287306,
+     2711693548,
+     1088090319,
+     1869917596,
+     3260590197,
+     340761769,
+     1148835282,
+     1442104109,
+     673154081,
+     2314982849,
+     1571294158,
+     3421525472,
+     1303362913,
+     536017549,
+     1646698801,
+     2772147092,
+     2968135981,
+     4147147413,
+     2837522371,
+     1560260159,
+     3097983558,
+     1436182009,
+     3279657943,
+     1083960918,
+     1677910658,
+     387987483,
+     1912681305,
+     2380009215,
+     2682165967,
+     3927204737,
+     3401682799,
+     2570479607,
+     1360741669,
+     2100973295,
+     2440422106,
+     2502712191,
+     1425436330,
+     624
     ]
    },
    null
   ]
  },
- "clock": 376260
+ "clock": 21600
 }

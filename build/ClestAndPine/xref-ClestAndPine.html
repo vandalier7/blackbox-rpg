@@ -156,6 +156,7 @@ imports:
  &#8226;   <a href="#keyword">keyword</a>
  &#8226;   <a href="#linecache">linecache</a>
  &#8226;   <a href="#locale">locale</a>
+ &#8226;   <a href="#msvcrt">msvcrt</a>
  &#8226;   <a href="#ntpath">ntpath</a>
  &#8226;   <a href="#operator">operator</a>
  &#8226;   <a href="#os">os</a>
@@ -169,10 +170,13 @@ imports:
  &#8226;   <a href="#re._constants">re._constants</a>
  &#8226;   <a href="#re._parser">re._parser</a>
  &#8226;   <a href="#reprlib">reprlib</a>
+ &#8226;   <a href="#select">select</a>
+ &#8226;   <a href="#shutil">shutil</a>
  &#8226;   <a href="#sre_compile">sre_compile</a>
  &#8226;   <a href="#sre_constants">sre_constants</a>
  &#8226;   <a href="#sre_parse">sre_parse</a>
  &#8226;   <a href="#stat">stat</a>
+ &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
@@ -190,6 +194,7 @@ imports:
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_chapters">testcontent.test_chapters</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
@@ -203,14 +208,18 @@ imports:
  &#8226;   <a href="#testcontent.test_quest_marks">testcontent.test_quest_marks</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
  &#8226;   <a href="#testcontent.world">testcontent.world</a>
  &#8226;   <a href="#testcontent.worldfit">testcontent.worldfit</a>
  &#8226;   <a href="#testcontent.worldview">testcontent.worldview</a>
+ &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#traceback">traceback</a>
  &#8226;   <a href="#types">types</a>
  &#8226;   <a href="#warnings">warnings</a>
@@ -3833,21 +3842,24 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/active_skills.py" type="text/plain"><tt>active_skills</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#weapons">weapons</a>
+    <a href="#statuses">statuses</a>
+ &#8226;   <a href="#weapons">weapons</a>
 
   </div>
   <div class="import">
 imported by:
     <a href="#battle_skills">battle_skills</a>
  &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#items.runes">items.runes</a>
  &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
  &#8226;   <a href="#skillweb">skillweb</a>
- &#8226;   <a href="#story">story</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
 
   </div>
 
@@ -3908,7 +3920,9 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/armor.py" type="text/plain"><tt>armor</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#dataclasses">dataclasses</a>
+    <a href="#items">items</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#sys">sys</a>
 
   </div>
   <div class="import">
@@ -3916,7 +3930,6 @@ imported by:
     <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
  &#8226;   <a href="#enchanting">enchanting</a>
- &#8226;   <a href="#game">game</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
@@ -4988,21 +5001,25 @@ imported by:
 imports:
     <a href="#active_skills">active_skills</a>
  &#8226;   <a href="#itertools">itertools</a>
+ &#8226;   <a href="#statuses">statuses</a>
  &#8226;   <a href="#weapons">weapons</a>
 
   </div>
   <div class="import">
 imported by:
     <a href="#combat">combat</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
- &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.feel">testcontent.feel</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
  &#8226;   <a href="#testcontent.test_feel">testcontent.test_feel</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
 
   </div>
 
@@ -5211,13 +5228,13 @@ imports:
   <div class="import">
 imported by:
     <a href="#game">game</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
  &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.items">testcontent.items</a>
  &#8226;   <a href="#testcontent.services">testcontent.services</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.test_items">testcontent.test_items</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
@@ -5489,6 +5506,7 @@ imported by:
  &#8226;   <a href="#platform">platform</a>
  &#8226;   <a href="#pprint">pprint</a>
  &#8226;   <a href="#pydoc">pydoc</a>
+ &#8226;   <a href="#quests.progression">quests.progression</a>
  &#8226;   <a href="#queue">queue</a>
  &#8226;   <a href="#selectors">selectors</a>
  &#8226;   <a href="#shlex">shlex</a>
@@ -5530,10 +5548,13 @@ imported by:
 imports:
     <a href="#armor">armor</a>
  &#8226;   <a href="#battle_skills">battle_skills</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
  &#8226;   <a href="#icons">icons</a>
+ &#8226;   <a href="#items.consumables">items.consumables</a>
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
  &#8226;   <a href="#skillweb">skillweb</a>
+ &#8226;   <a href="#spells">spells</a>
  &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#tui">tui</a>
  &#8226;   <a href="#weapons">weapons</a>
@@ -5541,20 +5562,23 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#game">game</a>
+    <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#enemies.skills">enemies.skills</a>
+ &#8226;   <a href="#game">game</a>
  &#8226;   <a href="#humans">humans</a>
  &#8226;   <a href="#lotus">lotus</a>
- &#8226;   <a href="#story">story</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
+ &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
- &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.feel">testcontent.feel</a>
  &#8226;   <a href="#testcontent.fieldnotes">testcontent.fieldnotes</a>
  &#8226;   <a href="#testcontent.inventory">testcontent.inventory</a>
  &#8226;   <a href="#testcontent.items">testcontent.items</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
@@ -5564,8 +5588,11 @@ imported by:
  &#8226;   <a href="#testcontent.test_items">testcontent.test_items</a>
  &#8226;   <a href="#testcontent.test_progression">testcontent.test_progression</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testcontent.world">testcontent.world</a>
 
   </div>
@@ -5703,6 +5730,7 @@ imported by:
  &#8226;   <a href="#_threading_local">_threading_local</a>
  &#8226;   <a href="#ast">ast</a>
  &#8226;   <a href="#asyncio.staggered">asyncio.staggered</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
  &#8226;   <a href="#getpass">getpass</a>
  &#8226;   <a href="#glob">glob</a>
  &#8226;   <a href="#http.server">http.server</a>
@@ -5719,6 +5747,7 @@ imported by:
  &#8226;   <a href="#numpy.testing._private.utils">numpy.testing._private.utils</a>
  &#8226;   <a href="#pdb">pdb</a>
  &#8226;   <a href="#subprocess">subprocess</a>
+ &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#traceback">traceback</a>
  &#8226;   <a href="#typing">typing</a>
@@ -5783,7 +5812,7 @@ imported by:
  &#8226;   <a href="#numpy.f2py.func2subr">numpy.f2py.func2subr</a>
  &#8226;   <a href="#numpy.f2py.rules">numpy.f2py.rules</a>
  &#8226;   <a href="#numpy.ma.core">numpy.ma.core</a>
- &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.engine">quests.engine</a>
  &#8226;   <a href="#tarfile">tarfile</a>
  &#8226;   <a href="#weakref">weakref</a>
  &#8226;   <a href="#webbrowser">webbrowser</a>
@@ -5903,10 +5932,12 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#armor">armor</a>
- &#8226;   <a href="#help_screen">help_screen</a>
+    <a href="#help_screen">help_screen</a>
+ &#8226;   <a href="#items.armor.base">items.armor.base</a>
  &#8226;   <a href="#pprint">pprint</a>
  &#8226;   <a href="#pstats">pstats</a>
+ &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#tui.core">tui.core</a>
 
   </div>
@@ -6041,6 +6072,197 @@ imports:
   <div class="import">
 imported by:
     <a href="#numpy.testing._private.utils">numpy.testing._private.utils</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/__init__.py" type="text/plain"><tt>effects</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.bleed">effects.bleed</a>
+ &#8226;   <a href="#effects.buff">effects.buff</a>
+ &#8226;   <a href="#effects.burn">effects.burn</a>
+ &#8226;   <a href="#effects.debuff">effects.debuff</a>
+ &#8226;   <a href="#effects.heal">effects.heal</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#effects.poison">effects.poison</a>
+ &#8226;   <a href="#effects.stun">effects.stun</a>
+ &#8226;   <a href="#statuses">statuses</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.bleed">effects.bleed</a>
+ &#8226;   <a href="#effects.buff">effects.buff</a>
+ &#8226;   <a href="#effects.burn">effects.burn</a>
+ &#8226;   <a href="#effects.debuff">effects.debuff</a>
+ &#8226;   <a href="#effects.heal">effects.heal</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#effects.poison">effects.poison</a>
+ &#8226;   <a href="#effects.stun">effects.stun</a>
+ &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.bleed"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/bleed.py" type="text/plain"><tt>effects.bleed</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#tui">tui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.buff"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/buff.py" type="text/plain"><tt>effects.buff</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.burn"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/burn.py" type="text/plain"><tt>effects.burn</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.debuff"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/debuff.py" type="text/plain"><tt>effects.debuff</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.heal"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/heal.py" type="text/plain"><tt>effects.heal</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#math">math</a>
+ &#8226;   <a href="#tui">tui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.particles"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/particles.py" type="text/plain"><tt>effects.particles</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#contextlib">contextlib</a>
+ &#8226;   <a href="#effects">effects</a>
+ &#8226;   <a href="#math">math</a>
+ &#8226;   <a href="#random">random</a>
+ &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#tui.core">tui.core</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.bleed">effects.bleed</a>
+ &#8226;   <a href="#effects.buff">effects.buff</a>
+ &#8226;   <a href="#effects.burn">effects.burn</a>
+ &#8226;   <a href="#effects.debuff">effects.debuff</a>
+ &#8226;   <a href="#effects.heal">effects.heal</a>
+ &#8226;   <a href="#effects.poison">effects.poison</a>
+ &#8226;   <a href="#effects.stun">effects.stun</a>
+ &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.poison"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/poison.py" type="text/plain"><tt>effects.poison</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="effects.stun"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/effects/stun.py" type="text/plain"><tt>effects.stun</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#math">math</a>
+ &#8226;   <a href="#tui">tui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#effects">effects</a>
 
   </div>
 
@@ -9052,6 +9274,134 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="enemies"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/enemies/__init__.py" type="text/plain"><tt>enemies</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
+imports:
+    <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
+ &#8226;   <a href="#enemies.skills">enemies.skills</a>
+ &#8226;   <a href="#enemies.spawns">enemies.spawns</a>
+ &#8226;   <a href="#enemies.traits">enemies.traits</a>
+ &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="enemies.ai"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/enemies/ai.py" type="text/plain"><tt>enemies.ai</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#battle_skills">battle_skills</a>
+ &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
+ &#8226;   <a href="#enemies.skills">enemies.skills</a>
+ &#8226;   <a href="#enemies.spawns">enemies.spawns</a>
+ &#8226;   <a href="#enemies.traits">enemies.traits</a>
+ &#8226;   <a href="#items.materials">items.materials</a>
+ &#8226;   <a href="#random">random</a>
+ &#8226;   <a href="#statuses">statuses</a>
+ &#8226;   <a href="#weapons">weapons</a>
+ &#8226;   <a href="#worldmap">worldmap</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.skills">enemies.skills</a>
+ &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="enemies.catalog"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/enemies/catalog.py" type="text/plain"><tt>enemies.catalog</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#enemies">enemies</a>
+ &#8226;   <a href="#weapons">weapons</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#humans">humans</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="enemies.skills"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/enemies/skills.py" type="text/plain"><tt>enemies.skills</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#statuses">statuses</a>
+ &#8226;   <a href="#weapons">weapons</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#enemies.ai">enemies.ai</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="enemies.spawns"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/enemies/spawns.py" type="text/plain"><tt>enemies.spawns</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#enemies">enemies</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#humans">humans</a>
+ &#8226;   <a href="#testcontent.humans">testcontent.humans</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="enemies.traits"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/enemies/traits.py" type="text/plain"><tt>enemies.traits</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#enemies">enemies</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#enemies.ai">enemies.ai</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="enum"></a>
   <a target="code" href="///C:/Users/Toshiba/AppData/Local/Programs/Python/Python313/Lib/enum.py" type="text/plain"><tt>enum</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
@@ -9343,19 +9693,28 @@ imported by:
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
     <a href="#active_skills">active_skills</a>
- &#8226;   <a href="#armor">armor</a>
  &#8226;   <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
  &#8226;   <a href="#enchanting">enchanting</a>
  &#8226;   <a href="#help_screen">help_screen</a>
  &#8226;   <a href="#humans">humans</a>
  &#8226;   <a href="#icons">icons</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.consumables">items.consumables</a>
+ &#8226;   <a href="#items.foods">items.foods</a>
+ &#8226;   <a href="#items.materials">items.materials</a>
+ &#8226;   <a href="#items.quest_items">items.quest_items</a>
+ &#8226;   <a href="#items.tools">items.tools</a>
+ &#8226;   <a href="#items.valuables">items.valuables</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
  &#8226;   <a href="#lotus">lotus</a>
  &#8226;   <a href="#math">math</a>
  &#8226;   <a href="#mods">mods</a>
  &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#pixelart">pixelart</a>
  &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.progression">quests.progression</a>
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#rules">rules</a>
  &#8226;   <a href="#saving">saving</a>
@@ -9370,7 +9729,6 @@ imports:
  &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#tui">tui</a>
  &#8226;   <a href="#tui.popups">tui.popups</a>
- &#8226;   <a href="#weapons">weapons</a>
  &#8226;   <a href="#worldmap">worldmap</a>
 
   </div>
@@ -9379,9 +9737,11 @@ imported by:
     <a href="#city">city</a>
  &#8226;   <a href="#lotus">lotus</a>
  &#8226;   <a href="#main.py">main.py</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
  &#8226;   <a href="#saving">saving</a>
- &#8226;   <a href="#story">story</a>
  &#8226;   <a href="#testcontent.test_items">testcontent.test_items</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testing">testing</a>
 
   </div>
@@ -9628,8 +9988,25 @@ imports:
   <div class="import">
 imported by:
     <a href="#game">game</a>
+ &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
  &#8226;   <a href="#testcontent.helpdocs">testcontent.helpdocs</a>
  &#8226;   <a href="#testcontent.test_helpdocs">testcontent.test_helpdocs</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="hit_effects"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/hit_effects.py" type="text/plain"><tt>hit_effects</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#tui.core">tui.core</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#testcontent.battleview">testcontent.battleview</a>
 
   </div>
 
@@ -9812,6 +10189,8 @@ imported by:
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
     <a href="#combat">combat</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
+ &#8226;   <a href="#enemies.spawns">enemies.spawns</a>
  &#8226;   <a href="#importlib">importlib</a>
  &#8226;   <a href="#rules">rules</a>
 
@@ -9819,10 +10198,10 @@ imports:
   <div class="import">
 imported by:
     <a href="#game">game</a>
- &#8226;   <a href="#story">story</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#testcontent.humans">testcontent.humans</a>
  &#8226;   <a href="#testcontent.services">testcontent.services</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_progression">testcontent.test_progression</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
@@ -10438,8 +10817,9 @@ imported by:
  &#8226;   <a href="#pkgutil">pkgutil</a>
  &#8226;   <a href="#pydoc">pydoc</a>
  &#8226;   <a href="#pyi_rth_inspect.py">pyi_rth_inspect.py</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#rlcompleter">rlcompleter</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#typing">typing</a>
  &#8226;   <a href="#typing_extensions">typing_extensions</a>
  &#8226;   <a href="#unittest.async_case">unittest.async_case</a>
@@ -10540,7 +10920,9 @@ imported by:
  &#8226;   <a href="#testcontent.test_inventory">testcontent.test_inventory</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
@@ -10575,6 +10957,547 @@ imports:
 imported by:
     <a href="#urllib.parse">urllib.parse</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/__init__.py" type="text/plain"><tt>items</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
+imports:
+    <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.cheats">items.cheats</a>
+ &#8226;   <a href="#items.quest_items">items.quest_items</a>
+ &#8226;   <a href="#items.valuables">items.valuables</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#armor">armor</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.bags">items.bags</a>
+ &#8226;   <a href="#items.cheats">items.cheats</a>
+ &#8226;   <a href="#items.consumables">items.consumables</a>
+ &#8226;   <a href="#items.foods">items.foods</a>
+ &#8226;   <a href="#items.materials">items.materials</a>
+ &#8226;   <a href="#items.quest_items">items.quest_items</a>
+ &#8226;   <a href="#items.runes">items.runes</a>
+ &#8226;   <a href="#items.tools">items.tools</a>
+ &#8226;   <a href="#items.valuables">items.valuables</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+ &#8226;   <a href="#testcontent.items">testcontent.items</a>
+ &#8226;   <a href="#testcontent.world">testcontent.world</a>
+ &#8226;   <a href="#weapons">weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.armor"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/armor/__init__.py" type="text/plain"><tt>items.armor</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.armor.base">items.armor.base</a>
+ &#8226;   <a href="#items.armor.chain">items.armor.chain</a>
+ &#8226;   <a href="#items.armor.leather">items.armor.leather</a>
+ &#8226;   <a href="#items.armor.metal">items.armor.metal</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#armor">armor</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.armor.base">items.armor.base</a>
+ &#8226;   <a href="#items.armor.chain">items.armor.chain</a>
+ &#8226;   <a href="#items.armor.leather">items.armor.leather</a>
+ &#8226;   <a href="#items.armor.metal">items.armor.metal</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.armor.base"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/armor/base.py" type="text/plain"><tt>items.armor.base</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#dataclasses">dataclasses</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.armor.chain">items.armor.chain</a>
+ &#8226;   <a href="#items.armor.leather">items.armor.leather</a>
+ &#8226;   <a href="#items.armor.metal">items.armor.metal</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.armor.chain"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/armor/chain.py" type="text/plain"><tt>items.armor.chain</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.armor.base">items.armor.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.armor">items.armor</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.armor.leather"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/armor/leather.py" type="text/plain"><tt>items.armor.leather</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.armor.base">items.armor.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.armor">items.armor</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.armor.metal"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/armor/metal.py" type="text/plain"><tt>items.armor.metal</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.armor.base">items.armor.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.armor">items.armor</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.bags"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/bags.py" type="text/plain"><tt>items.bags</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#testcontent.fatten">testcontent.fatten</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.cheats"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/cheats.py" type="text/plain"><tt>items.cheats</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+ &#8226;   <a href="#lotus">lotus</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items">items</a>
+ &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.consumables"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/consumables.py" type="text/plain"><tt>items.consumables</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+ &#8226;   <a href="#testcontent.items">testcontent.items</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.foods"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/foods.py" type="text/plain"><tt>items.foods</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#game">game</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+ &#8226;   <a href="#testcontent.items">testcontent.items</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.materials"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/materials.py" type="text/plain"><tt>items.materials</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
+ &#8226;   <a href="#testcontent.items">testcontent.items</a>
+ &#8226;   <a href="#testcontent.world">testcontent.world</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.quest_items"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/quest_items.py" type="text/plain"><tt>items.quest_items</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#game">game</a>
+ &#8226;   <a href="#items">items</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.runes"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/runes.py" type="text/plain"><tt>items.runes</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#active_skills">active_skills</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#passive_skills">passive_skills</a>
+ &#8226;   <a href="#spells">spells</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#lotus">lotus</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.tools"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/tools.py" type="text/plain"><tt>items.tools</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#game">game</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.valuables"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/valuables.py" type="text/plain"><tt>items.valuables</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#game">game</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#testcontent.world">testcontent.world</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/__init__.py" type="text/plain"><tt>items.weapons</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
+imports:
+    <a href="#items">items</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.axe">items.weapons.axe</a>
+ &#8226;   <a href="#items.weapons.barehanded">items.weapons.barehanded</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+ &#8226;   <a href="#items.weapons.bow">items.weapons.bow</a>
+ &#8226;   <a href="#items.weapons.dagger">items.weapons.dagger</a>
+ &#8226;   <a href="#items.weapons.dual_blades">items.weapons.dual_blades</a>
+ &#8226;   <a href="#items.weapons.greatsword">items.weapons.greatsword</a>
+ &#8226;   <a href="#items.weapons.hammer">items.weapons.hammer</a>
+ &#8226;   <a href="#items.weapons.spear">items.weapons.spear</a>
+ &#8226;   <a href="#items.weapons.staff">items.weapons.staff</a>
+ &#8226;   <a href="#items.weapons.sword">items.weapons.sword</a>
+ &#8226;   <a href="#math">math</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#game">game</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.axe">items.weapons.axe</a>
+ &#8226;   <a href="#items.weapons.barehanded">items.weapons.barehanded</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+ &#8226;   <a href="#items.weapons.bow">items.weapons.bow</a>
+ &#8226;   <a href="#items.weapons.dagger">items.weapons.dagger</a>
+ &#8226;   <a href="#items.weapons.dual_blades">items.weapons.dual_blades</a>
+ &#8226;   <a href="#items.weapons.greatsword">items.weapons.greatsword</a>
+ &#8226;   <a href="#items.weapons.hammer">items.weapons.hammer</a>
+ &#8226;   <a href="#items.weapons.spear">items.weapons.spear</a>
+ &#8226;   <a href="#items.weapons.staff">items.weapons.staff</a>
+ &#8226;   <a href="#items.weapons.sword">items.weapons.sword</a>
+ &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
+ &#8226;   <a href="#testcontent.items">testcontent.items</a>
+ &#8226;   <a href="#weapons">weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.axe"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/axe.py" type="text/plain"><tt>items.weapons.axe</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.barehanded"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/barehanded.py" type="text/plain"><tt>items.weapons.barehanded</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.base"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/base.py" type="text/plain"><tt>items.weapons.base</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.axe">items.weapons.axe</a>
+ &#8226;   <a href="#items.weapons.barehanded">items.weapons.barehanded</a>
+ &#8226;   <a href="#items.weapons.bow">items.weapons.bow</a>
+ &#8226;   <a href="#items.weapons.dagger">items.weapons.dagger</a>
+ &#8226;   <a href="#items.weapons.dual_blades">items.weapons.dual_blades</a>
+ &#8226;   <a href="#items.weapons.greatsword">items.weapons.greatsword</a>
+ &#8226;   <a href="#items.weapons.hammer">items.weapons.hammer</a>
+ &#8226;   <a href="#items.weapons.spear">items.weapons.spear</a>
+ &#8226;   <a href="#items.weapons.staff">items.weapons.staff</a>
+ &#8226;   <a href="#items.weapons.sword">items.weapons.sword</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.bow"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/bow.py" type="text/plain"><tt>items.weapons.bow</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.dagger"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/dagger.py" type="text/plain"><tt>items.weapons.dagger</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.dual_blades"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/dual_blades.py" type="text/plain"><tt>items.weapons.dual_blades</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.greatsword"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/greatsword.py" type="text/plain"><tt>items.weapons.greatsword</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.hammer"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/hammer.py" type="text/plain"><tt>items.weapons.hammer</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.spear"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/spear.py" type="text/plain"><tt>items.weapons.spear</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.staff"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/staff.py" type="text/plain"><tt>items.weapons.staff</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="items.weapons.sword"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/items/weapons/sword.py" type="text/plain"><tt>items.weapons.sword</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#items.weapons.base">items.weapons.base</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#items.weapons">items.weapons</a>
 
   </div>
 
@@ -10855,9 +11778,11 @@ imports:
  &#8226;   <a href="#combat">combat</a>
  &#8226;   <a href="#enchanting">enchanting</a>
  &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#items.runes">items.runes</a>
  &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#skillweb">skillweb</a>
  &#8226;   <a href="#station">station</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#tui">tui</a>
  &#8226;   <a href="#weapons">weapons</a>
 
@@ -10866,12 +11791,15 @@ imports:
 imported by:
     <a href="#city">city</a>
  &#8226;   <a href="#game">game</a>
- &#8226;   <a href="#quests">quests</a>
- &#8226;   <a href="#story">story</a>
+ &#8226;   <a href="#items.cheats">items.cheats</a>
+ &#8226;   <a href="#quests.engine">quests.engine</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.test_feel">testcontent.test_feel</a>
  &#8226;   <a href="#testcontent.test_items">testcontent.test_items</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
 
   </div>
@@ -10934,8 +11862,12 @@ imported by:
  &#8226;   <a href="#asyncio.tasks">asyncio.tasks</a>
  &#8226;   <a href="#asyncio.windows_events">asyncio.windows_events</a>
  &#8226;   <a href="#city">city</a>
+ &#8226;   <a href="#effects.heal">effects.heal</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#effects.stun">effects.stun</a>
  &#8226;   <a href="#fractions">fractions</a>
  &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
  &#8226;   <a href="#numpy._core._internal">numpy._core._internal</a>
  &#8226;   <a href="#numpy._core.fromnumeric">numpy._core.fromnumeric</a>
  &#8226;   <a href="#numpy._core.getlimits">numpy._core.getlimits</a>
@@ -10943,13 +11875,13 @@ imported by:
  &#8226;   <a href="#numpy.f2py.symbolic">numpy.f2py.symbolic</a>
  &#8226;   <a href="#numpy.lib">numpy.lib</a>
  &#8226;   <a href="#numpy.lib._index_tricks_impl">numpy.lib._index_tricks_impl</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#selectors">selectors</a>
  &#8226;   <a href="#skillweb">skillweb</a>
  &#8226;   <a href="#sound">sound</a>
  &#8226;   <a href="#statistics">statistics</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.worldview">testcontent.worldview</a>
  &#8226;   <a href="#tui.clock">tui.clock</a>
  &#8226;   <a href="#tui.core">tui.core</a>
@@ -10959,7 +11891,6 @@ imported by:
  &#8226;   <a href="#tui.popups">tui.popups</a>
  &#8226;   <a href="#tui.talk">tui.talk</a>
  &#8226;   <a href="#urllib.parse">urllib.parse</a>
- &#8226;   <a href="#weapons">weapons</a>
 
   </div>
 
@@ -11021,6 +11952,7 @@ imported by:
     <a href="#asyncio.windows_events">asyncio.windows_events</a>
  &#8226;   <a href="#asyncio.windows_utils">asyncio.windows_utils</a>
  &#8226;   <a href="#getpass">getpass</a>
+ &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#multiprocessing.popen_spawn_win32">multiprocessing.popen_spawn_win32</a>
  &#8226;   <a href="#multiprocessing.spawn">multiprocessing.spawn</a>
  &#8226;   <a href="#subprocess">subprocess</a>
@@ -18846,6 +19778,7 @@ imported by:
  &#8226;   <a href="#tarfile">tarfile</a>
  &#8226;   <a href="#tempfile">tempfile</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
+ &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#threading">threading</a>
@@ -18894,6 +19827,18 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="passive_skills"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/passive_skills.py" type="text/plain"><tt>passive_skills</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imported by:
+    <a href="#items.runes">items.runes</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="pathlib"></a>
   <a target="code" href="///C:/Users/Toshiba/AppData/Local/Programs/Python/Python313/Lib/pathlib/__init__.py" type="text/plain"><tt>pathlib</tt></a>
 <span class="moduletype">Package</span>  <div class="import">
@@ -18917,6 +19862,7 @@ imported by:
  &#8226;   <a href="#pathlib._abc">pathlib._abc</a>
  &#8226;   <a href="#pathlib._local">pathlib._local</a>
  &#8226;   <a href="#sound">sound</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#zipfile._path">zipfile._path</a>
 
   </div>
@@ -19071,6 +20017,7 @@ imported by:
     <a href="#city">city</a>
  &#8226;   <a href="#game">game</a>
  &#8226;   <a href="#icons">icons</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#tui.images">tui.images</a>
  &#8226;   <a href="#tui.menus">tui.menus</a>
  &#8226;   <a href="#worldmap">worldmap</a>
@@ -20327,16 +21274,23 @@ imported by:
 
 <div class="node">
   <a name="quests"></a>
-  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests.py" type="text/plain"><tt>quests</tt></a>
-<span class="moduletype">SourceModule</span>  <div class="import">
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/__init__.py" type="text/plain"><tt>quests</tt></a>
+<span class="moduletype">Package</span>  <div class="import">
 imports:
-    <a href="#copy">copy</a>
- &#8226;   <a href="#lotus">lotus</a>
+    <a href="#quests.engine">quests.engine</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
 
   </div>
   <div class="import">
 imported by:
     <a href="#game">game</a>
+ &#8226;   <a href="#quests.engine">quests.engine</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#quests.main">quests.main</a>
+ &#8226;   <a href="#quests.progression">quests.progression</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#story">story</a>
  &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
@@ -20347,6 +21301,159 @@ imported by:
  &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.engine"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/engine.py" type="text/plain"><tt>quests.engine</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#copy">copy</a>
+ &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#quests">quests</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.gates"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/gates.py" type="text/plain"><tt>quests.gates</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
+ &#8226;   <a href="#humans">humans</a>
+ &#8226;   <a href="#inspect">inspect</a>
+ &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.engine">quests.engine</a>
+ &#8226;   <a href="#story">story</a>
+ &#8226;   <a href="#tui">tui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#quests.side">quests.side</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.main"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/main.py" type="text/plain"><tt>quests.main</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#story">story</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.progression"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/progression.py" type="text/plain"><tt>quests.progression</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#collections">collections</a>
+ &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#story">story</a>
+ &#8226;   <a href="#worldmap">worldmap</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#game">game</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.side"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/side.py" type="text/plain"><tt>quests.side</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#city">city</a>
+ &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#inspect">inspect</a>
+ &#8226;   <a href="#math">math</a>
+ &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#story">story</a>
+ &#8226;   <a href="#sys">sys</a>
+ &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#testcontent.world">testcontent.world</a>
+ &#8226;   <a href="#testcontent.worldfit">testcontent.worldfit</a>
+ &#8226;   <a href="#time">time</a>
+ &#8226;   <a href="#tui">tui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#quests">quests</a>
+ &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.skips"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/skips.py" type="text/plain"><tt>quests.skips</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#quests.main">quests.main</a>
+ &#8226;   <a href="#story">story</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="quests.story"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/quests/story.py" type="text/plain"><tt>quests.story</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#active_skills">active_skills</a>
+ &#8226;   <a href="#humans">humans</a>
+ &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#quests">quests</a>
+ &#8226;   <a href="#random">random</a>
+ &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#weapons">weapons</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#quests.main">quests.main</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
+ &#8226;   <a href="#story">story</a>
 
   </div>
 
@@ -20425,17 +21532,18 @@ imports:
 imported by:
     <a href="#PIL.ImagePalette">PIL.ImagePalette</a>
  &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
  &#8226;   <a href="#email.generator">email.generator</a>
  &#8226;   <a href="#email.utils">email.utils</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
  &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#rules">rules</a>
  &#8226;   <a href="#secrets">secrets</a>
  &#8226;   <a href="#sound">sound</a>
  &#8226;   <a href="#statistics">statistics</a>
- &#8226;   <a href="#story">story</a>
  &#8226;   <a href="#tempfile">tempfile</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
- &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
  &#8226;   <a href="#testcontent.services">testcontent.services</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
@@ -20792,7 +21900,8 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/saving.py" type="text/plain"><tt>saving</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#enchanting">enchanting</a>
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#enchanting">enchanting</a>
  &#8226;   <a href="#game">game</a>
  &#8226;   <a href="#json">json</a>
  &#8226;   <a href="#os">os</a>
@@ -20801,6 +21910,7 @@ imports:
  &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#tempfile">tempfile</a>
  &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.world">testcontent.world</a>
  &#8226;   <a href="#tui">tui</a>
 
@@ -20809,7 +21919,9 @@ imports:
 imported by:
     <a href="#game">game</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
+ &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
 
   </div>
@@ -20839,6 +21951,7 @@ imported by:
   <tt>select</tt> <span class="moduletype"><tt>C:\Users\Toshiba\AppData\Local\Programs\Python\Python313\DLLs\select.pyd</tt></span>  <div class="import">
 imported by:
     <a href="#http.server">http.server</a>
+ &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#pydoc">pydoc</a>
  &#8226;   <a href="#selectors">selectors</a>
  &#8226;   <a href="#subprocess">subprocess</a>
@@ -20932,6 +22045,7 @@ imported by:
  &#8226;   <a href="#PIL.ImageShow">PIL.ImageShow</a>
  &#8226;   <a href="#argparse">argparse</a>
  &#8226;   <a href="#http.server">http.server</a>
+ &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#multiprocessing.util">multiprocessing.util</a>
  &#8226;   <a href="#numpy.f2py._backends._distutils">numpy.f2py._backends._distutils</a>
  &#8226;   <a href="#numpy.f2py._backends._meson">numpy.f2py._backends._meson</a>
@@ -21025,6 +22139,7 @@ imported by:
  &#8226;   <a href="#lotus">lotus</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+ &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
 
   </div>
@@ -21117,6 +22232,18 @@ imported by:
     <a href="#game">game</a>
  &#8226;   <a href="#skillweb">skillweb</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="spells"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/spells.py" type="text/plain"><tt>spells</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imported by:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#items.runes">items.runes</a>
 
   </div>
 
@@ -21283,27 +22410,41 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="statuses"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/statuses.py" type="text/plain"><tt>statuses</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imported by:
+    <a href="#active_skills">active_skills</a>
+ &#8226;   <a href="#battle_skills">battle_skills</a>
+ &#8226;   <a href="#effects">effects</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#enemies.skills">enemies.skills</a>
+ &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="story"></a>
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/story.py" type="text/plain"><tt>story</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#active_skills">active_skills</a>
- &#8226;   <a href="#combat">combat</a>
- &#8226;   <a href="#game">game</a>
- &#8226;   <a href="#humans">humans</a>
- &#8226;   <a href="#lotus">lotus</a>
- &#8226;   <a href="#quests">quests</a>
- &#8226;   <a href="#random">random</a>
- &#8226;   <a href="#tui">tui</a>
- &#8226;   <a href="#weapons">weapons</a>
+    <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.main">quests.main</a>
+ &#8226;   <a href="#quests.skips">quests.skips</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
 
   </div>
   <div class="import">
 imported by:
     <a href="#enchanting">enchanting</a>
  &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#quests.progression">quests.progression</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#saving">saving</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
 
   </div>
@@ -21484,6 +22625,7 @@ imported by:
  &#8226;   <a href="#_pydecimal">_pydecimal</a>
  &#8226;   <a href="#_pyrepl.pager">_pyrepl.pager</a>
  &#8226;   <a href="#argparse">argparse</a>
+ &#8226;   <a href="#armor">armor</a>
  &#8226;   <a href="#ast">ast</a>
  &#8226;   <a href="#asyncio">asyncio</a>
  &#8226;   <a href="#asyncio.base_events">asyncio.base_events</a>
@@ -21541,6 +22683,7 @@ imported by:
  &#8226;   <a href="#linecache">linecache</a>
  &#8226;   <a href="#locale">locale</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#mimetypes">mimetypes</a>
  &#8226;   <a href="#multiprocessing">multiprocessing</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
@@ -21609,6 +22752,7 @@ imported by:
  &#8226;   <a href="#pygame.sysfont">pygame.sysfont</a>
  &#8226;   <a href="#pyi_rth_inspect.py">pyi_rth_inspect.py</a>
  &#8226;   <a href="#pyi_rth_multiprocessing.py">pyi_rth_multiprocessing.py</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#quopri">quopri</a>
  &#8226;   <a href="#re._compiler">re._compiler</a>
  &#8226;   <a href="#runpy">runpy</a>
@@ -21626,6 +22770,7 @@ imported by:
  &#8226;   <a href="#tempfile">tempfile</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
+ &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.items">testcontent.items</a>
  &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
@@ -21652,6 +22797,7 @@ imported by:
  &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#warnings">warnings</a>
  &#8226;   <a href="#weakref">weakref</a>
+ &#8226;   <a href="#weapons">weapons</a>
  &#8226;   <a href="#webbrowser">webbrowser</a>
  &#8226;   <a href="#xml.etree.ElementTree">xml.etree.ElementTree</a>
  &#8226;   <a href="#xml.parsers.expat">xml.parsers.expat</a>
@@ -21766,6 +22912,7 @@ imported by:
  &#8226;   <a href="#numpy.testing._private.utils">numpy.testing._private.utils</a>
  &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
+ &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
@@ -21823,6 +22970,7 @@ imports:
 imported by:
     <a href="#game">game</a>
  &#8226;   <a href="#main.py">main.py</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
@@ -21841,6 +22989,7 @@ imported by:
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_chapters">testcontent.test_chapters</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
@@ -21854,10 +23003,13 @@ imported by:
  &#8226;   <a href="#testcontent.test_quest_marks">testcontent.test_quest_marks</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
  &#8226;   <a href="#testcontent.world">testcontent.world</a>
  &#8226;   <a href="#testcontent.worldfit">testcontent.worldfit</a>
@@ -21875,10 +23027,11 @@ imports:
     <a href="#active_skills">active_skills</a>
  &#8226;   <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#items.materials">items.materials</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
  &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#tui">tui</a>
- &#8226;   <a href="#weapons">weapons</a>
 
   </div>
   <div class="import">
@@ -21897,14 +23050,21 @@ imports:
     <a href="#active_skills">active_skills</a>
  &#8226;   <a href="#battle_skills">battle_skills</a>
  &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#contextlib">contextlib</a>
+ &#8226;   <a href="#dataclasses">dataclasses</a>
+ &#8226;   <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#hit_effects">hit_effects</a>
  &#8226;   <a href="#icons">icons</a>
  &#8226;   <a href="#math">math</a>
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
  &#8226;   <a href="#sound">sound</a>
+ &#8226;   <a href="#statuses">statuses</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.feel">testcontent.feel</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
  &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#tui">tui</a>
@@ -21925,8 +23085,12 @@ imported by:
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
     <a href="#city">city</a>
+ &#8226;   <a href="#help_screen">help_screen</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.cheats">items.cheats</a>
  &#8226;   <a href="#quests">quests</a>
  &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#tui">tui</a>
  &#8226;   <a href="#unittest.mock">unittest.mock</a>
 
   </div>
@@ -21944,12 +23108,10 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/enemies.py" type="text/plain"><tt>testcontent.enemies</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#battle_skills">battle_skills</a>
- &#8226;   <a href="#combat">combat</a>
- &#8226;   <a href="#random">random</a>
+    <a href="#enemies">enemies</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#testcontent">testcontent</a>
- &#8226;   <a href="#weapons">weapons</a>
- &#8226;   <a href="#worldmap">worldmap</a>
 
   </div>
   <div class="import">
@@ -21978,10 +23140,19 @@ imports:
  &#8226;   <a href="#battle_skills">battle_skills</a>
  &#8226;   <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.armor">items.armor</a>
+ &#8226;   <a href="#items.bags">items.bags</a>
+ &#8226;   <a href="#items.consumables">items.consumables</a>
+ &#8226;   <a href="#items.foods">items.foods</a>
+ &#8226;   <a href="#items.runes">items.runes</a>
+ &#8226;   <a href="#items.tools">items.tools</a>
  &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#passive_skills">passive_skills</a>
  &#8226;   <a href="#quests">quests</a>
  &#8226;   <a href="#skillweb">skillweb</a>
  &#8226;   <a href="#station">station</a>
+ &#8226;   <a href="#statuses">statuses</a>
  &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
@@ -21994,6 +23165,7 @@ imports:
   <div class="import">
 imported by:
     <a href="#main.py">main.py</a>
+ &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.feel">testcontent.feel</a>
  &#8226;   <a href="#testcontent.fieldnotes">testcontent.fieldnotes</a>
@@ -22004,6 +23176,7 @@ imported by:
  &#8226;   <a href="#testcontent.test_inventory">testcontent.test_inventory</a>
  &#8226;   <a href="#testcontent.test_progression">testcontent.test_progression</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
 
   </div>
 
@@ -22082,7 +23255,8 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/humans.py" type="text/plain"><tt>testcontent.humans</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#humans">humans</a>
+    <a href="#enemies.spawns">enemies.spawns</a>
+ &#8226;   <a href="#humans">humans</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.world">testcontent.world</a>
 
@@ -22104,6 +23278,7 @@ imports:
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#tui">tui</a>
 
   </div>
@@ -22113,6 +23288,7 @@ imported by:
  &#8226;   <a href="#testcontent.feel">testcontent.feel</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_inventory">testcontent.test_inventory</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
 
   </div>
 
@@ -22125,10 +23301,14 @@ imported by:
 imports:
     <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.consumables">items.consumables</a>
+ &#8226;   <a href="#items.foods">items.foods</a>
+ &#8226;   <a href="#items.materials">items.materials</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
  &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#tui">tui</a>
- &#8226;   <a href="#weapons">weapons</a>
 
   </div>
   <div class="import">
@@ -22173,19 +23353,10 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/sidequests.py" type="text/plain"><tt>testcontent.sidequests</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#city">city</a>
- &#8226;   <a href="#combat">combat</a>
- &#8226;   <a href="#humans">humans</a>
- &#8226;   <a href="#inspect">inspect</a>
- &#8226;   <a href="#math">math</a>
- &#8226;   <a href="#quests">quests</a>
- &#8226;   <a href="#story">story</a>
+    <a href="#quests">quests</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#testcontent">testcontent</a>
- &#8226;   <a href="#testcontent.world">testcontent.world</a>
- &#8226;   <a href="#testcontent.worldfit">testcontent.worldfit</a>
- &#8226;   <a href="#time">time</a>
- &#8226;   <a href="#tui">tui</a>
 
   </div>
   <div class="import">
@@ -22216,6 +23387,7 @@ imports:
  &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
  &#8226;   <a href="#testcontent.inventory">testcontent.inventory</a>
  &#8226;   <a href="#testcontent.items">testcontent.items</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
  &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#tui">tui</a>
@@ -22231,6 +23403,8 @@ imported by:
  &#8226;   <a href="#testcontent.inventory">testcontent.inventory</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
 
   </div>
 
@@ -22241,14 +23415,20 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/test_battleview.py" type="text/plain"><tt>testcontent.test_battleview</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#combat">combat</a>
+    <a href="#battle_skills">battle_skills</a>
+ &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#effects">effects</a>
+ &#8226;   <a href="#effects.bleed">effects.bleed</a>
+ &#8226;   <a href="#effects.heal">effects.heal</a>
  &#8226;   <a href="#io">io</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testing">testing</a>
  &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#tui.core">tui.core</a>
  &#8226;   <a href="#tui.popups">tui.popups</a>
  &#8226;   <a href="#unittest">unittest</a>
  &#8226;   <a href="#unittest.mock">unittest.mock</a>
@@ -22257,8 +23437,10 @@ imports:
   <div class="import">
 imported by:
     <a href="#main.py">main.py</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_fieldnotes">testcontent.test_fieldnotes</a>
  &#8226;   <a href="#testcontent.test_inventory">testcontent.test_inventory</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
 
   </div>
 
@@ -22273,6 +23455,28 @@ imports:
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
  &#8226;   <a href="#testing">testing</a>
+ &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#unittest">unittest</a>
+ &#8226;   <a href="#unittest.mock">unittest.mock</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#main.py">main.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="testcontent.test_effects"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/test_effects.py" type="text/plain"><tt>testcontent.test_effects</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#battle_skills">battle_skills</a>
+ &#8226;   <a href="#effects">effects</a>
+ &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#tui">tui</a>
  &#8226;   <a href="#unittest">unittest</a>
  &#8226;   <a href="#unittest.mock">unittest.mock</a>
@@ -22346,8 +23550,12 @@ imports:
  &#8226;   <a href="#combat">combat</a>
  &#8226;   <a href="#io">io</a>
  &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#random">random</a>
+ &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
+ &#8226;   <a href="#skillweb">skillweb</a>
+ &#8226;   <a href="#tempfile">tempfile</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testing">testing</a>
@@ -22607,6 +23815,32 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="testcontent.test_spell_loadout"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/test_spell_loadout.py" type="text/plain"><tt>testcontent.test_spell_loadout</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#io">io</a>
+ &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#saving">saving</a>
+ &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
+ &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#unittest">unittest</a>
+ &#8226;   <a href="#unittest.mock">unittest.mock</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#main.py">main.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="testcontent.test_squads"></a>
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/test_squads.py" type="text/plain"><tt>testcontent.test_squads</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
@@ -22623,6 +23857,32 @@ imports:
  &#8226;   <a href="#testing">testing</a>
  &#8226;   <a href="#time">time</a>
  &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#unittest">unittest</a>
+ &#8226;   <a href="#unittest.mock">unittest.mock</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#main.py">main.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="testcontent.test_turnflow"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/test_turnflow.py" type="text/plain"><tt>testcontent.test_turnflow</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#combat">combat</a>
+ &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#io">io</a>
+ &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
+ &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
+ &#8226;   <a href="#tui">tui</a>
+ &#8226;   <a href="#types">types</a>
  &#8226;   <a href="#unittest">unittest</a>
  &#8226;   <a href="#unittest.mock">unittest.mock</a>
 
@@ -22714,6 +23974,40 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="testcontent.turnflow"></a>
+  <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/turnflow.py" type="text/plain"><tt>testcontent.turnflow</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#active_skills">active_skills</a>
+ &#8226;   <a href="#battle_skills">battle_skills</a>
+ &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#dataclasses">dataclasses</a>
+ &#8226;   <a href="#pathlib">pathlib</a>
+ &#8226;   <a href="#pixelart">pixelart</a>
+ &#8226;   <a href="#testcontent">testcontent</a>
+ &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
+ &#8226;   <a href="#testcontent.inventory">testcontent.inventory</a>
+ &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
+ &#8226;   <a href="#tui">tui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#lotus">lotus</a>
+ &#8226;   <a href="#main.py">main.py</a>
+ &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+ &#8226;   <a href="#testcontent.inventory">testcontent.inventory</a>
+ &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="testcontent.ui"></a>
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/testcontent/ui.py" type="text/plain"><tt>testcontent.ui</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
@@ -22735,7 +24029,9 @@ imported by:
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
 
   </div>
 
@@ -22749,6 +24045,9 @@ imports:
     <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
  &#8226;   <a href="#humans">humans</a>
+ &#8226;   <a href="#items">items</a>
+ &#8226;   <a href="#items.materials">items.materials</a>
+ &#8226;   <a href="#items.valuables">items.valuables</a>
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
@@ -22760,10 +24059,10 @@ imports:
 imported by:
     <a href="#game">game</a>
  &#8226;   <a href="#main.py">main.py</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#testcontent">testcontent</a>
  &#8226;   <a href="#testcontent.humans">testcontent.humans</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
  &#8226;   <a href="#testcontent.test_progression">testcontent.test_progression</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
@@ -22789,8 +24088,8 @@ imports:
   <div class="import">
 imported by:
     <a href="#main.py">main.py</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#testcontent">testcontent</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
  &#8226;   <a href="#testcontent.world">testcontent.world</a>
@@ -23003,6 +24302,7 @@ imported by:
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#http.server">http.server</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
  &#8226;   <a href="#multiprocessing.managers">multiprocessing.managers</a>
  &#8226;   <a href="#multiprocessing.pool">multiprocessing.pool</a>
@@ -23016,6 +24316,7 @@ imported by:
  &#8226;   <a href="#pstats">pstats</a>
  &#8226;   <a href="#pydoc">pydoc</a>
  &#8226;   <a href="#pygame.threads">pygame.threads</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
  &#8226;   <a href="#queue">queue</a>
  &#8226;   <a href="#random">random</a>
  &#8226;   <a href="#skillweb">skillweb</a>
@@ -23025,7 +24326,6 @@ imported by:
  &#8226;   <a href="#subprocess">subprocess</a>
  &#8226;   <a href="#tarfile">tarfile</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
@@ -23207,28 +24507,35 @@ imported by:
     <a href="#attributes">attributes</a>
  &#8226;   <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
+ &#8226;   <a href="#effects.bleed">effects.bleed</a>
+ &#8226;   <a href="#effects.heal">effects.heal</a>
+ &#8226;   <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#effects.stun">effects.stun</a>
  &#8226;   <a href="#enchanting">enchanting</a>
  &#8226;   <a href="#game">game</a>
  &#8226;   <a href="#help_screen">help_screen</a>
  &#8226;   <a href="#icons">icons</a>
  &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#quests.gates">quests.gates</a>
+ &#8226;   <a href="#quests.side">quests.side</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#saving">saving</a>
  &#8226;   <a href="#skill_panel">skill_panel</a>
  &#8226;   <a href="#skillweb">skillweb</a>
  &#8226;   <a href="#station">station</a>
- &#8226;   <a href="#story">story</a>
  &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
  &#8226;   <a href="#testcontent.battleview">testcontent.battleview</a>
+ &#8226;   <a href="#testcontent.chapters">testcontent.chapters</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
  &#8226;   <a href="#testcontent.feel">testcontent.feel</a>
  &#8226;   <a href="#testcontent.fieldnotes">testcontent.fieldnotes</a>
  &#8226;   <a href="#testcontent.inventory">testcontent.inventory</a>
  &#8226;   <a href="#testcontent.items">testcontent.items</a>
  &#8226;   <a href="#testcontent.services">testcontent.services</a>
- &#8226;   <a href="#testcontent.sidequests">testcontent.sidequests</a>
  &#8226;   <a href="#testcontent.squads">testcontent.squads</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_chapters">testcontent.test_chapters</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
  &#8226;   <a href="#testcontent.test_feel">testcontent.test_feel</a>
  &#8226;   <a href="#testcontent.test_fieldnotes">testcontent.test_fieldnotes</a>
@@ -23236,10 +24543,13 @@ imported by:
  &#8226;   <a href="#testcontent.test_inventory">testcontent.test_inventory</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
+ &#8226;   <a href="#testcontent.turnflow">testcontent.turnflow</a>
  &#8226;   <a href="#testcontent.ui">testcontent.ui</a>
  &#8226;   <a href="#testcontent.worldview">testcontent.worldview</a>
  &#8226;   <a href="#tui">tui</a>
@@ -23313,7 +24623,10 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#tui">tui</a>
+    <a href="#effects.particles">effects.particles</a>
+ &#8226;   <a href="#hit_effects">hit_effects</a>
+ &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
+ &#8226;   <a href="#tui">tui</a>
  &#8226;   <a href="#tui.clock">tui.clock</a>
  &#8226;   <a href="#tui.images">tui.images</a>
  &#8226;   <a href="#tui.menus">tui.menus</a>
@@ -23552,6 +24865,7 @@ imported by:
  &#8226;   <a href="#queue">queue</a>
  &#8226;   <a href="#subprocess">subprocess</a>
  &#8226;   <a href="#tempfile">tempfile</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#typing">typing</a>
  &#8226;   <a href="#typing_extensions">typing_extensions</a>
  &#8226;   <a href="#unittest.case">unittest.case</a>
@@ -23774,6 +25088,7 @@ imported by:
  &#8226;   <a href="#numpy.testing._private.utils">numpy.testing._private.utils</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_chapters">testcontent.test_chapters</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
@@ -23787,7 +25102,9 @@ imported by:
  &#8226;   <a href="#testcontent.test_quest_marks">testcontent.test_quest_marks</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
@@ -23959,6 +25276,7 @@ imported by:
     <a href="#testcontent.chapters">testcontent.chapters</a>
  &#8226;   <a href="#testcontent.test_battleview">testcontent.test_battleview</a>
  &#8226;   <a href="#testcontent.test_chapters">testcontent.test_chapters</a>
+ &#8226;   <a href="#testcontent.test_effects">testcontent.test_effects</a>
  &#8226;   <a href="#testcontent.test_enemies">testcontent.test_enemies</a>
  &#8226;   <a href="#testcontent.test_expansion">testcontent.test_expansion</a>
  &#8226;   <a href="#testcontent.test_fatten">testcontent.test_fatten</a>
@@ -23969,7 +25287,9 @@ imported by:
  &#8226;   <a href="#testcontent.test_progression">testcontent.test_progression</a>
  &#8226;   <a href="#testcontent.test_services">testcontent.test_services</a>
  &#8226;   <a href="#testcontent.test_sidequests">testcontent.test_sidequests</a>
+ &#8226;   <a href="#testcontent.test_spell_loadout">testcontent.test_spell_loadout</a>
  &#8226;   <a href="#testcontent.test_squads">testcontent.test_squads</a>
+ &#8226;   <a href="#testcontent.test_turnflow">testcontent.test_turnflow</a>
  &#8226;   <a href="#testcontent.test_ui">testcontent.test_ui</a>
  &#8226;   <a href="#testcontent.test_world">testcontent.test_world</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>
@@ -24425,7 +25745,9 @@ imported by:
   <a target="code" href="///C:/Users/Toshiba/Documents/ChatGPT/Keptsought/rpg/weapons.py" type="text/plain"><tt>weapons</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#math">math</a>
+    <a href="#items">items</a>
+ &#8226;   <a href="#items.weapons">items.weapons</a>
+ &#8226;   <a href="#sys">sys</a>
 
   </div>
   <div class="import">
@@ -24436,15 +25758,14 @@ imported by:
  &#8226;   <a href="#city">city</a>
  &#8226;   <a href="#combat">combat</a>
  &#8226;   <a href="#enchanting">enchanting</a>
- &#8226;   <a href="#game">game</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
+ &#8226;   <a href="#enemies.catalog">enemies.catalog</a>
+ &#8226;   <a href="#enemies.skills">enemies.skills</a>
  &#8226;   <a href="#lotus">lotus</a>
+ &#8226;   <a href="#quests.story">quests.story</a>
  &#8226;   <a href="#skillweb">skillweb</a>
- &#8226;   <a href="#story">story</a>
  &#8226;   <a href="#testcontent">testcontent</a>
- &#8226;   <a href="#testcontent.balance">testcontent.balance</a>
- &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
  &#8226;   <a href="#testcontent.fatten">testcontent.fatten</a>
- &#8226;   <a href="#testcontent.items">testcontent.items</a>
  &#8226;   <a href="#testcontent.test_items">testcontent.test_items</a>
 
   </div>
@@ -24513,8 +25834,9 @@ imports:
   <div class="import">
 imported by:
     <a href="#city">city</a>
+ &#8226;   <a href="#enemies.ai">enemies.ai</a>
  &#8226;   <a href="#game">game</a>
- &#8226;   <a href="#testcontent.enemies">testcontent.enemies</a>
+ &#8226;   <a href="#quests.progression">quests.progression</a>
  &#8226;   <a href="#testcontent.fieldnotes">testcontent.fieldnotes</a>
  &#8226;   <a href="#testcontent.test_quest_marks">testcontent.test_quest_marks</a>
  &#8226;   <a href="#testcontent.test_worldfit">testcontent.test_worldfit</a>

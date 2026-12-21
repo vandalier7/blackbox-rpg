@@ -84,7 +84,7 @@ class Quest:
     def completion_message(self, skipped=False):
         """The completion toast includes the final step's turn-in rewards."""
         import lotus
-        lines = [f"Quest done: {self.title}" + (" (F8)" if skipped else "")]
+        lines = [f"Quest done: {self.title}"]
         if self.steps:
             step = self.steps[-1]
             if step.reward_copper:

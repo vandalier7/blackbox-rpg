@@ -21,6 +21,77 @@ from .core import _centered, _sfx, read_key, wrap
 from .menus import HMenu, Option, DetailLine
 from .panel import Panel
 
+def _draw_timer_bar(p, w, left, timer_fg):
+    p.write(p.ih - 2, "━" * left, fg=timer_fg, col=1)
+    p.write(p.ih - 2, "─" * (w - left), fg="#444444", col=1 + left)
+
+
+def focuser(target, title, message, region=None):
+    """Highlight a panel or a live (col, row, width, height) content region."""
+    screen = target.screen
+    duration = 3.0
+    deadline = time.monotonic() + duration
+    ready = False
+    drawn = None
+
+    def bounds():
+        rect = region() if region else None
+        if not rect:
+            return target.x, target.y, target.w, target.h
+        col, row, w, h = rect
+        return target.x + target.ix + col, target.y + target.ix + row, w, h
+
+    def layout(cols, rows):
+        left, right = target.x, cols - target.x - target.w
+        width = max(6, min(42, max(left, right) - 2))
+        height = len(textwrap.wrap(message, width - 4)) + 4
+        x = left - width - 1 if left >= right else target.x + target.w + 1
+        _, top, _, span = bounds()
+        y = max(0, min(rows - height, top + (span - height) // 2))
+        return x, y, width, height
+
+    def draw(panel):
+        panel.spotlight = (*bounds(), 0.3)
+        for row, line in enumerate(textwrap.wrap(message, panel.iw - 2)):
+            panel.write(row, line, col=1)
+        footer(panel, time.monotonic(), force=True)
+
+    def footer(panel, now, force=False):
+        nonlocal ready, drawn
+        ready = ready or now >= deadline
+        width = max(0, panel.iw - 2)
+        left = 0 if ready else round(width * min(1.0, (deadline - now) / duration))
+        marker = (width, left, ready)
+        if not force and marker == drawn:
+            return False
+        drawn = marker
+        _draw_timer_bar(panel, width, left, "yellow")
+        hint = "Enter to continue" if ready else "Any key to skip timer"
+        panel.write(panel.ih - 1, hint.center(panel.iw), fg="yellow")
+        return True
+
+    card = Panel(screen, 0, 0, 1, 1, title=title, border_color="yellow",
+                 layout=layout, on_draw=draw)
+    card.add_ticker(lambda now: footer(card, now))
+    try:
+        _flush_input()
+        while True:
+            screen.render()
+            key = read_key()
+            if key == "resize":
+                continue
+            with screen.lock:
+                if not ready and time.monotonic() < deadline:
+                    footer(card, deadline)
+                    _flush_input()
+                    continue
+            if key == "enter":
+                break
+    finally:
+        card.close()
+        screen.render()
+
+
 # ---------------------------------------------------------------- toasts
 
 _toasts = []
@@ -244,8 +315,7 @@ def report(screen, lines, title="Report", seconds=3.0, width=None,
         marker = (left, w, p.scroll, p.max_scroll, state["full"])
         changed = marker != state["drawn"]
         state["drawn"] = marker
-        p.write(p.ih - 2, "━" * left, fg=timer_fg, col=1)
-        p.write(p.ih - 2, "─" * (w - left), fg="#444444", col=1 + left)
+        _draw_timer_bar(p, w, left, timer_fg)
         hint = ("↑/↓ scroll  ·  key: close" if p.max_scroll else
                 "Any key: close") if state["full"] else (
                 "↑/↓ scroll  ·  key: skip" if p.max_scroll else "Any key: skip")

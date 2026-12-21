@@ -272,7 +272,7 @@ def fuse(game, rune, wild=False):
     game.bag.add(rune)
     return True
 
-def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
+def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_screen=None):
     """Inside the Lotus. cook: optional fn() that opens the cooking screen
     (the game screen passes its own); without it Cook is greyed out.
     craft: the same for the crafting screen and Craft."""
@@ -283,6 +283,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
     #   left:   status, services     middle: the Consume panels
     #   right:  Info
     BTN_W = 14
+    service_height = 16 if party_screen is not None else 14
 
     def geom(c, r):
         side = max(23, min(30, (c - 4) // 4))
@@ -292,7 +293,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
         mx = x + 1 + side
         return {"frame": (x, y, w, h),
                 "status": (x + 1, y + 1, side, 9),
-                "services": (x + 1, y + 10, side, max(6, min(12, h - 11))),
+                "services": (x + 1, y + 10, side, max(6, min(service_height, h - 11))),
                 "info": (x + w - 1 - side, y + 1, side, h - 2),
                 "list": (mx, y + 1, list_w, 12),
                 "buttons": (mx + list_w + 1, y + 1, BTN_W, 6),
@@ -565,9 +566,9 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
                               desc="Feed materials to gear.", details="Not yet.")
         return tui.Option("Enchant", guard(lambda: (enchanting.screen(scr, game, wild), None)[1]),
                           desc="Feed materials to gear.",
-                          details="Sacrifice a material into an open enchant slot. "
-                                  "Rarer gear has more slots; rarer materials give "
-                                  "fewer, stronger enchants. Permanent.")
+                          details="Sacrifice a material to see its roll. "
+                                  "Commit to fill one slot permanently or discard "
+                                  "the roll to keep the slot open.")
 
     def attributes_option():
         import attributes
@@ -668,6 +669,13 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
         tui.Separator(),
         tui.Option("Leave", lambda: -1, desc="Step out." if wild else "Step out. The rental keeps running.", details="Return for free any time." if wild else "You can come back until it ends."),
     ]
+    if party_screen is not None:
+        options[-2:-2] = [
+            tui.Option("Status", guard(lambda: party_screen.status(desc_panel=info)),
+                       desc="Check Clest and Pine's stats and equipment."),
+            tui.Option("Inventory", guard(party_screen.inventory),
+                       desc="Check the bag and use items."),
+        ]
     native_enabled = {o: o.enabled for o in options}
     native_details = {o: getattr(o, "details", "") for o in options}
 
@@ -696,7 +704,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None):
         scr.render()
 
 
-def enter(scr, game, cook=None, on_progress=None, craft=None):
+def enter(scr, game, cook=None, on_progress=None, craft=None, party_screen=None):
     """The Lotus option: pay if there's no rental running, then go in."""
     if not active(game) and not rent(scr, game):
         return
@@ -705,7 +713,7 @@ def enter(scr, game, cook=None, on_progress=None, craft=None):
     if on_progress:
         on_progress()
     game.save_now()
-    run(scr, game, cook, on_progress=on_progress, craft=craft)
+    run(scr, game, cook, on_progress=on_progress, craft=craft, party_screen=party_screen)
 
 
 def choose_loadout(scr, game):

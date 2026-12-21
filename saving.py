@@ -1,5 +1,5 @@
 """
-saving.py - saves and loads a game. Two files in saves/ next to the game:
+saving.py - saves and loads a game. Two files per slot in saves/ next to the game:
 
     run.json        the run's config: the seed, and every area built so far:
                     its shape (the blob's holes), exits, and each patch as
@@ -36,8 +36,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # temporary folder the program unpacks to.
 _BASE = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else HERE
 DIR = os.path.join(_BASE, "saves")
-RUN = os.path.join(DIR, "run.json")
-PROGRESS = os.path.join(DIR, "progress.json")
+SLOTS = (1, 2, 3)
+
+
+def slot_paths(slot):
+    """Keep the original filenames for existing runs and external tools."""
+    if slot not in SLOTS:
+        raise ValueError("Invalid save slot")
+    suffix = "" if slot == 1 else f"_{slot}"
+    return (os.path.join(DIR, f"run{suffix}.json"),
+            os.path.join(DIR, f"progress{suffix}.json"))
+
+
+def select_slot(slot):
+    global RUN, PROGRESS
+    RUN, PROGRESS = slot_paths(slot)
+
+
+select_slot(1)
 
 # Game attributes that need hand-written saving (see save / load)
 SPECIAL = {"world", "bag", "quests", "mods", "clest", "pine", "rng", "clock"}
@@ -164,12 +180,18 @@ def _dec_quests(game, data):
 
 def _enc_fighter(f):
     saved, _ = _plain(f, skip={"game", "name", "role"})
+    saved["_speed_version"] = 1
     return saved
 
 
 def _dec_fighter(f, data):
+    from combat import SPEED_SCALE
     for k, v in data.items():
-        if hasattr(f, "attrs") and k in ("evasion", "accuracy_rating", "skill_points"):
+        if k == "_speed_version":
+            continue
+        if not data.get("_speed_version") and k in ("spd", "speed_threshold") and v is not None:
+            v *= SPEED_SCALE
+        if hasattr(f, "attrs") and k in ("evasion", "accuracy_rating", "skill_points", "spd", "atk", "defense", "resistance"):
             continue  # legacy stored values; Clest derives these now
         setattr(f, k, dec(v))
     # Old saves used every learned spell in battle, so preserve that order
@@ -190,6 +212,7 @@ def save(game):
         "version": VERSION,
         "world": game.world.progress(),
         "game": plain,
+        "steel_knife_reward": True,
         "bag": {"items": game.bag.items, "ever": sorted(game.bag.ever),
                 "capacity": game.bag.capacity},
         "clest": _enc_fighter(game.clest),
@@ -268,12 +291,18 @@ def load():
     for k, v in prog["game"].items():
         setattr(game, k, dec(v))
     import enchanting
-    enchanting.restore(game)        # enchanted gear are items again
     game.bag.items = dict(prog["bag"]["items"])
     # never smaller than today's default, so old saves get the bigger bag
     game.bag.capacity = max(prog["bag"].get("capacity", game.bag.DEFAULT_CAPACITY),
                             game.bag.DEFAULT_CAPACITY)
     game.bag.ever = set(prog["bag"]["ever"]) | set(game.bag.items)
+    enchanting.restore(game)  # migrate old gear names after restoring the bag
+    if not prog.get("steel_knife_reward"):
+        old = "Bandit's Knife"
+        if old in game.bag.items:
+            game.bag.items[g.story.KNIFE] = game.bag.items.pop(old)
+            game.bag.ever.discard(old)
+            game.bag.ever.add(g.story.KNIFE)
     # Chain Boots were retired. Preserve their original purchase value
     # rather than silently losing the player's money in an old save.
     retired = game.bag.items.pop("Chain Boots", 0)
@@ -294,6 +323,8 @@ def load():
         game.clest.active_skills.update(k for k in RUNE_SKILLS if ranks.get(k, 0) > 0)
     game.rng.setstate(dec(prog["rng"]))
     game.quests = _dec_quests(game, prog["quests"])
+    if game.bag.count(g.story.KNIFE) and game.quests["steel"].state == "done":
+        g.story.steel_finish(game)
     game.clock.set(prog["clock"])
     game.clock.paused = True
     game.resting = False  # actions do not resume mid-wait after a reload
@@ -329,6 +360,7 @@ def load():
     if "Saltwind Coast" in g.RULES:      # test build: renamed enemies
         from testcontent import world as expansion
         expansion.rename_enemies(game)
+    game.clest.refresh()
     # Older builds could persist a fallen Keeper without ending the fight.
     # Treat any fallen party member as an unresolved defeat on resume.
     if not game.clest.alive or not game.pine.alive:

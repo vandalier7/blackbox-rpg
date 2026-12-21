@@ -40,7 +40,7 @@ def _sfx(event):
 
 sfx = _sfx   # public: tui.sfx("error") plays a UI sound from game code
 
-# Profiler hooks (profiler.py sets them when F12 turns it on):
+# Profiler hooks (profiler.py sets them when enabled):
 # frame_hook(build_s, write_s, chars) after every render, and
 # thread_hook() once per background tick.
 frame_hook = None
@@ -61,7 +61,7 @@ def terminal_size(max_age=0.25):
 
 
 def _toggle_profiler():
-    """F12: start/stop profiler.py (if the game ships it)."""
+    """Start/stop profiler.py (if the game ships it)."""
     global frame_hook, thread_hook
     try:
         import profiler
@@ -420,6 +420,7 @@ class Screen:
         self.on_tick = None
         self._pulse_frame = None
         self._size_at = 0.0
+        self.frame_effect = None
         self.brightness = 1.0
 
     # layer management
@@ -540,6 +541,8 @@ class Screen:
                         if st[1] == INHERIT:
                             cell = (cell[0], (st[0], brow[sx][1][1], *st[2:]))
                         brow[sx] = cell
+        if self.frame_effect and W and H:
+            back = self.frame_effect(back)
         if self.brightness <= 0:
             return [[(" ", ("black", "black", False))] * W for _ in range(H)]
         if self.brightness < 1:
@@ -717,7 +720,7 @@ def poll_key():
 
 
 def read_key(resize=True):
-    """Wait for one key (see _read_key). F12 is taken here: it toggles
+    """Wait for one key (see _read_key). The reserved shortcut toggles
     the profiler and is never returned."""
     while True:
         key = _read_key(resize)

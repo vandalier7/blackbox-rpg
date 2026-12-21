@@ -1,5 +1,4 @@
 """Barehanded weapons."""
-from .base import Weapon, _acc
+from .base import Weapon
 
-STARTER = Weapon("Barehanded", "Barehanded", lambda a: a["BRU"],
-                 _acc(90, 1.5), 0)
+STARTER = Weapon("Barehanded", "Barehanded", 10, 100, 20, {'BRU': 0})

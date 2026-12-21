@@ -15,7 +15,7 @@ ARMOR_RECIPES = {
     "Lurker Hide Coat": ("Uncommon", "Leather", "Chestplate", 1.4, 2, 0, 4,
                          "A thicket cat's hide. Quiet, and hard to pin down.",
                          {"Lurker Hide": 4, "Bramble Thorn": 2}),
-    "Hawk Feather Boots": ("Uncommon", "Leather", "Boots", 0.5, 0, 0.3, 6,
+    "Hawk Feather Boots": ("Uncommon", "Leather", "Boots", 0.5, 0, 3, 6,
                            "Feathered boots. Quick steps.",
                            {"Hawk Feather": 4, "Lurker Hide": 1}),
 }

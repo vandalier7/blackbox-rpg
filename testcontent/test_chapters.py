@@ -1,4 +1,4 @@
-"""[TEST] F1 chapter selector (testcontent/chapters.py)."""
+"""[TEST] Chapter selector (testcontent/chapters.py)."""
 import io
 import unittest
 from unittest.mock import patch
@@ -41,6 +41,7 @@ class Chapters(unittest.TestCase):
         ids = C.chain(testing.Game(seed=11, weapon="Axe"))
         self.assertEqual(ids[0], "opening")
         self.assertIn("east_road", ids)
+        self.assertEqual(ids[ids.index("strangers") + 1], "steel")
         for i, target in enumerate(ids[1:] + [None], 1):
             g = C.build(11, "Axe", target)
             for done in ids[:i]:
@@ -48,6 +49,33 @@ class Chapters(unittest.TestCase):
             if target:
                 self.assertEqual(g.quests[target].state, "locked")
             self.assertEqual(g.equipment["Clest"].get("Weapon"), "Axe")
+
+    def test_steel_unlocks_enchanting_and_completes(self):
+        import enchanting
+        import story
+        g = C.build(11, "Axe", "steel")
+        g.quests.start("steel", g)
+        self.assertEqual(g.bag.count(story.KNIFE), 1)
+        story.skip_to_own_lotus(g)
+        g.quests.check(g)
+        self.assertTrue(enchanting.unlocked(g))
+        material = next(n for n in testing.ITEMS if enchanting.is_material(g, n))
+        g.bag.add(material, 1, force=True)
+        self.assertEqual(enchanting.enchant(g, "Axe", material, decide=lambda _: False),
+                         ("Axe", []))
+        g.quests.check(g)
+        self.assertEqual(g.enchant_count, g.steel_enchants)
+        self.assertNotEqual(g.quests["steel"].state, "done")
+        g.bag.add(material, 1, force=True)
+        self.assertTrue(enchanting.enchant(g, "Axe", material, decide=lambda _: True))
+        self.assertEqual(g.enchant_count, g.steel_enchants + 1)
+        g.quests.check(g)
+        self.assertEqual(g.quests["steel"].state, "done")
+        self.assertEqual(g.bag.count(story.KNIFE), 0)
+        knife = "Bandit's Knife +1"
+        self.assertEqual(g.bag.count(knife), 1)
+        self.assertEqual(testing.EQUIP[knife], "Weapon")
+        self.assertEqual(enchanting.open_slots(g, knife), 1)
 
     def test_jump_replaces_the_run_in_place(self):
         g = testing.Game(seed=11, weapon="Axe")

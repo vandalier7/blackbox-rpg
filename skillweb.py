@@ -23,7 +23,17 @@ import weapons
 # Bright ANSI shades of weapons.ATTR_COLORS, as hex so pixels can mix them.
 STAT_HEX = {"BRU": "#f14c4c", "DEX": "#f5f543", "VIT": "#23d18b", "TEN": "#3b8eea"}
 
-LEARN_COST = 1      # PLACEHOLDER: skill points per skill
+LEARN_COST = 1
+
+
+def learn_cost(key):
+    skill = active_skills.SKILLS.get(key)
+    return 2 if skill and skill.ring == 2 else LEARN_COST
+
+
+def cost_label(key):
+    cost = learn_cost(key)
+    return f"{cost} Skill Point" + ("s" if cost != 1 else "")
 
 UNDISCOVERED, UNLOCKED, LEARNED = "undiscovered", "unlocked", "learned"
 
@@ -98,7 +108,7 @@ class SkillTree:
         missing = self.missing(key)
         if missing:
             return "Needs " + ", ".join(f"{a} {n}" for a, n in missing) + "."
-        if not self.affordable(LEARN_COST):
+        if not self.affordable(learn_cost(key)):
             return "Not enough Skill Points."
         return None
 
@@ -115,7 +125,7 @@ class SkillTree:
     def learn(self, key):
         if self.why_not_learn(key):
             return False
-        self.spend(LEARN_COST)
+        self.spend(learn_cost(key))
         self.learned.add(key)
         return True
 
@@ -125,10 +135,10 @@ class SkillTree:
 # name, world pixel x/y, description. Keys and x/y are fixed (saves store
 # learned keys); skill names and details come from active_skills.py below.
 DEMO_NODES = {
-    "BRU": ("Brutality", 0, -7, "Root: raw combat power."),
-    "DEX": ("Dexterity", 7, 0, "Root: precision and agility."),
-    "VIT": ("Vitality", 0, 7, "Root: defense and health."),
-    "TEN": ("Tenacity", -7, 0, "Root: determination."),
+    "BRU": ("Brutality", 0, -7, "Raises brute force damage."),
+    "DEX": ("Dexterity", 7, 0, "Raises damage with finesse weapons."),
+    "VIT": ("Vitality", 0, 7, "Raises health and defense."),
+    "TEN": ("Tenacity", -7, 0, "Raises stamina and resistance."),
     "bash": ("Bash", 0, -19, "A heavy blow.\nSP: 6\nCooldown: 2 turns"),
     "precise": ("Precise Strike", 19, 0, "A high-critical strike.\nSP: 8\nCooldown: 2 turns"),
     "slam": ("Body Slam", 0, 19, "Stuns the target.\nSP: 10\nCooldown: 4 turns"),
@@ -183,10 +193,14 @@ DEMO_NODES = active_skills.web_nodes(DEMO_NODES)
 
 
 # Base attribute (no gear) needed to learn a node. Level 1 skills need 10
-# in their own stat; the outer rings have no requirement yet (PLACEHOLDER).
+# in their own stat. Ring 2 needs 20 in one stat or 15 in both.
 REQUIREMENTS = {
     "bash": {"BRU": 10}, "precise": {"DEX": 10},
     "slam": {"VIT": 10}, "roar": {"TEN": 10},
+    "crush": {"BRU": 20}, "flurry": {"DEX": 20},
+    "bulwark": {"VIT": 20}, "defiance": {"TEN": 20},
+    "lunge": {"BRU": 15, "DEX": 15}, "guard": {"DEX": 15, "VIT": 15},
+    "resolve": {"VIT": 15, "TEN": 15}, "fury": {"TEN": 15, "BRU": 15},
 }
 
 
@@ -363,8 +377,7 @@ class SkillWebView:
         reason = self.tree.why_not_learn(key)
         if not reason:
             points = self.tree.points
-            unit = "Skill Point" if LEARN_COST == 1 else "Skill Points"
-            question = f"Learn [{self.nodes[key][0]}] for {LEARN_COST} {unit}?"
+            question = f"Learn [{self.nodes[key][0]}] for {cost_label(key)}?"
             note = "Remaining Skill Points: " + (
                 "unlimited" if points is None else str(points))
             width = min(50, max(30, len(question) + 6, len(note) + 6))
@@ -403,7 +416,7 @@ class SkillWebView:
                 f"{a} {n}" + (" (not met)" if a in missing else "") for a, n in needs)
         if state == UNLOCKED:
             return (name, "Unlocked", "gray",
-                    f"{details}\n\nCost: {LEARN_COST} Skill Point{req}\nEnter: learn")
+                    f"{details}\n\nCost: {cost_label(key)}{req}\nEnter: learn")
         return name, "Learned", "yellow", details + ("\n" + req if req else "")
 
     def points_text(self):

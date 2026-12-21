@@ -360,7 +360,7 @@ def write_report(runner,args):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--seed',type=int,default=1); p.add_argument('--seeds',type=int,default=1)
-    p.add_argument('--only',nargs='+',choices=PHASES,default=list(PHASES)); p.add_argument('--max-explores',type=int,default=40); p.add_argument('--max-consume',type=int,default=200); p.add_argument('--rotation-days',type=int,default=56); p.add_argument('--rounds',type=int,default=100); p.add_argument('--report',default=str(ROOT/'qa_report.json'))
+    p.add_argument('--only',nargs='+',choices=PHASES,default=list(PHASES)); p.add_argument('--max-explores',type=int,default=40); p.add_argument('--max-consume',type=int,default=200); p.add_argument('--rotation-days',type=int,default=56); p.add_argument('--rounds',type=int,default=100); p.add_argument('--report',default=str(ROOT/'bots'/'results'/'qa_report.json'))
     args=p.parse_args()
     if min(args.seeds,args.max_explores,args.max_consume,args.rounds)<1 or args.rotation_days<0: p.error('limits must be positive (rotation days can be zero)')
     runner=QA(args)

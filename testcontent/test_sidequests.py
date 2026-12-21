@@ -239,7 +239,7 @@ class FlowTests(unittest.TestCase):
 
 
 class SkipTests(unittest.TestCase):
-    """F8 on every side quest: each step ends really done, rewards paid,
+    """Skipping every side quest: each step ends really done, rewards paid,
     and the quest ends as a played one does."""
 
     def test_every_quest_skips(self):

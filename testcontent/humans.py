@@ -10,16 +10,7 @@ Levels come from the test areas' AREA_LEVELS (world.py). PLACEHOLDER rates.
 
 import humans
 
-# area -> {human: (lo, hi) encounter rate per roll}; sprites run 0.12-0.40
-SPAWNS = {
-    "Saltwind Coast": {"Bandit": (0.03, 0.05), "Poacher": (0.03, 0.06)},
-    "Hollowroot Weald": {"Poacher": (0.03, 0.06), "Hedge Mage": (0.03, 0.05)},
-    "Sunken Fen": {"Hedge Mage": (0.03, 0.06), "Deserter": (0.02, 0.04)},
-    "Windworn Highlands": {"Deserter": (0.03, 0.06), "Bandit": (0.03, 0.05)},
-    "Ember Ridge": {"Deserter": (0.03, 0.05), "Hedge Mage": (0.03, 0.05)},
-    "Cinder Caldera": {"Bandit": (0.02, 0.04), "Deserter": (0.02, 0.04),
-                       "Hedge Mage": (0.02, 0.04)},
-}
+from enemies.spawns import EXTRA_HUMAN_SPAWNS as SPAWNS
 
 VILLAGES = {
     "Saltwind Coast": "Driftmoor",

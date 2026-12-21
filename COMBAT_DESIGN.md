@@ -173,7 +173,7 @@ The faster entity is determined by comparing their final SPD values.
 Clest has her own counter and all enemies share one. Compare Clest with the
 fastest living enemy, excluding Pine. Only the leading side gains progress;
 the other side retains its value. The battle bar displays the current leader's
-progress, and F6 displays both.
+progress.
 
 The leading counter accumulates the speed delta at the end of each round:
 

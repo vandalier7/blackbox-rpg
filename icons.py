@@ -40,6 +40,7 @@ ENEMY_ART = {                       # enemy -> images/portraits/<file>.png
     "Muddle Sprite": "poisonMuck",
     # humans (humans.py), spare portraits until they get their own
     "Bandit": "goblin",
+    "Bandit Chief": "humanBoss",
     "Poacher": "shadowEntity",
     "Deserter": "enemy",
     "Hedge Mage": "enemy",

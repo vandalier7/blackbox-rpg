@@ -136,7 +136,7 @@ THROWABLES = {
                     "The enemy's hit chance x0.7 for 3 turns.", {"dazzle": 3},
                     {"Sea Glass": 1, "Glowing Moss": 1}),
     "Sap Snare": ("Uncommon", "A sticky resin net full of thorns.\n"
-                  "The enemy is Slowed (SPD -4) for 3 turns.", {"slow": 3},
+                  "The enemy is Slowed (SPD -40) for 3 turns.", {"slow": 3},
                   {"Amber Resin": 2, "Bramble Thorn": 2}),
     "Ash Balm": ("Uncommon", "Cool ash and charcoal paste. Clears debuffs\n"
                  "(Burning too), heals 25 HP and adds Ward 10.",

@@ -36,17 +36,43 @@ class ActiveSkillsTest(unittest.TestCase):
         self.assertEqual((s["precise"].sp, s["precise"].cooldown, s["precise"].crit), (8, 2, 70))
         self.assertEqual((s["slam"].sp, s["slam"].cooldown, s["slam"].status), (10, 4, ("Stunned", 1)))
         self.assertEqual((s["roar"].sp, s["roar"].cooldown), (5, 4))
-        # Greatsword: BRU x 2 + WAM 8 + 5
-        self.assertEqual(s["bash"].damage(START, "Greatsword"), 33)
-        self.assertEqual(s["precise"].damage(START, "Dagger"), 28)
-        self.assertEqual(s["slam"].damage(START, "Sword", defense=2), 17)
+        for key, weapon, scale, stat, coeff in (
+                ("bash", "Greatsword", 1.3, "BRU", 0.8),
+                ("precise", "Dagger", 0.9, "DEX", 0.5),
+                ("slam", "Sword", 0.5, "VIT", 1)):
+            atk = weapons.weapon_for(weapon).atk(START)
+            self.assertAlmostEqual(s[key].damage(START, weapon, defense=99),
+                                   scale * atk + coeff * START[stat])
         self.assertFalse(s["bash"].usable_with("Sword"))
         self.assertTrue(s["slam"].usable_with("Bow"))
 
-    def test_wam_is_the_flat_constant(self):
-        self.assertEqual(active_skills.wam("Greatsword"), 8)
-        self.assertEqual(active_skills.wam("Barehanded"), 0)
-        self.assertEqual(active_skills.wam("Hammer"), 5)
+    def test_wam_uses_basic_attack(self):
+        for cls in ("Greatsword", "Barehanded", "Hammer"):
+            self.assertEqual(active_skills.wam(cls, START), weapons.weapon_for(cls).atk(START))
+        for key in ("lunge", "guard"):
+            skill = active_skills.SKILLS[key]
+            self.assertEqual(skill.cooldown, 3)
+            self.assertAlmostEqual(skill.damage(START, "Sword", attack=80)
+                                   - skill.damage(START, "Sword", attack=30), 50)
+
+    def test_second_ring_purchase(self):
+        for key, skill in active_skills.SKILLS.items():
+            if skill.ring != 2:
+                continue
+            tree = skillweb.demo_tree()
+            tree.learned.update(tree.before(key))
+            branches = tree.branches(key)
+            minimum = 20 if len(branches) == 1 else 15
+            tree.attrs = dict.fromkeys(branches, minimum)
+            tree.points = 1
+            self.assertFalse(tree.learn(key), key)
+            tree.points = 2
+            for stat in branches:
+                tree.attrs[stat] -= 1
+                self.assertFalse(tree.learn(key), key)
+                tree.attrs[stat] += 1
+            self.assertTrue(tree.learn(key), key)
+            self.assertEqual(tree.points, 0)
 
     def test_skills_are_well_formed(self):
         classes = {w.cls for w in weapons.WEAPONS.values()}

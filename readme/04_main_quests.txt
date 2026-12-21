@@ -5,7 +5,7 @@ The main story is a chain: each Quest has next=<id>. A quest has steps done
 in order; each step has a goal text (shown as Current Objective, in the
 Info panel footer, and in "Next:" toasts), a check(game), dialogue lines
 that play when the step is done, optional mods that gate actions
-(only(...)/block(...)), and a skip function used by F8.
+(only(...)/block(...)), and a skip function.
 First quest on a new game: "opening". Quest objectives name the menu or
 service in brackets, e.g. "(Lotus: Skills)"; dialogue never does.
 
@@ -54,7 +54,7 @@ service in brackets, e.g. "(Lotus: Skills)"; dialogue never does.
    play then (the Loadout is no longer a step; it is automatic and the
    Lotus Loadout service stays available).
    After it, a normal 24 h rental starts. Lotus services available follow
-   the step. Attribute/Skill Points are left unspent by F8.
+   the step. Attribute/Skill Points are left unspent when skipping.
    -> next "silver_worth"
 
 4. silver_worth - "A Silver's Worth"   (Look for pearls and repay the
@@ -123,9 +123,9 @@ service in brackets, e.g. "(Lotus: Skills)"; dialogue never does.
       village keeps a hearth that never goes out (rest free, no wood).
    -> NO NEXT QUEST YET. This is the end of the written main story.
 
-F8 SKIPPING
------------
-F8 (main screen or city) = QuestLog.skip: runs each remaining step's
+QUEST SKIPPING
+--------------
+QuestLog.skip runs each remaining step's
 skip=fn (story.py skip_*), which does what the player would have done:
 gathers/uses wood, builds the camp, equips the weapon, gets/cooks/feeds
 food, moves the party, borrows and repays the silver, rents the Lotus,
@@ -135,14 +135,4 @@ cart bandit, etc. Then the step dialogue/on_done/mods run normally and the
 next quest starts. Choices stay the player's (points left unspent).
 Owner's rule: a skipped quest must leave the same state as a played one.
 Every new step needs a skip= function. Test: tests/test_skip_quest.py.
-[TEST] F8 finishes the side quest of the area/city you stand in if one is
-active there; otherwise it skips the main quest.
-
-[TEST] F1 CHAPTER SELECTOR (testcontent/chapters.py): on the main screen
-or in a city, F1 lists the main quests in order (the test build's east_road
-gate included) plus "Free roam". Picking one REPLACES the run (confirm;
-the save is overwritten): a fresh game with the same world seed and
-starting weapon, every main quest before the pick finished the F8 way,
-then the picked quest starts as in play, with its opening talk.
-
 ADDING A QUEST: see rpg/README.md section 5 (recipe) and 20_code_map.txt.

@@ -1,0 +1,11 @@
+SPEAR +30 | Flower Overgrowth | 100 seeds (42-141) | Pine waits
+ALL starting stats. Old BRU/DEX 0.40/0.75, new 1.05/1.10. Sword BRU 1.20.
+Win rounds average victories only. Damage and SP average all attempts.
+Delta gives the change in win rate in percentage points for the same build.
+
+Build                 BRU DEX    ATK    Wins   Delta  Win rounds  Damage     SP
+Sword reference        30   0  58.00   47.0%      --        4.13  191.03  12.21
+primary old             0  30  46.50   25.0%      --        5.12  180.88  19.21
+primary new             0  30  57.00   48.0%   +23.0        4.04  191.95  16.19
+proportional old       10  20  43.00   22.0%      --        5.73  174.51  20.25
+proportional new       10  20  56.50   48.0%   +26.0        4.04  190.44  16.19

@@ -61,7 +61,7 @@ class BattleSkillTests(unittest.TestCase):
         self.c.stats["SP"] = [100, 100]
         hp = self.e.now("HP")
         self.clest_turn("bash")
-        self.assertEqual(hp - self.e.now("HP"), 33)          # 10*2 + 8 + 5
+        self.assertEqual(hp - self.e.now("HP"), int(1.3 * self.c.atk + 8))
         self.assertEqual(self.c.now("SP"), 94)
         self.assertEqual(self.b.cooldowns["bash"], 2)         # next turn: 2 left
         self.assertTrue(self.b.skill_problem("bash"))
@@ -88,12 +88,13 @@ class BattleSkillTests(unittest.TestCase):
     def test_skill_mod_keys(self):
         self.wield("Greatsword")
         self.g.mods.add("skill.sp_cost", fn=lambda v, ctx: v - 1 if ctx["skill"] == "bash" else v)
+        self.g.mods.add("weapon.atk", add=5)
         self.g.mods.add("skill.power", add=10)
         self.g.mods.add("skill.cooldown", add=1)
         sp, hp = self.c.now("SP"), self.e.now("HP")
         self.clest_turn("bash")
         self.assertEqual(sp - self.c.now("SP"), 5)
-        self.assertEqual(hp - self.e.now("HP"), 43)
+        self.assertEqual(hp - self.e.now("HP"), int(1.3 * self.c.atk + 8 + 10))
         self.assertEqual(self.b.cooldowns["bash"], 3)
 
     # ---- 3: statuses
@@ -107,11 +108,16 @@ class BattleSkillTests(unittest.TestCase):
         self.b.play_turn(self.e)
         self.b.enemy_turn.assert_called_once()
 
+    def test_roar_at_full_health_uses_effective_ten(self):
+        self.g.mods.add("attr.TEN", add=6)
+        self.clest_turn("roar")
+        self.assertAlmostEqual(self.c.effective_attrs()["BRU"], 18)
+
     def test_roar_raises_bru_through_mods_for_two_turns(self):
         self.c.stats["HP"][0] = self.c.most("HP") * 3 // 10        # 30% HP
         atk = self.c.atk
         self.clest_turn("roar")
-        self.assertAlmostEqual(self.c.effective_attrs()["BRU"], 17)  # +70%
+        self.assertAlmostEqual(self.c.effective_attrs()["BRU"], 22)  # +120% of TEN
         self.assertGreater(self.c.atk, atk)
         self.assertTrue(any(src.startswith("status:") for _, src, _, _ in self.g.mods.listing()))
         self.clest_turn()
@@ -174,7 +180,7 @@ class BattleSkillTests(unittest.TestCase):
         self.b.rng.random.side_effect = [0.0, 0.75]   # hit, crit under 80%
         hp = self.e.now("HP")
         self.clest_turn("precise")
-        self.assertEqual(hp - self.e.now("HP"), 42)    # 28 x 1.5
+        self.assertEqual(hp - self.e.now("HP"), int((0.9 * self.c.atk + 5) * 1.5))
 
     # ---- 5: slots
     def test_slots_and_loadout(self):

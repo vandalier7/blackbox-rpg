@@ -339,7 +339,7 @@ STOCK = {
 }
 
 
-def _stats_line(name, attrs):
+def _stats_line(name, clest):
     """Equipment stats using Clest's current attributes."""
     import weapons
     if name in armor.ARMOR:
@@ -348,8 +348,8 @@ def _stats_line(name, attrs):
     w = weapons.WEAPONS.get(name)
     if not w:
         return ""
-    return (f"ATK {w.atk(attrs):g}\nSPD {w.spd:+g}\n"
-            f"ACC {w.accuracy(attrs):g}")
+    d = clest.derived(weapon=w)
+    return "ATK {ATK:g}\nSPD {SPD:g}\nACC {ACC:g}".format(**d)
 
 
 def _rarity(item):
@@ -551,7 +551,7 @@ def shop_screen(scr, game, key, on_progress=None, on_ready=None):
                                f"Sell one {name}.\nYou have {n}.\n" + payment,
                                item=name)
             opt.body = f"You have {n}. " + payment
-            opt.stats = _stats_line(name, game.clest.attrs)
+            opt.stats = _stats_line(name, game.clest)
             opt.price_label = "Sell price"
             opt.fn = sell(name, cost)
             rows.append(opt)
@@ -580,7 +580,7 @@ def shop_screen(scr, game, key, on_progress=None, on_ready=None):
     for tab in (stock or {o: [] for o in p["offers"]}):
         rows = []
         for name, price, desc, *more in stock.get(tab, []):
-            stats = _stats_line(name, game.clest.attrs)
+            stats = _stats_line(name, game.clest)
             cost = round(game.mods.apply("shop.buy", price,
                                         {"place": key, "item": name}))
             body = desc + ("\n" + more[0] if more else "")
@@ -774,7 +774,8 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             pass
         help_rows = ["arrows: pick a patch", "enter: go in"] + \
             (["left edge: actions"] if menu else ["esc: leave"]) + \
-            [(fn.__doc__ or k).strip() for k, fn in hotkeys.items()]
+            [(fn.__doc__ or k).strip() for k, fn in hotkeys.items()
+             if not (k.lower().startswith("f") and k[1:].isdigit())]
         for i, line in enumerate(help_rows):
             left.write(left.ih - len(help_rows) + i, line, fg="gray")
 

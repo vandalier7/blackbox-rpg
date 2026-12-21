@@ -15,22 +15,23 @@ The owner's rules (2026-12-18):
     description, the rest stays ???.
     Lifesteal and crit damage only come from Rare fodder or better.
     Flat Max HP / Max SP are added last, after every other modifier.
-    Pre-enchanted gear (human drops) has every slot used; some may be
-    blank (used up with nothing in them).
+    Drops can have open slots. Discarding a roll spends the material and
+    time but leaves gear and the Steel quest counter unchanged.
 
 Gear is identified by item name everywhere else in the game, so enchanted
-gear becomes its own item: "Enchanted Sword", "Enchanted Sword II"...
+gear becomes its own item: "Sword +1", "Sword +2"...
 registered at runtime into the game's ITEMS / EQUIP, weapons.WEAPONS or
 armor.ARMOR and icons.ITEM_ART. Its data is in game.enchanted (plain data,
 saved automatically) and restore(game) re-registers it after a load.
 
 State on the Game (plain attributes, saved by saving.py):
     enchanted        item -> {"base", "rarity", "slots"}; a slot is None
-                     (empty), [] (blank, used up) or a list of enchants
-                     {"e": key, "r": fodder rarity, "from": material}
+                     (empty), or a list of enchants
+                     {"e": key, "r": fodder rarity, "from": material, "v": rolled value}
     enchant_known    material -> enchant keys seen from it
     enchant_unlocked set by unlock(game) (story); see unlocked()
-    enchant_intro    Pine's explanation has played
+    enchant_intro    set on older saves that saw the old explanation
+    enchant_count    enchants done (the "steel" quest watches it)
 
 Effects go through the mod API (mods.py), added once per game by
 attach(game) and reading the equipped gear live, so equipping and
@@ -65,11 +66,11 @@ POOL_SIZE = {"Trash": 5, "Common": 4, "Uncommon": 3, "Rare": 2, "Epic": 1,
 GIVES_ALL = {"Legendary"}
 
 ENCHANT_MINUTES = 15          # PLACEHOLDER: game time for one enchant
-PRE_ENCHANT_BLANK = 0.35      # PLACEHOLDER: chance a pre-enchanted slot is blank
-UNLOCK_QUEST = "looming"      # fallback gate: enchanting opens once it's done
+DROP_OPEN_CHANCE = 0.35      # PLACEHOLDER: chance a drop slot stays open
+UNLOCK_QUEST = "steel"        # fallback gate: enchanting opens once it's done
 
 # What an enchant does and how strong it is per fodder rarity.
-# PLACEHOLDER numbers. "min" is the lowest fodder rarity that can carry it.
+# Fixed tiers preserve legacy saves. "min" is the lowest fodder rarity that can carry it.
 #   kind: attr (attr.<stat>), crit (+chance), cdmg (+multiplier),
 #         life (fraction of damage dealt), hp/sp (flat, applied last),
 #         def/res/acc/eva (flat onto the stat)
@@ -187,26 +188,63 @@ def can_carry(key, rarity):
     return rank(rarity) >= rank(ENCHANTS[key].get("min", "Trash"))
 
 
-def value(key, rarity):
-    return ENCHANTS[key]["tiers"][rank(rarity)]
+# Inclusive integer ticks divided by scale for combat.
+_STATS = ((1, 2), (3, 5), (5, 8), (9, 11), (12, 16), (17, 24))
 
 
-def text(key, rarity):
-    """'BRU +2', 'Crit chance +2%', 'Lifesteal 3%', 'Max HP +10'..."""
-    v = value(key, rarity)
+def _scaled_stats(ticks):
+    return tuple((lo * ticks, hi * ticks) for lo, hi in _STATS)
+
+
+_RANGES = {
+    "attr": (1, _STATS),
+    "crit": (1000, ((5, 10), (10, 20), (20, 30), (40, 55), (55, 70), (70, 90))),
+    "cdmg": (1000, (None, None, None, (40, 60), (60, 80), (80, 120))),
+    "life": (1000, (None, None, None, (10, 20), (20, 30), (30, 50))),
+    "hp": (1, _scaled_stats(12)),
+    "def": (10, _scaled_stats(5)),
+    "res": (10, _scaled_stats(12)),
+    "acc": (1, _scaled_stats(2)),
+    "eva": (1, _STATS),
+}
+_RANGES["sp"] = _RANGES["hp"]
+
+
+def _bounds(key, rarity):
+    scale, ranges = _RANGES[ENCHANTS[key]["kind"]]
+    lo, hi = ranges[rank(rarity)]
+    return lo, hi, scale
+
+
+def _effect(key, rarity, material, rng):
+    lo, hi, scale = _bounds(key, rarity)
+    ticks = rng.randint(lo, hi)
+    return {"e": key, "r": rarity, "from": material,
+            "v": ticks if scale == 1 else ticks / scale}
+
+
+def _amount(e):
+    if "v" in e:
+        return e["v"]
+    return ENCHANTS[e["e"]]["tiers"][rank(e["r"])]
+
+
+def text(key, rarity, amount=None):
     kind = ENCHANTS[key]["kind"]
-    pct = lambda x: f"{x * 100:g}%"
-    if kind == "attr":
-        return f"{key} +{v:g}"
-    return {"crit": f"Crit chance +{pct(v)}",
-            "cdmg": f"Crit damage +{pct(v)}",
-            "life": f"Lifesteal {pct(v)}",
-            "hp": f"Max HP +{v:g}",
-            "sp": f"Max SP +{v:g}",
-            "def": f"DEF +{v:g}",
-            "res": f"RES +{v:g}%",
-            "acc": f"ACC +{v:g}",
-            "eva": f"EVA +{v:g}"}[kind]
+    label = {"crit": "Crit chance", "cdmg": "Crit damage", "life": "Lifesteal",
+             "hp": "Max HP", "sp": "Max SP"}.get(kind, key)
+    factor = 100 if kind in ("crit", "cdmg", "life") else 1
+    suffix = "%" if factor == 100 or kind == "res" else ""
+    if amount is None:
+        lo, hi, scale = _bounds(key, rarity)
+        number = f"{lo*factor/scale:g}-{hi*factor/scale:g}"
+    else:
+        number = f"{amount*factor:g}"
+    return f"{label} +{number}{suffix}"
+
+
+def _result(e):
+    return text(e["e"], e["r"], _amount(e))
 
 
 def is_material(game, item):
@@ -231,7 +269,7 @@ def pool_for(game, material):
 
 
 def slots_of(game, item):
-    """The item's enchant slots: a list of None / [] / [enchants]."""
+    """The item's enchant slots: a list of None / [enchants]."""
     if item in game.enchanted:
         return game.enchanted[item]["slots"]
     gm = _gm(game)
@@ -251,7 +289,8 @@ def open_slots(game, item):
 def unlocked(game):
     """Enchanting opens when the story says so (unlock), or once the
     fallback quest is done."""
-    if getattr(game, "enchant_unlocked", False):
+    # enchant_intro: older saves that had already opened the Enchant screen
+    if getattr(game, "enchant_unlocked", False) or getattr(game, "enchant_intro", False):
         return True
     try:
         return game.quests[UNLOCK_QUEST].state == "done"
@@ -279,12 +318,10 @@ def _desc(gm, item):
 def slot_lines(game, item):
     out = []
     for slot in slots_of(game, item):
-        if slot is None:
-            out.append("◇ empty")
-        elif not slot:
-            out.append("× blank")
+        if not slot:
+            out.append("- empty")
         else:
-            out.append("◆ " + ", ".join(text(e["e"], e["r"]) for e in slot))
+            out.append("◆ " + ", ".join(_result(e) for e in slot))
     return out
 
 
@@ -329,8 +366,8 @@ def _register(game, name):
     import armor
     if base in weapons.WEAPONS:
         w = weapons.WEAPONS[base]
-        weapons.WEAPONS[name] = weapons.Weapon(name, w.cls, w.atk, w.accuracy,
-                                               w.spd, w.special)
+        weapons.WEAPONS[name] = weapons.Weapon(
+            name, w.cls, w.starting_atk, w.acc, w.spd, w.bonuses, w.special)
     if base in armor.ARMOR:
         armor.ARMOR[name] = armor.ARMOR[base]
     try:
@@ -358,18 +395,33 @@ def refresh_descriptions(game):
         gm.ITEMS[name] = (k, r, _gear_desc(game, gm, name))
 
 
-def _new_name(game, base):
-    """'Enchanted Sword', then 'Enchanted Sword II', III... (never the name
-    of a real item, or of another enchanted item in this game)."""
+def _new_name(game, base, slots):
+    """Count filled slots. Distinguish otherwise identical copies in the bag."""
     gm = _gm(game)
-    numerals = ["", " II", " III", " IV", " V", " VI", " VII", " VIII",
-                " IX", " X"]
-    n = 0
-    while True:
-        name = f"Enchanted {base}" + (numerals[n] if n < len(numerals) else f" {n + 1}")
-        if name not in game.enchanted and (name not in gm.ITEMS or name in _REGISTERED):
-            return name
-        n += 1
+    label = f"{base} +{sum(bool(slot) for slot in slots)}"
+    name = label
+    copy = 1
+    while name in game.enchanted or (name in gm.ITEMS and name not in _REGISTERED):
+        copy += 1
+        name = f"{label} ({copy})"
+    return name
+
+
+def _relabel(game, old):
+    data = game.enchanted.pop(old)
+    name = _new_name(game, data["base"], data["slots"])
+    game.enchanted[name] = data
+    _register(game, name)
+    if old in game.bag.items:
+        game.bag.items[name] = game.bag.items.pop(old)
+    if old in game.bag.ever:
+        game.bag.ever.discard(old)
+        game.bag.ever.add(name)
+    for equipment in game.equipment.values():
+        for slot, item in equipment.items():
+            if item == old:
+                equipment[slot] = name
+    return name
 
 
 def make(game, base, rarity=None, slots=None):
@@ -379,9 +431,10 @@ def make(game, base, rarity=None, slots=None):
     base = base_of(game, base)
     rarity = str(rarity or gm.ITEMS[base][1]).capitalize()
     n = SLOTS.get(rarity, 0)
-    name = _new_name(game, base)
+    slots = list(slots) if slots is not None else [None] * n
+    name = _new_name(game, base, slots)
     game.enchanted[name] = {"base": base, "rarity": rarity,
-                            "slots": list(slots) if slots is not None else [None] * n}
+                            "slots": slots}
     _register(game, name)
     return name
 
@@ -401,7 +454,7 @@ def _total(game, who, kinds, key=None):
                 if e["e"] not in ENCHANTS:
                     continue
                 if ENCHANTS[e["e"]]["kind"] in kinds and (key is None or e["e"] == key):
-                    total += value(e["e"], e["r"])
+                    total += _amount(e)
     return total
 
 
@@ -414,7 +467,8 @@ def totals(game, who="Clest"):
 def attach(game):
     """Game.__init__: default state and the mods that read the gear."""
     for attr, default in (("enchanted", {}), ("enchant_known", {}),
-                          ("enchant_unlocked", False), ("enchant_intro", False)):
+                          ("enchant_unlocked", False), ("enchant_intro", False),
+                          ("enchant_discards", 0), ("enchant_count", 0), ("steel_enchants", 0)):
         if not hasattr(game, attr):
             setattr(game, attr, default)
     m = game.mods
@@ -437,8 +491,12 @@ def attach(game):
 
 def restore(game, refresh=False):
     """saving.load: register the saved enchanted gear again."""
-    for name in game.enchanted:
-        _register(game, name)
+    for name, data in list(game.enchanted.items()):
+        data["slots"] = [slot or None for slot in data["slots"]]
+        if name.startswith("Enchanted "):
+            _relabel(game, name)
+        else:
+            _register(game, name)
     refresh_descriptions(game)
     if refresh:
         game.clest.refresh()
@@ -453,7 +511,7 @@ def roll(game, material, rng=None):
     rarity = str(_gm(game).ITEMS[material][1]).capitalize()
     pool = pool_for(game, material)
     picks = list(pool) if rarity in GIVES_ALL else [rng.choice(pool)]
-    return [{"e": k, "r": rarity, "from": material} for k in picks]
+    return [_effect(k, rarity, material, rng) for k in picks]
 
 
 def where(game, item):
@@ -467,10 +525,11 @@ def where(game, item):
     return None
 
 
-def enchant(game, gear, material, rng=None):
+def enchant(game, gear, material, rng=None, *, decide=None):
     """Sacrifice one `material` into `gear`'s first empty slot. A plain
     item becomes its own enchanted copy (in the same place). Returns
-    (gear name now, [enchants]) or None if it can't be done."""
+    (gear name now, [enchants]) or None on failure. If decide rejects
+    the roll, return (original gear, []) and keep the discovery."""
     gm = _gm(game)
     place = where(game, gear)
     if (not place or not is_material(game, material) or not game.bag.count(material)
@@ -478,31 +537,34 @@ def enchant(game, gear, material, rng=None):
         return None
     if not game.bag.take(material):
         return None
-    name = gear
-    if gear not in game.enchanted:
-        name = make(game, gear)
+    got = roll(game, material, rng)
+    known = game.enchant_known.setdefault(material, [])
+    for e in got:
+        if e["e"] not in known:
+            known.append(e["e"])
+    if decide is not None and not decide(got):
+        game.enchant_discards += 1
+        refresh_descriptions(game)
+        return gear, []
+    slots = slots_of(game, gear)
+    slots[slots.index(None)] = got
+    if gear in game.enchanted:
+        name = _relabel(game, gear)
+    else:
+        name = make(game, gear, slots=slots)
         if place[0] == "worn":
             game.equipment["Clest"][place[1]] = name
         else:
             game.bag.take(gear)
             game.bag.add(name, force=True)
-    got = roll(game, material, rng)
-    slots = game.enchanted[name]["slots"]
-    slots[slots.index(None)] = got
-    known = game.enchant_known.setdefault(material, [])
-    for e in got:
-        if e["e"] not in known:
-            known.append(e["e"])
+    game.enchant_count += 1
     refresh_descriptions(game)
     game.clest.refresh()
     return name, got
 
 
 def pre_enchant(game, item, rng=None, rarity=None):
-    """A drop that comes already enchanted (humans): every slot is used,
-    some blank. Returns the new item's name (add it to the bag yourself,
-    e.g. game.acquire(name)), or None if `item` isn't gear or has no
-    slots. rarity: a higher (or lower) rarity copy of the base item."""
+    """Generate at least one enchant and leave unused slots open."""
     gm = _gm(game)
     rng = rng or game.rng
     base = base_of(game, item)
@@ -515,73 +577,18 @@ def pre_enchant(game, item, rng=None, rarity=None):
     slots = []
     top = rank(rarity)
     for _ in range(n):
-        if rng.random() < PRE_ENCHANT_BLANK:
-            slots.append([])
+        if rng.random() < DROP_OPEN_CHANCE and (len(slots) < n - 1 or any(slots)):
+            slots.append(None)
             continue
         # fodder up to the gear's own rarity, mostly near it (PLACEHOLDER)
         r = RARITIES[max(0, top - rng.choice((0, 0, 1, 1, 2)))]
         keys = [k for k in ENCHANTS if can_carry(k, r)]
-        slots.append([{"e": rng.choice(keys), "r": r, "from": None}])
+        slots.append([_effect(rng.choice(keys), r, None, rng)])
+    slots.sort(key=lambda slot: slot is None)
     return make(game, base, rarity, slots)
 
 
 # ================================================================ screen
-
-INTRO = [
-    "Pine sets a plain clay bowl on the Lotus floor and drops a pebble in it.",
-    ("Pine", "Hand me your weapon."),
-    ("Clest", "WHY. What are you going to do to it."),
-    ("Pine", "Feed it."),
-    ("Pine", "Gear has room in it. Cheap gear, hardly any. Good gear, a lot."),
-    ("Pine", "Put a material in that room and its magic stays in the steel."),
-    ("Clest", "So I throw rocks at my sword and it gets STRONGER?"),
-    ("Pine", "You sacrifice the rock. It's gone. What it leaves behind, we "
-             "don't know until we try."),
-    ("Pine", "Junk can leave a few different things, all weak. Rarer "
-             "materials leave fewer, stronger things."),
-    ("Pine", "And it's permanent. Once a slot is filled, it stays filled.¥"),
-    ("Clest", "Wonderful."),
-    ("Pine", "That's my line."),
-]
-
-
-def play_intro(scr, game):
-    """Pine explains, the first time (both MCs right: no NPC here, so the
-    usual Pine-left / Clest-right)."""
-    import story
-    lines = [l if isinstance(l, str) else
-             (story.PINE if l[0] == "Pine" else story.CLEST, l[1]) for l in INTRO]
-    convo = tui.Conversation(lines)
-    title = "Enchanting"
-    try:
-        game.quests.heard(title, convo)
-    except Exception:
-        pass
-    cols, rows = scr.size()
-    black = tui.Panel(scr, 0, 0, cols, rows, border=None, bg="black",
-                      layout=lambda c, r: (0, 0, c, r))
-
-    def box(c, r):
-        w = max(30, round(c * 0.75))
-        return (c - w) // 2, 0, w, r
-
-    pics = {}
-    try:
-        import icons
-        for name, side in {(s.name, s.side) for s, _ in convo.lines if s.name}:
-            flip = side == "right"
-            cells = icons.portrait(name.lower(), False, flip=flip)
-            if cells:
-                pics[(name, side)] = (cells, icons.portrait(name.lower(), False, 0.35, flip=flip))
-    except Exception:
-        pics = {}
-    x, y, w, h = box(cols, rows)
-    tui.ConversationPanel(scr, convo, x, y, w, h, title=title,
-                          border_color="gray", portraits=pics, layout=box).run()
-    black.close()
-    scr.invalidate()
-    game.enchant_intro = True
-
 
 def gear_list(game):
     """[(item, where)] Clest's worn gear first, then gear in the bag."""
@@ -636,12 +643,29 @@ def _material_details(game, material):
     return rows
 
 
+def _discard_convo(scr, game):
+    import story
+    index = game.enchant_discards - 1
+    if not 0 <= index < len(story.ENCHANT_DISCARDS):
+        return
+    title, lines = story.ENCHANT_DISCARDS[index]
+    convo = tui.Conversation(lines)
+    game.quests.heard(title, convo)
+
+    def box(c, r):
+        w, h = min(c, 62), min(r, 17)
+        return (c - w) // 2, (r - h) // 2, w, h
+
+    panel = tui.ConversationPanel(scr, convo, *box(*scr.size()), title=title,
+                                  layout=box, border_color="gray")
+    panel.dim_below = True
+    panel.run()
+
+
 def screen(scr, game, wild=False):
     """The Enchant service: pick gear, then a material to sacrifice."""
     import station
     gm = _gm(game)
-    if not game.enchant_intro:
-        play_intro(scr, game)
     geom = station.service_geometry
     frame = tui.Panel(scr, 0, 0, 1, 1, title="Enchant", border="double",
                       border_color="magenta", layout=lambda c, r: geom(c, r)["frame"])
@@ -691,26 +715,39 @@ def screen(scr, game, wild=False):
         def use(m):
             def go():
                 if not tui.confirm(scr, f"Sacrifice 1 {m} into {gear}?",
-                                   note="Permanent. You can't take it back.",
-                                   width=40, default_no=True):
+                                   note=f"Costs {ENCHANT_MINUTES} min. The material is spent even if you discard the roll.",
+                                   width=44, default_no=True):
                     return None
-                done = enchant(game, gear, m)
+
+                def decide(effects):
+                    game.spend(ENCHANT_MINUTES)
+                    game.save_now()
+                    tui.wait(scr, "enchanting", seconds=1.6, slots=3, hold=0,
+                             status=lambda k: f"+{round(ENCHANT_MINUTES * k)} min")
+                    tui.sfx("quest")
+                    return tui.confirm(scr, ", ".join(map(_result, effects)),
+                                       yes="Commit", no="Discard", width=46,
+                                       title="Enchant Roll",
+                                       note="Commit fills one slot permanently. Discard keeps it open. The material is spent.")
+
+                done = enchant(game, gear, m, decide=decide)
                 if not done:
                     tui.sfx("error")
                     return None
                 name, got = done
                 state["gear"] = name
                 draw_bowl(bowl)
-                game.spend(ENCHANT_MINUTES)
-                tui.wait(scr, "enchanting", seconds=1.6, slots=3, hold=0,
-                         status=lambda k: f"+{round(ENCHANT_MINUTES * k)} min")
-                tui.sfx("quest")
+                game.save_now()
                 color = tui.rarity_color(gm.ITEMS[name][1])
                 lines = [tui.ReportLine(name, color, heading=True)]
-                lines += [tui.ReportLine(text(e["e"], e["r"]), "green") for e in got]
+                lines += [tui.ReportLine(_result(e), "green") for e in got]
+                if not got:
+                    lines.append(tui.ReportLine("Discarded. Slot still open.", "gray"))
                 lines.append(tui.ReportLine(f"{m} -1", "gray"))
                 tui.report(scr, lines, title="Enchant", place=center)
-                game.save_now()
+                if not got:
+                    _discard_convo(scr, game)
+                    game.save_now()
                 return -1
             return go
 

@@ -37,7 +37,7 @@ CODE RULES (rpg/README.md section 1, "the one rule")
   testing.py is a COPY of game.py: base changes must be mirrored into
   testing.py (re-copy and re-apply its hook block) or the test build
   falls behind.
-- Every new quest step needs a skip= function; F8 must leave the same
+- Every new quest step needs a skip= function; skipping must leave the same
   state as playing it.
 
 STORY AND DIALOGUE

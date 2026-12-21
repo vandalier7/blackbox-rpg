@@ -1,16 +1,15 @@
 """Greatsword weapons."""
-from .base import Weapon, _acc
+from .base import Weapon
 
-STARTER = Weapon("Greatsword", "Greatsword", lambda a: a["BRU"] * 2 + 8,
-                 _acc(85, 1.0), -3)
+STARTER = Weapon("Greatsword", "Greatsword", 32, 94, -30, {'BRU': 0.4})
 
 ITEMS = {
     "Greatsword": ("Greatsword", "Common", "PLACEHOLDER. Slow, and it hits like a door."),
 }
 
 NEW_WEAPONS = [
-    (Weapon("Magma Cleaver", "Greatsword", lambda a: a["BRU"] * 2.1 + 10,
-            _acc(82, 1.0), -4, special="Searing"),
+    (Weapon("Magma Cleaver", "Greatsword", 35, 92, -40, {'BRU': 0.45},
+            special="Searing"),
      "Epic", None, "Heavy", "Cooled around a Magma Core.\nHits sear for 3 extra damage."),
 ]
 
@@ -19,7 +18,6 @@ WEAPON_RECIPES = {
 }
 
 SHOP_WEAPONS = [
-    (Weapon("Bog Iron Greatsword", "Greatsword", lambda a: a["BRU"] * 2.1 + 10,
-            _acc(86, 1.0), -3),
+    (Weapon("Bog Iron Greatsword", "Greatsword", 35, 96, -30, {'BRU': 0.38}),
      "Uncommon", 650, "Heavy", "Bog iron, folded thick.\nSlow, but nothing shrugs it off."),
 ]

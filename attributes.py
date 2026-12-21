@@ -8,23 +8,18 @@ attribute, left/right move points into it (nothing is spent until
 Confirm), and the Info panel shows what the change does to her HP, SP,
 speed and attack with the weapon she has equipped.
 
-The numbers come from weapons.py / combat.Seeker.derived (the owner's
-formulas in COMBAT_DESIGN.md). The attribute descriptions below are
-PLACEHOLDER text.
+The preview uses combat.Seeker.derived.
 """
 
 import tui
 import station
 import weapons
 
-# attribute -> (name, what it does). PLACEHOLDER wording.
 TEXT = {
-    "BRU": ("Brutality", "PLACEHOLDER. Raw force. Feeds the damage of most "
-                         "weapons."),
-    "DEX": ("Dexterity", "PLACEHOLDER. Precision and quickness. Feeds "
-                         "ACC, EVA, base speed and some weapons' damage.\nBase EVA = DEX."),
-    "VIT": ("Vitality", "PLACEHOLDER. Toughness.\nMax HP = 50 + VIT x 5.\nDEF = VIT x 0.2."),
-    "TEN": ("Tenacity", "PLACEHOLDER. Staying power.\nMax SP = 50 + TEN x 5.\nRES = TEN x 0.5%."),
+    "BRU": ("Brutality", "Raises brute force damage."),
+    "DEX": ("Dexterity", "Raises damage with finesse weapons."),
+    "VIT": ("Vitality", "Raises health and defense."),
+    "TEN": ("Tenacity", "Raises stamina and resistance."),
 }
 
 

@@ -11,8 +11,8 @@ extra step), free if it's the patch you're on. No confirm popup. Each icon
 shows "Closes in N min" or "Closed · 5 AM". Hand-made layout, same every
 run (PLACEHOLDER layout, icons in images/city/). The Actions panel
 (Inventory, Status, Journal, Help, Audio, Quit...) is left of the map:
-walk off the left edge or press Esc to reach it; right/Esc returns. F7 +1
-silver, F8 skip quest also work here. Arrive/leave at the West Gate (to
+walk off the left edge or press Esc to reach it; right/Esc returns.
+Arrive/leave at the West Gate (to
 the Lush Expanse).
 
 Places (hours by the game clock; arriving when closed: "Closed. Opens at

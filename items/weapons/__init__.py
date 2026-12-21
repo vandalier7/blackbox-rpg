@@ -1,36 +1,13 @@
-"""
-items.weapons - Clest's attributes and weapons (see COMBAT_DESIGN.md).
-
-Only what the owner has decided is here. Anything still undecided is left
-out or switched off, and says so where it would go.
-
-Attributes (the only four the player allocates): BRU, DEX, VIT, TEN.
-    MaxHP   = 50 + VIT * 5
-    MaxSP   = 50 + TEN * 5
-    BaseDEF = VIT * 0.2
-    BaseRES = TEN * 0.5          (percentage points)
-    BaseEVA = DEX
-    BaseSPD = DEX / 5 + 5          (FinalSPD adds the weapon's SPD modifier)
-All four start at 10 and a level gives 3 points to spend.
-
-Every weapon item owns its own calculations: ATK from the attributes, and
-an accuracy rating from the attributes. There is
-no shared weapon formula; two weapons of one class may differ. ATK keeps its
-fraction (the owner's examples show 22.5); damage rounds DOWN at the end.
-ACC and EVA are opposing scores; hit probability = ACC / (ACC + EVA).
-
-To add a weapon: add a Weapon(...) to WEAPONS under the item's name.
-"""
+"""Weapon catalog and derived stats. See WEAPON_BALANCE.md."""
 
 import math
 
-from .base import Weapon, _acc
+from .base import Weapon, BASE_SPD, SPEED_SCALE, START_ATTR
 from . import barehanded, sword, greatsword, axe, dagger, dual_blades, spear, bow, staff, hammer
 
 ATTRS = ("BRU", "DEX", "VIT", "TEN")
 ATTR_NAMES = dict(zip(ATTRS, ("Brutality", "Dexterity", "Vitality", "Tenacity")))
 ATTR_COLORS = dict(zip(ATTRS, ("bright_red", "bright_yellow", "bright_green", "bright_blue")))
-START_ATTR = 10
 POINTS_PER_LEVEL = 3
 SKILL_POINTS_PER_LEVEL = 1    # COMBAT_DESIGN: 1 Skill Point per Pine level
 
@@ -55,7 +32,7 @@ def base_res(attrs):
 
 
 def base_eva(attrs):
-    return float(attrs["DEX"])
+    return 10.0
 
 
 def hit_probability(accuracy, evasion):
@@ -66,12 +43,13 @@ def hit_probability(accuracy, evasion):
 
 
 def base_spd(attrs):
-    return attrs["DEX"] / 5 + 5
+    return BASE_SPD
 
 
 # Keep the original order of the registry, inventory and crafting menus.
 _BASE = (barehanded, sword, greatsword, axe, dagger, dual_blades, spear, bow, staff, hammer)
 WEAPONS = {m.STARTER.name: m.STARTER for m in _BASE}
+WEAPONS[dagger.BANDIT_KNIFE.name] = dagger.BANDIT_KNIFE
 
 # PLACEHOLDER weapons, one per class (Barehanded is not an item).
 _STARTERS = (dagger, sword, greatsword, axe, dual_blades, spear, bow, staff, hammer)
@@ -90,7 +68,7 @@ WEAPON_RECIPES = {name: needs for m in _CRAFTABLE for name, needs in m.WEAPON_RE
 # install_specials(); Opening Advantage is the Bow's own, still unbuilt.
 SPECIALS = {
     "Barbed": {"chance": 0.20, "bleed_turns": 3},
-    "Concussive": {"chance": 0.12},
+    "Concussive": {"chance": 0.15},
     "Keen": {"crit": 0.08},
     "Searing": {"extra": 3},
     "Attuned": {"heal_mul": 1.25},

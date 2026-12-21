@@ -47,7 +47,7 @@ ADD_SCALE = (0.35, 0.4)     # HP x, ATK x: his men are weaker than he is   DRAFT
 # harder and moves faster for the rest of the fight.                DRAFT
 PHASE_AT = 0.5
 PHASE_ATK = 1.18
-PHASE_SPD = 2
+PHASE_SPD = 20
 SUFFIX = "ABC"
 
 
@@ -407,8 +407,6 @@ def base_enemy_turn(self):
     self.impact(target)
     dmg = self.damage(e, target, e.atk)
     defended = target is self.clest and self.defending
-    if defended:
-        self.clest.change("SP", -combat.DEFEND_HIT_SP)
     self.report_incoming_hit(target, dmg, f"{e.name} hits!", defended)
     self.statuses.after_enemy_attack(target, landed=True)
     return target
@@ -991,6 +989,10 @@ class SquadScreen(combat.BattleScreen):
                     ui._show_text(self.scr, "Arrows: target   Enter: confirm   Esc: back   F: speed")
                     self.scr.render()
                 key = tui.menus.read_key()
+                if key == "f1":
+                    from .turnflow import battle_cheats
+                    battle_cheats(self)
+                    continue
                 if key.lower() == "f":
                     self.toggle_fast()
                     continue

@@ -1,19 +1,17 @@
 """Hammer weapons."""
-from .base import Weapon, _acc
+from .base import Weapon
 
-STARTER = Weapon("Hammer", "Hammer", lambda a: a["BRU"] + a["VIT"] + 5,
-                 _acc(80, 1.0), -2)
+STARTER = Weapon("Hammer", "Hammer", 38, 89, -50, {'BRU': 0.35, 'VIT': 0.15})
 
 ITEMS = {
     "Hammer": ("Hammer", "Common", "PLACEHOLDER. Heavy, blunt, and honest."),
 }
 
 NEW_WEAPONS = [
-    (Weapon("Ironbark Maul", "Hammer", lambda a: a["BRU"] + a["VIT"] * 1.2 + 6,
-            _acc(80, 1.0), -2),
+    (Weapon("Ironbark Maul", "Hammer", 41, 90, -20, {'BRU': 0.16, 'VIT': 0.25}),
      "Common", 380, "Heavy", "A knot of ironbark on a long handle."),
-    (Weapon("Golemfist", "Hammer", lambda a: a["BRU"] * 1.1 + a["VIT"] + 7,
-            _acc(78, 1.0), -3, special="Concussive"),
+    (Weapon("Golemfist", "Hammer", 43, 88, -50, {'BRU': 0.5, 'VIT': 0.02},
+            special="Concussive"),
      "Rare", 1400, "Heavy", "A golem's core set in iron.\nHits can Stun."),
 ]
 

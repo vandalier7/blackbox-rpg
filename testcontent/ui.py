@@ -223,7 +223,9 @@ def menu_error_reason(self):
     """Shown in red on the hint line until the next key."""
     opt = self.selected
     if opt is not None and opt.selectable and not opt.enabled:
-        why = opt.desc or "Not available right now."
+        if not getattr(self, "show_error_hint", True):
+            return
+        why = " ".join((opt.desc or "Not available right now.").splitlines())
         _hints["err"], _hints["keep"] = why, 1
         _show_hints(self, why)
 

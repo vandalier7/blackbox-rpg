@@ -28,58 +28,15 @@ import rules
 
 COIN = "Copper"            # the drops key for coin (added to Game.copper)
 
-# Base stats are each human's level-1 self; make_enemy adds +2 ATK and
-# +6 HP per level above that, and the area squeezes the level.
-HUMANS = {
-    # BRU: hits hard, not much else
-    "Bandit": {"accuracy": 90, "level": (1, 12), "hp": 62, "atk": 13, "defense": 2,
-               "spd": 8, "evasion": 7, "sp": 30, "role": "BRU",
-               "coin": (6, 14),
-               "drops": {"Old Coin": (0.3, 1)},
-               "gear": {"Sword": 0.10, "Axe": 0.08, "Leather Cap": 0.06,
-                        "Leather Vest": 0.05}},
-    # DEX: quick, hard to hit, rarely misses
-    "Poacher": {"accuracy": 110, "level": (1, 12), "hp": 48, "atk": 11, "defense": 1,
-                "spd": 11, "evasion": 13, "sp": 30, "role": "DEX",
-                "coin": (4, 10),
-                "drops": {"Amber Resin": (0.4, 2), "Grass Sprite Bulb": (0.3, 2)},
-                "gear": {"Bow": 0.12, "Dagger": 0.08, "Leather Boots": 0.06,
-                         "Leather Leggings": 0.05}},
-    # VIT: armored, slow, outlasts you
-    "Deserter": {"accuracy": 85, "level": (1, 12), "hp": 90, "atk": 10, "defense": 5,
-                 "spd": 5, "evasion": 3, "sp": 40, "role": "VIT",
-                 "coin": (8, 18),
-                 "drops": {"Charcoal Lump": (0.3, 2)},
-                 "gear": {"Spear": 0.08, "Greatsword": 0.05, "Chain Coif": 0.06,
-                          "Chainmail": 0.04, "Iron Helm": 0.03}},
-    # TEN: hexes Clest (Exposed: half DEF) every few turns
-    "Hedge Mage": {"accuracy": 95, "level": (1, 12), "hp": 50, "atk": 12, "defense": 1,
-                   "spd": 9, "evasion": 9, "sp": 40, "resistance": 10.0, "role": "TEN",
-                   "coin": (6, 16),
-                   "drops": {"Glowing Moss": (0.4, 2)},
-                   "gear": {"Staff": 0.12, "Hammer": 0.05, "Leather Cap": 0.05}},
-}
+from enemies.catalog import HUMANS
+
 COIN_PER_LEVEL = 2          # copper on top of "coin", per level
 PRE_ENCHANT_CHANCE = 0.30   # a gear drop comes pre-enchanted
 HEX_EVERY = 3               # Hedge Mage: hex on its 1st, 4th, 7th... turn
 HEX_TURNS = 2
 
-# Level bands for areas with no AREA_LEVELS entry (the base game has none:
-# its sprites keep their own ranges). The test build's areas use theirs.
-HUMAN_LEVELS = {
-    "Looming Forest": (2, 4),
-    "Mucky Swamp": (3, 5),
-    "Charred Hillside": (3, 5),
-}
+from enemies.spawns import HUMAN_LEVELS, HUMAN_SPAWNS
 
-# Who turns up where: area -> {human: (lo, hi) encounter rate per roll},
-# added to every wild patch of the area except villages. Sprites run
-# 0.12-0.40, so these are rare. testcontent/humans.py adds the test areas.
-HUMAN_SPAWNS = {
-    "Looming Forest": {"Bandit": (0.03, 0.06), "Poacher": (0.03, 0.06)},
-    "Mucky Swamp": {"Poacher": (0.03, 0.05), "Hedge Mage": (0.03, 0.05)},
-    "Charred Hillside": {"Bandit": (0.03, 0.05), "Deserter": (0.03, 0.06)},
-}
 NO_HUMANS = {"Lush Expanse"}     # the tutorial stays sprites only
 
 # The ambush: chance that Clest hears them in time.

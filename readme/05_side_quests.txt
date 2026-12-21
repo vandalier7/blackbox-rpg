@@ -26,7 +26,6 @@ RULES
   you." (sidequests.notice_givers; State key "seen_at").
 - The Talk / Step in actions sit at the very top of Actions, set apart
   from Explore and the rest by a blank row.
-- F8 in an area/city with an active side quest finishes that one.
 - State: Game.side_quests (spots, kills, paid, handed, hinted).
 
 MAP MARKS

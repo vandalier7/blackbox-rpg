@@ -1,16 +1,14 @@
 """Spear weapons."""
-from .base import Weapon, _acc
+from .base import Weapon
 
-STARTER = Weapon("Spear", "Spear",
-                 lambda a: a["BRU"] * 0.5 + a["DEX"] * 1.5 + 8, _acc(85, 1.5), -4)   # was DEX x2 + 5 (2026-12-18)
+STARTER = Weapon("Spear", "Spear", 23, 105, 10, {'BRU': 0.05, 'DEX': 0.1})
 
 ITEMS = {
     "Spear": ("Spear", "Common", "PLACEHOLDER. Reach is its own kind of armor."),
 }
 
 NEW_WEAPONS = [
-    (Weapon("Reed Pike", "Spear", lambda a: a["BRU"] * 0.5 + a["DEX"] * 1.5 + 9,
-            _acc(88, 1.5), -3),
+    (Weapon("Reed Pike", "Spear", 24, 103, -30, {'BRU': 0.05, 'DEX': 0.26}),
      "Common", 300, "Reach", "A light spear on a bundled reed shaft.\nLess reach, quicker hands."),
 ]
 

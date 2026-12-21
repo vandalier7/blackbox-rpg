@@ -1,6 +1,6 @@
-"""profiler.py - press F12 in the game to start profiling.
+"""profiler.py - optional runtime profiling.
 
-F12 toggles it (a toast says "Profiler active" / "Profiler stopped").
+A toast reports when profiling starts or stops.
 While it runs it records:
   - every rendered frame: time to build it, time to write it to the
     console, and how many characters it sent;
@@ -8,7 +8,7 @@ While it runs it records:
     background render thread).
 When Python exits, the screen is cleared and the report is printed.
 
-Standard library only. Nothing is recorded until F12 is pressed.
+Standard library only. Nothing is recorded until enabled.
 """
 import atexit
 import cProfile
@@ -32,7 +32,7 @@ def active():
 
 
 def toggle(screen=None):
-    """F12: start or stop, with a toast."""
+    """Start or stop, with a toast."""
     if _active:
         stop()
         message, color = "Profiler stopped", "yellow"

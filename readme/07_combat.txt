@@ -21,7 +21,6 @@ SHAPE OF A BATTLE  [BASE]
 - Either Clest OR Pine reaching 0 HP = defeat (see 06_world.txt).
 - Win: drops roll per enemy table (chance, max count), through the
   combat.drops mod. Humans also drop coin and maybe gear.
-- F6 on Clest's turn shows both sides' stats.
 
 CLEST'S NUMBERS (weapons.py, combat.Seeker; everything through mods)
 ---------------

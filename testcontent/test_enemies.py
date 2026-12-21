@@ -115,8 +115,8 @@ class EnemyTests(unittest.TestCase):
         b.statuses.add("Hardened", b.enemy, 2, "own", **{"def": 6})
         self.assertEqual(b.enemy.defense, base_def + 6)
         spd = c.spd
-        en.inflict(b, "Slowed", c, 2, spd=3)
-        self.assertEqual(c.spd, spd - 3)
+        en.inflict(b, "Slowed", c, 2, spd=30)
+        self.assertEqual(c.spd, spd - 30)
         self.assertIn("Slowed", b.statuses.cleanse(c))       # Defiance clears it
         self.assertEqual(c.spd, spd)
         b.finish()

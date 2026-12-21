@@ -28,6 +28,7 @@ handler of the same key in HANDLERS below.
 """
 
 import itertools
+from statuses import DEBUFFS, LOSES_TURN, BLEED_DAMAGE, BLEED_CAP
 
 import active_skills
 import weapons
@@ -36,10 +37,6 @@ SKILL_SLOTS = 2        # COMBAT_DESIGN: Clest starts with 2 active slots...
 MAX_SKILL_SLOTS = 7    # ...up to 7. Slot milestones are undecided: mod key
                        # "seeker.skill_slots" raises them.
 
-DEBUFFS = ("Stunned", "Exhausted", "Exposed", "Bleeding")
-LOSES_TURN = ("Stunned", "Exhausted")
-BLEED_DAMAGE = 3       # PROPOSED: HP per stack per round
-BLEED_CAP = 5
 
 _ids = itertools.count(1)
 
@@ -136,6 +133,9 @@ class StatusBook:
                 continue
             if s.holder.alive and s.name == "Bleeding":
                 dmg = b.damage(b.clest, s.holder, BLEED_DAMAGE * s.data["stacks"], kind="bleed")
+                tick = getattr(getattr(b, "fx", None), "on_status_tick", None)
+                if dmg and tick:
+                    tick(s.holder, s.name)
                 b.say(f"Bleeding\n{s.holder.name} -{dmg} HP", "attack", "green")
             elif s.holder.alive and s.name == "Fortress":
                 got = b.heal(s.holder, weapons.floor(s.data["heal"]), "Fortress")
@@ -243,8 +243,9 @@ def cooldown(b, skill):
 
 def power(b, skill):
     c = b.clest
-    raw = skill.power(c.effective_attrs(), active_skills.wam(c.weapon.cls),
-                      {"hp_frac": c.now("HP") / max(1, c.most("HP")), "defense": c.defense})
+    raw = skill.damage(c.effective_attrs(), c.weapon.cls,
+                       attack=c.atk,
+                       hp_frac=c.now("HP") / max(1, c.most("HP")), defense=c.defense)
     return max(0.0, float(b.game.mods.apply("skill.power", raw, b.ctx(skill=skill.key))))
 
 
@@ -268,7 +269,7 @@ def why_not(b, key):
     return None
 
 
-def strike(b, skill, label, crit_bonus=None, pierce=False, sure=False):
+def strike(b, skill, label, crit_bonus=None, pierce=False, sure=False, multiplier=1.0):
     """One hit of a skill. Returns (landed, critical, damage)."""
     c, e = b.clest, b.enemy
     if not e.alive:
@@ -279,7 +280,7 @@ def strike(b, skill, label, crit_bonus=None, pierce=False, sure=False):
     bonus = skill.crit / 100 if crit_bonus is None else crit_bonus
     crit = b.crits(c, e, bonus)
     b.impact(e)
-    dmg = b.damage(c, e, power(b, skill), kind="skill", crit=crit, pierce=pierce)
+    dmg = b.damage(c, e, power(b, skill) * multiplier, kind="skill", crit=crit, pierce=pierce)
     head = f"{label} CRITICAL!" if crit else label
     b.say(f"{head}\n{e.name} -{dmg} HP", "attack", "green")
     return True, crit, dmg
@@ -298,7 +299,15 @@ def use(b, key):
     if getattr(b, "_declared_targeted", False) and not b.enemy.alive:
         b.say(f"[{skill.name}]\nClest misses!", "miss", "red")
         return
-    HANDLERS[key](b, skill, f"[{skill.name}]")
+    previous = getattr(b, "_executing_skill", None)
+    b._executing_skill = key
+    try:
+        on_cast = getattr(getattr(b, "fx", None), "on_skill_cast", None)
+        if on_cast:
+            on_cast(key)
+        HANDLERS[key](b, skill, f"[{skill.name}]")
+    finally:
+        b._executing_skill = previous
 
 
 def _say(b, text, icon="spell"):
@@ -309,20 +318,26 @@ def _hit(b, skill, label, **kw):
     return strike(b, skill, label, **kw)
 
 
-def _multi(b, skill, label, hits, *, follow=False, after=None):
+def _multi(b, skill, label, hits, *, follow=False, after=None, streak_bonus=0.0):
     """Aim at launch, but resolve damage and on-hit effects at contact."""
     c, e = b.clest, b.enemy
     play = getattr(getattr(b, "fx", None), "play_skill_chain", None)
     landed = False
+    streak = 0
+    # Several swings can launch before contact. Only hits call impact().
+    pending = []
 
     def aim():
-        nonlocal landed
+        nonlocal landed, streak
         landed = (follow and landed) or b.hits(c, e)
+        if landed:
+            pending.append(1 + streak * streak_bonus)
+        streak = streak + 1 if landed else 0
         return landed
 
     def impact():
         crit = b.crits(c, e, skill.crit / 100)
-        dmg = b.damage(c, e, power(b, skill), kind="skill", crit=crit)
+        dmg = b.damage(c, e, power(b, skill) * pending.pop(0), kind="skill", crit=crit)
         if after and e.alive:
             after(crit)
         return crit, dmg
@@ -333,7 +348,9 @@ def _multi(b, skill, label, hits, *, follow=False, after=None):
     for _ in range(hits):
         if not e.alive:
             break
-        landed, crit, _ = _hit(b, skill, label, sure=follow and landed)
+        landed, crit, _ = _hit(b, skill, label, sure=follow and landed,
+                               multiplier=1 + streak * streak_bonus)
+        streak = streak + 1 if landed else 0
         if after and landed and e.alive:
             after(crit)
 
@@ -347,9 +364,10 @@ def _slam(b, skill, label):
 
 def _roar(b, skill, label):
     c = b.clest
-    bonus = c.attrs["BRU"] * (1 - c.now("HP") / max(1, c.most("HP")))
+    missing = 1 - c.now("HP") / max(1, c.most("HP"))
+    bonus = c.effective_attrs()["TEN"] * (0.5 + missing)
     b.statuses.add("Roar", c, 2, bru=bonus)
-    _say(b, f"{label}\nBRU +{bonus:.0f} for 2 turns.")
+    _say(b, f"{label}\nBRU +{bonus:.1f} for 2 turns.")
 
 
 def _defiance(b, skill, label):
@@ -472,7 +490,7 @@ def _berserk(b, skill, label):
 HANDLERS = {
     "bash": _hit, "precise": _hit, "slam": _slam, "roar": _roar,
     "crush": lambda b, s, l: _hit(b, s, l, pierce=True),
-    "flurry": lambda b, s, l: _multi(b, s, l, s.hits),
+    "flurry": lambda b, s, l: _multi(b, s, l, s.hits, streak_bonus=0.2),
     "bulwark": _status_only("Guarded", 2, "enemy", "Guarded: 40% less damage.", cut=0.40),
     "defiance": _defiance, "lunge": _hit, "guard": _guard,
     "resolve": _resolve, "fury": _fury,

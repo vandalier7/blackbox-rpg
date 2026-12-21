@@ -1,0 +1,40 @@
+STAFF | TEN efficiency 100% vs 60% | 100 seeds 42-141 | Pine waits
+Starting ATK 23. BRU and DEX x1.05. Added TEN x1.20 vs x0.72. Max SP and RES unchanged per build.
+Pairs show full / reduced efficiency. Boss change in percentage points, rounds on wins only.
+DPR is damage per round against Immortal Grass over 100 rounds. SP spent is per battle.
+
++15 | Flower Overgrowth
+BRU DEX TEN MaxSP  RES     ATK pair       Win pair       Change   Win rounds     SP spent pair
+ 15   0   0   100  5.0   38.75/ 38.75    4.0%/  4.0%   +0.0pp   6.25/ 6.25   15.13/ 15.13
+  2   2  11   155 10.5   40.40/ 35.12   11.0%/  7.0%   -4.0pp   5.64/ 6.43   15.42/ 17.07
+  0   0  15   175 12.5   41.00/ 33.80   14.0%/  2.0%  -12.0pp   5.57/ 7.50   15.46/ 17.65
+
++30 | Flower Overgrowth
+BRU DEX TEN MaxSP  RES     ATK pair       Win pair       Change   Win rounds     SP spent pair
+ 30   0   0   100  5.0   54.50/ 54.50   31.0%/ 31.0%   +0.0pp   4.84/ 4.84   13.91/ 13.91
+  4   3  23   215 16.5   57.95/ 46.91   67.0%/ 35.0%  -32.0pp   4.36/ 5.37   13.04/ 15.49
+  0   0  30   250 20.0   59.00/ 44.60   77.0%/ 37.0%  -40.0pp   4.42/ 5.51   13.10/ 16.15
+
++30 | Immortal Grass
+BRU DEX TEN MaxSP  RES     ATK pair       DPR pair       Change     SP spent pair
+ 30   0   0   100  5.0   54.50/ 54.50   46.08/ 46.08    +0.00  280.28/280.28
+  4   3  23   215 16.5   57.95/ 46.91   51.97/ 41.59   -10.38  300.34/300.34
+  0   0  30   250 20.0   59.00/ 44.60   53.80/ 39.70   -14.09  300.51/300.51
+
++45 | Flower Overgrowth
+BRU DEX TEN MaxSP  RES     ATK pair       Win pair       Change   Win rounds     SP spent pair
+ 45   0   0   100  5.0   70.25/ 70.25   50.0%/ 50.0%   +0.0pp   3.86/ 3.86   12.18/ 12.18
+  5   5  35   275 22.5   75.50/ 58.70   95.0%/ 79.0%  -16.0pp   3.38/ 4.47   10.17/ 13.10
+  0   0  45   325 27.5   77.00/ 55.40   95.0%/ 71.0%  -24.0pp   3.38/ 4.70   10.17/ 13.93
+
++60 | Flower Overgrowth
+BRU DEX TEN MaxSP  RES     ATK pair       Win pair       Change   Win rounds     SP spent pair
+ 60   0   0   100  5.0   86.00/ 86.00   84.0%/ 84.0%   +0.0pp   3.29/ 3.29   10.17/ 10.17
+  7   7  46   330 28.0   92.90/ 70.82   96.0%/ 82.0%  -14.0pp   3.17/ 4.20    9.51/ 12.50
+  0   0  60   400 35.0   95.00/ 66.20  100.0%/ 96.0%   -4.0pp   3.21/ 4.23    9.51/ 12.68
+
++60 | Immortal Grass
+BRU DEX TEN MaxSP  RES     ATK pair       DPR pair       Change     SP spent pair
+ 60   0   0   100  5.0   86.00/ 86.00   74.31/ 74.31    +0.00  280.28/280.28
+  7   7  46   330 28.0   92.90/ 70.82   84.98/ 64.24   -20.74  300.51/300.51
+  0   0  60   400 35.0   95.00/ 66.20   87.73/ 60.38   -27.35  300.51/300.51
