@@ -388,7 +388,7 @@ def report_choice(screen, lines, question, yes="Yes", no="No",
 
 def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
          border_color="gray", start=None, started_at=None, status=None,
-         after=None, after_hold=0.9, until=1.0, place=None, **bar_kw):
+         after=None, after_hold=0.9, until=1.0, place=None, dim_below=True, **bar_kw):
     """Popup wait bar that fills over `seconds`, holds a moment, and closes.
     start=0.4 resumes from 40%; started_at=a time.time() stamp resumes from
     the clock. Keys pressed while it runs are thrown away.
@@ -415,7 +415,7 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
 
     p = Panel(screen, 0, 0, w, h, title=title, border="round",
               border_color=border_color, layout=layout)
-    p.dim_below = True
+    p.dim_below = dim_below
     top = 0
     bar_kw.setdefault("show_percent", default_title)
     bar_kw.setdefault("stages", (" ", "·", "•", "●"))

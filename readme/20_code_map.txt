@@ -41,6 +41,8 @@ GAME MODULES
                  Crucible (RUNE_RECIPES), loadout screen.
   city.py        city map, places/hours, STOCK, sell prices, shop screen.
   worldmap.py    Patch, AreaRule, blob shapes, Area, World, map painting.
+  screen_sizes.py  the three sizes big screens use (full, window, frame).
+  status_tabs.py  Clest's and Pine's status screens: a ring of tabs each.
   station.py     shared geometry for crafting/cooking/station screens.
   help_screen.py searchable spoiler-aware handbook (entry bodies empty).
   saving.py      saves/loads (run.json + progress.json).

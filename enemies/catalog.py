@@ -186,10 +186,24 @@ SPRITE_KITS = {
     "Rock Sprite": ["harden", "quake"],
 }
 
+EXPANDED_ENEMIES["Mire Parasite"] = {
+    "boss_portrait": "muckySwampBoss",
+    "effect_colors": {
+        "Rooted": "#91ddff",
+        "Constriction": {"body": "#91ddff", "trail": "#62bcec"},
+    },
+    "level": (6, 6), "hp": 800, "sp": 80, "atk": 27, "defense": 0,
+    "spd": 40, "accuracy": 93, "evasion": 5, "drops": {}, "starred": True,
+    "kit": ["rooting_vines", "brandish", "constriction"],
+    "traits": [], "attack_effect": "Long Blades",
+    "desc": "A parasite rooted in the shallows.", "area": "Mucky Swamp",
+}
+
 ENEMIES = {**BASE_ENEMIES, **HUMANS, **EXPANDED_ENEMIES, GATE_BOSS: GATE_ENEMY}
 
 # Default basic attack animation. Individual fighters may override it.
 ATTACK_EFFECTS = {
+    "Mire Parasite": "Long Blades",
     "Grass Sprite": "Slash",
     "Flower Sprite": "Projectile",
     "Rock Sprite": "Bludgeon",

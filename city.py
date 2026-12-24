@@ -25,6 +25,7 @@ import armor
 import os
 
 import pixelart          # noqa: F401  (tui.load_frames needs it importable)
+import screen_sizes
 import tui
 import worldmap
 
@@ -253,8 +254,8 @@ HERE_H = 13                        # the Here panel; Actions sits under it
 def geom(c, r):
     """Like the cooking screen and the Lotus: frame, equal side columns,
     the middle gets the rest."""
-    side = max(23, min(30, (c - 4) // 4))
-    x, y, w, h = 1, 1, c - 2, r - 2
+    x, y, w, h = screen_sizes.frame(c, r)
+    side = max(23, min(30, (w - 2) // 4))
     mx, mw = x + 1 + side, w - 2 - 2 * side
     icons_h = 14
     return {"frame": (x, y, w, h),
@@ -467,8 +468,8 @@ class _ShopInfo(tui.InfoPanel):
 def shop_geom(c, r):
     """Same frame as the city screen: equal side columns, middle gets the
     rest."""
-    side = max(23, min(30, (c - 4) // 4))
-    x, y, w, h = 1, 1, c - 2, r - 2
+    x, y, w, h = screen_sizes.frame(c, r)
+    side = max(23, min(30, (w - 2) // 4))
     mw = w - 2 - 2 * side
     return {"frame": (x, y, w, h),
             "left": (x + 1, y + 1, side, h - 2),

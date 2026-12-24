@@ -3,7 +3,7 @@
 # Status effects skills apply. Stunned is confirmed; the rest are PROPOSED.
 # turns counts the affected fighter's own turns unless it says otherwise.
 SKILL_STATUSES = {
-    "Stunned": "Loses its next turn. (Confirmed.)",
+    "Stunned": "Loses its turns until the stun expires.",
     "Exposed": "PROPOSED. DEF halved while it lasts.",
     "Bleeding": "PROPOSED. Loses 3 HP at the end of each round, "
                 "bypassing DEF and RES. Stacks up to 5.",
@@ -31,7 +31,8 @@ POISON_CAP = 3             # PLACEHOLDER: Poisoned stacks at most this high
 ENEMY_STATUSES = {
     # on Clest
     "Dazzled":  "Clest's hit chance x0.7.",
-    "Rooted":   "Clest's EVA halved and she can't run.",
+    "Hesitant": "Clest deals half damage with attacks and skills.",
+    "Rooted":   "Prevents the party from escaping.",
     "Slowed":   "Clest's SPD -30 (feeds the speed counter too).",
     "Sapped":   "Clest's attacks cost +1 SP and skills +2 SP.",
     "Weakened": "Clest's BRU and DEX x0.8.",
@@ -40,6 +41,7 @@ ENEMY_STATUSES = {
     "Poisoned": "Fixed damage per stack at the end of each round; "
                 "stacks to 3.",
     # on enemies (they give themselves these)
+    "Regrowth": "Restores up to 100 HP once at the start of battle. Removed by the Resin Stake.",
     "Hardened": "The enemy's DEF + an amount.",
     "Enraged":  "The enemy's damage x an amount.",
     "Evasive":  "The enemy's EVA x an amount.",
@@ -47,18 +49,18 @@ ENEMY_STATUSES = {
     "Thorn Armor": "Clest takes back part of each hit that lands on it.",
     # "Guarded" (damage cut) and "Stunned" are the game's own and are reused.
 }
-ENEMY_DEBUFFS = ("Dazzled", "Rooted", "Slowed", "Sapped", "Weakened",
+ENEMY_DEBUFFS = ("Hesitant", "Dazzled", "Rooted", "Slowed", "Sapped", "Weakened",
                  "Burning", "Poisoned")
 
 STATUSES = {**SKILL_STATUSES, **ENEMY_STATUSES}
 
 DOTS = ("Burning", "Poisoned", "Bleeding")
-SOOTHE_FOR = ("Poisoned", "Burning", "Bleeding", "Dazzled", "Rooted", "Slowed", "Sapped",
+SOOTHE_FOR = ("Hesitant", "Poisoned", "Burning", "Bleeding", "Dazzled", "Rooted", "Slowed", "Sapped",
               "Weakened", "Exposed")
 ENEMY_DEBUFFS_ALL = ("Poisoned", "Burning", "Bleeding", "Exposed", "Slowed", "Dazzled",
                      "Blunted", "Marked", "Stunned", "Gripped")
 
-GOOD_STATUSES = {"Hasted", "Kindled", "Barkhide", "Scale Ward", "Braced", "Thorn Coat",
+GOOD_STATUSES = {"Regrowth", "Hasted", "Kindled", "Barkhide", "Scale Ward", "Braced", "Thorn Coat",
                  "Flame Edge", "Cinder Guard", "Hawk Eye", "Sanctuary", "Unbroken",
                  "Smoke", "Counter", "Riposte", "Counterguard", "Deflect", "Iron Skin",
                  "Bark Skin", "Hardened", "Burrowed", "Enraged", "Berserk"}

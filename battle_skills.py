@@ -111,11 +111,12 @@ class StatusBook:
 
     # ---- the clocks
     def skips_turn(self, fighter):
-        """Stunned or Exhausted: the turn is lost and the status ends."""
+        """Own-turn effects expire in end_turn, including on skipped turns."""
         for name in LOSES_TURN:
             s = self.get(fighter, name)
             if s:
-                self.remove(s)
+                if s.clock != "own":
+                    self.remove(s)
                 return name
         return None
 

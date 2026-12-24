@@ -148,6 +148,42 @@ def _ambush(b, skill):
     _strike(b, skill, 1.8)
 
 
+def _brandish(b, skill):
+    b.say(f"{skill.name}!\nIt holds Ori's body up\nbetween them.", "alert", RED)
+    _inflict(b, "Hesitant", b.clest, 2, text="Clest hesitates.\nHalf damage for 2 turns.")
+
+
+def _constriction(b, skill):
+    old = b.enemy.attack_effect
+    try:
+        b.enemy.attack_effect = "Constriction"
+        landed = _strike(b, skill, 0.8, target=b.clest)
+    finally:
+        b.enemy.attack_effect = old
+    if landed is not None and b.clest.alive:
+        b.enemy.constriction_pending = True
+        _inflict(b, "Stunned", b.clest, 1, constriction=True,
+                 text="Clest is pinned!\nStunned for 1 turn.")
+
+
+def tick_constriction(b):
+    """The hold consumes the whole turn without another cast or stun."""
+    e, st = b.enemy, _state(b)
+    e.constriction_pending = False
+    st["turn"] += 1
+    st["ready"]["constriction"] = st["turn"] + SKILLS["constriction"].cooldown + 1
+    old = e.attack_effect
+    try:
+        e.attack_effect = "Constriction"
+        b.impact(b.clest)
+        b.damage(e, b.clest, e.atk * 0.8)
+        finish = getattr(getattr(b, "fx", None), "finish_constriction", None)
+        if finish:
+            finish()
+    finally:
+        e.attack_effect = old
+
+
 def _root_slam(b, skill):
     if _strike(b, skill, 1.3) is not None and b.clest.alive:
         if b.statuses.add("Stunned", b.clest, 1):
@@ -224,8 +260,13 @@ SKILLS = {   # name, SP, cooldown (its own turns), AI weight, handler, condition
                        desc="3 hits at 45% ATK."),
     "pollen_haze": S("Pollen Haze", 8, 4, 2, _debuff("Sapped", 2), _no("Sapped"),
                      desc="Sapped for 2 of Clest's turns."),
+    "brandish": S("Brandish", 10, 4, 3, _brandish,
+                  lambda b, e: not any(b.statuses.has(b.clest, k) for k in ("Hesitant", "Stunned")),
+                  desc="Holds Ori up as a shield. Clest deals half damage for 2 turns."),
+    "constriction": S("Constriction", 18, 6, 3, _constriction, _no("Stunned"),
+                       desc="80% ATK. On hit, stuns for 1 turn and deals 80% ATK again in place of the next turn."),
     "rooting_vines": S("Rooting Vines", 8, 4, 2, _debuff("Rooted", 2), _no("Rooted"),
-                       desc="Rooted for 2 turns."),
+                       desc="Prevents escape for 2 turns."),
     "bark_skin": S("Bark Skin", 8, 4, 2, _self("Hardened", 2, "hardens. DEF +4.", **{"def": 4}),
                    _no_self("Hardened"), desc="DEF +4 for 2 turns."),
     "kick_dust": S("Kick Dust", 8, 3, 2, _debuff("Dazzled", 2), _no("Dazzled"),

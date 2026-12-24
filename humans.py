@@ -54,7 +54,6 @@ VILLAGE = "village"
 VILLAGE_COLORS = ["#c9a26b", "#b48f5c", "#d8b47c"]
 VILLAGES = {
     "Looming Forest": "Fernhold",
-    "Mucky Swamp": "Stillwater",
     "Charred Hillside": "Cinderwick",
 }
 

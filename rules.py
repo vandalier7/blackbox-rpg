@@ -169,7 +169,7 @@ HUMANS = set()
 
 
 def _held_back(name, ctx):
-    return name in HUMANS and not ctx.get("humans")
+    return ctx.get("encounters_disabled", False) or (name in HUMANS and not ctx.get("humans"))
 
 
 def encounter_points(patch, minutes, mods, rng, ctx=None, only=None,

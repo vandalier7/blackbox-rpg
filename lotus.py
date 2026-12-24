@@ -38,6 +38,7 @@ Entry points:
 
 import os
 import tui
+import screen_sizes
 import station
 import weapons
 
@@ -286,8 +287,8 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
     service_height = 16 if party_screen is not None else 14
 
     def geom(c, r):
-        side = max(23, min(30, (c - 4) // 4))
-        x, y, w, h = 1, 1, c - 2, r - 2
+        x, y, w, h = screen_sizes.frame(c, r)
+        side = max(23, min(30, (w - 2) // 4))
         mid_w = w - 2 - 2 * side
         list_w = mid_w - 1 - BTN_W
         mx = x + 1 + side

@@ -55,7 +55,7 @@ PINE_LEVEL_GAIN = {"HP": 8, "MP": 5}
 # Bosses and minibosses (starred) are preparation checks: tougher, and
 # each has a signature mechanic that its area's answer counters.
 BOSS_HP, BOSS_ATK = 1.8, 1.3              # Step B: was 1.5 / 1.2
-BOSS_SCALE = {"Bandit Chief": (1.5, 1.2)}    # the first gate: a little less (was 1.2 / 1.1),
+BOSS_SCALE = {"Mire Parasite": (1, 1), "Bandit Chief": (1.5, 1.2)}    # the first gate: a little less (was 1.2 / 1.1),
                                              # but two of his men fight with him (squads.ADDS)
 
 

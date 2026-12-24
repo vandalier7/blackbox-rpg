@@ -52,6 +52,7 @@ Every number marked PLACEHOLDER is waiting for real values.
 import sys
 import zlib
 
+import screen_sizes
 import tui
 
 RARITIES = ("Trash", "Common", "Uncommon", "Rare", "Epic", "Legendary")
@@ -652,13 +653,8 @@ def _discard_convo(scr, game):
     convo = tui.Conversation(lines)
     game.quests.heard(title, convo)
 
-    def box(c, r):
-        w, h = min(c, 62), min(r, 17)
-        return (c - w) // 2, (r - h) // 2, w, h
-
-    panel = tui.ConversationPanel(scr, convo, *box(*scr.size()), title=title,
-                                  layout=box, border_color="gray")
-    panel.dim_below = True
+    panel = tui.ConversationPanel(scr, convo, 0, 0, *scr.size(), title=title,
+                                  layout=screen_sizes.full, border_color="gray")
     panel.run()
 
 

@@ -28,8 +28,9 @@ def _modifiers(book, s):
     if name == "Dazzled":
         out.append(("combat.hit_chance",
                     lambda v, ctx: v * 0.7 if ctx.get("attacker") == holder else v))
-    elif name == "Rooted":
-        out.append(("stat.evasion", lambda v, ctx: v * 0.5 if mine(ctx) else v))
+    elif name == "Hesitant":
+        out.append(("combat.damage", lambda v, ctx: v * 0.5
+                    if ctx.get("attacker") == holder and ctx.get("kind") in ("attack", "skill") else v))
     elif name == "Slowed":
         out.append(("stat.spd", lambda v, ctx: v - d.get("spd", 30) if mine(ctx) else v))
     elif name == "Sapped":

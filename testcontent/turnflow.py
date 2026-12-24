@@ -80,6 +80,9 @@ class DeclarationMenu(tui.Menu):
             row, open_at = self.seek_submenu[k]
             self.index = row
             self.draw()
+            if not self.options[row].enabled:
+                tui.sfx("error")
+                return True
             tui.sfx("select")
             result = open_at()
             return result if result is not None else True
@@ -99,6 +102,7 @@ class DeclarationMenu(tui.Menu):
 def choose(view, actor, previous):
     """One declaration, including its target. Esc returns to the prior pick."""
     b = view.b
+    rooted = b.statuses.has(b.clest, "Rooted")
     view._choosing = actor
     view.draw()
     view._turn_cue(actor) if hasattr(view, "_turn_cue") else None
@@ -161,10 +165,11 @@ def choose(view, actor, previous):
                                        enabled=b.pine.now("MP") >= cost))
             return ability_menu("Spell", "cyan", opts, initial)
 
-        options.append(tui.Option("Spell", spells, enabled=bool(names),
-                                  desc="Choose an equipped spell." if names else "No spells equipped.",
-                                  details="Use 1-9/0 to open and seek a spell." if names
-                                  else "Equip spells at a Lotus."))
+        affordable = any(b.pine.now("MP") >= spell_cost(b, name) for name in names)
+        reason = "Not enough MP." if names else "No spells equipped."
+        options.append(tui.Option("Spell", spells, enabled=affordable,
+                                  desc="Choose an equipped spell." if affordable else reason,
+                                  details="Use 1-9/0 to seek a spell." if affordable else ""))
         for i in range(len(names)):
             shortcuts[key_for(i)] = (0, lambda i=i: spells(i))
 
@@ -178,10 +183,16 @@ def choose(view, actor, previous):
                 return select
             battle_inventory(view, targeted)
             return -2 if picked else None
-        options += [tui.Option("Inventory", items, desc="Use a battle item."),
+        from .inventory import battle_items
+        supplies = battle_items(b)
+        stake = any(o.name == "Resin Stake" for o in supplies)
+        inventory = tui.Option("Inventory", items, enabled=bool(supplies),
+                               desc="Use a battle item." if supplies else "No usable battle items.")
+        inventory.fade = stake
+        options += [inventory,
                     tui.Option("Wait", lambda: done(("wait",)), desc="Do nothing."),
-                    tui.Option("Run", lambda: done(("run",)), enabled=b.can_run,
-                               desc="Try to escape together.")]
+                    tui.Option("Run", lambda: done(("run",)), enabled=b.can_run and not rooted,
+                               desc="Rooted. Cannot escape." if rooted else "Try to escape together.")]
         title, color = "Pine", "cyan"
     else:
         cost = b.attack_cost()
@@ -217,22 +228,28 @@ def choose(view, actor, previous):
                                        enabled=issue is None))
             return ability_menu("Skill", "yellow", opts, initial)
 
-        options.append(tui.Option("Skill", skills, enabled=bool(keys),
-                                  desc="Choose an equipped skill.",
-                                  details="Use 1-9/0 to open and seek a skill."))
+        issues = [problem(key) for key in keys]
+        available = None in issues
+        reason = "No skills equipped."
+        if issues and not available:
+            reason = " ".join(dict.fromkeys(issues))
+        options.append(tui.Option("Skill", skills, enabled=available,
+                                  desc="Choose an equipped skill." if available else reason,
+                                  details="Use 1-9/0 to seek a skill." if available else ""))
         for i in range(len(keys)):
             shortcuts[key_for(i)] = (1, lambda i=i: skills(i))
         options.append(tui.Option("Defend", lambda: done(combat.DEFEND), enabled=b.can_defend(),
                                   desc=f"Brace. +{combat.DEFEND_SP} SP."))
         if not b.pine.alive:
             options.append(tui.Option("Help Pine", lambda: done(SQ.HELP), desc="Revive Pine."))
-        options.append(tui.Option("Run", lambda: done(combat.RUN), enabled=b.can_run,
-                                  desc="Try to escape together."))
+        options.append(tui.Option("Run", lambda: done(combat.RUN), enabled=b.can_run and not rooted,
+                                  desc="Rooted. Cannot escape." if rooted else "Try to escape together."))
         title, color = ("Clest +1" if any(d.actor is actor for d in previous) else "Clest"), "yellow"
     menu = DeclarationMenu(view, view.scr, 0, 0, 1, 1, options,
                            title=title, layout=view._cmd_layout(len(options)),
                            border="round", border_color=color, desc_panel=view._info(),
-                           escape_returns=-1)
+                           escape_returns=-1, fade=any(o.fade for o in options))
+    menu.show_error_hint = False  # The Info panel already explains disabled commands.
     menu.seek_submenu = shortcuts
     # Store the command identity rather than just the index: Help Pine can
     # appear/disappear without moving the remembered Run/Defend selection.
@@ -271,13 +288,29 @@ def resolve(b, declarations, bonus=None, after=lambda: None):
     grouped = {}
     for d in declarations:
         grouped.setdefault(d.actor, []).append(d)
+    stake = any(d.choice == ("item", "Resin Stake") for d in grouped.get(b.pine, []))
     for actor in b.order_of_turns():
         if b.result or not actor.alive:
             continue
+        if actor is b.clest and stake:
+            # Spend the turn silently, including its bonus, and tick own-turn statuses.
+            for pick in grouped.get(actor, []):
+                actor.change("SP", pick.sp)
+            b.end_turn(actor)
+            continue
         actions = grouped.get(actor, []) if actor in (b.clest, b.pine) else [None]
-        if actor is bonus and actor not in (b.clest, b.pine):
+        if (actor is bonus and actor not in (b.clest, b.pine)
+                and not getattr(actor, "constriction_pending", False)):
             actions += [None]
         view = getattr(b, "fx", None)
+        if actor is not b.pine and b.statuses.has(actor, "Stunned"):
+            # Resolve one skipped turn so stun expires only after forfeiting both actions.
+            if actor is b.clest:
+                for pick in actions:
+                    actor.change("SP", pick.sp)
+                actions = [Declaration(actor, combat.DEFEND)]
+            else:
+                actions = [None]
         pair = (actor is bonus and len(actions) == 2 and hasattr(view, "flush_basic")
                 and (all(d.choice == combat.ATTACK for d in actions) if actor is b.clest
                      else getattr(actor, "intent", None) == "attack"))
@@ -317,7 +350,9 @@ def resolve(b, declarations, bonus=None, after=lambda: None):
                     continue
                 view.flush_basic()
             after()
-            if not b.clest.alive or not any(e.alive for e in b.enemies):
+            # A new hold cannot tick in the bonus slot of its opening round.
+            if (getattr(actor, "constriction_pending", False) or not b.clest.alive
+                    or not any(e.alive for e in b.enemies)):
                 break
     if b.result is None:
         b.end_round()
@@ -345,6 +380,7 @@ def run(view):
             view.say(f"{b.enemy.name}\n{b.enemy.skill}!", "alert", combat.THEIRS)
         elif not b.opening_lines:
             view.say(f"{b.enemy.name}\nblocks the way!", "alert", combat.THEIRS)
+        b.opening_effects()
         after()
         if b.opening == "ambush" and b.result is None:
             b.play_turn(b.enemy)
@@ -352,9 +388,9 @@ def run(view):
         while b.result is None:
             pending_cheat()
             bonus, b.extra = b.extra, None
-            actors = ([b.pine] if b.pine.alive else []) + [b.clest]
-            if bonus is b.clest:
-                actors.append(b.clest)
+            actors = [b.pine] if b.pine.alive else []
+            if not b.statuses.has(b.clest, "Stunned"):
+                actors.extend([b.clest] * (2 if bonus is b.clest else 1))
             picks = []
             view.automatic = False
             try:
@@ -368,6 +404,8 @@ def run(view):
                         continue
                     b.clest.change("SP", -d.sp)
                     picks.append(d)
+                    if d.choice == ("item", "Resin Stake"):
+                        break
                     view.draw()
             except BaseException:
                 for d in picks:

@@ -20,6 +20,17 @@ LOOK AND LAYOUT (AGENTS.md)
   fills the central region.
 - Wait bars, completion reports and their encounter choices are centred on
   the OUTERMOST screen frame (both axes), not on a column.
+- Big screens come in three sizes, all in screen_sizes.py (owner,
+  2026-12-24: "three max"). full = whole window: skill webs, black narration
+  screens, conversations. window = centered, up to 91x26: cook, craft,
+  crucible, enchant, consume, attributes, loadouts, help. frame = centered,
+  up to 138x44: everything else (main, map, battle, city, shops, Lotus, gear).
+- Status screens (status_tabs.py, owner 2026-12-24) are rings of tabs, one
+  ring each. Clest: Gear, Stats, Skills, Passives. Pine: Bags, Stats,
+  Spells, Growth. Arrows move in all four directions; right at the
+  rightmost column opens the next tab, left at the leftmost the previous,
+  and the ring wraps. Skills and spells are view-only there: loadouts are
+  changed at a Lotus.
 - Use GameScreen._cols for main screen, map, battle and action geometry.
   Anchor floating menus to the dashboard. Don't change gameplay when
   fixing layout.

@@ -1,12 +1,9 @@
 """Shared popup geometry for Lotus services and cooking."""
+import screen_sizes
 import tui
 
-MAX_WIDTH = 91
-MAX_HEIGHT = 26
-
 def geometry(cols, rows):
-    w, h = min(MAX_WIDTH, cols - 2), min(MAX_HEIGHT, rows - 2)
-    x, y = (cols - w)//2, (rows - h)//2
+    x, y, w, h = screen_sizes.window(cols, rows)
     inside = w - 4  # frame edges and two one-cell gutters
     mid = min(32, max(12, inside - 30))
     left = min(24, max(12, (inside - mid)//2 - 1), max(12, inside-mid-24))

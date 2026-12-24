@@ -19,6 +19,11 @@ interface, not a web dashboard.
   fills the central region while preserving the surrounding navigation.
 - Center wait bars, completion reports, and their encounter choices on the
   outermost screen frame (both axes), not on the map, party, or Info columns.
+- Big screens come in three sizes, all in screen_sizes.py. Never invent a
+  fourth: full (whole window) for skill webs, black narration screens and
+  conversations; window (centered, up to 91x26) for cook, craft, crucible,
+  enchant, consume, attributes, loadouts and help; frame (centered, up to
+  138x44) for everything else.
 - Use GameScreen._cols for the main screen, map, battle and action geometry.
   Anchor floating menus to the dashboard, and keep gameplay unchanged.
 - Inspect actual composed terminal cells (Screen._compose) at 80×24,

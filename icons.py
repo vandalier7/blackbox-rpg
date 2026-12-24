@@ -299,6 +299,10 @@ def portrait_paths(name):
     after it, then its ENEMY_ART pick."""
     key = slug(name)
     out = [os.path.join(PORTRAIT_DIR, key + ".png")]
+    from enemies.catalog import ENEMIES
+    boss = ENEMIES.get(name, {}).get("boss_portrait")
+    if boss:
+        out.insert(0, os.path.join(HERE, "images", "bossPortraits", boss + ".png"))
     for enemy, art in ENEMY_ART.items():
         if slug(enemy) == key:
             out.append(os.path.join(PORTRAIT_DIR, art + ".png"))
@@ -326,7 +330,7 @@ def is_grey(img):
 _portraits = {}
 
 
-def portrait(names, half=False, dim=1.0, flip=False):
+def portrait(names, half=False, dim=1.0, flip=False, *, size=16):
     """Cell grid for a portrait in full colour: the first of
     images/portraits/<name>.png that exists (or its ENEMY_ART pick).
     Bigger pictures are shrunk to 16x16; half=True shrinks that to half
@@ -335,7 +339,7 @@ def portrait(names, half=False, dim=1.0, flip=False):
     (for whoever stands on the right). None if none exists."""
     if isinstance(names, str):
         names = [names]
-    key = (tuple(names), half, dim, flip)
+    key = (tuple(names), half, dim, flip, size)
     if key not in _portraits:
         cells = None
         paths = [p for n in names for p in portrait_paths(n)]
@@ -345,7 +349,7 @@ def portrait(names, half=False, dim=1.0, flip=False):
                     img = pixelart.load_animation(path).frames[0]
                 except Exception:
                     continue
-                img = fit(img, 16)
+                img = fit(img, size)
                 if half:
                     img = shrink(img)
                 if flip:

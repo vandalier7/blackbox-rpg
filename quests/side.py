@@ -323,7 +323,14 @@ SIDE = {}
 SIDE_QUESTS = []
 
 
+def _paused(g, qid):
+    from . import mire
+    return (SIDE[qid].get("area") == mire.AREA
+            and 0 <= mire.stage(g) <= 5 and not g.mire.get("dead"))
+
+
 def _side(quest, **where):
+    quest.paused = lambda g, qid=quest.id: _paused(g, qid)
     SIDE[quest.id] = where
     SIDE_QUESTS.append(quest)
     return quest
@@ -1059,7 +1066,9 @@ def side_quests(log):
 
 
 def spot_of(g, qid):
-    """Where an area quest's giver stands (None until they've shown up)."""
+    """Where an area quest's giver stands (None while unavailable)."""
+    if _paused(g, qid):
+        return None
     where = SIDE[qid]
     fixed = where.get("fixed")
     if fixed:
@@ -1078,6 +1087,8 @@ def humans_ready(g, qid):
 
 
 def available(g, qid):
+    if _paused(g, qid):
+        return False
     if SIDE[qid].get("rescue") and not humans_ready(g, qid):
         return False
     return g.quests[qid].state == "locked" and ready(g)
@@ -1104,7 +1115,7 @@ def place_quests(g, place):
 def local_active(g):
     """The active side quest of the area or city you're in, if any."""
     for q in side_quests(g.quests):
-        if q.state != "active":
+        if q.state != "active" or _paused(g, q.id):
             continue
         where = SIDE[q.id]
         if g.city and where.get("city") == g.city:
@@ -1132,7 +1143,7 @@ def notice_givers(g):
     hints, elsewhere = [], False
     for q in side_quests(g.quests):
         where = SIDE[q.id]
-        if where.get("area") != g.world.area.name:
+        if where.get("area") != g.world.area.name or _paused(g, q.id):
             continue
         if not (available(g, q.id) or q.state == "active"):
             continue
@@ -1179,6 +1190,8 @@ def waiting_color(now):
 
 def quest_state_here(g, qid):
     """'waiting', 'active' or None for an area quest."""
+    if _paused(g, qid):
+        return None
     q = g.quests[qid]
     if q.state == "active":
         return "active"
@@ -1211,6 +1224,11 @@ def map_marks(g, area, now=None):
         patches[(x, y)] = (n + 1, fade if state == "waiting" or
                            color == fade else MARK_ACTIVE)
     marks = {pos: (min(n, 5), color) for pos, (n, color) in patches.items()}
+    from . import mire
+    if area.name == mire.AREA and mire.trapped(g) and g.mire.get("boss"):
+        marks[tuple(g.mire["boss"])] = (1, MARK_ACTIVE)
+    if area.name == "Lush Expanse" and mire.stage(g) == 6:
+        marks[area.entry_from("The City")] = (1, MARK_ACTIVE)
     exits = {}
     for key, target in area.exits.items():
         states = {quest_state_here(g, q.id) for q in side_quests(g.quests)
@@ -1231,7 +1249,7 @@ def note_viewed(g, qid):
 def footer_section(g):
     """(heading, body) for the Info footer's side quest, or None."""
     qid = st(g).get("recent")
-    if qid not in SIDE:
+    if qid not in SIDE or _paused(g, qid):
         return None
     q = g.quests[qid]
     if q.state != "active":
@@ -1242,6 +1260,8 @@ def footer_section(g):
 def count_kill(g, enemy):
     """A won fight: hunt steps of active side quests count it."""
     for q in side_quests(g.quests):
+        if _paused(g, q.id):
+            continue
         s = q.current
         if (q.state == "active" and isinstance(s, HuntStep)
                 and s.enemy == enemy and _in(g, s.area)):
@@ -1330,7 +1350,8 @@ def _patch_classes(ns):
         g = self.game
         if g.city or g.world.area.civilized:
             return opts
-        talk = []
+        from . import mire
+        talk = [self.gate(option, "talk") for option in mire.options(self)]
         road = g.quests["east_road"] if "east_road" in g.quests.quests else None
         if road is not None and road.state == "active" and road.step == 1 \
                 and at_east_road(g):

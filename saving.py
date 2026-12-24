@@ -323,8 +323,13 @@ def load():
         game.clest.active_skills.update(k for k in RUNE_SKILLS if ranks.get(k, 0) > 0)
     game.rng.setstate(dec(prog["rng"]))
     game.quests = _dec_quests(game, prog["quests"])
+    if "hp" in getattr(game, "mire", {}):
+        from quests import mire
+        game.mire["hp"] = min(game.mire["hp"], mire.HP)
     if game.bag.count(g.story.KNIFE) and game.quests["steel"].state == "done":
         g.story.steel_finish(game)
+    if game.quests["steel"].state == "done" and "mire" not in prog["quests"]["quests"]:
+        game.quests.start("mire", game)
     game.clock.set(prog["clock"])
     game.clock.paused = True
     game.resting = False  # actions do not resume mid-wait after a reload

@@ -24,7 +24,8 @@ class Inventory(unittest.TestCase):
         def read():
             frames.append(text(self.scr))
             return next(seq)
-        with patch("tui.menus.read_key", read), patch.object(tui, "toast"):
+        with patch("tui.menus.read_key", read), patch.object(tui, "read_key", read), \
+                patch.object(tui, "toast"):
             (self.gs.status if status else self.gs.inventory)()
         return frames
 

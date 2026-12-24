@@ -40,6 +40,14 @@ class Intents(unittest.TestCase):
         finally:
             E.use = orig
 
+    def test_emergency_waits_for_next_hint(self):
+        b = battle("Caldera Drake", (10, 12))
+        b.enemy.intent = "attack"
+        b.enemy.stats["HP"][0] = 1
+        b.enemy_turn()
+        self.assertFalse(b.statuses.has(b.enemy, "Enraged"))
+        self.assertEqual(b.enemy.intent, "enrage")
+
     def test_plain_enemy_shows_attack_or_rest(self):
         b = battle("Grass Sprite", None)
         self.assertIn(F.intent_name(b), ("Attack", "Rest"))

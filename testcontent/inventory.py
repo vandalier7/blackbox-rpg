@@ -200,131 +200,30 @@ def change_bag(g, index, incoming):
     return f"Pine equipped {incoming}." if incoming else f"Removed {old}."
 
 
-def pine_status(gs, preferred=None):
-    g, p = gs.game, gs.game.pine
-    worn = fat.bags_on(g)
-    changed = False
-    cursor = min(len(worn), fat.MAX_BAGS-1) if preferred else 0
-
-    def bounds(c, r):
-        return gs._cols(c, r)["left"]
-
-    def stats(panel):
-        panel.clear_content()
-        panel.bars = []
-        panel.write(0, f"Keeper   Lv {p.level}", fg="cyan", align="center")
-        row = 2
-        for stat, color in (("HP", "green"), ("MP", "cyan")):
-            panel.write(row, stat, fg=color, col=1)
-            panel.write(row, f"{p.now(stat)}/{p.most(stat)} ", align="right")
-            panel.bar(row+1, p.now(stat), p.most(stat), fg=color, col=1,
-                      width=panel.iw-2, show_value=False)
-            row += 2
-        for key, value in (("Attack", p.atk), ("Defense", p.defense), ("Speed", p.spd),
-                           ("Resistance", f"{p.resistance:g}%"), ("Accuracy", p.accuracy_rating),
-                           ("Evasion", p.evasion)):
-            row += 1
-            panel.write(row, key, col=1, fg="gray")
-            panel.write(row, f"{value} ", align="right")
-        for tag in g.buff_tags("Pine"):
-            row += 1
-            panel.write(row, tag, fg="green", col=1)
-
-    def layout(part):
-        def place(c, r):
-            x, y, w, h = bounds(c, r)
-            left = min(29, max(19, w//3))
-            if part == "stats":
-                return x, y, left, h
-            return x+left+1, y, w-left-1, h
-        return place
-
-    # Hide underlying menus in the one-cell gutter between the two panels.
-    backdrop = tui.Panel(gs.scr, 0, 0, 1, 1, border=None, layout=bounds)
-    panel = tui.Panel(gs.scr, 0, 0, 1, 1, title="Pine", border="round", border_color="cyan",
-                      layout=layout("stats"), on_draw=stats)
-    def edit(i):
-        nonlocal changed, cursor, preferred
-        old = worn[i] if i < len(worn) else None
-        def pick(item):
-            nonlocal changed, cursor, preferred
-            line = change_bag(g, i, item)
-            if not line:
-                tui.notify(gs.scr, "Not enough room. Free some inventory slots first.")
-                return
-            cursor = i
-            preferred = None
-            changed = True
-            g.save_now()
-            tui.sfx("select")
-            return -2
-        options = []
-        for name in sorted(fat.BAGS, key=lambda n: n != preferred):
-            if not g.bag.count(name) or name == old:
-                continue
-            capacity = g.bag.capacity + fat.BAGS[name][2] - (fat.BAGS[old][2] if old else 0)
-            ok = g.bag.used_slots - int(not old) <= capacity
-            options.append(tui.Option(name, lambda n=name: pick(n), enabled=ok,
-                                       desc=f"Capacity {g.bag.capacity} -> {capacity}" if ok else "Free more slots first.",
-                                       details=f"Replace {old}" if old else "Equip on Pine"))
-        if old:
-            capacity = g.bag.capacity - fat.BAGS[old][2]
-            ok = g.bag.used_slots + 1 <= capacity
-            options.append(tui.Option("Unequip", lambda: pick(None), enabled=ok,
-                                       desc=f"Capacity {g.bag.capacity} -> {capacity}" if ok else "Free more slots first."))
-        if not options:
-            options.append(tui.Option("No spare bags", enabled=False, desc="Craft a bag first."))
-        options.append(tui.Option("Back", lambda: -1))
-        return -2 if menu(gs, "Change bag", options, 28, 7) == -2 else None
-
-    try:
-        while True:
-            stats(panel)
-            options = []
-            for i, name in enumerate(worn):
-                options.append(tui.Option(f"{i+1}  {name}", lambda i=i: edit(i),
-                                          desc=f"{name}  +{fat.BAGS[name][2]} slots",
-                                          details="Enter to replace or unequip."))
-            if len(worn) < fat.MAX_BAGS:
-                options.append(tui.Option(f"{len(worn)+1}  Empty", lambda: edit(len(worn)),
-                                          desc="Equip a bag.", details=f"Pine can carry {fat.MAX_BAGS} bags."))
-            options.extend([tui.Separator(), tui.Option("Spell Loadout", enabled=False,
-                                 desc="Change equipped spells and their hotkeys at a Lotus."),
-                            tui.Option("Back", lambda: -1)])
-            bag_menu = tui.Menu(gs.scr, 0, 0, 1, 1, options, title=f"Bags {len(worn)}/{fat.MAX_BAGS}",
-                                layout=layout("bags"), desc_panel=gs.info, border_color="cyan")
-            bag_menu.index = min(cursor, len(worn), fat.MAX_BAGS-1)
-            draw = bag_menu.draw
-            def draw_bags():
-                draw()
-                bag_menu.write(7, f"Slots   {g.bag.used_slots}/{g.bag.capacity}", align="center", fg="yellow")
-                if preferred:
-                    bag_menu.write(9, f"Equip {preferred}", align="center", fg="cyan")
-            bag_menu.draw = draw_bags
-            if bag_menu.run() != -2:
-                break
-    finally:
-        panel.close()
-        backdrop.close()
-        gs.refresh()
-    return -1 if changed or not preferred else None
+def battle_items(b):
+    from quests import mire
+    return [opt for opt in b.game.bag.options(stacked=False)
+            if (mire.can_stake(b) if opt.name == "Resin Stake" else opt.name in combat.BATTLE_ITEMS)]
 
 
 def battle_inventory(view, targeted):
-    """Battle inventory uses the same item rows, with combat-only targeting."""
-    bag = view.b.game.bag
-    options = []
-    for opt in bag.options(stacked=False):
-        if opt.name not in combat.BATTLE_ITEMS:
+    options = battle_items(view.b)
+    if not options:
+        return
+    for opt in options:
+        if opt.name == "Resin Stake":
+            opt.kind = "Pierce"
+            opt.fade = True
+            opt.desc = "Uses Clest's turn. Removes Regrowth."
+            opt.details = "Burns up to 200 HP. Cannot kill. Once per attempt."
+            opt.fn = targeted("item", opt.name)
             continue
         opt.kind = effect_label(opt.name)
         opt.fn = targeted("item", opt.name, squads.item_for_ally(opt.name),
                           bool(squads.FOE_EFFECTS.intersection(squads.item_effect(opt.name))))
-        options.append(opt)
-    if not options:
-        options.append(tui.Option("No battle items", enabled=False, desc="No usable supplies."))
+    options.sort(key=lambda opt: opt.name != "Resin Stake")
     options.append(tui.Option("Back", lambda: -1))
     height = len(options)+2
     from .turnflow import DeclarationMenu
-    DeclarationMenu(view, view.scr, 6, 9, 32, height, options, title="Inventory", border_color="cyan",
+    DeclarationMenu(view, view.scr, 6, 9, 32, height, options, title="Inventory", border_color="cyan", fade=True,
              layout=view._popup(6, 9, 32, height), desc_panel=view._info()).run()

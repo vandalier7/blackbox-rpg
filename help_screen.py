@@ -3,6 +3,7 @@ import re
 import time
 from dataclasses import dataclass
 
+import screen_sizes
 import tui
 
 
@@ -142,8 +143,7 @@ class HelpScreen:
 
     @staticmethod
     def geometry(cols, rows):
-        w, h = min(91, cols-2), min(26, rows-2)
-        x, y = (cols-w)//2, (rows-h)//2
+        x, y, w, h = screen_sizes.window(cols, rows)
         lw = min(34, max(20, (w-3)//2))
         return {
             "frame": (x,y,w,h),

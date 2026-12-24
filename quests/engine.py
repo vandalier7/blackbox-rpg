@@ -61,6 +61,8 @@ class Step:
 
 
 class Quest:
+    paused = None  # Optional predicate(game) that suspends objective checks.
+
     def __init__(self, id, title, convo, desc="", goal="", steps=(),
                  mods=(), on_start=None, on_finish=None, next=None):
         """convo: tui.Conversation played when the quest starts.
@@ -200,6 +202,8 @@ class QuestLog:
         Returns the quests that moved (their conversations grew)."""
         moved = []
         for q in self.active():
+            if q.paused and q.paused(game):
+                continue
             grew = False
             while q.current and q.current.check(game):
                 s = q.current

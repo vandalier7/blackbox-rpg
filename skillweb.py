@@ -16,6 +16,7 @@ import time
 
 import active_skills
 import sound
+import screen_sizes
 import tui
 import weapons
 
@@ -293,7 +294,7 @@ class SkillWebView:
         self.reveal = None      # (new node keys, start time) while dots travel
         self.frame = tui.Panel(scr, 0, 0, 1, 1, title="Skills",
                                border="double", border_color="yellow", bg=self.BG,
-                               layout=lambda c, r: (0, 0, c, r))
+                               layout=screen_sizes.full)
         self.tip = tui.Panel(scr, 0, 0, 1, 1, border="round",
                              border_color="gray", bg=self.BG)
         self.info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", bg=self.BG,

@@ -340,7 +340,7 @@ TUTORIAL_RESOURCES = {"Wood", "Grass Essence", "Glowing Moss",
 # fitter can join each exit without requiring a distant loop to close.
 LAYOUT_VERSION = 2
 PROTECTED_AREAS = frozenset(("Lush Expanse", "Looming Forest", "Mucky Swamp", "Charred Hillside"))
-VILLAGE_AREAS = frozenset(("Looming Forest", "Mucky Swamp", "Charred Hillside",
+VILLAGE_AREAS = frozenset(("Looming Forest", "Charred Hillside",
     "Saltwind Coast", "Sunken Fen", "Windworn Highlands", "Reedwater Crossing", "Mossveil Grove"))
 LOTUS_AREAS = frozenset(("Lush Expanse", "Brine Flats", "Willow Marsh", "Briar Pass"))
 

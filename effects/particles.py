@@ -8,14 +8,18 @@ import tui
 from tui.core import _dim_color
 
 
+def shade_target(view, who, layer):
+    x, y = view._corner(who)
+    for dx, dy, color in view._sprite_pixels(view._cells(who)):
+        view._stamp(layer, x+dx, 2*y+dy, ("1",), _dim_color(color, factor=.75))
+
+
 @contextmanager
 def overlay(view, who):
     """Dim the receiver only, keeping the source artwork untouched."""
     shade = view._layer()
     try:
-        x, y = view._corner(who)
-        for dx, dy, color in view._sprite_pixels(view._cells(who)):
-            view._stamp(shade, x+dx, 2*y+dy, ("1",), _dim_color(color, factor=.75))
+        shade_target(view, who, shade)
         layer = view._layer()
         try:
             yield layer

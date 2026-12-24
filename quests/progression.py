@@ -4,6 +4,12 @@ import worldmap
 
 
 class QuestProgression:
+    def persistent_enemy_statuses(self, enemy):
+        from . import mire
+        if enemy.name == mire.BOSS and mire.trapped(self):
+            return mire.persistent_statuses(self)
+        return {}
+
     def humans_unlocked(self):
         """Random human encounters start once the story's first human
         fight is done (quest "strangers")."""

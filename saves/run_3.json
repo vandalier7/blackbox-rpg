@@ -1811,6 +1811,1632 @@
       }
      ]
     ]
+   },
+   "Mucky Swamp": {
+    "w": 9,
+    "h": 9,
+    "holes": [
+     [
+      3,
+      8
+     ],
+     [
+      4,
+      8
+     ],
+     [
+      5,
+      8
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      6,
+      8
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      8,
+      7
+     ],
+     [
+      8,
+      8
+     ]
+    ],
+    "exits": [
+     [
+      1,
+      0,
+      "north",
+      "Looming Forest"
+     ],
+     [
+      0,
+      5,
+      "west",
+      "Saltwind Coast"
+     ],
+     [
+      8,
+      6,
+      "east",
+      "Willow Marsh"
+     ],
+     [
+      1,
+      8,
+      "south",
+      "Sunken Fen"
+     ]
+    ],
+    "grid": [
+     [
+      {
+       "kind": "pond",
+       "seed": 0.4808404662705128,
+       "max_resources": {
+        "Muddle Residue": 10,
+        "Pond Pearl": 3,
+        "Swamp Lily": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.328,
+        "Mire Toad": 0.078,
+        "Poacher": 0.036,
+        "Hedge Mage": 0.033
+       },
+       "lotus": false,
+       "day_vulnerability": 0.07,
+       "night_vulnerability": 0.2,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.25924400595565356,
+       "max_resources": {
+        "Muddle Residue": 36,
+        "Pond Pearl": 3,
+        "Swamp Lily": 2,
+        "Bog Iron": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.288,
+        "Mire Toad": 0.061,
+        "Poacher": 0.041,
+        "Hedge Mage": 0.039
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.06359782678119819,
+       "max_resources": {
+        "Muddle Residue": 23,
+        "Pond Pearl": 2,
+        "Swamp Lily": 4,
+        "Bog Iron": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.286,
+        "Mire Toad": 0.102,
+        "Poacher": 0.045,
+        "Hedge Mage": 0.041
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.28,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.5091397193812873,
+       "max_resources": {
+        "Muddle Residue": 12,
+        "Pond Pearl": 2,
+        "Swamp Lily": 8,
+        "Bog Iron": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.331,
+        "Mire Toad": 0.062,
+        "Poacher": 0.043,
+        "Hedge Mage": 0.04
+       },
+       "lotus": false,
+       "day_vulnerability": 0.07,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.5948826500261438,
+       "max_resources": {
+        "Muddle Residue": 22,
+        "Pond Pearl": 5,
+        "Swamp Lily": 2,
+        "Bog Iron": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.268,
+        "Mire Toad": 0.065,
+        "Poacher": 0.032,
+        "Hedge Mage": 0.04
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.13396263206987347,
+       "max_resources": {
+        "Muddle Residue": 2,
+        "Old Coin": 2,
+        "Bog Iron": 7,
+        "Flint": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.137,
+        "Poacher": 0.05,
+        "Hedge Mage": 0.037,
+        "Reed Stalker": 0.157,
+        "Rock Sprite": 0.262
+       },
+       "lotus": false,
+       "day_vulnerability": 0.23,
+       "night_vulnerability": 0.1,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.2058712959004847,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.48103728005206114,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.9328159510814313,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "pond",
+       "seed": 0.1909463930484646,
+       "max_resources": {
+        "Muddle Residue": 16,
+        "Pond Pearl": 3,
+        "Swamp Lily": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.328,
+        "Mire Toad": 0.09,
+        "Poacher": 0.043,
+        "Hedge Mage": 0.03
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.27,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.20892950134753674,
+       "max_resources": {
+        "Muddle Residue": 2,
+        "Old Coin": 5,
+        "Bog Iron": 5,
+        "Flint": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.153,
+        "Poacher": 0.032,
+        "Hedge Mage": 0.031,
+        "Reed Stalker": 0.199,
+        "Rock Sprite": 0.206
+       },
+       "lotus": false,
+       "day_vulnerability": 0.22,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.7249757029289816,
+       "max_resources": {
+        "Wood": 102,
+        "Amber Resin": 15,
+        "Ironbark": 4,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Poacher": 0.049,
+        "Hedge Mage": 0.041,
+        "Thicket Lurker": 0.17,
+        "Spore Puff": 0.191
+       },
+       "lotus": false,
+       "day_vulnerability": 0.17,
+       "night_vulnerability": 0.5,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.8680969695450452,
+       "max_resources": {
+        "Muddle Residue": 3,
+        "Old Coin": 1,
+        "Bog Iron": 2,
+        "Flint": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.198,
+        "Poacher": 0.035,
+        "Hedge Mage": 0.031,
+        "Reed Stalker": 0.198,
+        "Rock Sprite": 0.202
+       },
+       "lotus": false,
+       "day_vulnerability": 0.2,
+       "night_vulnerability": 0.07,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.3154996512531443,
+       "max_resources": {
+        "Muddle Residue": 9,
+        "Old Coin": 1,
+        "Bog Iron": 10,
+        "Flint": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.148,
+        "Poacher": 0.042,
+        "Hedge Mage": 0.036,
+        "Reed Stalker": 0.177,
+        "Rock Sprite": 0.184
+       },
+       "lotus": false,
+       "day_vulnerability": 0.17,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.3851968026209809,
+       "max_resources": {
+        "Wood": 120,
+        "Amber Resin": 17,
+        "Ironbark": 5,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Poacher": 0.039,
+        "Hedge Mage": 0.04,
+        "Thicket Lurker": 0.182,
+        "Spore Puff": 0.123
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.4,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.260000089044942,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.8379159342094381,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.25813501653947324,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.08224510319259026,
+       "max_resources": {
+        "Wood": 111,
+        "Amber Resin": 12,
+        "Ironbark": 10,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Poacher": 0.049,
+        "Hedge Mage": 0.043,
+        "Thicket Lurker": 0.185,
+        "Spore Puff": 0.177
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.4,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.23456881827742826,
+       "max_resources": {
+        "Wood": 150,
+        "Amber Resin": 14,
+        "Ironbark": 2,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Poacher": 0.038,
+        "Hedge Mage": 0.04,
+        "Thicket Lurker": 0.148,
+        "Spore Puff": 0.18
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.31,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.744573138531325,
+       "max_resources": {
+        "Muddle Residue": 39,
+        "Pond Pearl": 5,
+        "Swamp Lily": 6,
+        "Bog Iron": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.302,
+        "Mire Toad": 0.101,
+        "Poacher": 0.035,
+        "Hedge Mage": 0.035
+       },
+       "lotus": false,
+       "day_vulnerability": 0.08,
+       "night_vulnerability": 0.3,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.198769355817753,
+       "max_resources": {
+        "Muddle Residue": 6,
+        "Old Coin": 4,
+        "Bog Iron": 9,
+        "Flint": 3
+       },
+       "enemies": {
+        "Muddle Sprite": 0.194,
+        "Poacher": 0.049,
+        "Hedge Mage": 0.042,
+        "Reed Stalker": 0.162,
+        "Rock Sprite": 0.242
+       },
+       "lotus": false,
+       "day_vulnerability": 0.2,
+       "night_vulnerability": 0.13,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.25770934183764904,
+       "max_resources": {
+        "Wood": 139,
+        "Amber Resin": 10,
+        "Ironbark": 5,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Poacher": 0.032,
+        "Hedge Mage": 0.031,
+        "Thicket Lurker": 0.164,
+        "Spore Puff": 0.122
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.34,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.6192391298100408,
+       "max_resources": {
+        "Muddle Residue": 6,
+        "Old Coin": 5,
+        "Bog Iron": 7,
+        "Flint": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.139,
+        "Poacher": 0.041,
+        "Hedge Mage": 0.049,
+        "Reed Stalker": 0.169,
+        "Rock Sprite": 0.249
+       },
+       "lotus": false,
+       "day_vulnerability": 0.23,
+       "night_vulnerability": 0.09,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7493955493024586,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.13418851417989064,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.9158831411698759,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "pond",
+       "seed": 0.1735794494549211,
+       "max_resources": {
+        "Muddle Residue": 39,
+        "Pond Pearl": 6,
+        "Swamp Lily": 4,
+        "Bog Iron": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.375,
+        "Mire Toad": 0.107,
+        "Poacher": 0.032,
+        "Hedge Mage": 0.031
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.27,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.2237287984441535,
+       "max_resources": {
+        "Muddle Residue": 30,
+        "Pond Pearl": 2,
+        "Swamp Lily": 6,
+        "Bog Iron": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.302,
+        "Mire Toad": 0.112,
+        "Poacher": 0.043,
+        "Hedge Mage": 0.041
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.5532924204713329,
+       "max_resources": {
+        "Muddle Residue": 8,
+        "Old Coin": 4,
+        "Bog Iron": 6,
+        "Flint": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.177,
+        "Poacher": 0.038,
+        "Hedge Mage": 0.043,
+        "Reed Stalker": 0.147,
+        "Rock Sprite": 0.202
+       },
+       "lotus": false,
+       "day_vulnerability": 0.19,
+       "night_vulnerability": 0.09,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.9508675298965565,
+       "max_resources": {
+        "Muddle Residue": 40,
+        "Pond Pearl": 1,
+        "Swamp Lily": 8,
+        "Bog Iron": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.392,
+        "Mire Toad": 0.108,
+        "Poacher": 0.042,
+        "Hedge Mage": 0.034
+       },
+       "lotus": false,
+       "day_vulnerability": 0.08,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.7458036050306088,
+       "max_resources": {
+        "Muddle Residue": 4,
+        "Bog Iron": 8,
+        "Flint": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.147,
+        "Poacher": 0.036,
+        "Hedge Mage": 0.044,
+        "Reed Stalker": 0.169,
+        "Rock Sprite": 0.254
+       },
+       "lotus": false,
+       "day_vulnerability": 0.23,
+       "night_vulnerability": 0.1,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.8962227512690504,
+       "max_resources": {
+        "Wood": 93,
+        "Amber Resin": 6,
+        "Ironbark": 10
+       },
+       "enemies": {
+        "Poacher": 0.036,
+        "Hedge Mage": 0.038,
+        "Thicket Lurker": 0.207,
+        "Spore Puff": 0.177
+       },
+       "lotus": false,
+       "day_vulnerability": 0.13,
+       "night_vulnerability": 0.42,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.062144705634850195,
+       "max_resources": {
+        "Wood": 128,
+        "Amber Resin": 16,
+        "Ironbark": 7
+       },
+       "enemies": {
+        "Poacher": 0.034,
+        "Hedge Mage": 0.047,
+        "Thicket Lurker": 0.199,
+        "Spore Puff": 0.142
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.39,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.33599546996348706,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.3268207606897895,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "pond",
+       "seed": 0.3178695265421305,
+       "max_resources": {
+        "Muddle Residue": 38,
+        "Pond Pearl": 6,
+        "Swamp Lily": 8,
+        "Bog Iron": 3
+       },
+       "enemies": {
+        "Muddle Sprite": 0.328,
+        "Mire Toad": 0.097,
+        "Poacher": 0.04,
+        "Hedge Mage": 0.033
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.4288718478289545,
+       "max_resources": {
+        "Wood": 142,
+        "Amber Resin": 13,
+        "Ironbark": 6,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Poacher": 0.047,
+        "Hedge Mage": 0.045,
+        "Thicket Lurker": 0.212,
+        "Spore Puff": 0.142
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.34,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.4919746997846842,
+       "max_resources": {
+        "Muddle Residue": 25,
+        "Pond Pearl": 6,
+        "Swamp Lily": 5,
+        "Bog Iron": 3
+       },
+       "enemies": {
+        "Muddle Sprite": 0.377,
+        "Mire Toad": 0.069,
+        "Poacher": 0.036,
+        "Hedge Mage": 0.037
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.29,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.5129515437888826,
+       "max_resources": {
+        "Muddle Residue": 34,
+        "Pond Pearl": 5,
+        "Swamp Lily": 3,
+        "Bog Iron": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.281,
+        "Mire Toad": 0.08,
+        "Poacher": 0.044,
+        "Hedge Mage": 0.047
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.25,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.23359536104406653,
+       "max_resources": {
+        "Muddle Residue": 6,
+        "Old Coin": 2,
+        "Bog Iron": 4,
+        "Flint": 8
+       },
+       "enemies": {
+        "Muddle Sprite": 0.157,
+        "Poacher": 0.033,
+        "Hedge Mage": 0.042,
+        "Reed Stalker": 0.211,
+        "Rock Sprite": 0.258
+       },
+       "lotus": false,
+       "day_vulnerability": 0.2,
+       "night_vulnerability": 0.07,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.34192270161818217,
+       "max_resources": {
+        "Muddle Residue": 35,
+        "Pond Pearl": 2,
+        "Swamp Lily": 3,
+        "Bog Iron": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.374,
+        "Mire Toad": 0.08,
+        "Poacher": 0.037,
+        "Hedge Mage": 0.037
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.14730028519963934,
+       "max_resources": {
+        "Muddle Residue": 29,
+        "Pond Pearl": 6,
+        "Swamp Lily": 8
+       },
+       "enemies": {
+        "Muddle Sprite": 0.367,
+        "Mire Toad": 0.101,
+        "Poacher": 0.03,
+        "Hedge Mage": 0.034
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.27,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.48391040925859685,
+       "max_resources": {
+        "Muddle Residue": 17,
+        "Pond Pearl": 2,
+        "Swamp Lily": 6,
+        "Bog Iron": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.389,
+        "Mire Toad": 0.107,
+        "Poacher": 0.032,
+        "Hedge Mage": 0.037
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.26,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.054863569592633166,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.7719523033405288,
+       "max_resources": {
+        "Wood": 114,
+        "Amber Resin": 13,
+        "Ironbark": 8,
+        "Heartwood": 2
+       },
+       "enemies": {
+        "Poacher": 0.047,
+        "Hedge Mage": 0.031,
+        "Thicket Lurker": 0.182,
+        "Spore Puff": 0.145
+       },
+       "lotus": false,
+       "day_vulnerability": 0.18,
+       "night_vulnerability": 0.4,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.3266538722774136,
+       "max_resources": {
+        "Muddle Residue": 9,
+        "Old Coin": 4,
+        "Bog Iron": 10,
+        "Flint": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.185,
+        "Poacher": 0.037,
+        "Hedge Mage": 0.05,
+        "Reed Stalker": 0.202,
+        "Rock Sprite": 0.182
+       },
+       "lotus": false,
+       "day_vulnerability": 0.21,
+       "night_vulnerability": 0.09,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.5874796002453573,
+       "max_resources": {
+        "Muddle Residue": 3,
+        "Old Coin": 5,
+        "Bog Iron": 8,
+        "Flint": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.162,
+        "Poacher": 0.037,
+        "Hedge Mage": 0.045,
+        "Reed Stalker": 0.153,
+        "Rock Sprite": 0.216
+       },
+       "lotus": false,
+       "day_vulnerability": 0.19,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.6387485922686162,
+       "max_resources": {
+        "Muddle Residue": 8,
+        "Old Coin": 3,
+        "Bog Iron": 5,
+        "Flint": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.134,
+        "Poacher": 0.04,
+        "Hedge Mage": 0.048,
+        "Reed Stalker": 0.21,
+        "Rock Sprite": 0.209
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.20959452941377588,
+       "max_resources": {
+        "Muddle Residue": 24,
+        "Pond Pearl": 5,
+        "Swamp Lily": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.318,
+        "Mire Toad": 0.084,
+        "Poacher": 0.042,
+        "Hedge Mage": 0.03
+       },
+       "lotus": false,
+       "day_vulnerability": 0.08,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.7657309775433918,
+       "max_resources": {
+        "Muddle Residue": 31,
+        "Pond Pearl": 1,
+        "Swamp Lily": 4,
+        "Bog Iron": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.363,
+        "Mire Toad": 0.087,
+        "Poacher": 0.041,
+        "Hedge Mage": 0.037
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.8048295022619568,
+       "max_resources": {
+        "Muddle Residue": 12,
+        "Pond Pearl": 1,
+        "Swamp Lily": 2,
+        "Bog Iron": 3
+       },
+       "enemies": {
+        "Muddle Sprite": 0.278,
+        "Mire Toad": 0.083,
+        "Poacher": 0.032,
+        "Hedge Mage": 0.035
+       },
+       "lotus": false,
+       "day_vulnerability": 0.08,
+       "night_vulnerability": 0.28,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.8084191112119947,
+       "max_resources": {
+        "Muddle Residue": 25,
+        "Pond Pearl": 5,
+        "Swamp Lily": 5,
+        "Bog Iron": 3
+       },
+       "enemies": {
+        "Muddle Sprite": 0.323,
+        "Mire Toad": 0.103,
+        "Poacher": 0.048,
+        "Hedge Mage": 0.049
+       },
+       "lotus": false,
+       "day_vulnerability": 0.07,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.18656008706997362,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "dirt",
+       "seed": 0.5773850654975254,
+       "max_resources": {
+        "Muddle Residue": 9,
+        "Old Coin": 2,
+        "Bog Iron": 4,
+        "Flint": 8
+       },
+       "enemies": {
+        "Muddle Sprite": 0.174,
+        "Poacher": 0.044,
+        "Hedge Mage": 0.04,
+        "Reed Stalker": 0.141,
+        "Rock Sprite": 0.184
+       },
+       "lotus": false,
+       "day_vulnerability": 0.15,
+       "night_vulnerability": 0.1,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.9198589397231429,
+       "max_resources": {
+        "Muddle Residue": 32,
+        "Pond Pearl": 6,
+        "Swamp Lily": 6,
+        "Bog Iron": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.266,
+        "Mire Toad": 0.077,
+        "Poacher": 0.037,
+        "Hedge Mage": 0.037
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.24,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.3617292332346663,
+       "max_resources": {
+        "Muddle Residue": 32,
+        "Pond Pearl": 6,
+        "Swamp Lily": 7,
+        "Bog Iron": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.316,
+        "Mire Toad": 0.087,
+        "Poacher": 0.041,
+        "Hedge Mage": 0.035
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.26,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.035639836927772395,
+       "max_resources": {
+        "Muddle Residue": 10,
+        "Old Coin": 4,
+        "Bog Iron": 2,
+        "Flint": 8
+       },
+       "enemies": {
+        "Muddle Sprite": 0.167,
+        "Poacher": 0.041,
+        "Hedge Mage": 0.043,
+        "Reed Stalker": 0.187,
+        "Rock Sprite": 0.244
+       },
+       "lotus": false,
+       "day_vulnerability": 0.19,
+       "night_vulnerability": 0.1,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.5106463837531879,
+       "max_resources": {
+        "Muddle Residue": 7,
+        "Old Coin": 3,
+        "Bog Iron": 4,
+        "Flint": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.178,
+        "Poacher": 0.037,
+        "Hedge Mage": 0.049,
+        "Reed Stalker": 0.201,
+        "Rock Sprite": 0.234
+       },
+       "lotus": false,
+       "day_vulnerability": 0.16,
+       "night_vulnerability": 0.07,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.6920780804230082,
+       "max_resources": {
+        "Muddle Residue": 32,
+        "Pond Pearl": 1,
+        "Swamp Lily": 6,
+        "Bog Iron": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.321,
+        "Mire Toad": 0.065,
+        "Poacher": 0.038,
+        "Hedge Mage": 0.042
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.28,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.3333876697602942,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.9999705241367037,
+       "max_resources": {
+        "Muddle Residue": 10,
+        "Old Coin": 5,
+        "Bog Iron": 7,
+        "Flint": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.152,
+        "Poacher": 0.04,
+        "Hedge Mage": 0.031,
+        "Reed Stalker": 0.168,
+        "Rock Sprite": 0.209
+       },
+       "lotus": false,
+       "day_vulnerability": 0.19,
+       "night_vulnerability": 0.09,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.611933518147353,
+       "max_resources": {
+        "Muddle Residue": 6,
+        "Old Coin": 2,
+        "Bog Iron": 3,
+        "Flint": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.197,
+        "Poacher": 0.035,
+        "Hedge Mage": 0.042,
+        "Reed Stalker": 0.214,
+        "Rock Sprite": 0.272
+       },
+       "lotus": false,
+       "day_vulnerability": 0.23,
+       "night_vulnerability": 0.09,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "trees",
+       "seed": 0.27154159639580644,
+       "max_resources": {
+        "Wood": 93,
+        "Amber Resin": 3,
+        "Ironbark": 8,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Poacher": 0.049,
+        "Hedge Mage": 0.031,
+        "Thicket Lurker": 0.217,
+        "Spore Puff": 0.147
+       },
+       "lotus": false,
+       "day_vulnerability": 0.11,
+       "night_vulnerability": 0.45,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.7569483165644139,
+       "max_resources": {
+        "Muddle Residue": 32,
+        "Pond Pearl": 3,
+        "Swamp Lily": 4,
+        "Bog Iron": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.362,
+        "Mire Toad": 0.113,
+        "Poacher": 0.048,
+        "Hedge Mage": 0.041
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.29,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.23591779437878413,
+       "max_resources": {
+        "Wood": 134,
+        "Amber Resin": 7,
+        "Ironbark": 5,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Poacher": 0.043,
+        "Hedge Mage": 0.041,
+        "Thicket Lurker": 0.192,
+        "Spore Puff": 0.18
+       },
+       "lotus": false,
+       "day_vulnerability": 0.12,
+       "night_vulnerability": 0.32,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.10018385536175944,
+       "max_resources": {
+        "Muddle Residue": 4,
+        "Bog Iron": 8,
+        "Flint": 5
+       },
+       "enemies": {
+        "Muddle Sprite": 0.142,
+        "Poacher": 0.037,
+        "Hedge Mage": 0.044,
+        "Reed Stalker": 0.203,
+        "Rock Sprite": 0.222
+       },
+       "lotus": false,
+       "day_vulnerability": 0.18,
+       "night_vulnerability": 0.08,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.033410392860321214,
+       "max_resources": {
+        "Muddle Residue": 35,
+        "Pond Pearl": 6,
+        "Swamp Lily": 6,
+        "Bog Iron": 2
+       },
+       "enemies": {
+        "Muddle Sprite": 0.257,
+        "Mire Toad": 0.1,
+        "Poacher": 0.036,
+        "Hedge Mage": 0.045
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.21,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "pond",
+       "seed": 0.3503019122484584,
+       "max_resources": {
+        "Muddle Residue": 31,
+        "Pond Pearl": 1,
+        "Swamp Lily": 5,
+        "Bog Iron": 1
+       },
+       "enemies": {
+        "Muddle Sprite": 0.353,
+        "Mire Toad": 0.085,
+        "Poacher": 0.045,
+        "Hedge Mage": 0.041
+       },
+       "lotus": false,
+       "day_vulnerability": 0.1,
+       "night_vulnerability": 0.26,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.9156042592705103,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.3022810779256516,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.422588836214852,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ],
+     [
+      {
+       "kind": "pond",
+       "seed": 0.23256978013802032,
+       "max_resources": {
+        "Muddle Residue": 21,
+        "Pond Pearl": 1,
+        "Swamp Lily": 8,
+        "Bog Iron": 6
+       },
+       "enemies": {
+        "Muddle Sprite": 0.292,
+        "Mire Toad": 0.105,
+        "Poacher": 0.04,
+        "Hedge Mage": 0.045
+       },
+       "lotus": false,
+       "day_vulnerability": 0.09,
+       "night_vulnerability": 0.23,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "dirt",
+       "seed": 0.4439429758339619,
+       "max_resources": {
+        "Muddle Residue": 2,
+        "Old Coin": 2,
+        "Bog Iron": 3,
+        "Flint": 4
+       },
+       "enemies": {
+        "Muddle Sprite": 0.148,
+        "Poacher": 0.032,
+        "Hedge Mage": 0.032,
+        "Reed Stalker": 0.204,
+        "Rock Sprite": 0.208
+       },
+       "lotus": false,
+       "day_vulnerability": 0.25,
+       "night_vulnerability": 0.1,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "trees",
+       "seed": 0.2007679560663279,
+       "max_resources": {
+        "Wood": 136,
+        "Amber Resin": 14,
+        "Ironbark": 5,
+        "Heartwood": 1
+       },
+       "enemies": {
+        "Poacher": 0.041,
+        "Hedge Mage": 0.043,
+        "Thicket Lurker": 0.198,
+        "Spore Puff": 0.137
+       },
+       "lotus": false,
+       "day_vulnerability": 0.14,
+       "night_vulnerability": 0.31,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.30060204460480056,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.6628686522171865,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.7604713619247827,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.860273590532108,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.729979429124579,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      },
+      {
+       "kind": "void",
+       "seed": 0.9243754806422303,
+       "max_resources": {},
+       "enemies": {},
+       "lotus": false,
+       "day_vulnerability": null,
+       "night_vulnerability": null,
+       "lotus_inhabitant": null,
+       "star": null
+      }
+     ]
+    ]
    }
   },
   "layout_version": 2,
@@ -1822,6 +3448,10 @@
    "Looming Forest": [
     7,
     -3
+   ],
+   "Mucky Swamp": [
+    8,
+    4
    ]
   }
  }

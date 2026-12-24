@@ -104,6 +104,9 @@ def _cut_off(text):
     return text.replace("\u00a5", "").rstrip().endswith("--")
 
 
+MAX_LINE = 100      # longest message line, however wide the window is
+
+
 class ConversationPanel(Panel):
     """A chat-style conversation. Left/right speakers get their own side,
     narration sits in the middle.
@@ -239,9 +242,9 @@ class ConversationPanel(Panel):
             busy = spill["w"] if spill["rows"] else 0
             busy_side = spill["side"] if spill["rows"] else None
             if speaker.side == "center":
-                width = max(10, int((aw - busy) * self.bubble))
+                width = max(10, min(MAX_LINE, int((aw - busy) * self.bubble)))
             else:
-                width = max(10, int((aw - pw) * self.bubble))
+                width = max(10, min(MAX_LINE, int((aw - pw) * self.bubble)))
             whole = wrap(full, width - 2)
             lines = whole
             if not self.finished and i == self.index:

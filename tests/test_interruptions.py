@@ -163,10 +163,11 @@ class InterruptionTests(unittest.TestCase):
                 kind, dest = g.world.neighbor(side)
                 panel = SimpleNamespace(pick=side, done=False, _fit=Mock(), draw_map=Mock())
                 def map_factory(*args, **kw):
-                    return SimpleNamespace(run=lambda: kw["on_travel"](panel, kind, dest))
+                    return SimpleNamespace(painter=Mock(), run=lambda: kw["on_travel"](panel, kind, dest))
                 before = g.clock.now()
                 sequence = []
                 def wait(*args, **kw):
+                    self.assertFalse(kw["dim_below"])
                     sequence.append("wait")
                 def report(*args, **kw):
                     self.assertEqual(g.spot, start)
@@ -192,7 +193,7 @@ class InterruptionTests(unittest.TestCase):
         kind, dest = g.world.neighbor(side)
         panel = SimpleNamespace(pick=side, done=False, _fit=Mock(), draw_map=Mock())
         def map_factory(*args, **kw):
-            return SimpleNamespace(run=lambda: kw["on_travel"](panel, kind, dest))
+            return SimpleNamespace(painter=Mock(), run=lambda: kw["on_travel"](panel, kind, dest))
         before = g.clock.now()
         with patch.object(worldmap, "MapPanel", side_effect=map_factory), \
              patch.object(rules, "travel_ambush", return_value=None), \
@@ -200,6 +201,7 @@ class InterruptionTests(unittest.TestCase):
              patch.object(tui, "report") as report:
             self.assertEqual(self.gs.travel(), game.REBUILD)
         wait.assert_called_once()
+        self.assertFalse(wait.call_args.kwargs["dim_below"])
         report.assert_not_called()
         self.assertEqual(g.spot, (start[0], *dest))
         self.assertEqual(g.clock.now() - before, game.COST["travel"] * 60)
@@ -241,7 +243,7 @@ class InterruptionTests(unittest.TestCase):
         kind, dest = g.world.neighbor(side)
         panel = SimpleNamespace(pick=side, done=False, _fit=Mock(), draw_map=Mock())
         def map_factory(*args, **kw):
-            return SimpleNamespace(run=lambda: kw["on_travel"](panel, kind, dest))
+            return SimpleNamespace(painter=Mock(), run=lambda: kw["on_travel"](panel, kind, dest))
         def lose(screen):
             g.clest.stats["HP"][0] = 0
             return "lose"

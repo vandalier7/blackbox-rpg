@@ -286,9 +286,10 @@ def make_enemy(name, rng, levels=None):
     bonus = max(0, level - lo)               # a bit tougher per level
     f = Fighter(name, "Enemy", atk=e["atk"] + bonus * 2,
                 defense=e["defense"], spd=e["spd"], resistance=e.get("resistance", 0.0), accuracy=e["accuracy"], level=level,
-                HP=e["hp"] + bonus * 6, SP=e["sp"])
+                HP=e["hp"] + bonus * 6, SP=e["sp"], MP=e.get("mp", 0))
     f.evasion = e.get("evasion", 0)
     f.speed_threshold = e.get("speed_threshold", ENEMY_SPEED_THRESHOLD)
+    f.effect_colors = e.get("effect_colors", {})
     f.attack_effect = e.get("attack_effect", "Projectile")
     f.drops = e["drops"]
     f.starred = e.get("starred", False)
@@ -302,6 +303,20 @@ def make_enemy(name, rng, levels=None):
 OURS, OUR_MISS = "green", "red"
 THEIRS, THEIR_MISS = "red", "yellow"
 QUIET = "gray"
+
+
+def starting_values(enemy, values):
+    """Override current resources after scaling. A list addresses pack slots."""
+    fighters = enemy if isinstance(enemy, list) else [enemy]
+    slots = values if isinstance(values, (tuple, list)) else [values]
+    if len(slots) > len(fighters):
+        raise ValueError("More starting values than enemies")
+    for fighter, overrides in zip(fighters, slots):
+        for key, amount in (overrides or {}).items():
+            stat = key.upper()
+            if stat not in ("HP", "SP", "MP"):
+                raise ValueError(stat)
+            fighter.stats[stat][0] = max(0, min(fighter.most(stat), int(amount)))
 
 
 class Battle:
@@ -339,6 +354,15 @@ class Battle:
         self.pending_skill = None    # the skill Clest picked in the menu
         self.opening = None          # "ambush": the enemy acts before round 1
         self.opening_lines = []      # said before the fight starts
+        self._opening_resolved = False
+        self.persistent_effects = []
+        lookup = getattr(game, "persistent_enemy_statuses", None)
+        if lookup:
+            for foe in getattr(self, "enemies", [self.enemy]):
+                saved = lookup(foe)
+                for name, amount in saved.items():
+                    self.statuses.add(name, foe, 1, clock="battle", amount=amount)
+                    self.persistent_effects.append((foe, name, saved))
 
     def ctx(self, **kw):
         c = self.game.context()
@@ -346,6 +370,19 @@ class Battle:
         return c
 
     # ---- helpers
+    def opening_effects(self):
+        """Resolve once with the view attached, before ambushes or declarations."""
+        if self._opening_resolved:
+            return
+        self._opening_resolved = True
+        for foe in getattr(self, "enemies", [self.enemy]):
+            effect = self.statuses.get(foe, "Regrowth")
+            if effect and 0 < foe.now("HP") < foe.most("HP"):
+                gained = self.heal(foe, effect.data["amount"], "Regrowth")
+                if gained:
+                    self.say(f"Regrowth\n{foe.name} +{gained} HP", "heal", OURS)
+            foe.opening_hp = foe.now("HP")
+
     def crit_multiplier(self, attacker, defender, kind="attack"):
         return max(1.0, float(self.game.mods.apply(
             "combat.crit_multiplier", CRIT_MULTIPLIER,
@@ -585,6 +622,10 @@ class Battle:
 
     def finish(self):
         """The battle is over: every status and its mods go away."""
+        for foe, name, saved in self.persistent_effects:
+            if not self.statuses.has(foe, name):
+                saved.pop(name, None)
+        self.persistent_effects.clear()
         self.statuses.clear()
 
     # ---- Clest
@@ -1368,6 +1409,7 @@ class BattleScreen:
             self.say(f"{b.enemy.name}\n{b.enemy.skill}!", "alert", THEIRS)
         elif not b.opening_lines:
             self.say(f"{b.enemy.name}\nblocks the way!", "alert", THEIRS)
+        b.opening_effects()
         self.check_result()
         try:
             if b.opening == "ambush" and b.result is None:   # a free hit

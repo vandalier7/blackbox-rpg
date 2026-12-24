@@ -264,7 +264,8 @@ def install_specials(game):
     mods.add("combat.damage", fn=searing, source=src)
 
     def attuned(v, ctx):
-        if special_of(game) == "Attuned" and ctx.get("source") not in BATTLE_EFFECTS:
+        if (special_of(game) == "Attuned" and ctx.get("source") != "Regrowth"
+                and ctx.get("source") not in BATTLE_EFFECTS):
             return v * SPECIALS["Attuned"]["heal_mul"]
         return v
     mods.add("combat.heal", fn=attuned, source=src)

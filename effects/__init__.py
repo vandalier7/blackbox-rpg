@@ -1,10 +1,12 @@
 """Call effects.burn.play(view, target) or dispatch by combat status."""
 
 from statuses import GOOD_STATUSES
-from . import bleed, buff, burn, debuff, heal, poison, stun
+from . import bleed, buff, burn, debuff, heal, poison, stun, weaken, rooted
 from .particles import DURATION
 
-STATUS_EFFECTS = {"Bleeding": bleed, "Poisoned": poison, "Burning": burn, "Stunned": stun}
+STATUS_EFFECTS = {"Bleeding": bleed, "Poisoned": poison, "Burning": burn, "Stunned": stun,
+                  "Weakened": weaken, "Hesitant": weaken, "Blunted": weaken,
+                  "Rooted": rooted}
 
 
 def status(view, who, name, *, audible=True, **options):

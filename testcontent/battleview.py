@@ -10,7 +10,7 @@ import time
 
 import combat
 import effects
-from effects.particles import SPARKS, particles as render_particles
+from effects.particles import SPARKS, particles as render_particles, shade_target
 from hit_effects import Reaction
 from statuses import GOOD_STATUSES
 import icons
@@ -30,9 +30,11 @@ BACKDROP_GLYPHS = frozenset({(".", STAR), ("\u2500", FLOOR), ("\u2504", FLOOR)})
 # A single color also tints the orb wake. A dict can set individual shades.
 ATTACK_COLOR = None
 ATTACK_COLORS = {
+    "Pierce": "#fff33b",
     "Projectile": None,
     "Slash": None,
     "Bludgeon": None,
+    "Constriction": {"body": "#fff450", "trail": "#efb938"},
     "Long Blades": None,
     "Parabolic": None,
 }
@@ -58,8 +60,8 @@ WEAPON_EFFECTS = {
     "Bow": "Projectile", "Staff": "Parabolic",
     "Hammer": "Bludgeon", "Barehanded": "Bludgeon",
 }
-CHAIN_INTERVALS = {"Projectile": .10, "Slash": .10, "Long Blades": .20,
-                   "Parabolic": .20, "Bludgeon": math.inf}
+CHAIN_INTERVALS = {"Pierce": math.inf, "Projectile": .10, "Slash": .10, "Long Blades": .20,
+                   "Parabolic": .20, "Bludgeon": math.inf, "Constriction": math.inf}
 SKILL_EFFECTS = {}
 SPELL_EFFECTS = {"Thornburst": "Parabolic"}
 
@@ -241,6 +243,8 @@ class FullScreen(SQ.SquadScreen):
         info_w = max(26, min(40, w // 3))
         top = max(5, min(TOP_H, h - 18))
         hud = min(HUD_H, max(4, h - top - 3 - 8))
+        if self._big() and h - top - hud - 3 == 19:
+            hud -= 1  # Reserve 16 portrait rows plus the arrow and meters.
         hud_y = y + h - hud
         party_w = min(32, max(20, w // 4))
         skills_w = min(28, max(19, w // 5))
@@ -308,6 +312,17 @@ class FullScreen(SQ.SquadScreen):
     def _dimensions(w, h):
         return (8, 4) if h < 19 or w < 110 else (16, 8)
 
+    def _big(self):
+        return len(self.b.enemies) == 1 and SQ.big_boss(SQ.kind(self.b.enemies[0]))
+
+    def _enemy_size(self, w, h):
+        if self._big():
+            if h >= 20 and w >= 84:
+                return 32, 16
+            if h >= 12:
+                return 16, 8
+        return self._dimensions(w, h)
+
     def _spots(self, w, h):
         pw, ph = self._dimensions(w, h)
         n = len(self.b.enemies)
@@ -318,7 +333,10 @@ class FullScreen(SQ.SquadScreen):
                id(self.b.game.clest): (2 + (span+lift)//2, back+pw+CMD_W+2)}
         dy = min(ph + 4, span // max(1, n-1))
         start = 2 + (span - dy*(n-1))//2
-        right = w - pw - back
+        ew, eh = self._enemy_size(w, h)
+        right = w - ew - back
+        if self._big():
+            start = (h - eh)//2
         for i, e in enumerate(self.b.enemies):
             offset = (i % 2)*(pw//2 + 2) if dy >= ph+4 else (n-1-i)*(pw+1)
             out[id(e)] = (start + i*dy, right-offset)
@@ -336,6 +354,8 @@ class FullScreen(SQ.SquadScreen):
     def _size(self, who):
         if not self.full:
             return super()._size(who)
+        if any(who is e for e in self.b.enemies):
+            return self._enemy_size(self.stage.iw, self.stage.ih)
         return self.pr_w, self.pr_h
 
     def _cells(self, who):
@@ -366,14 +386,17 @@ class FullScreen(SQ.SquadScreen):
             id(battle.clest): icons.portrait(["clest"], self.half),
             id(battle.pine): icons.portrait(["pine"], self.half),
         }
+        self._enemy_dims = self._enemy_size(self.stage.iw, self.stage.ih)
         for e in battle.enemies:
-            self._enemy_cells[id(e)] = icons.portrait([SQ.kind(e), "enemy"], self.half,
-                                                      flip=True)
+            self._enemy_cells[id(e)] = icons.portrait(
+                [SQ.kind(e), "enemy"], half=self._enemy_dims[0] == 8,
+                flip=True, size=max(16, self._enemy_dims[0]))
 
     def _meters(self, who, row, col, enemy):
         """Leave one half-cell pixel clear, then HP and the resource."""
-        width = min(12, self.pr_w)
-        x = col + (self.pr_w - width)//2
+        pw, ph = self._size(who)
+        width = min(24 if pw == 32 else 12, pw)
+        x = col + (pw - width)//2
         resource = next((key for key in ("MP", "SP")
                          if key in who.stats and who.most(key) > 0), None)
         def filled(key):
@@ -391,17 +414,18 @@ class FullScreen(SQ.SquadScreen):
         health = "#ef5454" if enemy else self.hp_color(who, "#6bda73")
         energy = "#55b5f6" if resource == "MP" else "#eaba49"
         for i in range(width):
-            self.stage.write(row + self.pr_h, "\u2584", col=x+i,
+            self.stage.write(row + ph, "\u2584", col=x+i,
                              fg=health if i < hp else "white" if i < trail else "#452f37", bg="black")
             if resource:
-                self.stage.write(row + self.pr_h + 1, "\u2580", col=x+i,
+                self.stage.write(row + ph + 1, "\u2580", col=x+i,
                                  fg=energy if i < power else "#27313c", bg="black")
 
     def _draw_portraits(self, panel=None):
         if not self.full:
             return super()._draw_portraits(panel)
         st, b = self.stage, self.b
-        if self._dimensions(st.iw, st.ih) != (self.pr_w, self.pr_h):
+        if (self._dimensions(st.iw, st.ih) != (self.pr_w, self.pr_h) or
+                self._enemy_dims != self._enemy_size(st.iw, st.ih)):
             self._load_sprites()
         st.clear_content()
         self._backdrop()
@@ -442,7 +466,7 @@ class FullScreen(SQ.SquadScreen):
                 mark = "yellow" if selected is who else None
             if mark:
                 # Half-cell pixels: 11111 / 01110 / 00100, then a clear pixel.
-                x = col + (self.pr_w - 5) // 2
+                x = col + (self._size(who)[0] - 5) // 2
                 st.write(row - 2, "\u2580\u2588\u2588\u2588\u2580", col=x, fg=mark, bg="black")
                 st.write(row - 1, "  \u2580  ", col=x, fg=mark, bg="black")
 
@@ -849,7 +873,11 @@ class FullScreen(SQ.SquadScreen):
             if play is effects.status and args[0] is who and args[1] == name:
                 return
         audible = getattr(self.b, "_executing_skill", None) not in SKILL_CAST_SOUNDS
-        self._queue_effect(effects.status, who, name, audible=audible, duration=effects.DURATION)
+        source = self.b.acting or self.b.enemy
+        color = getattr(source, "effect_colors", {}).get(name)
+        options = {"color": color} if color else {}
+        self._queue_effect(effects.status, who, name, audible=audible,
+                           duration=effects.DURATION, **options)
 
     def _queue_effect(self, play, *args, **kwargs):
         self._effect_queue.append((play, args, kwargs))
@@ -1277,12 +1305,56 @@ class FullScreen(SQ.SquadScreen):
             pixels[px-1, py-1] = "highlight"
             yield pixels, None
 
+    def _constriction(self, attacker, target, miss):
+        """Two opposing curved bands wrap the portrait, then pull tight."""
+        cx, cy = self._centre(target)
+        width, height = self._size(target)
+        cy *= 2
+        for i in range(41):
+            t = i / 40
+            alpha = min(1., 4*t, 4*(1-t))
+            pull = max(0., min(1., (t-.25)*2))
+            pull = pull*pull*(3-2*pull)
+            radius = max(4, round(width*(.64-.19*pull)))
+            rise = max(2, round(height*(.48-.19*pull)))
+            pixels = {}
+            for direction in (-1, 1):
+                for dx in range(-radius, radius+1):
+                    u = dx/radius
+                    y = cy + round(direction*rise*(.55-1.35*u*u+.45*u))
+                    for dy in range(max(2, width//8)):
+                        pixels[cx+dx, y+dy] = "body" if dy == 0 else "trail"
+            yield pixels, None, alpha
+
+    def _pierce(self, attacker, target, miss):
+        """Drive a narrow diagonal point inward, flare at contact, then retract."""
+        cx, cy = self._centre(target)
+        cy *= 2
+        w, h = self._size(target)
+        span = max(4, min(w // 2, h))
+        side = 1 if attacker is self.b.pine or self._is_clest(attacker) else -1
+        for frame in range(25):
+            t = min(1., frame / 9)
+            depth = round(span * (.34 * (1 - t*t) + max(0, frame-15) / 21))
+            length = round(span * (.66 + .09*t) * min(1., (frame+1)/4, (24-frame)/8))
+            x, y = cx - side*depth, cy - depth
+            pixels = {}
+            for i in range(length):
+                radius = min(i, length-1-i, max(1, span//10) + int(9 <= frame <= 14 and i < length//2))
+                for offset in range(-radius, radius+1):
+                    pixels[x-side*i, y-i+offset] = "body"
+            yield pixels, (x, y) if frame == 9 else None
+
     ATTACK_EFFECTS = {
+        "Pierce": _pierce,
+        "Constriction": _constriction,
         "Projectile": _projectile, "Slash": _slash, "Bludgeon": _bludgeon,
         "Long Blades": _long_blades, "Parabolic": _parabolic,
     }
 
     def attack_style(self, attacker):
+        if attacker is self.b.pine and getattr(self.b, "_piercing", False):
+            return "Pierce"
         if attacker is self.b.pine:
             return SPELL_EFFECTS.get(getattr(self.b, "_animation_spell", None), "Projectile")
         if self._is_clest(attacker):
@@ -1324,7 +1396,8 @@ class FullScreen(SQ.SquadScreen):
         if attacker is self.b.clest:
             key = getattr(self.b, "_executing_skill", None) or getattr(self.b, "_animation_skill", None)
             cue = SKILL_HIT_SOUNDS.get(key) or WEAPON_HIT_SOUNDS.get(attacker.weapon.cls)
-        tui.sfx("whoosh")
+        if style != "Constriction":
+            tui.sfx("whoosh")
         if first and self._is_clest(attacker) and random.random() < ATTACK_VOICE_CHANCE:
             sound.play(random.choice(ATTACK_VOICES))
         layer = self._layer()
@@ -1332,12 +1405,19 @@ class FullScreen(SQ.SquadScreen):
         try:
             frames = self.ATTACK_EFFECTS[style](self, attacker, target, miss)
             contact = None
-            for pixels, contact in frames:
+            for frame in frames:
+                pixels, contact = frame[:2]
+                layer.opacity = frame[2] if len(frame) > 2 else 1.0
                 if contact:
                     break
                 layer.clear()
+                if style == "Constriction" and not miss:
+                    shade_target(self, target, layer)
                 self._put_pixels(layer, pixels, palette)
                 yield SHOT_FRAME
+            if style == "Constriction":
+                layer.clear()
+                layer.opacity = 1.0
             if contact_hit:
                 if not target.alive:
                     return
@@ -1448,6 +1528,7 @@ class FullScreen(SQ.SquadScreen):
         clest = self._is_clest(attacker)
         style = self.attack_style(attacker)
         actor = "cyan" if attacker is self.b.pine else "yellow" if clest else "red"
+        color = color or getattr(attacker, "effect_colors", {}).get(style)
         palette = attack_palette(style, actor, color)
         strikes = [Basic(attacker, target, miss, self._crit and not miss) for _ in range(count)]
         if self.queued_basic:
@@ -1467,7 +1548,8 @@ class FullScreen(SQ.SquadScreen):
                     if aim:
                         strike.miss = not aim()
                     shot = self._strike(attacker, strike.target, style, palette, strike.miss,
-                                        strike.crit, launched == 0, not aim and launched == resolve_at, contact_hit)
+                                        strike.crit, launched == 0, not aim and launched == resolve_at,
+                                        contact_hit)
                     active[shot] = now
                     launched += 1
                     launch = now + CHAIN_INTERVALS[style]
@@ -1513,6 +1595,11 @@ class FullScreen(SQ.SquadScreen):
         self._hit = None
         for _ in chain:
             pass
+
+    def finish_constriction(self):
+        # A fully absorbed tick has no changed() or message to finish the hit.
+        self._finish_chain()
+        self._start_pops()
 
     def impact(self, target):
         self._finish_chain()

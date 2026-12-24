@@ -15,8 +15,7 @@ _orig = {}
 # ================================================== 1. ENEMY INTENTS
 # Every enemy picks its next move ahead of time and the battle screen
 # shows it ("Next: Dive"), so Defend, Brace, Ward, Sap and the throwables
-# become real decisions. Emergency moves (weight 99: Burst, Rekindle,
-# Enrage...) can still cut in when their condition comes true.
+# become real decisions. Emergency moves take priority when planning only.
 EMERGENCY_WEIGHT = 99
 
 
@@ -46,7 +45,7 @@ def plan(b):
 def _plan_move(b):
     """Pick b.enemy's next move now (as it would on its next turn)."""
     e = b.enemy
-    if not e.alive or b.result is not None:
+    if not e.alive or b.result is not None or getattr(e, "constriction_pending", False):
         e.intent = None
         return
     sp = e.stats.get("SP")
@@ -58,7 +57,10 @@ def _plan_move(b):
         if st is not None:
             st["turn"] += 1                # as on its next turn
             try:
-                key = _orig["choose"](b)
+                key = next((k for k in E._kit(e)
+                            if E.SKILLS[k].weight >= EMERGENCY_WEIGHT and E.usable(b, k)), None)
+                if key is None:
+                    key = _orig["choose"](b)
             finally:
                 st["turn"] -= 1
             if key is not None:
@@ -78,26 +80,24 @@ def plan_all(b):
 
 
 def choose(b):
-    """enemies.choose: follow the shown intent when it still works."""
-    forced = getattr(b, "_forced", "none")
-    b._forced = "none"
-    kit = [k for k in (E._kit(b.enemy) or ()) if E.usable(b, k)]
-    urgent = [k for k in kit if E.SKILLS[k].weight >= EMERGENCY_WEIGHT]
-    if urgent:
-        return urgent[0]
-    if forced in kit:
-        return forced
+    """Conditions guide planning. Never reroll a displayed move."""
+    forced = getattr(b.enemy, "intent", None)
     if forced in ("attack", "rest"):
         return None
+    if forced in (E._kit(b.enemy) or ()):
+        return forced
     return _orig["choose"](b)
 
 
 def enemy_turn(self):
-    self._forced = getattr(self.enemy, "intent", None) or "none"
+    e = self.enemy
+    key = getattr(e, "intent", None)
+    # A speed bonus can happen before the projected round-end SP regen.
+    if key in E.SKILLS and e.now("SP") < E.SKILLS[key].sp:
+        e.intent = "rest"
     try:
         return _orig["enemy_turn"](self)
     finally:
-        self._forced = "none"
         plan(self)
 
 
@@ -237,14 +237,6 @@ def _patch_screen(S):
     """GameScreen patches (testing.py defines it after install runs)."""
     _orig["inventory"] = S.inventory
     S.inventory = inventory
-    original_window = S.member_window
-
-    def member_window(self, who, color, preferred=None):
-        if who is self.game.pine:
-            from .inventory import pine_status
-            return pine_status(self, preferred)
-        return original_window(self, who, color)
-    S.member_window = member_window
 
 
 def _lazy(game_module):

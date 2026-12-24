@@ -47,7 +47,7 @@ ADD_SCALE = (0.35, 0.4)     # HP x, ATK x: his men are weaker than he is   DRAFT
 # harder and moves faster for the rest of the fight.                DRAFT
 PHASE_AT = 0.5
 PHASE_ATK = 1.18
-PHASE_SPD = 20
+PHASE_SPD = 12
 SUFFIX = "ABC"
 
 
@@ -108,6 +108,9 @@ def _get_enemy(self):
 
 def _set_enemy(self, value):
     group = list(value) if isinstance(value, (list, tuple)) else [value]
+    boss = next((e for e in group if big_boss(kind(e))), None)
+    if boss is not None:
+        group = [boss]
     self.__dict__["enemies"] = group[:MAX_ENEMIES]
     self.__dict__["target"] = group[0]
     self.__dict__["_focus"] = None
@@ -168,6 +171,16 @@ def play_turn(self, fighter, choose=None):
         who = getattr(self, "_resolution_target", None) or _TARGET
     try:
         with focus(self, who):
+            if getattr(fighter, "constriction_pending", False):
+                from enemies.skills import tick_constriction
+                from testcontent.feel import plan
+                self.acting, self.cast_this_turn = fighter, None
+                try:
+                    tick_constriction(self)
+                finally:
+                    self.end_turn(fighter)
+                plan(self)
+                return None
             result = _orig["play_turn"](self, fighter, choose)
             # The base loop only propagates Clest's escape return value.
             return "ran" if self.result == "run" else result
@@ -205,7 +218,9 @@ def advance_speed(self):
     if not alive:
         return None
     with focus(self, max(alive, key=lambda e: e.spd)):
-        return _orig["advance_speed"](self)
+        _orig["advance_speed"](self)
+        if getattr(self.extra, "constriction_pending", False):
+            self.extra = None
 
 
 def announce_extra(self, who):
@@ -294,15 +309,21 @@ def pack_sizes(levels):
     return out
 
 
+def big_boss(name):
+    return bool(combat.ENEMIES.get(name, {}).get("boss_portrait"))
+
+
 def solo_only(name):
     import humans
     e = combat.ENEMIES.get(name, {})
-    return bool(e.get("starred") or e.get("skill") or humans.is_human(name))
+    return bool(big_boss(name) or e.get("starred") or e.get("skill") or humans.is_human(name))
 
 
 def pick_pack(game, leader, levels, pool=None):
     """Names to fight: the leader, plus 0-2 companions from `pool`
     (default: this patch's ordinary enemies)."""
+    if big_boss(leader):
+        return [leader]
     keeper = pair_keeper(leader)
     if keeper:
         return [leader, keeper]
@@ -329,6 +350,9 @@ def _scale(e, hp_x, atk_x):
 
 
 def make_pack(game, names, levels):
+    boss = next((name for name in names if big_boss(name)), None)
+    if boss:
+        return [combat.make_enemy(boss, game.rng, levels)]
     lead = combat.make_enemy(names[0], game.rng, levels)
     if names[0] in ADDS:              # a boss and its men, at its level, unscaled boss
         adds = [combat.make_enemy(n, game.rng, (lead.level, lead.level)) for n in names[1:]]
@@ -415,7 +439,7 @@ def _aimed(b):
 def base_enemy_turn(self):
     """combat.Battle.enemy_turn's ordinary attack, at the aimed target."""
     e = self.enemy
-    if e.now("SP") < combat.ENEMY_ATTACK_SP:
+    if getattr(e, "intent", None) == "rest" or e.now("SP") < combat.ENEMY_ATTACK_SP:
         e.change("SP", combat.ENEMY_REST_SP)
         self.say(f"{e.name} rests\n+{combat.ENEMY_REST_SP} SP", "defend", combat.THEIRS)
         return None
@@ -493,6 +517,9 @@ def item_for_ally(item):
 
 
 def item_on(b, item, who=None):
+    if item == "Resin Stake":
+        from quests import mire
+        return mire.use_stake(b)
     if who is b.pine and item_for_ally(item):
         with as_pine(b):
             return b.use_item(item, b.pine)
@@ -1164,7 +1191,7 @@ def gs_desc(item):
 # ================================================================ GameScreen.fight
 def _fight(orig):
     def fight(self, enemy_name, can_run=True, ambush=None, opening=None,
-              levels=None):
+              levels=None, enemy_start=None):
         import humans
         g = self.game
         area = g.world.area.name
@@ -1174,7 +1201,7 @@ def _fight(orig):
                 not humans.is_human(enemy_name) and opening is None):
             names = pick_pack(g, enemy_name, band)
         if len(names) == 1:
-            return orig(self, enemy_name, can_run, ambush, opening, levels)
+            return orig(self, enemy_name, can_run, ambush, opening, levels, enemy_start)
         for n in names[1:]:                       # met them too
             g.met.add(n)
             if n not in g.world.area.known_enemies:
@@ -1182,7 +1209,7 @@ def _fight(orig):
         _pending["names"] = names
         _gm["game"] = g
         try:
-            return orig(self, enemy_name, can_run, ambush, opening, levels)
+            return orig(self, enemy_name, can_run, ambush, opening, levels, enemy_start)
         finally:
             _pending["names"] = None
     return fight

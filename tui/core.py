@@ -332,6 +332,18 @@ class Layer:
 _UNPAINTED = object()
 
 
+def _pixel_mix(base, ink, opacity, now):
+    if opacity >= 1:
+        return ink
+    def rgb(color):
+        if isinstance(color, PulseColor):
+            color = color.at(now)
+        value = _dim_color(color, background=True, factor=1)
+        return [int(value[i:i+2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(a + (b-a)*opacity)
+                                   for a, b in zip(rgb(base), rgb(ink)))
+
+
 class PixelOverlay(Layer):
     """Sparse mini-pixel layer. Coordinates are (column, doubled row).
 
@@ -342,6 +354,7 @@ class PixelOverlay(Layer):
     def __init__(self, x, y, w, h, visible=True):
         super().__init__(x, y, w, h, visible)
         self.pixels = {}
+        self.opacity = 1.0
         self.cover_glyphs = frozenset()  # decorative (character, foreground) pairs
 
     def clear(self):
@@ -364,6 +377,8 @@ class PixelOverlay(Layer):
                     self.paint(x + dx, y + dy, color)
 
     def _composite(self, back, w, h, now):
+        if self.opacity <= 0:
+            return
         for (x, row), pair in self.pixels.items():
             sx, sy = self.x + x, self.y + row
             if not (0 <= sx < w and 0 <= sy < h):
@@ -384,9 +399,9 @@ class PixelOverlay(Layer):
                 # Text cannot be represented by two solid mini pixels.
                 continue
             if pair[0] is not _UNPAINTED:
-                top = pair[0]
+                top = _pixel_mix(top, pair[0], self.opacity, now)
             if pair[1] is not _UNPAINTED:
-                bottom = pair[1]
+                bottom = _pixel_mix(bottom, pair[1], self.opacity, now)
             if isinstance(top, PulseColor):
                 top = top.at(now)
             if isinstance(bottom, PulseColor):

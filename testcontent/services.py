@@ -132,7 +132,6 @@ VILLAGE_FIT = {
     "Looming Forest": ("herbalist", "informant"),
     "Hollowroot Weald": ("herbalist",),
     "Mossveil Grove": ("herbalist",),
-    "Mucky Swamp": ("herbalist", "peatcutter", "informant"),
     "Sunken Fen": ("peatcutter", "herbalist"),
     "Reedwater Crossing": ("fishmonger", "peatcutter"),
     "Saltwind Coast": ("fishmonger",),

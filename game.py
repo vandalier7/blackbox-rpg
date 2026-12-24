@@ -30,6 +30,7 @@ import city
 import mods
 import quests
 import rules
+import screen_sizes
 import story
 import station
 import tui
@@ -66,7 +67,6 @@ RULES = {
     "Mucky Swamp": AreaRule(
         "Mucky Swamp",
         patches={"pond": 4, "dirt": 3, "trees": 2},
-        requires={humans.VILLAGE: 1},
         exits={"north": "Looming Forest"}),
     "Charred Hillside": AreaRule(
         "Charred Hillside",
@@ -96,7 +96,8 @@ CITIES = {
 AREA_MUSIC = {
     "Lush Expanse": {"dayMusic": "dayPeaceful.mp3", "nightMusic": "nightPeaceful.mp3"},
     "Looming Forest": {"dayMusic": "dayPeaceful.mp3", "nightMusic": "nightPeaceful.mp3"},
-    "Mucky Swamp": {"dayMusic": "dayPeaceful.mp3", "nightMusic": "nightPeaceful.mp3"},
+    "Mucky Swamp": {"dayMusic": "gloomyPlace (Night and Day).mp3",
+                    "nightMusic": "gloomyPlace (Night and Day).mp3"},
     "Charred Hillside": {"dayMusic": "dayPeaceful.mp3", "nightMusic": "nightPeaceful.mp3"},
     "The City": {"dayMusic": "bigCity.mp3", "nightMusic": None},
 }
@@ -244,6 +245,7 @@ REBUILD = -5     # an action returns this when the menu has to change
 # ================================================================ expanded content
 # Everything in testcontent/ is merged into the tables above, then the
 # tables built from them are rebuilt.
+from quests import mire
 import testcontent
 TEST_PARTS = testcontent.install(globals())
 PATCH_MUSIC = {
@@ -492,6 +494,15 @@ class Game(QuestProgression):
         """Old saves: give built areas the village their rule now asks for,
         on a patch nobody's using (no exit, lotus, star, camp or party)."""
         for area in self.world.areas.values():
+            if area.name == mire.AREA:
+                # Retire Stillwater in place without rerolling the saved map.
+                for pos in area.cells():
+                    patch = area.patch(*pos)
+                    if patch.kind == humans.VILLAGE:
+                        patch.kind = "dirt"
+                        patch.explored = 0.0
+                        populate(area, patch, random.Random(patch.seed))
+                continue
             if area.civilized or not area.rule.requires.get(humans.VILLAGE):
                 continue
             if self.village_spot(area.name):
@@ -1011,6 +1022,7 @@ class Game(QuestProgression):
         return {"area": area.name, "danger": area.rule.danger,
                 "night": self.stage() == "Night", "stage": self.stage(),
                 "patch": self.world.here.kind,
+                "encounters_disabled": mire.boss_active(self),
                 "humans": self.humans_unlocked()}   # rules.HUMANS roam yet?
 
     @property
@@ -1414,8 +1426,9 @@ class GameScreen:
 
     ACT_W = 18          # actions menu width (at the old 132-wide dashboard)
     OLD_MAX_W = 132
-    MAX_W = 138         # +5%; the extra width all goes to the actions menu
-    MAX_H = 44          # keep the HUD cohesive on very tall terminals
+    # +5%; the extra width all goes to the actions menu. The height cap keeps
+    # the HUD cohesive on very tall terminals.
+    MAX_W, MAX_H = screen_sizes.FRAME_W, screen_sizes.FRAME_H
 
     def __init__(self, scr, game):
         self.scr = scr
@@ -1464,8 +1477,7 @@ class GameScreen:
 
     def _cols(self, c, r):
         """A centered, bounded dashboard with consistent one-cell gutters."""
-        fw, fh = min(c, self.MAX_W), min(r, self.MAX_H)
-        fx, fy = (c - fw) // 2, (r - fh) // 2
+        fx, fy, fw, fh = screen_sizes.frame(c, r)
         aw = self.ACT_W + fw - min(c, self.OLD_MAX_W)    # the extra width
         iw = self.info_w(min(c, self.OLD_MAX_W))
         info_x = fx + fw - iw - 2
@@ -1752,6 +1764,8 @@ class GameScreen:
     # ---- menus
     def allowed(self, action):
         """Quests can switch actions off for a while (action.allowed)."""
+        if action == "hunt" and mire.boss_active(self.game):
+            return False
         opening = self.game.quests["opening"]
         if (opening.state == "active" and action in ("forage", "forage.material")
                 and (opening.step == 4 or (opening.step == 1 and
@@ -1998,7 +2012,7 @@ class GameScreen:
         g.spend(stop - start)
         # no "done" moment at the end: whatever comes next (the report,
         # or a battle when something interrupts) shows up right away
-        tui.wait(self.scr, word, seconds=seconds, slots=3,
+        tui.wait(self.scr, word, seconds=seconds, slots=3, dim_below=word != "traveling",
                  start=start / minutes, until=stop / minutes,
                  status=lambda k: f"+{round(minutes * k)} min", hold=0,
                  place=place or self.place_center)
@@ -2029,6 +2043,8 @@ class GameScreen:
         rules.regrow(patch, g.clock.now(), g.mods)
         stage_before = g.stage()
         ctx = g.context()
+        if kind == "hunt" and ctx["encounters_disabled"]:
+            return
         ctx["activity"] = kind
         ctx["quest"] = bool(g.quests.active())   # quest foraging is calmer (rules.ENCOUNTER)
         ctx["target"] = target
@@ -2189,7 +2205,10 @@ class GameScreen:
 
     def defeat_narration(self, fallen, survivors, destination):
         """Show only the fixed, unskippable line on a completely black screen."""
-        if survivors:
+        if destination is None:
+            text = (f"{survivors[0]} drags {fallen[0]} away from danger."
+                    if survivors else "Clest and Pine wash up at the edge of the swamp.")
+        elif survivors:
             text = (f"{survivors[0]} drags {fallen[0]}'s unconscious body away "
                     f"and they flee back to {destination}.")
         else:
@@ -2208,7 +2227,7 @@ class GameScreen:
                 remaining -= len(line) + 1
 
         blackout = tui.Panel(scr, 0, 0, 1, 1, border=None, bg="black",
-                             layout=lambda c, r: (0, 0, c, r), on_draw=draw)
+                             layout=screen_sizes.full, on_draw=draw)
         scr.render()
         time.sleep(0.65)
         for shown in range(1, len(text) + 1):
@@ -2239,7 +2258,7 @@ class GameScreen:
         city.shop_screen(self.scr, self.game, "inn", on_ready=ready)
 
     def fight(self, enemy_name, can_run=True, ambush=None, opening=None,
-              levels=None):
+              levels=None, enemy_start=None):
         """Run a battle in place of the party/patch panels.
         Humans (humans.py) always open with a warning and an ambush roll;
         ambush=True forces their free hit, False gives none. opening: an
@@ -2252,6 +2271,7 @@ class GameScreen:
             levels = humans.levels_for(area, AREA_LEVELS) if human \
                 else AREA_LEVELS.get(area)
         enemy = combat.make_enemy(enemy_name, g.rng, levels)
+        combat.starting_values(enemy, enemy_start)
         # hide everything except the frame, header and info panel
         # (that includes any open Hunt/Forage menus underneath)
         keep = {self.bg, self.header, self.info}
@@ -2270,7 +2290,7 @@ class GameScreen:
         if result == "lose":
             fallen = [f.name for f in (g.clest, g.pine) if not f.alive]
             survivors = [f.name for f in (g.clest, g.pine) if f.alive]
-            self.defeat_narration(fallen, survivors, g.last_city)
+            self.defeat_narration(fallen, survivors, None if mire.trapped(g) else g.last_city)
         screen.close()
         for p in hidden:
             p.visible = True
@@ -2280,6 +2300,12 @@ class GameScreen:
         if result == "win":
             drops = battle.roll_drops()
             g.register_victory(enemy_name, drops)
+            if enemy_name == mire.BOSS and mire.trapped(g):
+                mire.victory(g)
+        elif result == "run" and enemy_name == mire.BOSS and mire.trapped(g):
+            mire.retreat(self, battle.enemy)
+        elif result == "lose" and mire.trapped(g):
+            mire.recover(self, enemy[0] if isinstance(enemy, list) else enemy)
         elif result == "lose":
             minutes = g.recover_defeat()
             self._defeat_arrival = (enemy_name, minutes)
@@ -2394,6 +2420,9 @@ class GameScreen:
             # quests can rule out destinations (travel.allowed): those can
             # still be picked on the map, enter just refuses
             to = (g.world.area.name, *value) if kind == "patch" else value
+            if kind == "exit" and mire.trapped(g):
+                tui.toast(self.scr, "The parasite blocks the way out.", border_color="red")
+                return
             if not g.lotus_travel_allowed(to):
                 tui.sfx("error")
                 tui.toast(self.scr, "Finish the current quest before traveling farther.",
@@ -2468,6 +2497,8 @@ class GameScreen:
             return bool(moved)
 
         def visit(key):
+            if key == "guild":
+                mire.guild(g)
             g.city_visits[key] = g.city_visits.get(key, 0) + 1
             moved = progress()
             q = g.quests["silver_worth"]
@@ -2558,6 +2589,8 @@ class GameScreen:
             return
         if not g.world.here.lotus_claimed:
             if g.world.here.lotus_inhabitant:
+                if mire.boss_active(g):
+                    return
                 if not tui.confirm(self.scr, "Hunt the Lotus inhabitant?"):
                     return
                 inhabitant = g.world.here.lotus_inhabitant
@@ -2597,19 +2630,13 @@ class GameScreen:
     def play_convo(self, title, convo):
         """Show a conversation: plays out the first time, a scrollable log
         after that. Remembered for the journal's convo list.
-        Full height, 75% of the width, centered, everything else blacked
-        out; the speakers' pictures sit at the bottom corners."""
+        Fills the whole window; each speaker's picture sits beside their
+        messages."""
         import icons
         self.game.quests.heard(title, convo)
         cols, rows = self.scr.size()
         black = tui.Panel(self.scr, 0, 0, cols, rows, border=None,
-                          bg="black", layout=lambda c, r: (0, 0, c, r))
-
-        def box(c, r):
-            w = max(30, round(c * 0.75))
-            return (c - w) // 2, 0, w, r
-
-        x, y, w, h = box(cols, rows)
+                          bg="black", layout=screen_sizes.full)
         half = False                      # always the full 16x16 pictures
         pics = {}
         for name, side in {(s.name, s.side) for s, _ in convo.lines
@@ -2619,9 +2646,9 @@ class GameScreen:
             if cells:
                 pics[(name, side)] = (cells, icons.portrait(
                     name.lower(), half, 0.35, flip=flip))
-        tui.ConversationPanel(self.scr, convo, x, y, w, h, title=title,
+        tui.ConversationPanel(self.scr, convo, 0, 0, cols, rows, title=title,
                               border_color="gray", portraits=pics,
-                              layout=box).run()
+                              layout=screen_sizes.full).run()
         black.close()
         self.scr.invalidate()
         self.refresh()
@@ -2696,7 +2723,7 @@ class GameScreen:
             result = fn()
             moved = False if self._defeat_arrival else self.check_quests()
             self.autosave()         # after every action
-            if self.game.city or (moved and result is None):
+            if self.game.city or (result is None and (moved or mire.trapped(self.game))):
                 return REBUILD      # quests moved: what's allowed may differ
             return result
         return run
@@ -2707,6 +2734,7 @@ class GameScreen:
         bet = self.game.bet
         settling_bet = bet is not None and not bet.get("done")
         moved = self.game.quests.check(self.game)
+        mire.replenish(self.game)
         for q in moved:
             if not q.convo.seen:             # only if the step said something
                 self.play_convo(q.title, q.convo)
@@ -2732,6 +2760,9 @@ class GameScreen:
                 tui.sfx("quest_step")
                 tui.toast(self.scr, f"Next: {q.now}", border_color="yellow")
         self.show_recipe_discoveries()
+        if any(q.id == "mire" for q in moved) and mire.trapped(self.game):
+            mire.fight(self)
+            moved += self.check_quests()
         if self.story_fight():
             moved += self.check_quests()
         return moved
@@ -2780,7 +2811,8 @@ class GameScreen:
             lines = [q.title] + ([q.desc] if q.desc else [])
             tui.report(self.scr, lines, title="New Quest!",
                        border_color="yellow", timer_fg="yellow")
-        self.play_convo(q.title, q.convo)
+        if q.convo.lines:
+            self.play_convo(q.title, q.convo)
         tui.toast(self.scr, f"New quest: {q.title}"
                   + (f"\n{q.now}" if q.now else ""), border_color="yellow")
         return q
@@ -2803,7 +2835,8 @@ class GameScreen:
             opt.quest_id = q.id
             return opt
 
-        quest_opts = [quest_opt(q) for q in log.active() + log.done()] or \
+        quest_opts = [quest_opt(q) for q in log.active() + log.done()
+                      if q.state == "done" or not (q.paused and q.paused(g))] or \
             [tui.Option("(no quests yet)", enabled=False)]
         talk_opts = [tui.Option(title, lambda t=title, c=c: self.play_convo(t, c),
                                 desc="Read it again.")
@@ -3459,304 +3492,11 @@ class GameScreen:
             [(r * cr // 255, gg * cg // 255, b * cb // 255, a)
              for r, gg, b, a in row] for row in img.pixels])
 
-    def member_window(self, who, color):
-        """One member's window: base stats on the left, then the full body
-        with the equipment slots beside it. Arrows move between slots,
-        enter opens Equip / Unequip."""
-        g = self.game
-        scr = self.scr
-        gear = g.equipment.setdefault(who.name, {})
-        frames = self._body_frames(who.name)
-        has_slots = who is g.clest          # PLACEHOLDER: Pine has no gear yet
-        cols_ = self.SLOTS if has_slots else ([], [])
-        pick = [0, 1] if has_slots else [0, 0]     # (column, row): Weapon
-
-        frame = tui.Panel(scr, 0, 0, 1, 1, title=who.name, border="double",
-                          border_color=color,
-                          layout=lambda c, r: (1, 1, c - 2, r - 2))
-        bw = max((len(r) for r in frames[0]), default=0) if frames else 24
-        bh = len(frames[0]) if frames else 3
-
-        def geom(c, r):
-            iw, ih = c - 4, r - 4
-            # slots | body | slots, packed together and centered
-            group = self.SLOT_W + 1 + bw + 1 + self.SLOT_W
-            # stats on the left, info on the right: about a quarter each,
-            # less on narrow windows so the middle still fits
-            stats_w = max(20, min(round(iw * 0.24), (iw - group - 2) // 2))
-            info_w = stats_w
-            ax = stats_w + 1                         # the equipment area
-            aw = iw - stats_w - info_w - 2
-            avail = ih - 1                           # hint on the last row
-            sh = max(4, min(self.SLOT_H, avail // 4))
-            lx = ax + max(0, (aw - group) // 2)
-            mid_x = lx + self.SLOT_W + 1
-            rx = mid_x + bw + 1
-            right_h = 4 * sh
-            ry = max(0, (avail - right_h) // 2)
-            ly = ry + (right_h - 3 * sh) // 2
-            by = max(0, (avail - bh) // 2)
-            return {"stats_w": stats_w, "info_w": info_w, "sh": sh,
-                    "lx": lx, "rx": rx, "ly": ly, "ry": ry,
-                    "bx": mid_x, "by": by}
-
-        body = tui.Panel(scr, 0, 0, 1, 1, border=None,
-                         layout=lambda c, r: (
-                             2 + geom(c, r)["bx"], 2 + geom(c, r)["by"],
-                             bw, max(1, min(bh, r - 5 - geom(c, r)["by"]))))
-        winfo = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info", footer=g.main_quest_info,
-                              layout=lambda c, r: (
-                                  2 + (c - 4) - geom(c, r)["info_w"], 2,
-                                  geom(c, r)["info_w"], r - 5))
-        if frames:
-            body.play(frames, 100)
-        else:
-            body.write(0, "(no full-body", fg="gray")
-            body.write(1, " art yet)", fg="gray")
-
-        def slot_box(p, x, y, w, h, title, item, on):
-            bc = "yellow" if on else "#555555"
-            p.write(y, "╭" + "─" * (w - 2) + "╮", fg=bc, col=x)
-            # selected: the item's name instead of the slot's
-            label = item if (on and item) else title
-            t = f" {label} "[:w - 2]
-            p.write(y, t, fg="black" if on else "gray",
-                    bg="yellow" if on else None, col=x + (w - len(t)) // 2)
-            for r in range(1, h - 1):
-                p.write(y + r, "│" + " " * (w - 2) + "│", fg=bc, col=x)
-            p.write(y + h - 1, "╰" + "─" * (w - 2) + "╯", fg=bc, col=x)
-            if not item:
-                return
-            ph = h - 2
-            cells = self._item_cells(item)
-            if cells:
-                # if the box is shorter than the picture, trim it evenly
-                # top and bottom so it stays centered
-                cut = max(0, len(cells) - ph)
-                rows_ = cells[cut // 2: cut // 2 + ph]
-                i = p.ix
-                p.blit(i + x + 1, i + y + 1, rows_,
-                       clip=(i + x + 1, i + y + 1, i + x + w - 1,
-                             i + y + 1 + ph))
-            else:
-                fg = tui.letter_style(item) or tui.rarity_color(ITEMS.get(item, ("", None, ""))[1])
-                p.write(y + 1 + ph // 2, item[:w - 2].center(w - 2), fg=fg,
-                        col=x + 1)
-
-        if has_slots:
-            # Fixed reference opponent, independent of the world's RNG.
-            target = combat.make_enemy("Grass Sprite", random.Random(0), levels=(1, 1))
-            preview = combat.Battle(g, target)
-
-        def draw_stats(p, w):
-            p.write(0, who.name, fg=color, bold=True, col=1)
-            role = who.role if who.role == "Seeker" else f"{who.role}  ·  Level {who.level}"
-            p.write(1, role, fg="gray", col=1)
-            compact = p.ih < (30 if has_slots else 25)
-            row = 2 if compact else 3
-            barw = max(6, w - 3)
-            for stat, (now, most) in who.stats.items():
-                fg = {"HP": "green", "SP": "yellow", "MP": "cyan"}.get(stat)
-                p.write(row, f"{stat}", fg="gray", col=1)
-                p.write(row, f"{now}/{most}", fg="gray",
-                        col=max(1, w - 1 - len(f"{now}/{most}")))
-                p.bar(row + 1, now, most, fg=fg, show_value=False,
-                      width=barw, col=1)
-                row += 2 if compact else 3
-            if compact and has_slots:
-                wn = who.weapon.name
-                if len(wn) + len(role) + 3 <= w:
-                    p.write(1, wn, col=w - 1 - len(wn))
-                else:
-                    p.write(row, wn, col=1)
-                    row += 1
-                stats = list(who.attrs.items()) + [
-                    ("ATK", who.atk), ("DEF", who.defense),
-                    ("RES", f"{who.resistance:g}%"), ("SPD", who.spd),
-                    ("ACC", who.accuracy_rating), ("EVA", who.evasion)]
-                for index, (label, value) in enumerate(stats):
-                    if isinstance(value, float):
-                        value = f"{round(value, 1):g}"
-                    col = 1 if index % 2 == 0 else w - 5 - len(str(value))
-                    p.write(row, f"{label} {value}", col=col,
-                            fg=weapons.ATTR_COLORS.get(label, "gray"))
-                    row += index % 2
-                rows_ = ()
-            else:
-                p.write(row, "Base stats", fg=color, col=1)
-                row += 1
-                if hasattr(who, "attrs"):                # Clest: attributes
-                    for a, v in who.attrs.items():
-                        p.write(row, a, fg=weapons.ATTR_COLORS[a], col=1)
-                        p.write(row, str(v), fg=weapons.ATTR_COLORS[a],
-                                col=max(1, w - 1 - len(str(v))))
-                        row += 1
-                    if not compact:
-                        row += 1
-                    p.write(row, "Weapon", fg="gray", col=1)
-                    wn = who.weapon.name
-                    p.write(row, wn, col=max(1, w - 1 - len(wn)))
-                    row += 1
-                rows_ = (("Attack", who.atk), ("DEF", who.defense),
-                         ("RES", f"{who.resistance:g}%"), ("Speed", who.spd),
-                         ("ACC", who.accuracy_rating), ("EVA", who.evasion))
-            if has_slots:
-                def percent(value):
-                    return f"{round(value * 100, 1):g}%"
-
-                rows_ += (
-                    ("Crit Rate", percent(preview.crit_chance(who, target))),
-                    ("Crit Damage", percent(preview.crit_multiplier(who, target))),
-                    ("vs Grass Sprite", ""),
-                    ("Hit Chance", percent(preview.hit_chance(who, target))),
-                    ("Evasion Chance" if w >= 21 else "Evade Chance",
-                     percent(1 - preview.hit_chance(target, who))),
-                )
-            for label, value in rows_:
-                if isinstance(value, float):
-                    value = round(value, 1)
-                    value = int(value) if value == int(value) else value
-                p.write(row, label, fg=color if value == "" else "gray", col=1)
-                p.write(row, str(value), col=max(1, w - 1 - len(str(value))))
-                row += 1
-            if not compact:
-                row += 1
-            for tag in g.buff_tags(who.name):
-                p.write(row, tag, fg="green", col=1)
-                row += 1
-            if who is g.clest:
-                p.write(row, f"Funds  {lotus.money(g.copper, compact=True)}", fg="yellow", col=1)
-
-        def draw():
-            p = frame
-            p.clear_content()
-            p.bars = []
-            gm = geom(*scr.size())
-            draw_stats(p, gm["stats_w"])
-            for r in range(p.ih - 1):
-                p.write(r, "│", fg="#444444", col=gm["stats_w"])
-            sh = gm["sh"]
-            for ci, names in enumerate(cols_):
-                x = gm["lx"] if ci == 0 else gm["rx"]
-                y0 = gm["ly"] if ci == 0 else gm["ry"]
-                for ri, slot in enumerate(names):
-                    slot_box(p, x, y0 + ri * sh, self.SLOT_W, sh, slot,
-                             gear.get(slot), pick == [ci, ri])
-            if has_slots:
-                slot = cols_[pick[0]][pick[1]]
-                item = gear.get(slot)
-                if item:
-                    kind, rarity, desc = ITEMS.get(item, ("", "", ""))
-                    stats = armor.ARMOR[item].stats() + "\n\n" if item in armor.ARMOR else ""
-                    winfo.show(item, f"Slot: {slot}\nClass: {kind}\n"
-                                     f"Rarity: {rarity}\n\n{stats}{desc}")
-                else:
-                    winfo.show(f"{slot}: empty",
-                               "Nothing on here.\nenter: equip something")
-            else:
-                winfo.show(who.name, "No equipment slots yet.")
-            p.write(p.ih - 1, "arrows: pick a slot   enter: equip   esc: back"
-                    if has_slots else "esc: back", fg="gray", align="center")
-
-        def move(key):
-            ci, ri = pick
-            if key in ("up", "w", "down", "s"):
-                pick[1] = (ri + (1 if key in ("down", "s") else -1)) \
-                    % len(cols_[ci])
-            else:
-                other = 1 - ci
-                here_n, there_n = len(cols_[ci]), len(cols_[other])
-                pick[0] = other
-                pick[1] = min(there_n - 1,
-                              round((ri + 0.5) * there_n / here_n - 0.5))
-
-        def fits(slot):
-            """Bag items that go in this slot (equipped ones aren't in the
-            bag, so they're never listed)."""
-            return [i for i in sorted(g.bag.items) if EQUIP.get(i) == slot]
-
-        def put_on(slot, item):
-            old = gear.get(slot)
-            if not g.bag.take(item):
-                return
-            if old:
-                g.bag.add(old, force=True)
-            gear[slot] = item
-            g.clest.refresh()        # enchants can change max HP/SP
-            g.save_now()
-            tui.sfx("select")
-
-        def take_off(slot):
-            item = gear.get(slot)
-            if item:
-                if not g.bag.room_for(item):
-                    tui.notify(scr, "Bag is full. Cannot unequip.")
-                    return None
-                g.bag.add(item)
-                gear.pop(slot)
-                g.clest.refresh()
-                g.save_now()
-                tui.sfx("back")
-            return -1
-
-        def slot_menu():
-            slot = cols_[pick[0]][pick[1]]
-            item = gear.get(slot)
-            cols, rows = scr.size()
-            mx, my = cols // 2 - 8, rows // 2 - 3
-
-            def equip():
-                items = fits(slot)
-                opts = [tui.ItemOption(i, ITEMS[i][0], g.bag.count(i),
-                                       fn=lambda i=i: (put_on(slot, i), -1)[1],
-                                       rarity=ITEMS[i][1], desc=ITEMS[i][2],
-                                       details=armor.ARMOR[i].stats() if i in armor.ARMOR else "")
-                        for i in items] or \
-                    [tui.Option("(nothing that fits)", enabled=False)]
-                w = max(32, max((len(i) for i in items), default=0) + 22)
-                h = max(5, len(opts)) + 2          # never less than 5 rows
-                r = tui.Menu(scr, mx - 8, my + 2, w, h, opts,
-                             title=f"Equip: {slot}", border_color="cyan",
-                             desc_panel=winfo).run()
-                return -1 if r == -1 and gear.get(slot) != item else None
-
-            tui.Menu(scr, mx, my, 16, 4, [
-                tui.Option("Equip", equip),
-                tui.Option("Unequip", lambda: take_off(slot),
-                           enabled=bool(item)),
-            ], title=slot, border_color="yellow").run()
-
-        with scr.lock:
-            draw()
-        while True:
-            scr.render()
-            key = tui.read_key()
-            k = key.lower() if len(key) == 1 else key
-            if k == "resize":
-                with scr.lock:
-                    draw()
-                continue
-            if has_slots and k in ("up", "down", "left", "right",
-                                   "w", "s", "a", "d"):
-                move(k)
-                tui.sfx("move")
-                with scr.lock:
-                    draw()
-                continue
-            if has_slots and k in ("enter", " "):
-                slot_menu()
-                with scr.lock:
-                    draw()
-                continue
-            if k in ("esc", "q"):
-                break
-        tui.sfx("back")
-        winfo.close()
-        body.close()
-        frame.close()
-        scr.invalidate()
-        self.refresh()
-        return -1
+    def member_window(self, who, color, preferred=None):
+        """One member's status screen, a ring of tabs (status_tabs.py).
+        preferred: a bag the inventory sent here for Pine to equip."""
+        import status_tabs
+        return status_tabs.StatusScreen(self, who, color, preferred).run()
 
 
 # ================================================================ run

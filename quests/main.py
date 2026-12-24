@@ -1,4 +1,5 @@
 """Main quests in story order."""
+from . import mire
 from .story import (
     STEEL_QUEST, STEEL_0, STEEL_END, steel_start, at_own_lotus, steel_lotus,
     steel_enchanted, steel_open, steel_finish,
@@ -219,7 +220,7 @@ QUESTS = [
           ]),
     Quest(STEEL_QUEST, "Something in the Steel", tui.Conversation(STEEL_0),
           desc="A knife that cut too deep, and a weapon worth keeping.",
-          on_start=steel_start, on_finish=steel_finish,
+          on_start=steel_start, on_finish=steel_finish, next="mire",
           steps=[
               Step("Return to your Wild Lotus in the Lush Expanse.",
                    at_own_lotus, steel_lotus, skip=skip_to_own_lotus),
@@ -227,6 +228,7 @@ QUESTS = [
                    steel_enchanted, STEEL_END, on_start=steel_open,
                    skip=skip_enchant),
           ]),
+    mire.QUEST,
 ]
 
 FIRST_QUEST = "opening"     # starts on a fresh game

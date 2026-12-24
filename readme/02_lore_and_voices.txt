@@ -25,7 +25,10 @@ THE WORLD
   through Marriage" (in-world justification for menus/UI; characters still
   never name menus or keys in dialogue, see 18_owner_rules.txt).
 - LOTUS: a giant glowing water lily in a pool (often in a cave). A keeper
-  can build a SHELTER on a lotus bloom (a small round hut). Lotuses are
+  can summon their SHELTER, a mobile home shaped like a small round hut,
+  on the bloom. All upgrades belong to the Shelter. When the keeper
+  summons it at another lotus, every upgrade comes with it. Giving up
+  or losing a lotus leaves the keeper's upgrades intact. Lotuses are
   needed for the Marriage ceremony. An occupied Shelter can be taken over
   in about an hour, but the owning keeper is alerted. Around a lotus, for
   kilometres, creatures are more active and materials better; right next
@@ -74,7 +77,7 @@ CLEST  (the SEEKER, she/her)  - speaker colour yellow, sits on the RIGHT
   owner approved this as usable). NPCs often assume Pine is the seeker;
   Clest corrects them.
 
-PINE  (the KEEPER, he/him)  - speaker colour cyan, sits on the LEFT
+PINE  (the KEEPER, he/him)  - speaker colour cyan, sides depend on the scene
 ----
 - Rare (maybe the only) male keeper. Dark hair, dark eyes, broad and
   muscular. Carries a shortsword he can't really use (bluffs being a
@@ -90,6 +93,33 @@ PINE  (the KEEPER, he/him)  - speaker colour cyan, sits on the LEFT
   beautiful and teases about it.
 - Thinks Synthesis is the useful proficiency; Clest wants him to be an
   alchemist ("hundreds of strength potions").
+
+WRITING CLEST AND PINE TOGETHER
+-------------------------------
+- Give each a different concern. Clest wants one more hunt because she
+  promised Pine materials. Pine wants her home while he can still see
+  well enough to stitch her up. Both think they're looking after the other.
+- They know each other's habits. They can still guess wrong. Before one
+  answers an unspoken thought, ask what they actually saw or heard.
+- Clest reads the wilds. With Pine she's loud, playful and proud. Let her
+  get awkward when he catches her being sweet. Pine's dry enough to leave
+  her guessing whether that was praise. His hands often give him away.
+- Keep it short. Let a line go unanswered. Cut the tidy recap, the forced
+  comeback and any explanation of a game rule they both already know.
+
+Example
+  Clest: How come yours is so small?
+  Pine: You were complaining you were starving.
+  Clest: I was complaining you took so long.
+
+  She cuts her share in two and drops half onto his plate.
+
+DIALOGUE PLACEMENT
+------------------
+- Just Pine and Clest speaking: Pine on the left, Clest on the right.
+- With other speakers: Pine and Clest on the right, everyone else on the left.
+  Use PINE_R throughout the group scene. Switch back to PINE when the
+  two of them are speaking alone again. Narration does not count.
 
 HOW THEY TALK IN THE GAME NOW (from the dialogue pass)
 ------------------------------------------------------

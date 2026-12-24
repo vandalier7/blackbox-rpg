@@ -1,0 +1,151 @@
+CLEST AND PINE - WORLDBUILDING NOTES (DRAFT)
+============================================
+
+Session notes, 2026-12-21. Everything under DECIDED comes from the owner's
+own answers. Everything under PROPOSED is a suggestion and NOT approved.
+Nothing here is final until the owner says so. (Per AGENTS.md: creative
+content belongs to the owner; propose, mark it, don't treat it as final.)
+
+
+1. DECIDED (owner's answers)
+----------------------------
+
+SEEKERS, KEEPERS AND CANDIDATES
+- The Seeker/Keeper trait is tied to sex. Seekers are normally male,
+  Keepers normally female.
+- The trait shows up when you are young. A person who has it is a
+  "candidate".
+- A candidate gets NO Seeker or Keeper powers unless married.
+- Candidates stay candidates for life. There is no age cutoff.
+- Marriage only works between a man and a woman. A female Seeker with a
+  female Keeper simply fails. Since male Keepers are almost unheard of,
+  this is why Clest was rejected so often before Pine.
+- Sign of a Keeper: Lotuses react to them.
+- Only ONE other "flipped" pair (female Seeker + male Keeper) exists in
+  the world besides Clest and Pine. Who they are: not decided yet.
+
+THE GUILD
+- The Guild trains candidates for a time. Most candidates marry as they
+  "graduate", so most pairs are Guild-trained.
+- Pairs help the economy run (there is a whole business around them).
+- Pairs owe the Guild a little if they can't pay outright.
+- The story will bring more and more Seeker/Keeper encounters over time.
+
+LOTUSES AND CITIES
+- Lotuses are the way to get married.
+- Lotuses are not property. If a pair leaves, the Lotus becomes
+  unoccupied again.
+- A claimed Lotus must be DEFENDED once claimed.
+- Cities were built around Lotus clusters.
+
+CLEST AND PINE
+- Both were unmatched candidates who never found partners.
+- Both are SELF-TAUGHT OUTSIDERS (no Guild training).
+- Each roamed alone for at least a year before they met by chance.
+- (This keeps the canon forest meeting intact: they met as strangers.)
+
+STORY STRUCTURE
+- Friction with other city groups (guards, solo-trained persons,
+  knights, etc.) is planned.
+- It starts as quest-level conflict that slowly uncovers the background
+  conflict, swelling until it bursts and becomes the main plot.
+- The game will have choices and multiple endings.
+- Each branch splits into at most TWO outcomes: success or failure.
+
+
+2. STILL OPEN (owner has not decided)
+-------------------------------------
+- Who is the other flipped pair, and do they know Clest and Pine exist?
+- Why this particular city do Clest and Pine start in? (owner said "idk";
+  see proposal A below)
+- Is a branch's success or failure decided by gameplay (win the fight,
+  beat the clock), by the player's choice, or a mix?
+- Do Clest and Pine end up on a side, or find a third way?
+- What exactly does the Guild get from pairs beyond the small debt
+  (fees, commission cut, a registry, matchmaking)?
+- How does a Seeker candidate discover the trait? (Heartlight is canon
+  for proposing; whether it is also the discovery sign is unconfirmed.)
+- Which city friction comes first, and which group is the first
+  antagonist?
+
+
+3. PROPOSED (my suggestions, NOT approved)
+------------------------------------------
+
+A. Why this city
+   It is the only civilized place next to the safe starter land (the
+   Lush Expanse), with a Lotus cluster for supplies and the Guild. After
+   the Marriage, it is the nearest sensible place to go. Also: the game
+   has a city simply called "The City"; consider giving it a real name.
+
+B. Kroy and Mia
+   Make them fresh Guild graduates, married only weeks ago, who know one
+   patch very well. This turns the Bet into Guild-trained vs self-taught
+   and explains Mia's certainty about "qualities".
+
+C. Claimed Wild Lotus
+   The code lets you claim it and keep it. Proposal: the claim holds
+   until someone else takes the Shelter over. This also settles the open
+   decision "free wild Lotus vs paid city rental": city rent buys safety
+   (the Guild and the cluster protect it), a wild Lotus is free but you
+   must hold it. Stored items in a claimed Lotus could be at risk.
+
+D. Why knights, guards and solo-trained resent the Guild
+   Idea: solo-trained fighters are skilled but plateau (like Clest before
+   Pine), while married pairs keep growing.
+   - Knights serve the city, cannot grow, and see pairs as upstarts.
+   - Guards might resent pairs having Lotus access inside the walls.
+   - Solo-trained candidates never matched; Clest was once one of them.
+
+E. Slow-burn ladder
+   1. Personal slights (Kroy/Mia, the Trader assuming Pine is the
+      Seeker). Already in the game.
+   2. Odd jobs with a pattern (a guard too eager at the gate, a knight
+      whose patrols were cut, a commission that pays too little).
+   3. Villages say it out loud (guards stopped coming, pairs took the
+      work).
+   4. A bandit with a story (e.g. the "Strangers on the Road" bandit as
+      a dismissed knight or never-matched candidate).
+   5. The Guild's debt: calling it in gives the Guild leverage over the
+      people who run the economy.
+   6. The burst: a contested claimed Lotus, tying the city's tension to
+      Clest and Pine's own Lotus.
+
+F. Choices and endings
+   - Make choices "who wins the argument": Clest wants the fight or the
+     quick coin; Pine wants the careful route or helping the person in
+     need. This keeps their voices intact.
+   - Track two or three slow values instead of a big tree: standing with
+     each side, the pair's own bond, and the Lotus (held, lost, given up).
+   - Merge branches with flags so failures tint later scenes instead of
+     creating separate stories. A few big flags can map to three or four
+     endings.
+   - Make failure playable (lose something specific, keep going), like
+     the fight defeat that wakes them at the Inn.
+   - Mix one-off choices (the big side choice at the burst) with slow
+     accumulations (how they treat the knight in the village).
+
+
+4. ENGINE CHANGES THIS WOULD NEED (from the repo's own README, sec. 5.4/9)
+--------------------------------------------------------------------------
+- game.flags: a generic dict for quest state (also covers a "tension"
+  counter that mods can read, so the world reacts without special cases).
+- Branching: allow Quest.next to be a function fn(game) -> id or None.
+- Failure: add Step.fails(game) and a "failed" state, with on_fail and
+  optionally next_on_fail.
+- Choices inside conversations: a report_choice call from on_done that
+  stores a flag.
+- More events (travel, cook, eat, equip, level, synthesize, buy).
+Keep quests.py content-free; story content stays in the quests/ files.
+
+
+5. CONNECTIONS TO EXISTING CANON AND CODE
+-----------------------------------------
+- readme/02_lore_and_voices.txt already says: adventurers come in pairs,
+  growth is locked until Marriage, "the real threat is other pairs".
+- Clest "had only heard of panels from paired adventurers" they met in
+  their separate travels: matches both being roaming outsiders.
+- Open decision in readme/19_open_decisions.txt: "The free wild Lotus vs
+  the paid city rental" (see proposal C).
+- Open decision: human enemies as Seeker+Keeper pairs; the pair-fight
+  system is still undecided.

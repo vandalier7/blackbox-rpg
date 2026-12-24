@@ -149,11 +149,12 @@ def _frame(screen):
     return (cols - fw) // 2, (rows - fh) // 2, fw, fh
 
 
-def _show_text(screen, text, error=False):
+def _show_text(screen, text, error=False, full=False):
+    """full: the screen fills the whole window, not just the dashboard."""
     layer = _hints["layer"]
     if layer is not None and _hints.get("screen") is not None:
         _hints["screen"].remove(layer)
-    fx, fy, fw, fh = _frame(screen)
+    fx, fy, fw, fh = (0, 0, *screen.size()) if full else _frame(screen)
     text = f" {text} "[:max(0, fw - 4)]
     layer = tui.core.Layer(fx, fy + fh - 1, fw, 1)
     layer.put(max(1, (fw - len(text)) // 2), 0, text,
@@ -167,6 +168,7 @@ PANEL_HINTS = {
     "MapBrowser": "Arrows: look around   Esc: back",
     "SkillWebView": "Arrows: move   Enter: zoom in / learn   Esc: back",
     "SkillPanel": "Up/Down move   1-9/0 seek   Enter use   Esc back   F speed",
+    "StatusScreen": "Arrows move   Right edge: next tab   Esc back",
 }
 
 
@@ -177,7 +179,7 @@ def _panel_run(orig):
         text = PANEL_HINTS.get(type(self).__name__)
         if screen is None or text is None:
             return orig(self, *a, **kw)
-        _show_text(screen, text)
+        _show_text(screen, text, full=type(self).__name__ == "SkillWebView")
         try:
             return orig(self, *a, **kw)
         finally:
@@ -371,8 +373,9 @@ def install(game_module=None):
     import worldmap
     import skillweb
     import skill_panel
+    import status_tabs
     for cls in (worldmap.MapPanel, worldmap.MapBrowser, skillweb.SkillWebView,
-                skill_panel.SkillPanel):
+                skill_panel.SkillPanel, status_tabs.StatusScreen):
         if "run" in cls.__dict__:
             cls.run = _panel_run(cls.__dict__["run"])
     _lazy(game_module)

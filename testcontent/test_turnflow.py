@@ -17,6 +17,27 @@ def fixture(size=(120, 40)):
 
 
 class TurnFlow(unittest.TestCase):
+    def test_stun_denies_both_boosted_actions_and_ticks_once(self):
+        _, b = fixture()
+        for actor, method in [(b.clest, "clest_act"), (b.enemy, "enemy_turn")]:
+            b.order_of_turns = lambda: [actor]
+            b.end_round = lambda: None
+            picks = []
+            start = b.clest.now("SP")
+            if actor is b.clest:
+                for cost in (3, 5):
+                    pick = turnflow.Declaration(actor, combat.ATTACK)
+                    pick.sp = cost
+                    actor.change("SP", -cost)
+                    picks.append(pick)
+            b.statuses.add("Stunned", actor, 1)
+            with patch.object(b, method) as act, patch.object(b, "end_turn", wraps=b.end_turn) as tick:
+                turnflow.resolve(b, picks, bonus=actor)
+                act.assert_not_called()
+                tick.assert_called_once_with(actor)
+            self.assertFalse(b.statuses.has(actor, "Stunned"))
+            self.assertEqual(b.clest.now("SP"), start)
+
     def test_battle_cheats(self):
         for size, outcome in [((80, 24), "win"), ((120, 40), "run"), ((166, 42), "win")]:
             g, b = fixture()
@@ -136,6 +157,36 @@ class TurnFlow(unittest.TestCase):
         with patch.object(turnflow,"choose",choose),patch.object(turnflow,"resolve",resolve):
             self.assertEqual(turnflow.run(view),"win")
         self.assertEqual([sp for _,sp in calls],[start,start,start-4,start,start])
+
+    def test_unavailable_lists_stay_closed(self):
+        from . import ui
+        for size in ((80, 24), (120, 40), (166, 42)):
+            g, b = fixture()
+            g.bag.items.clear()
+            b.pine.spells = b.pine.spell_loadout = ["Ward"]
+            b.pine.stats["MP"][0] = 0
+            b.clest.active_skills.add("roar")
+            b.clest.loadout = ["roar"]
+            b.cooldowns["roar"] = 2
+            scr = tui.Screen(out=io.StringIO())
+            scr.size = lambda: size
+            view = combat.BattleScreen(scr, game.GameScreen(scr, g), b)
+            self.addCleanup(view.close)
+            for actor, reason in ((b.pine, "Not enough MP"), (b.clest, "Ready in 2")):
+                keys = iter(["1", "enter", "esc"])
+                def read():
+                    key = next(keys)
+                    menu = ui._stack[-1]
+                    if key != "1":
+                        self.assertFalse(menu.selected.enabled)
+                        self.assertIn(reason, menu.selected.desc)
+                        frame = scr._compose(*size)
+                        self.assertTrue(any(reason in "".join(c[0] for c in row) for row in frame))
+                    if actor is b.pine:
+                        self.assertFalse(menu.options[1].enabled)
+                    return key
+                with patch.object(tui.menus, "read_key", read), patch.object(tui, "sfx"):
+                    self.assertIsNone(turnflow.choose(view, actor, []))
 
     def test_spell_shortcut_opens_selection_without_declaring(self):
         g,b=fixture()
