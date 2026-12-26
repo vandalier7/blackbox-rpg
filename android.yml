@@ -1,0 +1,44 @@
+# Builds the Android test APK on GitHub: Actions tab > Android test APK > Run workflow.
+name: Android test APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: What is already compiled from last time
+        uses: actions/cache@v4
+        with:
+          path: ~/clest-android/store
+          key: p4a-${{ hashFiles('android/recipes/**', 'android/build.sh') }}
+      - name: Build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool libltdl-dev pkg-config cmake ninja-build
+          pip install python-for-android==2026.5.9
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+      - name: The signing key, if there is one (Settings > Secrets > ANDROID_KEY)
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > ~/.android/debug.keystore; fi
+      - name: Build
+        run: bash android/build.sh
+        env:
+          NUMBER: ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClestAndPine-test
+          path: dist/android/ClestAndPine-test.apk
