@@ -258,7 +258,7 @@ def _install_brews(game_module):
     I.apply_effect = apply_effect
     sp = combat.SPELLS["Regenerate"]
     sp["desc"] = ("Adds a stack of Regen to Clest. Each stack heals 1 HP at the end "
-                  "of every round, +1 for every 3 of Pine's levels.")
+                  "of every round, +1 for every 3 Lotus levels.")
 
 
 def _extra_regen(game, share, minutes, tag):
@@ -429,40 +429,78 @@ def rest_screen(self):
         _fat(self.game)["smudge"] = 1.0
 
 
+def story_waits(self):
+    """Something is due that only happens away from the camp menu."""
+    from quests import mire, story
+    g = self.game
+    return bool(self._defeat_arrival or mire.trapped(g) or story.story_fight(g) or any(
+        q.current and not (q.paused and q.paused(g)) and q.current.check(g)
+        for q in g.quests.active()))
+
+
+def camp_options(self, act):
+    gm = _gm["module"]
+    tui, g = gm.tui, self.game
+    return [
+        tui.Option("Cook", act(self.cook),
+                   desc="Pine cooks with what you have.",
+                   details="Raw things in, food out. "
+                           "Each recipe has its own time."),
+        tui.Option("Craft", act(self.craft),
+                   enabled=g.crafting_unlocked(),
+                   desc="Make things from materials.",
+                   details="Materials in, tools and gear out. "
+                           "Each recipe has its own time."
+                   if g.crafting_unlocked() else "Not yet."),
+        tui.Option("Rest", act(self.rest),
+                   desc="Sleep a few hours, recover.",
+                   details="Takes 3 to 5 hours. Both of you "
+                           "recover 5% of every bar per hour "
+                           "(2% when just going about)."
+                           + ("\n" + "\n".join(repellent_lines(g))
+                              if repellent_lines(g) else "")),
+        tui.Option("Extend Fire", act(self.extend_fire),
+                   enabled=not g.at_village(),
+                   desc=f"Fire remaining: {g.camp_time()}",
+                   details=f"Each wood adds {gm.CAMP_FUEL // 3600} hours. "
+                           f"You have {g.bag.count('Wood')} wood."),
+    ]
+
+
 def camp_screen(self):
-    """Keep active rest protection visible at camp."""
+    """The camp menu. It stays until Esc, unless the camp is gone or the
+    story goes on."""
     gm = _gm["module"]
     g = self.game
     if not g.camped:
         return _orig["camp_screen"](self)
+    from testcontent import mainhud
     tui = gm.tui
-    tui.Menu(self.scr, 6, 8, 18, 7, title="Camp", border_color="cyan",
-             layout=self.popup_layout(6, 8, 18, 7),
-             desc_panel=self.info, options=[
-                 tui.Option("Cook", self.cook,
-                            desc="Pine cooks with what you have.",
-                            details="Raw things in, food out. "
-                                    "Each recipe has its own time."),
-                 tui.Option("Craft", self.craft,
-                            enabled=g.crafting_unlocked(),
-                            desc="Make things from materials.",
-                            details="Materials in, tools and gear out. "
-                                    "Each recipe has its own time."
-                            if g.crafting_unlocked() else "Not yet."),
-                 tui.Option("Rest", self.rest,
-                            desc="Sleep a few hours, recover.",
-                            details="Takes 3 to 5 hours. Both of you "
-                                    "recover 5% of every bar per hour "
-                                    "(2% when just going about)."
-                                    + ("\n" + "\n".join(repellent_lines(g))
-                                       if repellent_lines(g) else "")),
-                 tui.Option("Extend Fire", self.extend_fire,
-                            enabled=not g.at_village(),
-                            desc=f"Fire remaining: {g.camp_time()}",
-                            details=f"Each wood adds {gm.CAMP_FUEL // 3600} hours. "
-                                    f"You have {g.bag.count('Wood')} wood."),
-                 tui.Option("Back", lambda: -1, desc="Leave the camp menu."),
-             ]).run()
+    spot = g.spot
+    back = tui.Option("Back", lambda: -1, desc="Leave the camp menu.")
+
+    def options():
+        # the game's own window shows the place, with a card for each
+        return camp_options(self, act) + ([] if mainhud.on() else [back])
+
+    def act(fn):
+        def run():
+            fn()
+            if g.city or g.spot != spot or not g.camped or story_waits(self):
+                return gm.REBUILD
+            self.show_recipe_discoveries()
+            menu.options = options()         # (the fire and the wood changed)
+            return None
+        return run
+
+    if mainhud.on():
+        from testcontent import camphud
+        menu = camphud.CampMenu(self, options())
+    else:
+        menu = tui.Menu(self.scr, 6, 8, 18, 7, title="Camp", border_color="cyan",
+                        layout=self.popup_layout(6, 8, 18, 7),
+                        desc_panel=self.info, options=options())
+    menu.run()
     return gm.REBUILD
 
 
@@ -1509,22 +1547,12 @@ def open_passives(scr, game):
 
 
 def _skills_chooser(scr, game, active_fn):
-    tui = _gm["module"].tui
+    from testcontent import lotusmenus
 
     def passives():
         open_passives(scr, game)
         game.save_now()
-        return -1
-    tui.Menu(scr, 8, 8, 20, 5, [
-        tui.Option("Active Web", lambda: (active_fn(), -1)[1],
-                   desc="Clest learns active skills.",
-                   details="Skills she uses in battle, from her loadout."),
-        tui.Option("Passive Web", passives, desc="Clest learns passives.",
-                   details="Always on once learned. Same Skill Points as the active web."),
-        tui.Option("Back", lambda: -1, desc="Never mind."),
-    ], title="Skills", border_color="yellow",
-        layout=lambda c, r: ((c - 22) // 2, (r - 7) // 2, 22, 7)).run()
-    return None
+    lotusmenus.skills(scr, game, active_fn, passives)
 
 
 def _passive_mods(game):

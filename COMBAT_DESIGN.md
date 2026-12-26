@@ -22,18 +22,16 @@ Individual weapons define their own ATK calculations. There is no universal weap
 
 ## 2. Weapon System
 
-There are ten weapon classes:
+There are eight weapon classes (Dagger became Dual Blades and Staff became Spear on 2026-12-26; tables below may still list them):
 
 1. Barehanded
 2. Sword
 3. Greatsword
 4. Axe
-5. Dagger
-6. Dual Blades
-7. Spear
-8. Bow
-9. Staff
-10. Hammer
+5. Dual Blades
+6. Spear
+7. Bow
+8. Hammer
 
 ### 2.1 Weapon-specific calculations
 
@@ -377,14 +375,14 @@ WAM means the weapon attack modifier: the flat additive constant in the equipped
 
 | Skill | Root | Rank I damage/effect | Eligible weapon classes | SP | Cooldown (Clest turns) |
 |---|---|---|---|---:|---:|
-| Bash | BRU | BRU x 2 + WAM + 5 | Greatsword, Axe, Hammer, Staff | 6 | 2 |
-| Precise Strike | DEX | DEX x 2 + WAM + 5; +70 percentage points critical chance | Sword, Dagger, Dual Blades, Bow, Spear | 8 | 2 |
+| Bash | BRU | BRU x 2 + WAM + 5 | Greatsword, Axe, Hammer | 6 | 2 |
+| Precise Strike | DEX | DEX x 2 + WAM + 5; +70 percentage points critical chance | Sword, Dual Blades, Bow, Spear | 8 | 2 |
 | Body Slam | VIT | VIT x 1.5 + DEF; inflicts Stunned for 1 enemy turn on hit | Unrestricted | 10 | 4 |
 | Roar | TEN | BRU bonus equal to missing HP percentage; lasts 2 turns; non-stackable | Unrestricted | 5 | 4 |
 
 - Stunned denies the enemy its next turn. Roar increases BRU (not a direct ATK multiplier): bonus BRU = BRU x (1 - CurrentHP / MaxHP). At 30% remaining HP, the bonus is +70% BRU.
 - Skill cooldowns advance on Clest's turns, including speed-earned extra turns. The cast turn does not consume cooldown: after casting Bash (2-turn cooldown), the next Clest turn has 2 turns remaining, the following turn has 1 remaining, and the third following turn may cast Bash again. Status-duration interaction with extra turns remains to be specified.
-- Ordinary attacks have a base cost of 3 SP for Barehanded, Sword, Dagger, Dual Blades, Bow and Staff; 4 SP for Greatsword, Axe, Spear and Hammer. Each attack varies by -1, 0, or +1 SP (actual 2-4 or 3-5 respectively). Passive SP regeneration is 1 SP per round.
+- Ordinary attacks have a base cost of 3 SP for Barehanded, Sword, Dual Blades and Bow; 4 SP for Greatsword, Axe, Spear and Hammer. Each attack varies by -1, 0, or +1 SP (actual 2-4 or 3-5 respectively). Passive SP regeneration is 1 SP per round.
 - Base critical chance: 10%. Additional critical chance comes from passives, buffs, items and skill-specific bonuses, never directly from DEX. Base critical damage multiplier: 1.5x. Precise Strike has 80% critical chance before other modifiers.
 - Required implementation foundations: status effects (buffs/debuffs, stacking, turn duration and expiration), critical hits, skill execution and cooldowns.
 - Still to decide: node unlock thresholds and exact point costs, slot unlock milestones, general critical/status event ordering, Roar application/recalculation timing, and rune rank scaling. Actual SP-cost roll and insufficient-SP handling remain to be specified. The 1 SP regeneration and new attack costs will need playtesting.

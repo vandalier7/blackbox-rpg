@@ -7,6 +7,7 @@ from unittest.mock import patch
 import testing  # noqa: F401  (installs the test content)
 import combat
 import tui
+from testcontent import battlehud
 from testcontent import battleview as BV
 from testcontent import squads as SQ
 
@@ -132,6 +133,37 @@ class SpriteFeedback(unittest.TestCase):
                 self.assertEqual(lines[y][x:x+5], "\u2580\u2588\u2588\u2588\u2580")
                 self.assertEqual(lines[y+1][x:x+5], "  \u2580  ")
             view.close()
+
+    def test_speed_bar_keeps_its_reading_when_the_fight_is_decided(self):
+        def win(b):
+            for foe in b.enemies:
+                foe.stats["HP"][0] = 0
+
+        def lose(b):
+            b.clest.stats["HP"][0] = 0
+        # (the terminal's bar, then the window's; ahead = the round is confirmed)
+        for draw in (lambda v: v._draw_speed(), battlehud.draw_speed):
+            for end in (win, lose):
+                for ahead in (False, True):
+                    scr, b, view = screen()
+                    b.speed_counter = b.enemy_speed_counter = 7
+                    view.speed_ahead = ahead
+                    draw(view)
+                    before, art = text(scr), view.speed_bar.art
+                    self.assertNotIn("Speed tied", before)
+                    end(b)
+                    draw(view)
+                    self.assertIsNone(b.speed_leader()[0])
+                    self.assertEqual(text(scr), before)
+                    self.assertEqual(view.speed_bar.art, art)
+                    view.close()
+
+    def test_even_speed_still_reads_as_tied(self):
+        scr, b, view = screen()
+        with patch.object(b, "speed_leader", return_value=(None, 0)):
+            view._draw_speed()
+            self.assertIn("Speed tied", text(scr))
+        view.close()
 
     def test_focus_changes_do_not_modify_portrait_pixels(self):
         # A turn cue used to spray random particles over the focused actor,
@@ -294,10 +326,10 @@ class PixelCompositing(unittest.TestCase):
                     view.changed(b.pine, 37)
                     self.assertFalse(frames)
                 self.assertAlmostEqual(sum(waits), 1.0)
-                self.assertTrue(frames[0])
-                self.assertEqual(len(frames[-1]), len(frames[0]))
-                self.assertEqual(max(map(len, frames)), 2*len(frames[0]))
-                self.assertLess(min(y for _,y in frames[-1]), min(y for _,y in frames[0]))
+                lit = [f for f in frames if f]
+                self.assertGreater(len(lit), len(frames)/2)
+                # the light wells up from the feet
+                self.assertLess(min(y for _,y in lit[-1]), min(y for _,y in lit[0]))
                 self.assertEqual(scr._compose(*size), before)
                 self.assertFalse(view.popups)
             view.close()
@@ -310,44 +342,78 @@ class PixelCompositing(unittest.TestCase):
         self.assertEqual([(x, y, _dim_color(c, factor=.75)) for x, y, c in pixels],
                          [(0, 0, "#000000"), (1, 1, "#000000")])
 
-    def test_bleed_two_masks_and_target_only_shading(self):
-        from effects import bleed
+    def test_only_a_big_heal_gets_the_big_animation(self):
+        from effects import heal
+        scr, b, view = screen(1)
+        self.addCleanup(view.close)
+        most = b.clest.most("HP")
+        with patch.object(heal, "play") as big, patch.object(heal, "light") as small:
+            heal.healed(view, b.clest, most*heal.BIG-1)
+            self.assertEqual((big.call_count, small.call_count), (0, 1))
+            heal.healed(view, b.clest, most*heal.BIG)
+            self.assertEqual((big.call_count, small.call_count), (1, 1))
+
+    def test_effects_stay_on_the_receiver_and_clean_up(self):
+        import effects
         scr, b, view = screen(2)
         self.addCleanup(view.close)
         view.draw()
         before = scr._compose(*scr.size())
         existing = list(scr.layers)
-        expected = {(x,y) for y,row in enumerate(("010","010","111","111","010"))
-                    for x,c in enumerate(row) if c=="1"}
+        x, y = view._corner(b.pine)
+        own = {(x+dx, 2*y+dy) for dx, dy, _ in view._sprite_pixels(view._cells(b.pine))}
+        dots = lambda layer: {(layer.x+x, 2*(layer.y+y)+i) for (x,y), pair in layer.pixels.items()
+                              for i, color in enumerate(pair) if isinstance(color, str)}
+        changed = []
         def capture(delay):
-            shade, layer = [v for v in scr.layers if v not in existing]
-            red = {(x, 2*y+i) for (x,y), pair in layer.pixels.items()
-                   for i, color in enumerate(pair) if color == "#ff394d"}
-            self.assertEqual(len(red), 2*len(expected))
-            for _ in range(2):
-                dx, dy = min(x for x,y in red), min(y for x,y in red)
-                drop = {(x+dx,y+dy) for x,y in expected}
-                self.assertTrue(drop <= red)
-                red -= drop
-            x,y = view._corner(b.pine)
-            self.assertTrue(shade.pixels)
-            self.assertEqual(set(shade.pixels), {(x+dx-shade.x,y+dy//2-shade.y)
-                for dx,dy,_ in view._sprite_pixels(view._cells(b.pine))})
-            self.assertNotEqual(scr._compose(*scr.size()), before)
-        with patch.object(scr, "render"), patch.object(view, "playout_wait", capture):
-            bleed.play(view, b.pine, sfx=None)
-        self.assertEqual(scr._compose(*scr.size()), before)
+            skin, light = [v for v in scr.layers if v not in existing]
+            self.assertTrue(skin.unlit)
+            self.assertLessEqual(dots(skin), own)      # only the character is recolored
+            if inside:
+                self.assertLessEqual(dots(light), own)
+            changed.append(scr._compose(*scr.size()) != before)
+        for effect, inside in ((effects.bleed, True), (effects.poison, True), (effects.weaken, True),
+                               (effects.debuff, True), (effects.stun, False), (effects.rooted, False),
+                               (effects.burn, False), (effects.buff, False), (effects.heal, False)):
+            changed.clear()
+            with patch.object(scr, "render"), patch.object(view, "playout_wait", capture):
+                effect.play(view, b.pine, sfx=None)
+            self.assertGreater(sum(changed), len(changed)*.7, effect.__name__)
+            self.assertEqual(scr._compose(*scr.size()), before)
 
 
 class HitsFly(unittest.TestCase):
     def test_shot_travels_then_goes_away(self):
         scr, b, s = screen(2)
-        frames = []
+        frames, before = [], len(scr.layers)
         with patch.object(time, "sleep", lambda t: frames.append(len(scr.layers))):
             s.shoot(b.enemies[1], b.clest)
         self.assertGreaterEqual(len(frames), BV.SHOT_FRAMES)
-        self.assertEqual(len(scr.layers), frames[0] - 1)    # the layer is gone
+        self.assertGreater(frames[0], before)
+        self.assertEqual(len(scr.layers), before)     # its layers are gone
         s.close()
+
+    def test_every_attack_marks_its_target_and_cleans_up(self):
+        for size in ((76, 23), (100, 30), (166, 42)):
+            scr, b, s = screen(3, size)
+            s.draw()
+            foe = b.enemies[1]
+            overlays = lambda: [v for v in scr.layers if isinstance(v, tui.PixelOverlay)]
+            before = overlays()
+            for style in s.ATTACK_EFFECTS:
+                for a, c, miss, crit in ((b.clest, foe, False, False), (foe, b.clest, False, True),
+                                         (b.pine, foe, True, False)):
+                    marked = []
+                    def wait(_):
+                        marked.append(any(getattr(v, "unlit", False) and v.pixels for v in scr.layers))
+                    s._crit = crit
+                    with patch.object(s, "playout_wait", wait), patch.object(scr, "render"), \
+                            patch.object(s, "attack_style", lambda who: style):
+                        s.shoot(a, c, miss)
+                    seen = not miss and bool(s._cells(c))    # (small windows may not draw them)
+                    self.assertEqual(any(marked), seen, (size, style))
+                    self.assertEqual(overlays(), before, (size, style))
+            s.close()
 
     def test_path_goes_from_one_to_the_other(self):
         path = BV.FullScreen._path((10, 5), (40, 20))
@@ -483,7 +549,7 @@ class AttackChains(unittest.TestCase):
         view.close()
 
     def test_chain_timing_and_damage(self):
-        for weapon, interval in (("Bow", .1), ("Sword", .1), ("Greatsword", .2), ("Staff", .2)):
+        for weapon, interval in (("Bow", .1), ("Sword", .1), ("Greatsword", .2), ("Spear", .2)):
             with self.subTest(weapon=weapon):
                 launches, hits, _ = self.play_pair(weapon)
                 self.assertAlmostEqual(launches[1], interval)

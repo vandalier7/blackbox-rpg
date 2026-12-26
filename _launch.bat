@@ -7,13 +7,15 @@ where python >nul 2>nul || set "PY=py"
 :ask
 echo.
 set "choice="
-set /p "choice=Demo (d), Game (g), Test build (t), Pull updates (p), or Quit (q)? "
+set /p "choice=Demo (d), Game (g), Test build (t), Item editor (i), Quest editor (e), Pull updates (p), or Quit (q)? "
 if /i "%choice%"=="d" goto demo
 if /i "%choice%"=="g" goto game
 if /i "%choice%"=="t" goto test
+if /i "%choice%"=="i" goto items
+if /i "%choice%"=="e" goto quests
 if /i "%choice%"=="p" goto pull
 if /i "%choice%"=="q" exit /b
-echo Type d, g, t, p or q.
+echo Type d, g, t, i, e, p or q.
 goto ask
 
 :pull
@@ -49,4 +51,20 @@ if not exist "testing.py" (
     goto ask
 )
 %PY% testing.py
+goto ask
+
+:items
+if not exist "item_editor.py" (
+    echo item_editor.py not found.
+    goto ask
+)
+%PY% item_editor.py
+goto ask
+
+:quests
+if not exist "quest_editor.py" (
+    echo quest_editor.py not found.
+    goto ask
+)
+%PY% quest_editor.py
 goto ask

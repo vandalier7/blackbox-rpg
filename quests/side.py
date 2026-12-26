@@ -356,7 +356,7 @@ WREN_1 = [
 # Wren also hands over a weapon that suits Clest's highest attribute
 # (ties go in this order). In the test build the Hammer scales with BRU and
 # VIT (balance.py). DRAFT line, see wren_2.
-STAT_WEAPON = {"BRU": "Axe", "DEX": "Spear", "TEN": "Staff", "VIT": "Hammer"}
+STAT_WEAPON = {"BRU": "Axe", "DEX": "Spear", "TEN": "Spear", "VIT": "Hammer"}
 
 
 def stat_weapon(g):

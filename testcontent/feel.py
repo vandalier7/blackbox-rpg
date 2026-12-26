@@ -122,7 +122,7 @@ def status_line(b, fighter, width=None):
 
 
 # ================================================== 5. NEXT UNLOCK
-# The Lotus status box shows what Pine's next level milestone brings.
+# The Lotus status box shows what the next level milestone brings.
 def next_unlock(level):
     """(level, text) of the next slot milestone above `level`, or None."""
     from testcontent import fatten as FAT
@@ -138,7 +138,7 @@ def next_unlock(level):
 
 
 def _status_panel(real_panel, game):
-    """Pine's status box in the Lotus, with the next unlock on its free row."""
+    """The Lotus's own status box, with the next unlock on its free row."""
     class Status(real_panel):
         def clear_content(self):
             super().clear_content()
@@ -152,7 +152,7 @@ def _status_panel(real_panel, game):
 def lotus_panel(self, scr, *a, **kw):
     from testcontent import fatten as FAT
     ctx = FAT._crucible.get("ctx")
-    if kw.get("title") == "Pine" and ctx:
+    if kw.get("title") == "Hearth" and ctx:
         return _status_panel(self._real.Panel, ctx[1])(scr, *a, **kw)
     return self._real.Panel(scr, *a, **kw)
 

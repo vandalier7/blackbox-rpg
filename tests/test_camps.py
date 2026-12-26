@@ -97,7 +97,7 @@ class CampTests(unittest.TestCase):
         q = g.quests.start("opening", g)
         g.quests.check(g)
         g.build_camp()
-        g.equipment["Clest"]["Weapon"] = "Dagger"
+        g.equipment["Clest"]["Weapon"] = "Dual Blades"
         g.bag.add("Grass Sprite Bulb", 3)
         g.quests.check(g)
         self.assertEqual(q.step, 4)

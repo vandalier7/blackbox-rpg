@@ -17,7 +17,7 @@ PINE = tui.Speaker("Pine", side="left", color="cyan")      # Keeper
 CLEST = tui.Speaker("Clest", side="right", color="yellow")  # Seeker
 
 # (personalize() swaps in the weapon picked at New Game)
-OPENING_BUY = "Pine buys a dagger anyway. The cheapest one on the stall."
+OPENING_BUY = "Pine buys a pair of dual blades anyway. The cheapest one on the stall."
 
 # Voices (owner's story, 2026-12-18; see lore-voices in project notes):
 # Clest - blunt and guarded with strangers, proud, quick-tempered, never
@@ -33,7 +33,7 @@ OPENING = tui.Conversation([
     "everything orange.",
     (PINE, "Shithead. We don't have money."),
     (CLEST, "Huh? You've got coins. I heard 'em."),
-    (PINE, "Those are for your weapon. Since you lost your dagger--"),
+    (PINE, "Those are for your weapon. Since you lost your knife--"),
     (CLEST, "I didn't lose it. It's...\u00a5 stuck in a boar."),
     (PINE, "...In a boar."),
     (CLEST, "It ran. Fast, for something with a knife in it."),
@@ -61,7 +61,6 @@ OPENING = tui.Conversation([
 
 # how each starting weapon is named in running text, and how she carries it
 WEAPON_TEXT = {
-    "Dagger": ("a dagger", "a basic Dagger sheathed by her waist"),
     "Sword": ("a sword", "a basic Sword sheathed at her hip"),
     "Dual Blades": ("a pair of dual blades",
                     "a pair of basic Dual Blades sheathed at her hips"),
@@ -69,13 +68,12 @@ WEAPON_TEXT = {
     "Axe": ("an axe", "a basic Axe hanging from her belt"),
     "Hammer": ("a hammer", "a basic Hammer hanging from her belt"),
     "Spear": ("a spear", "a basic Spear resting on her shoulder"),
-    "Staff": ("a staff", "a basic Staff in hand"),
     "Bow": ("a bow", "a basic Bow slung over her shoulder"),
 }
 
 
 def weapon_of(g):
-    return getattr(g, "starting_weapon", "Dagger")
+    return getattr(g, "starting_weapon", "Dual Blades")
 
 
 def weapon_text(weapon):
@@ -83,16 +81,37 @@ def weapon_text(weapon):
                                     f"a basic {weapon} at her side"))
 
 
+def with_weapon(lines, weapon):
+    """The lines of a talk, with that weapon bought instead of the dual blades."""
+    if weapon == "Dual Blades":
+        return list(lines)
+    a_weapon = weapon_text(weapon)[0]
+    return [(sp, f"Pine buys {a_weapon} anyway. The cheapest one on the stall.")
+            if text == OPENING_BUY else (sp, text)
+            for sp, text in lines]
+
+
 def personalize(log, weapon):
     """A new game's quest log: the opening buys the weapon picked at New
-    Game instead of a dagger. (Saved talks keep their own lines.)"""
-    if weapon == "Dagger":
-        return
+    Game instead of the dual blades. (Saved talks keep their own lines.)"""
     convo = log["opening"].convo
-    a_weapon = weapon_text(weapon)[0]
-    convo.lines = [(sp, f"Pine buys {a_weapon} anyway. The cheapest one on the stall.")
-                   if text == OPENING_BUY else (sp, text)
-                   for sp, text in convo.lines]
+    convo.lines = with_weapon(convo.lines, weapon)
+
+
+# Talks in saves from when there were daggers and staves (gone 2026-12-26):
+# line -> how it goes now.
+_MIA_LEANS = ("Mia steps right past Pine, like he isn't there, and leans in toward "
+              "Clest, who has {}.")
+OLD_LINES = {
+    "Those are for your weapon. Since you lost your dagger--":
+        "Those are for your weapon. Since you lost your knife--",
+    "Pine buys a dagger anyway. The cheapest one on the stall.": OPENING_BUY,
+    "Pine buys a staff anyway. The cheapest one on the stall.":
+        "Pine buys a spear anyway. The cheapest one on the stall.",
+    _MIA_LEANS.format("a basic Dagger sheathed by her waist"):
+        _MIA_LEANS.format(WEAPON_TEXT["Dual Blades"][1]),
+    _MIA_LEANS.format("a basic Staff in hand"): _MIA_LEANS.format(WEAPON_TEXT["Spear"][1]),
+}
 
 
 # ---- quest modifiers
@@ -204,7 +223,7 @@ BET_START = tui.Conversation([
 
 def bet_pond(g):
     """Meeting Kroy and Mia; Mia notices Clest's weapon."""
-    return [line.replace("a basic Dagger sheathed by her waist",
+    return [line.replace("a pair of basic Dual Blades sheathed at her hips",
                          weapon_text(weapon_of(g))[1])
             if isinstance(line, str) else line for line in BET_POND]
 
@@ -215,7 +234,7 @@ BET_POND = [
     (KROY, "Oh, hey! Didn't think anyone else came out this way."),
     (CLEST, "...Who's asking?"),
     "Mia steps right past Pine, like he isn't there, and leans in toward "
-    "Clest, who has a basic Dagger sheathed by her waist.",
+    "Clest, who has a pair of basic Dual Blades sheathed at her hips.",
     (MIA, "...Is that your Keeper? Him?"),
     (PINE_R, "Unfortunately for everyone, yes."),
     (MIA, "Huh. I didn't know they let boys do that."),
@@ -496,15 +515,15 @@ SILVER_INSIDE = [
     (CLEST, "So... what now?"),
     (PINE, "Hand me some of what we've gathered."),
     (CLEST, "What for?"),
-    (PINE, "I'm going to consume it."),
-    (CLEST, "...You're going to eat a piece of WOOD?"),
+    (PINE, "The Lotus is going to consume it."),
+    (CLEST, "...It's going to eat a piece of WOOD?"),
     (PINE, "Consume. Not eat."),
     (CLEST, "What's the difference?"),
-    (PINE, "Quite a lot, actually. Materials help Keepers grow. Things I "
-           "haven't consumed before work best."),
-    (CLEST, "So we pile up wood and give you all of it?"),
-    (PINE, "Not quite. The more I consume of one thing, the less it gives "
-           "me. Eventually, nothing."),
+    (PINE, "Quite a lot, actually. Materials help a Lotus grow. Things it "
+           "hasn't consumed before work best."),
+    (CLEST, "So we pile up wood and give it all of that?"),
+    (PINE, "Not quite. The more it consumes of one thing, the less that "
+           "helps. Eventually, nothing."),
     (CLEST, "Ohhh. So we need different things."),
     (PINE, "Look at you. Learning."),
     (CLEST, "...I'm going to hit you."),
@@ -514,7 +533,7 @@ SILVER_INSIDE = [
 
 
 SILVER_LEVEL = [
-    (PINE, "There we go."),
+    (PINE, "There we go. It grew."),
     (CLEST, "Do you feel stronger?"),
     (PINE, "A bit. And so do you. Come here."),
     (CLEST, "Wait. I'm getting something?"),
@@ -541,7 +560,7 @@ def silver_skills(g):
     says where; the talk stays in their world."""
     return [
         (CLEST, "Done. Is that it?"),
-        (PINE, "Not yet. When I grow, you get to learn something new too."),
+        (PINE, "Not yet. When the Lotus grows, you get to learn something new too."),
         (CLEST, "A new move?"),
         (PINE, "Exactly. Pick one."),
         (CLEST, "Just one?"),
@@ -566,9 +585,9 @@ def silver_celebration(g):
         (PINE, "You do now."),
         (CLEST, "Hehehe."),
         (PINE, "What?"),
-        (CLEST, "If you get stronger, I get stronger?"),
+        (CLEST, "If the Lotus gets stronger, I get stronger?"),
         (PINE, "That's the idea."),
-        (CLEST, "Then we're making you consume EVERYTHING."),
+        (CLEST, "Then we're making it consume EVERYTHING."),
         (PINE, "Within reason."),
         (CLEST, "EVERYTHING, Pine."),
         (PINE, "...Wonderful."),
@@ -589,8 +608,8 @@ PEARL_START = tui.Conversation([
     (PINE, "I heard. Which is why we're hunting pearls."),
     (CLEST, "Pearls?"),
     (PINE, "Ponds have them. Small, cloudy, and the trader pays well."),
-    (CLEST, "...Can you consume those?"),
-    (PINE, "We're not consuming our rent."),
+    (CLEST, "...Can the Lotus consume those?"),
+    (PINE, "It's not consuming our rent."),
     (CLEST, "Fine. Pond. Let's go."),
 ])
 
@@ -766,21 +785,7 @@ TORCH = "Resin Torch"
 TORCH_WOOD, TORCH_RESIN = 2, 1
 WREN_PAY = 50                       # copper. PLACEHOLDER
 
-LOOMING_0 = [
-    "Clest tears into a loaf of bread on the Guild Hall steps.",
-    (CLEST, "...Oh. I forgot bread could taste like this."),
-    (PINE, "It's just bread."),
-    (CLEST, "It's good bread. And I'm allowed an opinion with my mouth "
-            "full."),
-    (PINE, "Technically, no."),
-    (CLEST, "Technically, I don't care. So what now? Another commission?"),
-    (PINE, "The board's empty. I was thinking the Looming Forest."),
-    (CLEST, "The dark one? Half the city won't go near it."),
-    (PINE, "Scared?"),
-    (CLEST, "Of trees? Please. I'm asking why you want to."),
-    (PINE, "Better materials. They sell for more."),
-    (CLEST, "...Now you're speaking my language."),
-]
+# (Their talk on the Guild Hall steps now opens "The East Road": gates.py)
 LOOMING_1 = [
     "Under the first trees, a woodcutter sits on a stump, glaring into the "
     "dark.",
@@ -1036,8 +1041,8 @@ STRANGERS_3 = [
     "The bandit bolts into the trees, leaving a heavy satchel in the straw.",
     (CLEST, "He got the first hit. On ME."),
     (PINE, "People don't wait their turn."),
-    (CLEST, "I didn't hear him at all. Sprites make a racket. He didn't "
-            "make a sound."),
+    (CLEST, "I heard two men breathe behind a wagon. Him, I didn't hear "
+            "until the twig."),
     (PINE, "Next time you will."),
     (CLEST, "Next time I will."),
     (PINE, "I know. Pick up the satchel. And let me see that arm."),
@@ -1215,9 +1220,9 @@ def steel_start(g):
 
 
 def steel_finish(g):
-    """Turn the story knife into the enchanted dagger Clest kept."""
+    """Turn the story knife into the enchanted weapon Clest kept."""
     import enchanting
-    from items.weapons.dagger import BANDIT_KNIFE
+    from items.weapons.dual_blades import BANDIT_KNIFE
     if g.bag.take(KNIFE):
         effect = enchanting._effect("DEX", "Uncommon", None, g.rng)
         name = enchanting.make(g, BANDIT_KNIFE.name, slots=[[effect], None])

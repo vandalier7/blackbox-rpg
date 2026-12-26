@@ -47,12 +47,15 @@ def inflict(b, name, holder, turns, clock="own", text=None, **data):
     """Start a status on someone with a log line. Poisoned stacks."""
     old = b.statuses.get(holder, name)
     if name == "Poisoned" and old:
+        # Stacking bypasses StatusBook.add and its normal feedback hooks.
+        fx = getattr(b, "fx", None)
+        fx = fx if getattr(fx, "full", False) else None
+        if fx:
+            fx.hold(holder)
         old.data["stacks"] = min(POISON_CAP, old.data["stacks"] + data.get("stacks", 1))
         old.turns = max(old.turns, turns)
         s = old
-        # Stacking bypasses StatusBook.add and its normal feedback hook.
-        fx = getattr(b, "fx", None)
-        if getattr(fx, "full", False):
+        if fx:
             fx.on_status(holder, name)
     else:
         if name == "Poisoned":
@@ -82,8 +85,8 @@ def _inflict(*args, **kwargs):
 def _self(name, turns, text, **data):
     """A skill that only buffs the enemy."""
     def do(b, skill):
-        b.say(f"{skill.name}!\n{b.enemy.name} {text}", "alert", RED)
         b.statuses.add(name, b.enemy, turns, "own", **data)
+        b.say(f"{skill.name}!\n{b.enemy.name} {text}", "alert", RED)
     return do
 
 
@@ -238,8 +241,8 @@ def _fire_breath(b, skill):
 
 
 def _enrage(b, skill):
-    b.say(f"{skill.name}!\n{b.enemy.name} is Enraged!", "alert", RED)
     b.statuses.add("Enraged", b.enemy, 99, "own", mul=1.3)   # rest of the battle
+    b.say(f"{skill.name}!\n{b.enemy.name} is Enraged!", "alert", RED)
 
 
 def _no(name):

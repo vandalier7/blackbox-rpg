@@ -1,15 +1,20 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+
 from PyInstaller.utils.hooks import collect_submodules
 
 hiddenimports = ['enchanting']
 hiddenimports += collect_submodules('testcontent')
+
+# what the item editor saved, if it was ever used
+item_edits = [('items/item_edits.json', 'items')] if os.path.exists('items/item_edits.json') else []
 
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('images', 'images'), ('music', 'music'), ('ambience', 'ambience'), ('sounds', 'sounds')],
+    datas=[('images', 'images'), ('music', 'music'), ('ambience', 'ambience'), ('sounds', 'sounds')] + item_edits,
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},

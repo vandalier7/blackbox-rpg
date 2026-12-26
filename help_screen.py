@@ -104,7 +104,7 @@ ENTRIES = (
     Entry("Map", travel_known), Entry("Exploring", explore_known),
     Entry("Merchandise Trader", lambda g: reached(g, "silver_debt", 1)),
     Entry("Lotus Rental", lotus_known), Entry("Consumption", consume_known),
-    Entry("Keeper Leveling", consume_known),
+    Entry("Lotus Leveling", consume_known),
     Entry("Attributes", attribute_known), Entry("Brutality", attribute_known),
     Entry("Dexterity", attribute_known), Entry("Vitality", attribute_known),
     Entry("Tenacity", attribute_known),

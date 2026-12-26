@@ -11,8 +11,8 @@ placeholder).
 
 WEAPON RULES (owner's COMBAT_DESIGN.md)
 ---------------------------------------
-- 10 classes: Barehanded, Sword, Greatsword, Axe, Dagger, Dual Blades,
-  Spear, Bow, Staff, Hammer. Barehanded is not an item (= no weapon).
+- 8 classes: Barehanded, Sword, Greatsword, Axe, Dual Blades, Spear, Bow,
+  Hammer. (2026-12-26: daggers became Dual Blades, staves Spears.) Barehanded is not an item (= no weapon).
 - EVERY weapon item owns its own ATK and ACC formulas and SPD modifier;
   there is NO universal formula. Two weapons of one class may differ.
   Don't replace per-weapon formulas with a generic one.
@@ -26,11 +26,9 @@ BASE WEAPONS  [BASE]  (weapons.py; atk with all attributes 10 in brackets)
   Sword       BRU x1.5 + 5                     ACC 90+DEX x1.5  SPD -1  [20]
   Greatsword  BRU x2 + 8                       ACC 85+DEX       SPD -3  [28]
   Axe         BRU x1.75 + 5                    ACC 85+DEX       SPD -2  [22.5]
-  Dagger      BRU x0.5 + DEX + 3               ACC 90+DEX x2    SPD +1  [18]
   Dual Blades BRU x0.5 + DEX x1 + 3            ACC 85+DEX x2    SPD +1  [18]
   Spear       BRU x0.5 + DEX x1.5 + 8          ACC 85+DEX x1.5  SPD -4  [28]
   Bow         DEX x2 + 8                       ACC 70+DEX x2    SPD -2  [28]
-  Staff       BRU x0.5 + DEX x0.5 + TEN + 3    ACC 90+DEX       SPD  0  [23]
   Hammer      BRU + TEN + 5                    ACC 80+DEX       SPD -2  [25]
               (test build: BRU + VIT + 5)
   NOTE: Dual Blades, Spear and Bow were changed on 2026-12-18 with the
@@ -40,13 +38,13 @@ BASE WEAPONS  [BASE]  (weapons.py; atk with all attributes 10 in brackets)
   Bow special "Opening Advantage" (one free attack if the fight starts in
   the player's favour) is NOT built: its trigger is undecided.
   All base weapon items are Common, descriptions PLACEHOLDER.
-  Weaponsmith prices (PLACEHOLDER): Dagger 40, Staff 200, Sword 250,
+  Weaponsmith prices (PLACEHOLDER): Sword 250,
   Spear 280, Axe 300, Bow 300, Hammer 350, Dual Blades 400, Greatsword 600.
 
 TEST-BUILD WEAPONS  [TEST]  (testcontent/items.py + balance.py)
   Bog Iron Sword (Sword, C, 320c)       BRU x1.6 + 6
   Thornbrand (Sword, U, 700c)           BRU x1.4 + DEX x0.3 + 5, Barbed
-  Obsidian Fang (Dagger, U, 520c)       BRU x0.5 + DEX x1.1 + 4, Keen
+  Obsidian Fang (Dual Blades, U, 520c)  BRU x0.5 + DEX x1.1 + 4, Keen
   Dewsilk Twins (Dual Blades, U, 650c)  BRU x0.5 + DEX x1.1 + 4, SPD +1, Barbed
   Ironbark Maul (Hammer, C, 380c)       BRU + TEN x1.2 + 6 (test build: VIT for TEN)
   Golemfist (Hammer, R, 1400c)          BRU x1.1 + TEN + 7, SPD -3, Concussive
@@ -54,8 +52,8 @@ TEST-BUILD WEAPONS  [TEST]  (testcontent/items.py + balance.py)
   Ember Hatchet (Axe, U, 600c)          BRU x1.75 + 6, Searing
   Reed Pike (Spear, C, 300c)            BRU x0.5 + DEX x1.5 + 9, SPD -3
   Heartwood Longbow (Bow, R, 1200c)     DEX x2.2 + 9, Opening Advantage (unbuilt)
-  Sprite-Glass Staff (Staff, U, 550c)   BRU x0.5 + DEX x0.5 + TEN + 4, Attuned
-  Lily Rod (Staff, U, 500c)             DEX x0.5 + TEN x1.3 + 3, Lifebloom
+  Sprite-Glass Spear (Spear, U, 550c)   BRU x0.5 + DEX x0.5 + TEN + 4, Attuned
+  Lily Spear (Spear, U, 500c)           DEX x0.5 + TEN x1.3 + 3, Lifebloom
   Magma Cleaver (Greatsword, Epic, craft only)  BRU x2.1 + 10, SPD -4, Searing
   Bog Iron Greatsword (Greatsword, U, 650c, balance.py)  BRU x2.1 + 10, SPD -3
   Specials (mods added per battle): Barbed 20% Bleed on hit (3 turns);

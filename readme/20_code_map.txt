@@ -5,8 +5,15 @@ All in rpg/. Python standard library only. Main .py files use CRLF.
 ENTRY POINTS
   main.py        `import game; game.main()`  (BASE GAME)
   testing.py     TEST BUILD: copy of game.py + testcontent hook, saves_test/
-  demo.py        demo menu of standalone experiments (demo_old.py = older)
+  demo.py        the BASE GAME in its own window (window/, needs pygame)
+  demo_menu.py   demo menu of standalone experiments (demo_old.py = older)
   _launch.bat    launcher: d / g / t / p (git pull) / q
+
+WINDOW
+  window/        app.py (window, keys, frames; the game runs in a 2nd thread),
+                 text.py (character grid), art.py (high-res layer).
+                 tui.core.backend is the Window, or None in a terminal.
+                 A screen puts high-res art on layer.art.
 
 GAME MODULES
   game.py        content tables (PATCH_COLORS, RULES = areas, CITIES (old

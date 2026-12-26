@@ -63,6 +63,13 @@ def city_tiles(name, facing):
              for x, k in enumerate(row) if k}, spec["gate"])
 
 
+def built(tiles):
+    """The tiles that need room in the world: not a city's gardens and water,
+    which an area may cover."""
+    from city import OPEN_GROUND
+    return [c for c, kind in tiles.items() if kind not in OPEN_GROUND]
+
+
 def city_place(world, name, from_area, exit_cell, side):
     """{world cell: kind} for city `name` entered from an exit."""
     ox, oy = world.origins[from_area]
@@ -95,7 +102,7 @@ def occupied(world):
             for c in cells_of(world, name):
                 out[c] = name
     for name, (*_, tiles) in cities(world).items():
-        for c in tiles:
+        for c in built(tiles):
             out.setdefault(c, name)
     return out
 
@@ -268,7 +275,7 @@ def fitter(world, rule, rng):
                        for i in range(1, 3))
         # a city: its whole map has to fit outside this area's box
         tiles, (gx, gy) = city_tiles(target, OPPOSITE[side])
-        for tx, ty in tiles:
+        for tx, ty in built(tiles):
             c = (cell[0] - gx + tx, cell[1] - gy + ty)
             if c in taken or c in held or \
                     (ox <= c[0] < ox + w and oy <= c[1] < oy + h):

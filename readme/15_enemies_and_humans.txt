@@ -48,7 +48,7 @@ HUMANS  [BASE]  (humans.py; numbers PLACEHOLDER)
   Bandit (BRU)   HP 62 ATK 13 DEF 2 SPD 8  ACC 90  EVA 7  coin 6-14
                  gear: Sword, Axe, Leather Cap, Leather Vest
   Poacher (DEX)  HP 48 ATK 11 DEF 1 SPD 11 ACC 110 EVA 13 coin 4-10
-                 gear: Bow, Dagger, Leather Boots/Leggings
+                 gear: Bow, Dual Blades, Leather Boots/Leggings
   Deserter (VIT) HP 90 ATK 10 DEF 5 SPD 5  ACC 85  EVA 3  coin 8-18
                  gear: Spear, Greatsword, Chain Coif, Chainmail, Iron Helm
   Hedge Mage (TEN) HP 50 ATK 12 DEF 1 SPD 9 ACC 95 EVA 9 RES 10% coin 6-16
@@ -88,7 +88,7 @@ LEVEL BANDS AND TOUGHER ENEMIES  [TEST]  (testcontent/world.py, enemies.py)
   the owner's 100-bot run. Starred bosses skip BAND_SCALE (balance.py
   tunes them).
 - Wren's side quest (Looming Forest) also gives a weapon for Clest's
-  highest attribute: BRU Axe, DEX Spear, TEN Staff, VIT Hammer.
+  highest attribute: BRU Axe, DEX Spear, TEN Spear, VIT Hammer.
 - From the Looming Forest on, the base sprites get skills
   (enemies.SPRITE_KITS): Grass Rooting Vines; Flower Pollen Haze, Needle
   Volley; Muddle Toxic Spittle; Rock Harden, Quake.

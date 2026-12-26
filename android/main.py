@@ -1,0 +1,47 @@
+"""Where the Android app starts (python-for-android runs main.py).
+
+The same game as demo.py. Saves go to the app's own folder, outside the game's
+files, so that installing a newer version over this one keeps them."""
+
+import os
+import sys
+import traceback
+
+HOME = os.environ.get("ANDROID_PRIVATE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "phone_home")
+HOME = os.path.join(HOME, "clest_and_pine")
+os.makedirs(HOME, exist_ok=True)
+os.environ.setdefault("SDL_ANDROID_TRAP_BACK_BUTTON", "1")
+os.environ.setdefault("SDL_IOS_ORIENTATIONS", "LandscapeLeft LandscapeRight")     # (SDL's hint for Android too)
+os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "1")
+
+
+def play():
+    import saving
+    saving._BASE = HOME
+    import game
+    game.main()
+
+
+def start():
+    from window import app
+    import phone
+    app.Window = phone.Phone
+    app.run(play)
+
+
+if __name__ == "__main__":
+    try:
+        start()
+    except (KeyboardInterrupt, SystemExit):
+        pass
+    except BaseException:
+        words = traceback.format_exc()
+        print(words, file=sys.stderr)
+        try:
+            with open(os.path.join(HOME, "crash_log.txt"), "w", encoding="utf-8") as f:
+                f.write(words)
+        except OSError:
+            pass
+        import phone
+        phone.show_error(words, HOME)
+    sys.exit(0)

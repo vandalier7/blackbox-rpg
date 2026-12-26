@@ -14,8 +14,8 @@ ATTRS = ("BRU", "DEX", "VIT", "TEN")
 # Coefficients in hundredths. Barehanded remains an independent control.
 COEFF = {
     "Sword": (120,0,0,0), "Greatsword": (140,0,0,0), "Axe": (140,0,0,0),
-    "Hammer": (100,0,50,0), "Spear": (40,75,0,0), "Dagger": (20,90,0,0),
-    "Dual Blades": (50,75,0,0), "Bow": (0,150,0,0), "Staff": (15,15,0,100),
+    "Hammer": (100,0,50,0), "Spear": (40,75,0,0),
+    "Dual Blades": (50,75,0,0), "Bow": (0,150,0,0),
     "Barehanded": (100,0,0,0),
 }
 POINTS = (0, 15, 30, 45, 60)

@@ -53,7 +53,7 @@ class TurnFlow(unittest.TestCase):
                 key = next(keys)
                 if key == "esc":
                     frame = scr._compose(*size)
-                    self.assertIn("Restore Full HP", "".join(c[0] for row in frame for c in row))
+                    self.assertIn("Fill Every Bar", "".join(c[0] for row in frame for c in row))
                 return key
             with patch.object(tui.menus, "read_key", read), patch.object(tui, "sfx"), patch.object(view, "say"):
                 self.assertEqual(turnflow.run(view), outcome)
@@ -61,6 +61,68 @@ class TurnFlow(unittest.TestCase):
                 self.assertEqual(ally.now("HP"), ally.most("HP"))
             self.assertTrue(all(e.alive == (outcome == "run") for e in b.enemies))
             view.close()
+
+    def test_the_fill_cheat_fills_every_bar_and_wakes_the_menu(self):
+        for actor, stat, submenu in (("clest", "SP", False), ("pine", "MP", False), ("pine", "MP", True)):
+            g, b = fixture()
+            scr = tui.Screen(out=io.StringIO())
+            view = combat.BattleScreen(scr, game.GameScreen(scr, g), b)
+            for who, power in ((b.clest, "SP"), (b.pine, "MP")):
+                who.change("HP", -10)
+                who.change(power, -who.most(power))
+            who = getattr(b, actor)
+            if submenu:                      # (enough for one spell, so the list opens)
+                b.pine.change("MP", min(turnflow.spell_cost(b, n) for n in b.pine.equipped_spells()))
+            seen = []
+            keys = iter((["1"] if submenu else []) + ["f1", "down", "down", "enter", "esc"])
+            real = turnflow.DeclarationMenu
+
+            def menu(*args, **kwargs):
+                made = real(*args, **kwargs)
+                seen.append((made.title, made.options[0].enabled))
+                return made
+            with patch.object(tui.menus, "read_key", lambda: next(keys)), patch.object(tui, "sfx"), \
+                    patch.object(turnflow, "DeclarationMenu", menu):
+                self.assertIsNone(turnflow.choose(view, who, []))
+            for ally, power in ((b.clest, "SP"), (b.pine, "MP")):
+                for bar in ("HP", power):
+                    self.assertEqual(ally.now(bar), ally.most(bar))
+            self.assertEqual(seen[0][1], submenu)
+            self.assertTrue(seen[-1][1])
+            self.assertEqual(len(seen), 3 if submenu else 2)
+            view.close()
+
+    def test_the_speed_cheat_gives_her_two_actions_every_round(self):
+        g, b = fixture()
+        for e in b.enemies:                  # (they would win the race every time)
+            e.spd = b.clest.spd + 500
+        scr = tui.Screen(out=io.StringIO())
+        view = combat.BattleScreen(scr, game.GameScreen(scr, g), b)
+        bonuses, cards = [], []
+
+        def pick(view, actor, previous):
+            if actor is b.pine:
+                return turnflow.Declaration(actor, ("wait",))
+            if not bonuses and len(previous) == 1:
+                keys = iter(["down", "down", "down", "enter"])
+                with patch.object(tui.menus, "read_key", lambda: next(keys)):
+                    turnflow.battle_cheats(view)         # switched on in the middle of the first round
+            return turnflow.Declaration(actor, combat.DEFEND)
+
+        def resolve(b, picks, bonus, after):
+            bonuses.append((bonus, sum(d.actor is b.clest for d in picks)))
+            if len(bonuses) == 3:
+                b.result = "win"
+            else:
+                b.extra = b.enemies[0]
+        with patch.object(turnflow, "choose", pick), patch.object(turnflow, "resolve", resolve), \
+                patch.object(tui, "sfx"), patch.object(view, "say"), \
+                patch.object(b, "announce_extra", cards.append):
+            turnflow.run(view)
+        self.assertEqual(bonuses, [(b.clest, 2)]*3)
+        self.assertEqual(cards, [b.clest]*2)
+        self.assertTrue(g.speed_cheat)
+        view.close()
 
     def test_two_clest_actions_are_adjacent_and_one_round_tick(self):
         g,b = fixture()

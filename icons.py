@@ -31,6 +31,9 @@ ITEM_DIR = os.path.join(HERE, "images", "items")
 # item packs, mapped 2026-12-18). A file named after the thing itself
 # (images/portraits/<enemy>.png, images/items/<item>.png) still wins, so
 # to change a pick, rename a file or edit a line here.
+# who has somebody's picture -> images/portraits/<file>.png
+PEOPLE_ART = {"Trader": "genericMan1", "Guild Receptionist": "genericYoungWoman1", "Hollis": "genericWoman1", "Nessa": "genericWoman2"}
+
 ENEMY_ART = {                       # enemy -> images/portraits/<file>.png
     # base game
     "Grass Sprite": "grassSprite",
@@ -71,19 +74,15 @@ ENEMY_ART = {                       # enemy -> images/portraits/<file>.png
 ITEM_ART = {                        # item -> images/items/<file>.png
     "Sword": "sword_01c",
     "Bow": "bow_01a",
-    "Staff": "staff_01a",
     # test build (testcontent/items.py)
     "Bog Iron Sword": "sword_02a",
     "Thornbrand": "sword_03a",
     "Heartwood Longbow": "bow_02a",
-    "Sprite-Glass Staff": "staff_03c",
-    "Lily Rod": "staff_03a",
     "Magma Cleaver": "sword_02e",
 }
 CLASS_ART = {                       # weapon class -> its fallback picture
     "Sword": "sword_01c",
     "Bow": "bow_01a",
-    "Staff": "staff_01a",
 }
 
 # tint colours for named colours (tui's names -> rgb)
@@ -303,8 +302,8 @@ def portrait_paths(name):
     boss = ENEMIES.get(name, {}).get("boss_portrait")
     if boss:
         out.insert(0, os.path.join(HERE, "images", "bossPortraits", boss + ".png"))
-    for enemy, art in ENEMY_ART.items():
-        if slug(enemy) == key:
+    for who, art in {**PEOPLE_ART, **ENEMY_ART}.items():
+        if slug(who) == key:
             out.append(os.path.join(PORTRAIT_DIR, art + ".png"))
     return out
 
@@ -328,6 +327,18 @@ def is_grey(img):
 
 
 _portraits = {}
+# whose picture is another one in the game's own window (a terminal has no
+# room for what they hold beside them: there they keep the one that has it)
+WINDOW = {"clest": os.path.join(HERE, "images", "clest", "stand.png")}
+worn = None            # window/hats.py: fn() -> the folder of the headgear Clest has on, or None
+_hers = {}             # id(cells) of her pictures in the window -> how they were asked for
+
+
+def as_now(cells):
+    """A picture of Clest that somebody kept, with the headgear she has on now.
+    Any other picture comes back as it is."""
+    how = _hers.get(id(cells)) if tui.core.backend is not None else None
+    return portrait(["clest"], *how[:3], size=how[3]) if how else cells
 
 
 def portrait(names, half=False, dim=1.0, flip=False, *, size=16):
@@ -339,10 +350,13 @@ def portrait(names, half=False, dim=1.0, flip=False, *, size=16):
     (for whoever stands on the right). None if none exists."""
     if isinstance(names, str):
         names = [names]
-    key = (tuple(names), half, dim, flip, size)
+    window = tui.core.backend is not None
+    hat = worn() if worn and window and "clest" in names else None
+    key = (tuple(names), half, dim, flip, size, window and any(n in WINDOW for n in names), hat)
     if key not in _portraits:
         cells = None
-        paths = [p for n in names for p in portrait_paths(n)]
+        paths = [os.path.join(HERE, "images", "clest", hat, "stand.png")] if hat else []
+        paths += [p for n in names for p in ([WINDOW[n]] if window and n in WINDOW else []) + portrait_paths(n)]
         for path in paths:
             if pixelart is not None and os.path.exists(path):
                 try:
@@ -363,6 +377,8 @@ def portrait(names, half=False, dim=1.0, flip=False, *, size=16):
                                           transparent_bg=tui.INHERIT)
                 break
         _portraits[key] = cells
+        if window and names == ["clest"] and cells:
+            _hers[id(cells)] = half, dim, flip, size
     return _portraits[key]
 
 
@@ -371,6 +387,7 @@ def clear_cache():
     _images.clear()
     _cells.clear()
     _portraits.clear()
+    _hers.clear()
 
 
 class IconLog:

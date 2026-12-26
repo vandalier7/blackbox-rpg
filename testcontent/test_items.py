@@ -158,11 +158,11 @@ class ItemTests(unittest.TestCase):
     def test_lifebloom_and_attuned(self):
         self.c.stats["SP"] = [100, 100]
         self.b.crits = lambda *a, **k: False
-        self.wield("Lily Rod")
+        self.wield("Lily Spear")
         self.c.stats["HP"][0] = 10
         self.b.seeker_attack()
         self.assertEqual(self.c.now("HP"), 12)
-        self.wield("Sprite-Glass Staff")
+        self.wield("Sprite-Glass Spear")
         self.assertEqual(self.b.heal(self.c, 4, "Regenerate"), 5)
         self.assertEqual(self.b.heal(self.c, 4, "Health Potion"), 4)
 

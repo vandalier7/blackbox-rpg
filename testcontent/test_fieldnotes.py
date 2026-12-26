@@ -39,7 +39,7 @@ class FieldNotes(unittest.TestCase):
             with patch("tui.menus.read_key", read):
                 gs.inventory()
             self.assertIn("Bag ", views[-1])
-            self.assertIn("Esc back", views[-1])
+            self.assertRegex(views[-1], r"Esc +back")
 
     def test_completion_excludes_holes(self):
         area = self.g.world.area

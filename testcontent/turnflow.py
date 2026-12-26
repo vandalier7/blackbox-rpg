@@ -1,12 +1,13 @@
 """Declare a complete squad turn, then resolve it without further input."""
 from dataclasses import dataclass
 from pathlib import Path
+import time
 
 import active_skills
 import battle_skills
 import combat
 import tui
-from . import squads as SQ
+from . import battlehud, squads as SQ
 
 
 @dataclass
@@ -33,22 +34,34 @@ class _EndBattle(Exception):
     """Leave nested command and target menus without committing a turn."""
 
 
+def speed_cheat(b):
+    """Clest gets the speed bonus in every round. Stays on from battle to
+    battle until it is switched off or the game is closed; never saved."""
+    return getattr(b.game, "speed_cheat", False)
+
+
 def battle_cheats(view):
     b = view.b
     if b.result is not None:
         return
     cols, rows = view.scr.size()
-    w, h = min(28, cols), 5
+    w, h = min(28, cols), 6
+    fast = speed_cheat(b)
     options = [tui.Option("Win", lambda: -2),
                tui.Option("Run", lambda: -3),
-               tui.Option("Restore Full HP", lambda: -4)]
+               tui.Option("Fill Every Bar", lambda: -4),
+               tui.Option(f"Speed Every Turn: {'On' if fast else 'Off'}", lambda: -5)]
     choice = tui.Menu(view.scr, (cols-w)//2, max(0, (rows-h)//2), w, h,
                       options, title="Battle Cheats", border="round",
                       border_color="yellow", escape_returns=-1).run()
     if choice == -4:
         for ally in (b.clest, b.pine):
-            ally.change("HP", ally.most("HP"))
+            for stat in ("HP", "SP", "MP"):
+                ally.change(stat, ally.most(stat))
+        view._refilled = True       # (choose() opens its menu again: more can be afforded now)
         view.draw()
+    elif choice == -5:
+        b.game.speed_cheat = not fast
     elif choice in (-2, -3):
         if choice == -2:
             for enemy in b.enemies:
@@ -75,7 +88,7 @@ class DeclarationMenu(tui.Menu):
     def handle_key(self, k):
         if k == "f1":
             battle_cheats(self.view)
-            return True
+            return -2 if getattr(self.view, "_refilled", False) else True
         if k in self.seek_submenu:
             row, open_at = self.seek_submenu[k]
             self.index = row
@@ -103,6 +116,7 @@ def choose(view, actor, previous):
     """One declaration, including its target. Esc returns to the prior pick."""
     b = view.b
     rooted = b.statuses.has(b.clest, "Rooted")
+    view._refilled = False
     view._choosing = actor
     view.draw()
     view._turn_cue(actor) if hasattr(view, "_turn_cue") else None
@@ -127,7 +141,7 @@ def choose(view, actor, previous):
     def target_choice(choice, label, ally=False, skill=None):
         who = view.pick_sprite(ally, label, clear_focus=True)
         if who is None:
-            return None
+            return -2 if view._refilled else None
         return done(choice, who, skill)
 
     def ability_menu(title, color, opts, initial):
@@ -142,7 +156,7 @@ def choose(view, actor, previous):
         if initial is not None:
             submenu.index = initial
         submenu.run()
-        return -2 if picked else None
+        return -2 if picked or view._refilled else None
 
     options = []
     if actor is b.pine:
@@ -182,7 +196,7 @@ def choose(view, actor, previous):
                     return done((kind, name))
                 return select
             battle_inventory(view, targeted)
-            return -2 if picked else None
+            return -2 if picked or view._refilled else None
         from .inventory import battle_items
         supplies = battle_items(b)
         stake = any(o.name == "Resin Stake" for o in supplies)
@@ -266,7 +280,7 @@ def choose(view, actor, previous):
         memory[actor.name] = options[menu.index].label
         clear_focus()
     if not picked:
-        return None
+        return choose(view, actor, previous) if view._refilled else None
     d = picked[0]
     return price(b, d)
 
@@ -388,6 +402,8 @@ def run(view):
         while b.result is None:
             pending_cheat()
             bonus, b.extra = b.extra, None
+            if speed_cheat(b):
+                bonus = b.clest
             actors = [b.pine] if b.pine.alive else []
             if not b.statuses.has(b.clest, "Stunned"):
                 actors.extend([b.clest] * (2 if bonus is b.clest else 1))
@@ -396,6 +412,10 @@ def run(view):
             try:
                 while len(picks) < len(actors):
                     d = choose(view, actors[len(picks)], picks)
+                    if speed_cheat(b) and bonus is not b.clest:     # (switched on just now: this round counts too)
+                        bonus = b.clest
+                        if b.clest in actors:
+                            actors.append(b.clest)
                     if d is None:
                         if picks:
                             old = picks.pop()
@@ -414,7 +434,11 @@ def run(view):
             # Last declaration commits; don't show a second confirmation.
             view._choosing = None
             view.automatic = True
+            if getattr(view, "hd", False):
+                speed_push(view)
             resolve(b, picks, bonus, after)
+            if speed_cheat(b) and b.result is None and b.clest.alive:
+                b.extra = b.clest
             if b.extra and b.result is None:
                 b.announce_extra(b.extra)
         return b.result
@@ -426,8 +450,64 @@ def run(view):
         b.finish()
 
 
+SWOOP = 1.6                  # seconds the card takes from side to side
+PUSH = .45                   # seconds the round waits for the speed bar's wave
+
+
+def speed_push(view):
+    """The round is confirmed: a wave pushes the speed bar to where the round
+    will bring it. The window draws the wave (window/art.py)."""
+    before = battlehud.speed_state(view)
+    view.speed_ahead, view.speed_spent = True, False
+    view.tip += 1
+    with view.scr.lock:
+        view.infop.show()
+        view.draw()
+        view.scr.render()
+    if battlehud.speed_state(view)[:2] != before[:2]:
+        view.playout_wait(PUSH)
+
+
+def speed_swoop(view, who):
+    """In the game's own window: a card flies across the fight, from Clest's
+    side or from the enemies'. The window draws it (window/art.py)."""
+    scr, clest = view.scr, who is view.b.clest
+    tui.sfx("speed" if clest else "speed_foe")
+    layer = tui.Layer(0, 0, *scr.size())
+    card = {"kind": "swoop", "over": True, "at": 0.0, "way": 1 if clest else -1,
+            "fg": "#62ff91" if clest else "#ff536d", "name": str(who.name),
+            "cells": view._cells(who),
+            "logo": str(Path(__file__).resolve().parent.parent / "images" / "speedBoost.png")}
+    layer.art = [card]
+    bar = None
+    if view.b.extra is who and view.speed_bar.art:
+        # The bar comes along above the dark, and empties as the card flies by.
+        at = view.speed_bar
+        bar = dict(at.art[0], over=True, x=at.x, y=at.y, drain=0.0)
+        layer.art.append(bar)
+        view.speed_carded, at.art = True, None
+    scr.add(layer)
+    try:
+        scr.render()
+        while card["at"] < 1:
+            start = time.monotonic()
+            view.playout_wait(.012)
+            passed = (time.monotonic() - start) * getattr(view, "playout_rate", 1)
+            card["at"] = min(1, card["at"] + max(.012, passed) / SWOOP)
+            if bar:
+                bar["drain"] = max(0, min(1, (card["at"]-.3) / .45))
+    finally:
+        scr.remove(layer)
+        if bar:
+            view.speed_carded, view.speed_spent = False, True
+            view.draw()
+        scr.render()
+
+
 def speed_notice(view, who):
     """Open a bordered center slit, hold the title, then close the slit."""
+    if getattr(view, "hd", False):
+        return speed_swoop(view, who)
     import pixelart
     b, scr = view.b, view.scr
     player = who is b.clest

@@ -214,6 +214,8 @@ def end_round(self):
 
 
 def advance_speed(self):
+    if getattr(self, "fx", None) is not None:
+        self.fx.speed_ahead = False      # what the window's bar showed early is real now
     alive = alive_enemies(self)
     if not alive:
         return None

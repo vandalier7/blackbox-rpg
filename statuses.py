@@ -63,4 +63,6 @@ ENEMY_DEBUFFS_ALL = ("Poisoned", "Burning", "Bleeding", "Exposed", "Slowed", "Da
 GOOD_STATUSES = {"Regrowth", "Hasted", "Kindled", "Barkhide", "Scale Ward", "Braced", "Thorn Coat",
                  "Flame Edge", "Cinder Guard", "Hawk Eye", "Sanctuary", "Unbroken",
                  "Smoke", "Counter", "Riposte", "Counterguard", "Deflect", "Iron Skin",
-                 "Bark Skin", "Hardened", "Burrowed", "Enraged", "Berserk"}
+                 "Bark Skin", "Hardened", "Burrowed", "Enraged", "Berserk",
+                 "Guarded", "Steadfast", "Fortress", "Evasive", "Endure", "Defiance",
+                 "Thorn Armor", "Roar", "Last Stand"}

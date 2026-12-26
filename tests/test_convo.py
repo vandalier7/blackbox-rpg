@@ -91,7 +91,7 @@ class TypingTests(unittest.TestCase):
         self.assertFalse(any(fast))
 
     def test_cut_off_detection(self):
-        self.assertTrue(talk._cut_off("Since you lost your dagger--"))
+        self.assertTrue(talk._cut_off("Since you lost your knife--"))
         self.assertTrue(talk._cut_off("Wait--\u00a5"))
         self.assertFalse(talk._cut_off("Mine does not-- ...okay."))
         self.assertFalse(talk._cut_off("Fine."))

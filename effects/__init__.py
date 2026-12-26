@@ -2,11 +2,15 @@
 
 from statuses import GOOD_STATUSES
 from . import bleed, buff, burn, debuff, heal, poison, stun, weaken, rooted
+from .boons import BOONS
 from .particles import DURATION
 
 STATUS_EFFECTS = {"Bleeding": bleed, "Poisoned": poison, "Burning": burn, "Stunned": stun,
                   "Weakened": weaken, "Hesitant": weaken, "Blunted": weaken,
-                  "Rooted": rooted}
+                  "Rooted": rooted, **BOONS}
+
+
+GOOD = GOOD_STATUSES | set(BOONS)
 
 
 def status(view, who, name, *, audible=True, **options):

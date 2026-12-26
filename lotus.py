@@ -1,5 +1,5 @@
 """
-lotus.py - the Lotus: a (rented) nomadic base where Pine levels up.
+lotus.py - the Lotus: a (rented) nomadic base that levels up.
 
 In a city you pay to use a lotus for a while (1 silver for 24 game hours).
 Out in the wilds Pine will build one for free; that comes later, and it
@@ -12,6 +12,7 @@ Inside, Pine can:
     Cook      handed in by the caller (the game screen has the real
               cooking screen); greyed out when there's none
     Craft     the same: the game screen hands in its crafting screen
+    Seed      the seed that is planted in the Hearth
     ...and Upgrade Seeker / Store, greyed out for now.
 
 Game time keeps burning while you're inside: every minute Pine spends
@@ -21,8 +22,8 @@ State lives in game.lotus (made on first use):
     until     game second when the rental ends (0 = never rented)
     paused    optional: expiry is suspended until the rental resumes
     visits    number of times the Lotus was entered
-    xp        Pine's XP toward the next level
-    consumed  material -> how many times Pine has eaten it
+    xp        the Lotus's XP toward its next level
+    consumed  material -> how many times the Lotus has consumed it
 
 Mod keys used (see mods.py / README section 4):
     lotus.rent       price in copper
@@ -42,6 +43,7 @@ import screen_sizes
 import station
 import weapons
 
+from items import cheats
 from items.runes import RUNE_RECIPES
 
 GOLD = 10000                     # copper per gold
@@ -64,14 +66,113 @@ CONSUME = {
               "epic": 30, "legendary": 80},
 }
 
-# What a level-up gives Pine. PLACEHOLDER; later this should be stat mods
+# What a level of the Lotus gives Pine. PLACEHOLDER; later this should be stat mods
 # (README section 9, gap 1) instead of editing his pools directly.
 LEVEL_GAIN = {"HP": 5, "MP": 3}
+
+# Every BONUS_EVERY levels Clest and Pine get this many points on top.
+BONUS_EVERY, BONUS_POINTS = 5, 2
+
+# More room inside and in the garden (the owner's levels): a ring of tiles on
+# every side each time. testcontent/homehud.py builds both places from it.
+SPACE_AT = {**{lv: "Room +1" for lv in (4, 8, 16, 32)}, **{lv: "Garden +1" for lv in (6, 12, 24, 40)}}
+
+# A Heartroot upgrades one station of your choice. Every station works up to
+# Uncommon at first and takes 1 tile; its upgrades unlock the UPGRADES in turn.
+# Rare makes it 2 tiles and Epic 3, in a row; Legendary only gives it a new
+# look. So it takes 12 to have them all (the owner's numbers).
+# PLACEHOLDER: the Bloom shows them, but nothing uses them yet.
+HEARTROOT = "Heartroot"
+UPGRADABLE, UPGRADES = ("Craft", "Rune Crucible", "Enchant", "Alchemy"), ("Rare", "Epic", "Legendary")
+HEARTROOT_AT = tuple(range(3, 3*len(UPGRADABLE)*len(UPGRADES) + 1, 3))
 
 
 def xp_to_next(level):
     """XP needed to go from `level` to the next. PLACEHOLDER curve."""
     return 10 * level
+
+
+def level(game):
+    """The Lotus's level. It is the Keeper's own strength too, so battles and
+    saves know the number as pine.level (old saves keep theirs)."""
+    return game.pine.level
+
+
+def rings(game, place):
+    """How many rings of tiles the "Room" or the "Garden" has grown."""
+    return sum(what.startswith(place) and level(game) >= lv for lv, what in SPACE_AT.items())
+
+
+def rings_seen(game, place):
+    """How many of them the player has watched grow."""
+    return min(rings(game, place), state(game).get("grown", {}).get(place, 0))
+
+
+def saw_rings(game, place, count):
+    """The growing was watched to its end. The next save keeps that, so a
+    game that is closed before it plays it again."""
+    state(game).setdefault("grown", {})[place] = count
+
+
+# How close Clest and Pine are, a step from 1 to 5: it follows the story (the
+# owner's plan), so the quests they went through give points. NOT IN USE yet:
+# nothing calls closeness(). To show it, a Place's .bond gets it (the bud,
+# window/bud.py), and its .close the step: window/catalogue.py says which of
+# their moments needs which. PLACEHOLDER numbers
+CLOSE_AT = (0, 15, 35, 60, 90)
+CLOSE_QUESTS = {"opening": 2, "bet": 2, "silver_debt": 3, "silver_worth": 3, "honest_living": 4, "looming": 4,
+                "strangers": 4, "steel": 4, "mire": 15}
+
+
+def closeness(game):
+    """(step, how far it is to the next one from 0 to 1)."""
+    points = sum(CLOSE_QUESTS.get(name, 0) for name, quest in game.quests.quests.items() if quest.state == "done")
+    step = sum(points >= at for at in CLOSE_AT)
+    if step == len(CLOSE_AT):
+        return step, 0.
+    low, high = CLOSE_AT[step-1], CLOSE_AT[step]
+    return step, (points-low) / (high-low)
+
+
+def bonus(lv):
+    """The extra points that reaching level `lv` gives."""
+    return BONUS_POINTS if lv % BONUS_EVERY == 0 else 0
+
+
+def pay_bonuses(game):
+    """Give Clest the bonus points of every level reached and not paid yet:
+    a save from before there were any gets them on its next visit.
+    Returns how many."""
+    paid = state(game).setdefault("bonuses", [])
+    due = [lv for lv in range(2, level(game) + 1) if bonus(lv) and lv not in paid]
+    points = sum(map(bonus, due))
+    if due:
+        paid += due
+        game.clest.gain_points(points)
+    return points
+
+
+def pine_points(game):
+    """Pine's points. PLACEHOLDER: nothing to spend them on yet, so they
+    aren't stored; they follow from the level."""
+    return sum(weapons.POINTS_PER_LEVEL + bonus(lv) for lv in range(2, level(game) + 1))
+
+
+def rewards(lv):
+    """What reaching level `lv` gives, for the Bloom. usual: what every level
+    has, (who, what) each; left and right: what only this one has, Clest's
+    and the room's on the left, Pine's and the garden's on the right."""
+    if lv < 2:
+        return {"usual": [], "left": [], "right": []}
+    from testcontent.fatten import CLEST_SLOTS_AT, PINE_SLOTS_AT
+    points, skill = f"+{weapons.POINTS_PER_LEVEL} points", weapons.SKILL_POINTS_PER_LEVEL
+    more = [f"+{bonus(lv)} points"] if bonus(lv) else []
+    space = SPACE_AT.get(lv, "")
+    return {"usual": [("Clest", f"{points} · +{skill} skill point{'s' if skill != 1 else ''}"),
+                      ("Pine", " · ".join([points] + [f"+{n} {stat}" for stat, n in LEVEL_GAIN.items()]))],
+            "left": more + ["+1 skill slot"]*(lv in CLEST_SLOTS_AT) + [space]*space.startswith("Room"),
+            "right": more + ["+1 spell slot"]*(lv in PINE_SLOTS_AT) + [space]*space.startswith("Garden")
+                     + [HEARTROOT]*(lv in HEARTROOT_AT)}
 
 
 # ------------------------------------------------------------------ state
@@ -81,6 +182,21 @@ def state(game):
     if s is None:
         s = game.lotus = {"until": 0, "xp": 0, "consumed": {}}
     return s
+
+
+# The bloom grows one seed at a time: state "seed" = {"name", "at": when it was
+# planted, in the clock's seconds, "seen": whether they looked at it there}.
+# How long it takes and what comes of it is not decided yet.
+
+def planted(game):
+    """The seed in the bloom, or None."""
+    return state(game).get("seed")
+
+
+def plant(game, name):
+    """The bloom has it now. It leaves the bag, if it was in there."""
+    game.bag.take(name)
+    state(game)["seed"] = {"name": name, "at": game.clock.now(), "seen": False}
 
 
 def money(copper, compact=False):
@@ -190,6 +306,8 @@ def consumable(item):
 
 def xp_for(game, item, rarity, times):
     """XP the next `item` is worth, having eaten it `times` times."""
+    if item == cheats.LEVEL:                 # (always what is missing to the next level)
+        return round(xp_to_next(level(game)) - state(game)["xp"], 2)
     base = CONSUME["value"].get(str(rarity).lower(), 1)
     xp = max(0, base - CONSUME["step"] * times)
     xp = game.mods.apply("keeper.xp", xp, {"item": item, "rarity": rarity,
@@ -197,8 +315,21 @@ def xp_for(game, item, rarity, times):
     return max(0, round(xp, 2))
 
 
+def batch_xp(game, items):
+    """XP that [(item, rarity), ...] are worth, eaten one after the other."""
+    seen, total, lv, xp = {}, 0, level(game), state(game)["xp"]
+    for item, rarity in items:
+        times = state(game)["consumed"].get(item, 0) + seen.get(item, 0)
+        gained = xp_to_next(lv) - xp if item == cheats.LEVEL else xp_for(game, item, rarity, times)
+        seen[item] = seen.get(item, 0) + 1
+        total, xp = total + gained, round(xp + gained, 2)
+        while xp >= xp_to_next(lv):
+            xp, lv = round(xp - xp_to_next(lv), 2), lv+1
+    return round(total, 2)
+
+
 def consume(game, item, rarity):
-    """Pine eats one material. Returns (xp gained, levels gained)."""
+    """The Lotus takes in one material. Returns (xp gained, levels gained)."""
     s = state(game)
     times = s["consumed"].get(item, 0)
     gained = xp_for(game, item, rarity, times)
@@ -207,21 +338,23 @@ def consume(game, item, rarity):
 
 
 def grant_xp(game, xp):
-    """Give Pine XP; level him up as consuming would. Returns levels."""
+    """Give the Lotus XP; level it up as consuming would. Returns levels."""
     s = state(game)
-    s["xp"] += xp
+    s["xp"] = round(s["xp"] + xp, 2)
     levels = 0
     pine = game.pine
     while s["xp"] >= xp_to_next(pine.level):
         s["xp"] -= xp_to_next(pine.level)
         pine.level += 1
         levels += 1
-        game.clest.gain_points()          # Pine's levels give Clest her points
+        game.clest.gain_points()          # the Lotus's levels give Clest her points
         for stat, n in LEVEL_GAIN.items():
             if stat in pine.stats:
                 pine.stats[stat][0] += n
                 pine.stats[stat][1] += n
     s["xp"] = round(s["xp"], 2)
+    if levels:
+        pay_bonuses(game)
     return levels
 
 
@@ -278,13 +411,21 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
     (the game screen passes its own); without it Cook is greyed out.
     craft: the same for the crafting screen and Craft."""
     pine = game.pine
+    if pay_bonuses(game):                 # (a save from before the bonuses)
+        game.save_now()
+
+    # In the game's own window the Lotus is a home to walk in (homehud.py);
+    # every service below belongs to a piece of furniture there.
+    home = None
+    if tui.core.backend is not None:
+        from testcontent import homehud as home
 
     # Layout like the camp cooking screen: a double frame, a left and a
     # right column of the same width, and the middle gets the rest.
     #   left:   status, services     middle: the Consume panels
     #   right:  Info
     BTN_W = 14
-    service_height = 16 if party_screen is not None else 14
+    service_height = 18 if party_screen is not None else 16
 
     def geom(c, r):
         x, y, w, h = screen_sizes.frame(c, r)
@@ -301,11 +442,11 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
                 "window": (mx, y + 13, mid_w, 9)}
 
     def at(name):
-        return lambda c, r: geom(c, r)[name]
+        return lambda c, r: (home.geom if home else geom)(c, r)[name]
 
     frame = tui.Panel(scr, 0, 0, 1, 1, title="Lotus", border="double",
                       border_color="magenta", layout=at("frame"))
-    status = tui.Panel(scr, 0, 0, 1, 1, title="Pine", border="round",
+    status = tui.Panel(scr, 0, 0, 1, 1, title="Hearth", border="round",
                        border_color="magenta", layout=at("status"))
     info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
                          footer=game.main_quest_info, layout=at("info"))
@@ -313,7 +454,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
     def draw_status():
         s = state(game)
         status.clear_content()
-        status.write(0, f"Level {pine.level}", fg="cyan", bold=True)
+        status.write(0, f"Lotus Level {level(game)}", fg="cyan", bold=True)
         need = xp_to_next(pine.level)
         filled = round(12 * min(1.0, s["xp"] / need))
         status.write(1, "█" * filled + "░" * (12 - filled), fg="cyan")
@@ -370,45 +511,34 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
         return wrapped
 
     def consume_screen():
-        """Compact service popup: materials, consumption queue and details.
-        Pressing a material puts ONE into
-        the window (up to MAX_SLOTS). Consume eats everything in the queue;
-        Cancel exits without spending the queued items."""
+        """The Bloom: the Lotus's levels and their rewards in the middle, what
+        can be fed to it on the left. Picking a material puts ONE in the
+        queue (up to MAX_SLOTS); Consume feeds it all of them, Back leaves
+        without spending what's queued."""
+        from testcontent import lotusmenus
         owned = [o for o in game.bag.options(stacked=False) if consumable(o.name)]
         # an item eaten until it's worth nothing is no longer listed
         mats = [_MatOption(o.name, "", o.amount, rarity=o.rarity)
                 for o in owned
                 if xp_for(game, o.name, o.rarity,
                           state(game)["consumed"].get(o.name, 0)) > 0]
-        if not mats:
-            tui.notify(scr, "You have nothing to consume." if not owned
-                       else "Nothing you carry has anything left to give.",
-                       title="Consume")
-            return
         by_name = {o.name: o for o in mats}
-        queue = []                       # names waiting in the window
-        def service_at(name):
-            return station.at(name, service=True)
+        queue = []                       # names waiting to be fed
+        def place(name):
+            return lambda c, r: lotusmenus.bloom_geom(c, r)[name]
         popup = tui.Panel(scr, 0, 0, 1, 1, title="Consume", border="double",
-                          border_color="cyan", layout=service_at("frame"))
-        popup.dim_below = True
+                          border_color="magenta", bg=lotusmenus.BG, layout=place("frame"))
         material_info = tui.InfoPanel(scr, 0, 0, 1, 1, title="Info",
-                                      center_headings=True, layout=service_at("info"))
-        win = tui.Panel(scr, 0, 0, 1, 1, title="Consumption",
-                        border="round", border_color="cyan",
-                        layout=service_at("mid"))
+                                      center_headings=True, bg=lotusmenus.BG, layout=place("info"))
+        win = tui.Panel(scr, 0, 0, 1, 1, title="Feeding",
+                        border="round", border_color="magenta", bg=lotusmenus.BG, layout=place("queue"))
 
         def times_eaten(name, extra=0):
             return state(game)["consumed"].get(name, 0) + extra
 
-        def batch_xp():
+        def queue_xp():
             """XP the window is worth, counting the decay within it."""
-            total, seen = 0, {}
-            for name in queue:
-                total += xp_for(game, name, by_name[name].rarity,
-                                times_eaten(name, seen.get(name, 0)))
-                seen[name] = seen.get(name, 0) + 1
-            return round(total, 2)
+            return batch_xp(game, [(name, by_name[name].rarity) for name in queue])
 
         def draw_window():
             win.clear_content()
@@ -419,12 +549,20 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
                               fg=tui.rarity_color(o.rarity))
                 else:
                     win.write(i, f"{i + 1}. ·", fg="gray")
-            win.write(5, "─" * win.iw, fg="gray")
-            win.write(6, "Total XP", fg="cyan")
-            win.write(6, f"{batch_xp():g}", fg="cyan", align="right")
+            win.write(6, "Total XP", fg="magenta")
+            win.write(6, f"{queue_xp():g}", fg="magenta", align="right")
             win.write(7, "Time", fg="gray")
             win.write(7, f"{len(queue) * CONSUME['minutes']} min",
                       fg="gray", align="right")
+            bloom.draw()
+
+        def points():
+            return f"Points: {game.clest.points}", f"Points: {pine_points(game)}"
+
+        bloom = lotusmenus.BloomPanel(
+            scr, lambda: (level(game), state(game)["xp"], queue_xp()), xp_to_next, rewards, points,
+            layout=place("bloom"))
+
         def refresh():
             for o in menu.options:
                 if isinstance(o, tui.ItemOption):
@@ -433,10 +571,9 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
                     o.amount, o.enabled = left, left > 0
                     n = times_eaten(o.name)
                     o.kind = ""  # consumption history belongs in the info card
-                    worth = xp_for(game, o.name, o.rarity,
-                                   times_eaten(o.name, queued))
-                    seen = ("Never eaten before." if not n else
-                            f"Eaten {n} time{'s' if n != 1 else ''} before.")
+                    worth = round(batch_xp(game, [(name, by_name[name].rarity) for name in (*queue, o.name)]) - queue_xp(), 2)
+                    seen = ("Never consumed before." if not n else
+                            f"Consumed {n} time{'s' if n != 1 else ''} before.")
                     from game import ITEMS
                     rarity = o.rarity
                     o.details = [
@@ -478,12 +615,12 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
                 tui.sfx("error")
                 return
             gained, levels, n = 0, 0, len(queue)
+            spend_bar("consuming", CONSUME["minutes"] * n)
             for name in queue:
                 if game.bag.take(name):
                     g, lv = consume(game, name, by_name[name].rarity)
                     gained, levels = gained + g, levels + lv
             queue.clear()
-            spend_bar("consuming", CONSUME["minutes"] * n)
             game.save_now()
             for i in reversed(range(len(menu.options))):
                 o = menu.options[i]
@@ -494,18 +631,9 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
             tui.sfx("heal")
             tui.toast(scr, f"Consumed {n}: +{gained:g} XP",
                       border_color="cyan")
-            if levels:
+            if levels:                    # the flower that opens says it all
+                bloom.grow()
                 tui.sfx("quest")
-                gain = ", ".join(f"{stat} +{v * levels}"
-                                 for stat, v in LEVEL_GAIN.items()
-                                 if stat in pine.stats)
-                pts = levels * weapons.POINTS_PER_LEVEL
-                sk = levels * weapons.SKILL_POINTS_PER_LEVEL
-                tui.report(scr, [f"Pine reached level {pine.level}!",
-                                 gain + "  (PLACEHOLDER)",
-                                 f"Clest gets {pts} attribute points",
-                                 f"and {sk} Skill Point{'s' if sk != 1 else ''}."],
-                           title="Level up", border_color="cyan")
                 draw_status()
             # Let a quest advance immediately at the point of consumption;
             # return to the services list if its permissions changed.
@@ -520,12 +648,33 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
             o.kind_fg = "yellow"
         consume_option = tui.Option("Consume", do_consume, enabled=False,
                                     desc="Consume all queued materials.")
-        menu = tui.Menu(scr, 0, 0, 1, 1, layout=service_at("list"),
-                        options=mats + [tui.Separator(), consume_option,
-                                        tui.Option("Cancel", lambda: -1,
-                                                   desc="Leave without consuming queued materials.")],
-                        title="Materials", border_color="cyan",
-                        desc_panel=material_info)
+
+        class Materials(tui.Menu):
+            ui_hints = ("Right rewards",)
+
+            def handle_key(self, k):
+                if k in ("right", "d"):          # over to the rewards
+                    tui.sfx("move")
+                    self.show_cursor = False
+                    self.draw_list()
+                    try:
+                        bloom.run(material_info)
+                    finally:
+                        self.show_cursor = True
+                    return True
+                return super().handle_key(k)
+
+        nothing = [] if mats else [tui.Option(
+            "Nothing to feed it", enabled=False,
+            desc="You have nothing to consume." if not owned
+            else "Nothing you carry has anything left to give.")]
+        menu = Materials(scr, 0, 0, 1, 1, layout=place("list"),
+                         options=mats + nothing + [tui.Separator(), consume_option,
+                                                   tui.Option("Back", lambda: -1,
+                                                              desc="Leave without consuming queued materials.",
+                                                              details="Right goes to the rewards.")],
+                         title="Materials", border_color="magenta", bg=lotusmenus.BG,
+                         desc_panel=material_info)
         refresh()
         win.on_draw = lambda p: draw_window()
         try:
@@ -533,10 +682,25 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
         except _Done:
             pass
         finally:
-            for panel in (win, material_info, popup):
+            for panel in (win, material_info, bloom, popup):
                 panel.close()
             scr.invalidate()
             scr.render()
+
+    def seed_screen():
+        """The Hearth's other use: what grows in the bloom."""
+        from testcontent import lotusmenus
+        seed = planted(game)
+        if seed and wild:
+            seed["seen"] = True
+            card = tui.Option(seed["name"], lambda: -1, desc="Planted.", details="It has taken root in the bloom.")
+        elif seed:
+            card = tui.Option("Seed", enabled=False, desc="Nothing grows in this one.",
+                              details=f"The {seed['name']} is in the bloom of your own Lotus.")
+        else:
+            card = tui.Option("Seed", enabled=False, desc="No seeds yet.", details="Seeds you find will grow here.")
+        page = lotusmenus.Choice(scr, [card], "Seed", escape_returns=-1)
+        page.run()
 
     def cook_option():
         if cook is None:
@@ -549,16 +713,11 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
                           details="Cook freely at the Lotus; no campfire needed." if wild else
                                   "Raw things in, food out. Cooking time counts against the rental.")
 
-    def craft_option():
+    def craft_option(name, desc, details, time):
         if craft is None or not game.crafting_unlocked():
-            return tui.Option("Craft", enabled=False,
-                              desc="Make things from materials.",
-                              details="Not yet.")
-        return tui.Option("Craft", guard(lambda: (craft(), None)[1]),
-                          desc="Make things from materials.",
-                          details="Materials in, tools and gear out." if wild else
-                                  "Materials in, tools and gear out. Crafting time "
-                                  "counts against the rental.")
+            return tui.Option(name, enabled=False, desc=desc, details="Not yet.")
+        return tui.Option(name, guard(lambda: (craft(name), None)[1]), desc=desc,
+                          details=details if wild else f"{details} {time} time counts against the rental.")
 
     def enchant_option():
         import enchanting
@@ -577,7 +736,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
             "Attributes", guard(lambda: (attributes.spend_screen(scr, game),
                                          None)[1]),
             desc="Clest spends her attribute points.",
-            details="Pine's level-ups give Clest points. Spend them here, "
+            details="Each Lotus level gives Clest points. Spend them here, "
                     "and only here.")
 
     def skills_option():
@@ -585,7 +744,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
         return tui.Option(
             "Skills", guard(lambda: (skillweb.open_for(scr, game), None)[1]),
             desc="Clest learns active skills.",
-            details="Pine's level-ups give Clest 1 Skill Point each. Learn a "
+            details="Each Lotus level gives Clest 1 Skill Point. Learn a "
                     "skill to reveal the ones beyond it.")
 
     def loadout_option():
@@ -593,7 +752,7 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
             "Loadout", guard(lambda: (choose_loadout(scr, game), None)[1]),
             desc="Equip Clest's skills or Pine's spells.",
             details="Only equipped abilities appear in battle. Both start "
-                    "with 2 slots and gain more as Pine levels up.")
+                    "with 2 slots and gain more as the Lotus levels up.")
 
     def crucible():
         q = game.quests["honest_living"]
@@ -650,16 +809,18 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
 
     options = [
         tui.Option("Consume", guard(consume_screen),
-                   desc="Pine eats items to level up.",
-                   details="Anything that isn't gear or cooked or crafted works. New ones give the most XP. Eating the same "
-                           "one again gives 1 less each time, down to nothing. Only Pine "
-                           "consumes."),
+                   desc="Feed items to the Lotus to level it up.",
+                   details="Anything that isn't gear or cooked or crafted works. New ones give the most XP. Feeding the same "
+                           "one again gives 1 less each time, down to nothing."),
+        tui.Option("Seed", guard(seed_screen), desc="Grow a seed in the Hearth.",
+                   details=f"{planted(game)['name']}: planted." if planted(game) and wild else "Nothing is planted here."),
         attributes_option(),
         skills_option(),
         loadout_option(),
         tui.Option("Rune Crucible", guard(crucible), desc="Fuse materials into spell runes."),
         cook_option(),
-        craft_option(),
+        craft_option("Craft", "Make things from materials.", "Materials in, gear, tools, salves and oils out.", "Crafting"),
+        craft_option("Alchemy", "Brew magical things.", "Materials in, potions and elixirs out.", "Brewing"),
         enchant_option(),
         tui.Option("Sleep", guard(sleep),
                    desc="Rest in the Lotus.",
@@ -692,13 +853,18 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
                 o.details = "You can gather more materials and return without paying again while expiry is paused."
 
     refresh_services()
-    menu = tui.Menu(scr, 0, 0, 1, 1, options=options, title="Services",
-                    border_color="magenta", desc_panel=info,
-                    layout=at("services"))
+    if home:
+        menu = home.Home(scr, game, options, frame, info)
+    else:
+        menu = tui.Menu(scr, 0, 0, 1, 1, options=options, title="Services",
+                        border_color="magenta", desc_panel=info,
+                        layout=at("services"))
     try:
+        station.in_lotus = True
         draw_status()
         menu.run()
     finally:
+        station.in_lotus = False
         for p in (status, info, frame):
             p.close()
         scr.invalidate()
@@ -719,14 +885,11 @@ def enter(scr, game, cook=None, on_progress=None, craft=None, party_screen=None)
 
 def choose_loadout(scr, game):
     """Pick the party member whose loadout to edit inside the Lotus."""
-    def layout(c, r):
-        w, h = 28, 5
-        return (c-w)//2, (r-h)//2, w, h
-    tui.Menu(scr, 0, 0, 1, 1, [
+    from testcontent import lotusmenus
+    lotusmenus.Choice(scr, [
         tui.Option("Clest", lambda: loadout_screen(scr, game), desc="Equip skills."),
         tui.Option("Pine", lambda: spell_loadout_screen(scr, game), desc="Equip spells."),
-        tui.Option("Back", lambda: -1),
-    ], title="Loadout", border_color="magenta", layout=layout).run()
+    ], "Loadout").run()
 
 
 def spell_loadout_screen(scr, game):

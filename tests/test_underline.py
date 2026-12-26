@@ -15,7 +15,7 @@ class UnderlineTests(unittest.TestCase):
         panel.write(0, "Under", fg="yellow", underline=True, bold=True)
         panel.write(0, "normal", col=5)
         scr.render()
-        self.assertIn("\x1b[0;1;4;33mUnder", scr.out.getvalue())
+        self.assertIn("\x1b[0;1;4;38;2;242;200;75mUnder", scr.out.getvalue())
         self.assertIn("\x1b[0mnormal", scr.out.getvalue())
 
     def test_dim_and_background_inheritance(self):
@@ -37,4 +37,4 @@ class UnderlineTests(unittest.TestCase):
         self.assertTrue(all(row.underline for row in rows))
         report = tui.ReportLine("Title", heading=True, underline=True)
         self.assertTrue(report.detail.underline)
-        self.assertEqual(core._sgr(("white", None, False)), "\x1b[0;37m")
+        self.assertEqual(core._sgr(("white", None, False)), "\x1b[0;38;2;232;232;234m")

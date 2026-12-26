@@ -47,7 +47,7 @@ class WeaponPictures(unittest.TestCase):
             self.assertTrue(os.path.exists(path), f"{item}: {art}.png")
 
     def test_base_weapons_get_pictures(self):
-        for item in ("Sword", "Bow", "Staff", "Dagger"):
+        for item in ("Sword", "Bow", "Dual Blades", "Bandit's Knife"):
             cells = game.GameScreen._item_cells(item)
             self.assertIsNotNone(cells, item)
             self.assertEqual(_size(cells)[1], 8, item)

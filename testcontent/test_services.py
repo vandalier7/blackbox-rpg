@@ -55,7 +55,7 @@ class NoPlaceholders(unittest.TestCase):
         for name, spec in W.NEW_CITIES.items():
             for y, row in enumerate(spec["kinds"]):
                 for x, kind in enumerate(row):
-                    if kind and kind not in ("road", "boardwalk"):
+                    if kind and kind not in ("road", "boardwalk", *city.OPEN_GROUND):
                         self.assertIn((x, y), spec["layout"], (name, x, y))
 
     def test_trader_still_sells_and_buys(self):

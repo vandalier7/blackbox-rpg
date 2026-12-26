@@ -19,7 +19,7 @@ class BagTests(unittest.TestCase):
             "Muddle Residue": 99, "Glowing Moss": 99, "Amber Resin": 99,
             "Grass Sprite Bulb": 99, "Pond Pearl": 99, "Old Coin": 99,
             "Toasted Radish": 20, "Mud Cake": 20, "Ward Rune": 99,
-            "Ley Vine": 99, "Dagger": 1, "Sword": 1,
+            "Ley Vine": 99, "Dual Blades": 1, "Sword": 1,
         }.items():
             self.assertEqual(bag.stack_limit(name), expected)
         self.assertEqual(game.ITEMS["Grass Sprite Bulb"][0], "Material")

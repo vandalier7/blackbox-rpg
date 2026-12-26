@@ -12,9 +12,7 @@ import progression_check as pc
 BONUS = {
     "Hammer": (135, 0, 115, 0),
     "Spear": (105, 110, 0, 0),
-    "Dagger": (102, 108, 0, 0),
     "Dual Blades": (110, 115, 0, 0),
-    "Staff": (105, 105, 0, 120),
 }
 
 

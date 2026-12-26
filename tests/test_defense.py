@@ -46,8 +46,8 @@ class DefenseTests(unittest.TestCase):
                            ("Rock Sprite",12),("Muddle Sprite",13),
                            ("Flower Overgrowth",20)):
             self.assertEqual(combat.ENEMIES[name]["atk"],base)
-        self.g.equipment["Clest"]["Weapon"]="Dagger"
-        self.assertEqual(self.c.atk,16)
+        self.g.equipment["Clest"]["Weapon"]="Dual Blades"
+        self.assertEqual(self.c.atk,20)
         self.b.ward=15
         self.assertEqual(self.b.damage(self.b.enemy,self.c,self.b.enemy.atk),2)
         self.assertEqual(self.b.ward,0)

@@ -1,4 +1,5 @@
-"""Staff TEN efficiency study. See launchers/_ten_check.bat."""
+"""Staff TEN efficiency study. See launchers/_ten_check.bat.
+Done, and can't be run again: there are no staves any more (2026-12-26)."""
 import csv
 import json
 

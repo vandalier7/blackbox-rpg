@@ -79,7 +79,7 @@ def patch_screen(S):
             del self.info.field_game
 
     def travel(self, word, minutes, seconds=1., start=0, stop=None,
-               report=None, then=None, place=None):
+               report=None, then=None, place=None, show=None):
         if word == "traveling" and then and not start and stop is None:
             move, g = then, self.game
             before, stage = g.spot, g.stage()
@@ -89,7 +89,7 @@ def patch_screen(S):
                 notice = arrival(g, before, stage)
                 if notice:
                     tui.toast(self.scr, notice[1], title=notice[0], border_color="cyan")
-        return timed(self, word, minutes, seconds, start, stop, report, then, place)
+        return timed(self, word, minutes, seconds, start, stop, report, then, place, show)
 
     def act(self, *a, **kw):
         g = self.game

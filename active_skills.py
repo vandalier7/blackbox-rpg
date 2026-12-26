@@ -33,9 +33,9 @@ from statuses import SKILL_STATUSES as STATUSES
 
 
 # Weapon groups. The first two are the confirmed first-ring lists.
-HEAVY = ("Greatsword", "Axe", "Hammer", "Staff")                    # Bash
-FINESSE = ("Sword", "Dagger", "Dual Blades", "Bow", "Spear")         # Precise Strike
-BLADES = ("Sword", "Dagger", "Dual Blades")
+HEAVY = ("Greatsword", "Axe", "Hammer")                             # Bash
+FINESSE = ("Sword", "Dual Blades", "Bow", "Spear")                   # Precise Strike
+BLADES = ("Sword", "Dual Blades")
 MELEE = tuple(c for c in (w.cls for w in weapons.WEAPONS.values()) if c != "Bow")
 
 RINGS = {1: "Rank I (confirmed)", 2: "proposed", 3: "proposed", 4: "proposed"}
@@ -127,7 +127,7 @@ _SKILLS = [
           sp=6, cooldown=4),
     Skill("lunge", "Lunge", 2, "Close the gap in one stride.",
           "Deals BRU + DEX + WAM + 5 with +25 crit chance.",
-          sp=9, cooldown=3, weapons=("Sword", "Spear", "Dagger", "Greatsword"),
+          sp=9, cooldown=3, weapons=("Sword", "Spear", "Dual Blades", "Greatsword"),
           crit=25, power=lambda a, w, c: a["BRU"] + a["DEX"] + w + 5),
     Skill("guard", "Guarded Strike", 2, "Attack without dropping your guard.",
           "Deals DEX x 1.5 + WAM, then Clest is Guarded (30% less damage) "
@@ -149,7 +149,7 @@ _SKILLS = [
     Skill("riposte", "Riposte", 3, "Wait for the opening, then punish it.",
           "Until the next enemy turn Clest has +DEX EVA. If that attack "
           "misses, she counters for DEX x 2 + WAM with +30 crit chance.",
-          sp=10, cooldown=3, weapons=("Sword", "Dagger", "Dual Blades", "Spear"),
+          sp=10, cooldown=3, weapons=("Sword", "Dual Blades", "Spear"),
           crit=30, power=lambda a, w, c: a["DEX"] * 2 + w),
     Skill("stonewall", "Stonewall", 3, "Become a wall.",
           "Clest gains Ward equal to VIT x 3 and is Steadfast "
@@ -161,7 +161,7 @@ _SKILLS = [
     Skill("pounce", "Pounce", 3, "Strike first and keep the tempo.",
           "Deals BRU x 1.5 + DEX x 1.5 + WAM. If Clest is faster, the "
           "speed delta is added to her speed counter again.", sp=12,
-          cooldown=3, weapons=("Dagger", "Dual Blades", "Sword", "Spear", "Barehanded"),
+          cooldown=3, weapons=("Dual Blades", "Sword", "Spear", "Barehanded"),
           power=lambda a, w, c: a["BRU"] * 1.5 + a["DEX"] * 1.5 + w),
     Skill("counter", "Counterguard", 3, "Answer every blow.",
           "Clest is Guarded (50% less damage) for the next enemy turn and "
@@ -228,7 +228,7 @@ def web_nodes(nodes):
 
 
 HEAVY3 = ("Greatsword", "Axe", "Hammer")
-RUNE_MELEE = ("Sword", "Dagger", "Dual Blades", "Greatsword", "Axe", "Hammer", "Spear", "Staff")
+RUNE_MELEE = ("Sword", "Dual Blades", "Greatsword", "Axe", "Hammer", "Spear")
 
 
 # key: (name, area, weapons (None = any), attribute, SP, cooldown, power fn
@@ -248,7 +248,7 @@ def rune_skills(handlers):
                         "and breaks the hardening.", {"Heartwood": 2, "Ironbark": 3}),
         "r_barkhide": ("Barkhide", "Looming Forest", None, "VIT", 6, 4, None, 0, handlers._barkhide,
                        "DEF + VIT x 0.3 for 3 turns.", {"Bark Chip": 5, "Amber Resin": 1}),
-        "r_venom_jab": ("Venom Jab", "Mucky Swamp", ("Dagger", "Spear", "Bow"), "DEX", 7, 2,
+        "r_venom_jab": ("Venom Jab", "Mucky Swamp", ("Dual Blades", "Spear", "Bow"), "DEX", 7, 2,
                         lambda a, w, c: a["DEX"] * 1.4 + w, 0, handlers._venom_jab,
                         "Deals DEX x 1.4 + WAM and Poisons (3 + DEX/5 a round, 3 rounds).",
                         {"Muck Gland": 2, "Stalker Quill": 2}),
@@ -256,7 +256,7 @@ def rune_skills(handlers):
                     lambda a, w, c: a["BRU"] * 1.8 + w, 0, handlers._leech,
                     "Deals BRU x 1.8 + WAM; Clest heals half the damage dealt.",
                     {"Toad Gland": 3, "Swamp Lily": 1}),
-        "r_spark": ("Spark Strike", "Charred Hillside", ("Staff", "Sword"), "TEN", 8, 2,
+        "r_spark": ("Spark Strike", "Charred Hillside", ("Spear", "Sword"), "TEN", 8, 2,
                     lambda a, w, c: a["TEN"] * 1.8 + w + 4, 0, handlers._spark,
                     "Deals TEN x 1.8 + WAM + 4 and sets the enemy Burning (3 + TEN/5 a round).",
                     {"Ember Shard": 3, "Sulfur": 2}),
@@ -274,7 +274,7 @@ def rune_skills(handlers):
                           lambda a, w, c: a["BRU"] * 2.0 + w + 5, 0, handlers._shell_crack,
                           "Deals BRU x 2 + WAM + 5 ignoring DEF; the enemy is Exposed for 3 turns.",
                           {"Skitter Claw": 3, "Sea Salt": 2}),
-        "r_riptide": ("Riptide", "Saltwind Coast", ("Spear", "Staff"), "DEX", 7, 3,
+        "r_riptide": ("Riptide", "Saltwind Coast", ("Spear",), "DEX", 7, 3,
                       lambda a, w, c: a["DEX"] * 1.5 + w, 0, handlers._riptide,
                       "Deals DEX x 1.5 + WAM; the enemy is Slowed (SPD -40) for 2 turns.",
                       {"Driftwood": 3, "Sea Glass": 1}),
@@ -291,11 +291,11 @@ def rune_skills(handlers):
         "r_cinder_guard": ("Cinder Guard", "Ember Ridge", None, "VIT", 6, 5, None, 0, handlers._cinder_guard,
                            "Puts out Burning and Poison; can't be set Burning and RES +25 "
                            "for 4 enemy turns.", {"Obsidian Shard": 3, "Charcoal Lump": 2}),
-        "r_briar_rush": ("Briar Rush", "Briar Pass", ("Dual Blades", "Dagger"), "DEX", 10, 3,
+        "r_briar_rush": ("Briar Rush", "Briar Pass", ("Dual Blades",), "DEX", 10, 3,
                          lambda a, w, c: 0.35 * w + 0.25 * a["DEX"], 0, handlers._briar_rush,
                          "3 hits of 35% ATK + 25% DEX. Each has a 40% chance to cause Bleeding.",
                          {"Bramble Thorn": 4, "Hawk Feather": 2}),
-        "r_hawk_eye": ("Hawk Eye", "Briar Pass", ("Bow", "Spear", "Dagger"), "DEX", 6, 4, None, 0,
+        "r_hawk_eye": ("Hawk Eye", "Briar Pass", ("Bow", "Spear", "Dual Blades"), "DEX", 6, 4, None, 0,
                        handlers._hawk_eye, "Hit chance x1.5 and crit chance +25% for 2 turns.",
                        {"Hawk Feather": 4, "Heather Sprig": 1}),
         "r_magma_breaker": ("Magma Breaker", "Cinder Caldera", HEAVY3, "BRU", 12, 4,

@@ -89,7 +89,8 @@ class CheatConsole(HelpScreen):
         self.chapters = [Entry(f"{i}. {game.quests[q].title if q else 'Free roam'}")
                          for i, q in enumerate(self.ids, 1)]
         self.items = [Entry(name) for name in cheats.ITEMS]
-        self.items.extend(Entry(name) for name in sorted(_gm["module"].ITEMS, key=str.casefold))
+        self.items.extend(Entry(name) for name in sorted(_gm["module"].ITEMS, key=str.casefold)
+                          if name not in cheats.BAG)
         self.destinations = None
         self.results = self.chapters
         self.focus = "list"
@@ -113,9 +114,9 @@ class CheatConsole(HelpScreen):
     def use_cheat(self, name):
         g = self.game
         if name == cheats.LEVEL:
-            cheats.level_up(g)
+            g.bag.add(name, force=True)
             g.save_now()
-            self.message = f"Pine reached level {g.pine.level}!"
+            self.message = f"Added 1 {name}"
             return
         self.item_state = self.query, self.cursor, self.index, self.top
         if name == cheats.LOTUS:

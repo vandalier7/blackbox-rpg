@@ -3,7 +3,7 @@ attributes.py - the screen where Clest spends her attribute points.
 
     attributes.spend_screen(scr, game)
 
-Pine's level-ups give Clest 3 points each (see lotus.py). Up/down pick an
+The Lotus's level-ups give Clest 3 points each (see lotus.py). Up/down pick an
 attribute, left/right move points into it (nothing is spent until
 Confirm), and the Info panel shows what the change does to her HP, SP,
 speed and attack with the weapon she has equipped.
@@ -168,7 +168,7 @@ def spend_screen(scr, game):
     ]
     menu = _Menu(scr, 0, 0, 1, 1, options=options, title="Allocate",
                  border_color="green", desc_panel=info, layout=at("list"),
-                 hl_bg="black", hl_fg="white")
+                 hl_bg="#34343c", hl_fg="white")
     try:
         menu.run()
     finally:

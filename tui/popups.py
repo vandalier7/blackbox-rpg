@@ -17,13 +17,14 @@ else:
     import termios
     import tty
 
-from .core import _centered, _sfx, read_key, wrap
+from . import core
+from .core import EDGE, PALETTE, _centered, _sfx, read_key, wrap
 from .menus import HMenu, Option, DetailLine
 from .panel import Panel
 
 def _draw_timer_bar(p, w, left, timer_fg):
     p.write(p.ih - 2, "━" * left, fg=timer_fg, col=1)
-    p.write(p.ih - 2, "─" * (w - left), fg="#444444", col=1 + left)
+    p.write(p.ih - 2, "─" * (w - left), fg=EDGE, col=1 + left)
 
 
 def focuser(target, title, message, region=None):
@@ -97,11 +98,9 @@ def focuser(target, title, message, region=None):
 _toasts = []
 
 
-_NAMED_RGB = {"black": (0, 0, 0), "red": (220, 80, 80),
-              "green": (80, 200, 120), "yellow": (230, 200, 60),
-              "blue": (70, 120, 220), "magenta": (190, 80, 190),
-              "cyan": (60, 180, 220), "white": (229, 229, 229),
-              "gray": (128, 128, 128), "grey": (128, 128, 128)}
+_NAMED_RGB = {"black": (0, 0, 0),
+              **{name: tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+                 for name, value in PALETTE.items() if "_" not in name}}
 
 
 def _rgb_of(color, default=(229, 229, 229)):
@@ -354,7 +353,7 @@ def report_choice(screen, lines, question, yes="Yes", no="No",
                   title="Report", width=None, border_color="green", place=None, **_):
     """A result card and a yes/no question; scroll longer battle reports."""
     def footer(p):
-        p.write(p.ih - p.footer_rows, "─" * (p.iw - 2), fg="#555555", col=1)
+        p.write(p.ih - p.footer_rows, "─" * (p.iw - 2), fg=EDGE, col=1)
         q = wrap(question, p.iw - 2)
         for i, line in enumerate(q[:p.footer_rows - 3]):
             p.write(p.ih - p.footer_rows + 1 + i, line, fg="yellow", align="center")
@@ -476,7 +475,9 @@ def wait(screen, word, seconds=1.5, slots=5, title=None, hold=0.35,
 def _flush_input():
     """Drop keys typed while the game was busy."""
     try:
-        if IS_WIN:
+        if core.backend is not None:
+            core.backend.flush_keys()
+        elif IS_WIN:
             while msvcrt.kbhit():
                 msvcrt.getwch()
         else:

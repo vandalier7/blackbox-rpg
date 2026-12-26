@@ -3,7 +3,7 @@
 import math
 
 from .base import Weapon, BASE_SPD, SPEED_SCALE, START_ATTR
-from . import barehanded, sword, greatsword, axe, dagger, dual_blades, spear, bow, staff, hammer
+from . import barehanded, sword, greatsword, axe, dual_blades, spear, bow, hammer
 
 ATTRS = ("BRU", "DEX", "VIT", "TEN")
 ATTR_NAMES = dict(zip(ATTRS, ("Brutality", "Dexterity", "Vitality", "Tenacity")))
@@ -47,16 +47,16 @@ def base_spd(attrs):
 
 
 # Keep the original order of the registry, inventory and crafting menus.
-_BASE = (barehanded, sword, greatsword, axe, dagger, dual_blades, spear, bow, staff, hammer)
+_BASE = (barehanded, sword, greatsword, axe, dual_blades, spear, bow, hammer)
 WEAPONS = {m.STARTER.name: m.STARTER for m in _BASE}
-WEAPONS[dagger.BANDIT_KNIFE.name] = dagger.BANDIT_KNIFE
+WEAPONS[dual_blades.BANDIT_KNIFE.name] = dual_blades.BANDIT_KNIFE
 
 # PLACEHOLDER weapons, one per class (Barehanded is not an item).
-_STARTERS = (dagger, sword, greatsword, axe, dual_blades, spear, bow, staff, hammer)
+_STARTERS = (sword, greatsword, axe, dual_blades, spear, bow, hammer)
 ITEMS = {name: data for m in _STARTERS for name, data in m.ITEMS.items()}
 
 # (Weapon, rarity, shop price in copper or None, shop tab, description)
-_CRAFTABLE = (sword, dagger, dual_blades, hammer, axe, spear, bow, staff, greatsword)
+_CRAFTABLE = (sword, dual_blades, hammer, axe, spear, bow, greatsword)
 NEW_WEAPONS = [row for m in _CRAFTABLE for row in m.NEW_WEAPONS]
 SHOP_WEAPONS = [row for m in _CRAFTABLE for row in getattr(m, "SHOP_WEAPONS", ())]
 WEAPONS.update({weapon.name: weapon for weapon, *_ in NEW_WEAPONS + SHOP_WEAPONS})
@@ -74,6 +74,16 @@ SPECIALS = {
     "Attuned": {"heal_mul": 1.25},
     "Lifebloom": {"heal": 2},
 }
+
+# Daggers and staves are gone (owner 2026-12-26): old name -> what it is now.
+# Old saves are brought over by saving.renamed_weapons().
+RENAMED = {
+    "Dagger": "Dual Blades",
+    "Staff": "Spear",
+    "Sprite-Glass Staff": "Sprite-Glass Spear",
+    "Lily Rod": "Lily Spear",
+}
+
 
 def weapon_for(item):
     """The Weapon for an equipped item name (nothing equipped = fists)."""

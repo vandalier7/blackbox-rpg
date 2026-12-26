@@ -123,7 +123,7 @@ Services (the current list in `CITIES` is a placeholder and will be replaced):
 value = game.mods.apply("explore.coverage", 0.35, ctx)   # in a formula
 
 game.mods.add("explore.coverage", add=0.05, source="skill:keen_eye")
-game.mods.add("combat.damage", mul=1.2, source="gear:dagger")
+game.mods.add("combat.damage", mul=1.2, source="gear:blades")
 game.mods.add("encounter.chance",
               fn=lambda v, ctx: v * 1.5 if ctx.get("night") else v,
               source="world:night")
@@ -147,7 +147,7 @@ game.mods.remove_source("skill:keen_eye")                # all of its mods go
 | `focus.encounter` / `focus.find` / `side.explore` | number | | Hunt and forage focus |
 | `find.every` / `find.nothing` / `find.chance` | number | `activity`, `target`, `item` | Item finds |
 | `forage.allow` | fn(item) → bool | `activity`, `target` | Which items foraging can turn up |
-| `regrow.per_day` | number | | Resource regrowth |
+| `regrow.time` | number | `item` | Game hours until one gathered item is back |
 | `combat.damage` | number | `attacker`, `defender`, `kind` | Every damage roll |
 | `combat.hit_chance` | number | `attacker`, `defender` | Physical hit chance |
 | `combat.heal` | number | `source` | Every heal in battle |
@@ -370,7 +370,7 @@ When you extend the engine, keep it **content-free**: `quests/engine.py` must no
 - Run: `python main.py` (or `launch.bat` on Windows) in a large terminal window.
 - To test without the opening, set `game.started = True` after creating the `Game` and force what you need. The engine can be driven headless with pexpect plus pyte, rendering screens to images.
 
-**Weapons as items:** the nine weapon classes that are items (Sword, Greatsword, Axe, Dagger, Dual Blades, Spear, Bow, Staff, Hammer) are in `ITEMS` and equip into Clest's Weapon slot (`EQUIP` is built from `weapons.WEAPONS`). Their descriptions are PLACEHOLDER. The Weaponsmith in the city sells them (PLACEHOLDER prices, three tabs: Blades, Heavy, Reach), and buying them is real: copper is taken and the item goes to the bag. The title menu offers three independent autosave slots. Existing saves remain in Slot 1. At New Game the player picks Clest's first weapon, one of the nine (`STARTING_WEAPONS` in game.py; the pick screen shows ATK/ACC/SPD at the starting attributes, what ATK grows with, attack SP, and a short description of the weapon). The opening story names that weapon (`story.personalize`, `story.bet_pond`); `Game.starting_weapon` is saved, and old saves and `Game()` default to the Dagger.
+**Weapons as items:** the seven weapon classes that are items (Sword, Greatsword, Axe, Dual Blades, Spear, Bow, Hammer) are in `ITEMS` and equip into Clest's Weapon slot (`EQUIP` is built from `weapons.WEAPONS`). Their descriptions are PLACEHOLDER. The Weaponsmith in the city sells them (PLACEHOLDER prices, three tabs: Blades, Heavy, Reach), and buying them is real: copper is taken and the item goes to the bag. The title menu offers three independent autosave slots. Existing saves remain in Slot 1. At New Game the player picks Clest's first weapon, one of the seven (`STARTING_WEAPONS` in game.py; the pick screen shows ATK/ACC/SPD at the starting attributes, what ATK grows with, attack SP, and a short description of the weapon). The opening story names that weapon (`story.personalize`, `story.bet_pond`); `Game.starting_weapon` is saved, and old saves and `Game()` default to the Dual Blades. Daggers became Dual Blades and staves Spears on 2026-12-26: `items.weapons.RENAMED` lists the names, `saving.renamed_weapons` brings old saves over.
 
 **Level-up loop pieces:** Clest's attribute points are spent in the Lotus (the **Attributes** service; nowhere else). The Merchandise Trader's Sell tab buys any item you carry, one at a time, except Trash (`SELL` and `SELL_ITEM` in `city.py`: Common 1, Uncommon 5 copper, cooked food a little more; Rare and up are PLACEHOLDER guesses; mod key `shop.sell`). `AREA_LEVELS` in `game.py` can limit the levels enemies spawn at per area (empty now; `combat.make_enemy(name, rng, levels)` squeezes the enemy's own range into it). Enemy levels in Lush: Grass Sprite 1 to 3, Flower Sprite 2 to 4, Muddle Sprite 3 to 5, Rock Sprite 3 to 5. Rock Sprites inhabit dirt patches, dropping 1–2 Common Rock Essence (guaranteed) and an Uncommon Lesser Golem Core (25% chance). Consuming XP: Trash 1, Common 3, Uncommon 7 (PLACEHOLDER), each repeat of the same item worth 1 less (`CONSUME['step']`); at 0 the item no longer appears in the Consume list.
 

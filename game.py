@@ -22,11 +22,13 @@ import combat
 import enchanting
 import humans
 import lotus
-from items import armor, foods, materials, quest_items, tools, valuables, weapons
+from items import armor, cheats, foods, materials, quest_items, tools, valuables, weapons
 from items.foods import BUFFS, FOODS, RECIPES
 from items.tools import CRAFT_RECIPES
-from items.consumables import BATTLE_ITEMS
+from items.consumables import ALCHEMY, BATTLE_ITEMS
 import city
+import cutscenes
+from testcontent.old_cities import CITY_LAYOUT
 import mods
 import quests
 import rules
@@ -85,7 +87,7 @@ CITIES = {
         "Kitchen": ("Cook a proper meal.", "Coming later."),
         "Workshop": ("Craft with good tools.", "Coming later."),
         "Storage": ("Leave things you don't want to carry.", "Coming later."),
-        "Lotus": ("Pine levels up by consuming new materials.",
+        "Lotus": ("The Lotus levels up by consuming new materials.",
                   "Rent a lotus (1 silver for 24 hours). Keeper upgrades "
                   "happen here."),
     },
@@ -132,6 +134,7 @@ ITEMS = {
     **foods.BOILED,
     **materials.FINDS,
     **valuables.ITEMS,
+    **cheats.BAG,
     **materials.FUEL,
     **tools.ITEMS,
     **quest_items.DELIVERIES,
@@ -202,7 +205,7 @@ COST = {"travel": 20, "build_camp": 30, "cook": 15}
 
 # Equipment: item -> the slot it goes in. Its picture is
 # images/items/<item>.png, falling back to images/items/generic<Class>.png
-# (e.g. genericDagger.png for anything of class Dagger).
+# (e.g. genericDualBlades.png for anything of class Dual Blades).
 def _equipment_slots():
     slots = {name: "Weapon" for name in weapons.WEAPONS if name in ITEMS}
     slots.update({name: item.slot for name, item in armor.ARMOR.items()})
@@ -213,9 +216,9 @@ EQUIP = _equipment_slots()
 
 # New Game: the player picks Clest's first weapon (owner 2026-12-18, so
 # every build can start with a weapon that fits it). One of each class.
-STARTING_WEAPONS = ("Dagger", "Sword", "Dual Blades", "Greatsword", "Axe",
-                    "Hammer", "Spear", "Staff", "Bow")
-STARTING_WEAPON = "Dagger"          # the default (old saves, CP_SEED runs)
+STARTING_WEAPONS = ("Dual Blades", "Sword", "Greatsword", "Axe",
+                    "Hammer", "Spear", "Bow")
+STARTING_WEAPON = "Dual Blades"     # the default (old saves, CP_SEED runs)
 
 # Crafting stays locked until this quest reaches this step (owner
 # 2026-12-18): Pine shows Clest how in "Into the Looming Forest".
@@ -226,7 +229,7 @@ def recipe_catalog():
     """Output -> (ingredients, station, action), across recipe systems."""
     catalog = {name: (recipe["needs"], "Camp or Lotus", "Cook")
                for name, recipe in RECIPES.items()}
-    catalog.update({name: (recipe["needs"], "Camp or Lotus", "Craft")
+    catalog.update({name: (recipe["needs"], "Camp or Lotus", "Brew" if name in ALCHEMY else "Craft")
                     for name, recipe in CRAFT_RECIPES.items()})
     catalog.update({name: (needs, "Rune Crucible", "Synthesize")
                     for name, needs in lotus.RUNE_RECIPES.items()})
@@ -284,7 +287,7 @@ class Bag:
         if name in ("Wood", "Charcoal Lump"):
             return 10
         kind = ITEMS[name][0]
-        return {"Material": 99, "Valuable": 99, "Quest": 99,
+        return {"Material": 99, "Valuable": 99, "Quest": 99, "Cheat": 99,
                 "Food": 20}.get(kind, 1)
 
     @property
@@ -372,6 +375,7 @@ class Game(QuestProgression):
         self.camps = {}                     # (area name, x, y) -> fire expiry
         self.city = None                    # name of the city you're in
         self.last_city = "The City"         # the opening begins here
+        self.city_layout = CITY_LAYOUT      # which city maps city_pos is on
         self.last_city_exit = None           # wilderness patch at its gate
         self.city_visits = {}               # place -> number of successful visits
         self.debts = {}                     # lender -> outstanding copper
@@ -643,12 +647,20 @@ class Game(QuestProgression):
         return "Main Quest", ("All current main quests complete."
                               if complete else "No active main quest.")
 
+    @staticmethod
+    def _use_city_map(name):
+        """city.GATE and city.INN are spots on the map in use: take this
+        city's before standing on one."""
+        from testcontent.world import use_city
+        use_city(name)
+
     DEFEAT_RECOVERY_MINUTES = (2 * 24 * 60, 4 * 24 * 60)   # no route known
 
     def enter_city(self, name):
         self.last_city = name
         self.last_city_exit = self.spot
         self.city = name
+        self._use_city_map(name)
         self.city_pos = city.GATE
 
     def _stand_at_city_exit(self, name, spot=None):
@@ -679,6 +691,7 @@ class Game(QuestProgression):
         self._stand_at_city_exit(name)
         self.last_city = name
         self.city = name
+        self._use_city_map(name)
         self.city_pos = city.GATE
 
     def go_to_patch(self, area, x, y):
@@ -704,6 +717,7 @@ class Game(QuestProgression):
         minutes = self.defeat_minutes()     # from where you fell
         self._stand_at_city_exit(name, self.last_city_exit)
         self.city = name
+        self._use_city_map(name)
         self.city_pos = city.INN
         self.resting = False
         self.spend(minutes)
@@ -804,6 +818,10 @@ class Game(QuestProgression):
 
     # Everyone slowly recovers every bar (HP/SP, HP/MP) as time passes; a
     # proper rest is faster. Percent of the bar's max per hour.
+    def regrow(self, patch):
+        rules.regrow(patch, self.clock.now(), self.mods,
+                     lambda item: rules.regrow_range(item, ITEMS[item][1]))
+
     REGEN_PER_HOUR = 0.02
     REST_PER_HOUR = 0.05
     REST_HOURS = (3, 5)                 # a rest takes this many hours
@@ -1212,7 +1230,7 @@ class ExplorationLine(tui.DetailLine):
         panel.write(row, self.pct, fg="gray", col=col+max(0, width-len(self.pct)))
         if track:
             panel.bar(row+1, self.explored * 100, 100, fg="green",
-                      show_value=False, col=col, width=width)
+                      show_value=False, col=col, width=width, style="slim")
 
 
 class VulnerabilityLine(tui.DetailLine):
@@ -1279,7 +1297,7 @@ def describe_patch(game, area, x, y, styled=False, show_explored=True):
                  tui.DetailLine("Camp here any time, no wood needed.", "gray", center=True)]
         return (f"{name} · village",
                 lines if styled else f"{name}. A village; its hearth is always lit.")
-    rules.regrow(patch, game.clock.now(), game.mods)
+    game.regrow(patch)
     summary = f"{patch.kind.title()} patch"
     spot = (area.name, x, y)
     if game.camp_remaining(spot):
@@ -1453,7 +1471,7 @@ class GameScreen:
                                           (game.pine, "cyan"))):
             self.members.append(tui.Panel(
                 scr, 0, 0, 1, 1, title=who.name,
-                border="round", border_color=color,
+                border="round", border_color=tui.soft(color), title_color=color,
                 layout=lambda c, r, i=i: self._member_box(c, r, i),
                 on_draw=lambda p, who=who: self.draw_member(p, who)))
         self._camp_frames = None
@@ -1466,6 +1484,9 @@ class GameScreen:
         self.patch.add_ticker(self.animate_camp)
         self.patch.add_ticker(self.animate_vulnerability)
         self.info.add_ticker(self.animate_info_vulnerability)
+        from testcontent import mainhud
+        if mainhud.on():                     # the game's own window
+            mainhud.setup(self)
 
     def _member_box(self, c, r, i):
         x, y, w, h = self._cols(c, r)["party"]
@@ -1541,10 +1562,6 @@ class GameScreen:
         used = 1 + len(tag_lines) + gap + 2 * len(stats) + gap * max(0, len(stats) - 1)
         row = max(0, (p.ih - used) // 2)
         role = who.role
-        if who.role != "Seeker":
-            role = f"{who.role} · Lv {who.level}"
-            if len(role) > width:
-                role = f"{who.role} L{who.level}"
         tui.DetailLine(role, "gray").draw(p, row, "center", col, width)
         row += 1
         for tag in tag_lines:
@@ -1723,9 +1740,9 @@ class GameScreen:
             if part.bold and width >= len(part.text) + 6:
                 # Subtle rules define distinct sections without new boxes.
                 gap = (width - len(part.text) - 2) // 2
-                p.write(row, "─" * gap, fg="#555555", col=col)
+                p.write(row, "─" * gap, fg=tui.EDGE, col=col)
                 p.write(row, "─" * (width - gap - len(part.text) - 2),
-                        fg="#555555", col=col + gap + len(part.text) + 2)
+                        fg=tui.EDGE, col=col + gap + len(part.text) + 2)
             if isinstance(part, VulnerabilityLine):
                 import time
                 now = time.monotonic()
@@ -1935,12 +1952,15 @@ class GameScreen:
             self.refresh()
             self.start_quest(story.FIRST_QUEST)
         # Existing saves may predate a newly appended quest.
-        if not self.game.quests.active():
+        from quests.side import SIDE
+        if not any(q.id not in SIDE for q in self.game.quests.active()):
             for q in self.game.quests.done():
                 if q.next and self.game.quests[q.next].state == "locked":
                     self.start_quest(q.next)
                     break
         while True:
+            if self.game.__dict__.pop("just_loaded", False) and self.at_home():
+                self.wild_lotus()
             self.refresh()
             if not self._defeat_arrival:
                 self.check_quests()
@@ -1998,24 +2018,28 @@ class GameScreen:
         return out
 
     def timed(self, word, minutes, seconds=1.0, start=0, stop=None,
-              report=None, then=None, place=None):
+              report=None, then=None, place=None, show=None):
         """Wait bar for an action that takes game time: minutes count up
         while it fills. start/stop (minutes) show just one piece of a
         longer action, e.g. up to an encounter.
         report: a list of lines (can be empty) to show a report after it:
         how long it took, those lines, and what time it is now.
         then: optional fn() run after the bar, before the report (e.g. the
-        actual move, so the map has already changed under the report)."""
+        actual move, so the map has already changed under the report).
+        show: optional fn(start, stop, seconds, minutes) that shows the time
+        passing in its own way (start/stop: 0..1), or returns False to get
+        the bar after all."""
         g = self.game
         stage_before = g.stage()
         stop = minutes if stop is None else stop
         g.spend(stop - start)
         # no "done" moment at the end: whatever comes next (the report,
         # or a battle when something interrupts) shows up right away
-        tui.wait(self.scr, word, seconds=seconds, slots=3, dim_below=word != "traveling",
-                 start=start / minutes, until=stop / minutes,
-                 status=lambda k: f"+{round(minutes * k)} min", hold=0,
-                 place=place or self.place_center)
+        if not (show and show(start / minutes, stop / minutes, seconds, minutes)):
+            tui.wait(self.scr, word, seconds=seconds, slots=3, dim_below=word != "traveling",
+                     start=start / minutes, until=stop / minutes,
+                     status=lambda k: f"+{round(minutes * k)} min", hold=0,
+                     place=place or self.place_center)
         if then:
             then()
         g.save_now()
@@ -2040,7 +2064,7 @@ class GameScreen:
         g = self.game
         area, px, py = g.world.area, g.world.x, g.world.y
         patch = g.world.here
-        rules.regrow(patch, g.clock.now(), g.mods)
+        g.regrow(patch)
         stage_before = g.stage()
         ctx = g.context()
         if kind == "hunt" and ctx["encounters_disabled"]:
@@ -2103,6 +2127,7 @@ class GameScreen:
                     left_behind[item] = left_behind.get(item, 0) + n - received
                 patch.known_resources.add(item)
                 g.noticed.add(item)
+            g.regrow(patch)                   # what was taken starts growing back
             done_at = hit
             if enemy is None:
                 break
@@ -2274,7 +2299,9 @@ class GameScreen:
         combat.starting_values(enemy, enemy_start)
         # hide everything except the frame, header and info panel
         # (that includes any open Hunt/Forage menus underneath)
-        keep = {self.bg, self.header, self.info}
+        keep = {self.bg, self.info}
+        if not getattr(self, "hud", None):   # (the window's has a picture on it)
+            keep.add(self.header)
         hidden = [l for l in self.scr.layers if l not in keep and l.visible]
         for p in hidden:
             p.visible = False
@@ -2414,6 +2441,7 @@ class GameScreen:
             return REBUILD
 
     def travel(self):
+        from testcontent import isomap
         g = self.game
 
         def on_travel(panel, kind, value):
@@ -2433,6 +2461,8 @@ class GameScreen:
                 tui.sfx("error")
                 return
             def arrive():
+                if kind != "patch":
+                    tui.core.new_place()
                 if kind == "patch":
                     g.world.move(panel.pick)
                 elif value in CITIES:
@@ -2448,10 +2478,10 @@ class GameScreen:
             minutes = COST["travel"]
             hit = rules.travel_ambush(g.world.here, minutes, g.mods, g.rng,
                                       g.context())
-            start = 0
+            start, hop = 0, lambda *way: isomap.hop(panel, *way)
             if hit:
                 start, enemy = hit
-                self.timed("traveling", minutes, 0.4, stop=start)
+                self.timed("traveling", minutes, 0.4, stop=start, show=hop)
                 outcome, drops = self.interrupted_fight(enemy)
                 title, color, lines = self.battle_lines(enemy, outcome, drops)
                 if outcome == "lose":
@@ -2461,10 +2491,12 @@ class GameScreen:
                 tui.report(self.scr, lines, title=title, border_color=color,
                            place=self.place_center)
             # Arrival is silent; only an interruption gets a report.
-            self.timed("traveling", minutes, 0.4, start=start, then=arrive)
+            self.timed("traveling", minutes, 0.4, start=start, then=arrive, show=hop)
             g.heal_lines()  # don't carry this journey's recovery into another action
             if self.check_quests():          # the story caught up: close the
                 panel.done = True            # map so the talk can be seen
+            else:
+                isomap.next_keys(panel)
 
         self.run_map(self._marked(worldmap.MapPanel(
             self.scr, g.world, on_travel=on_travel, info=self.info,
@@ -2479,7 +2511,8 @@ class GameScreen:
         from testcontent import sidequests
         g = self.game
         panel.painter.mark_source = lambda area: sidequests.map_marks(g, area)
-        return panel
+        from testcontent import isomap
+        return isomap.travel(self, panel)
 
     def walk_city(self):
         """The city map is the city's screen. The Lotus opens the real
@@ -2506,7 +2539,7 @@ class GameScreen:
                     and not getattr(g, "pearl_trade_greeted", False)):
                 g.pearl_trade_greeted = True
                 q.convo.add(story.PEARL_TRADE)
-                self.play_convo(q.title, q.convo)
+                self.play_convo(q.title, q.convo, staged=cutscenes.staged(q))
                 g.save_now()
             return moved and not (key == "guild" and g.quests["honest_living"].state == "active" and g.quests["honest_living"].step == 1)
 
@@ -2553,7 +2586,11 @@ class GameScreen:
                     self.scr, "Quit the game?") else None,
                 desc="Leave the game.")]
 
-        city.run(self.scr, g, on_leave=lambda: left.append(1),
+        def leave():
+            left.append(1)
+            tui.core.new_place()
+
+        city.run(self.scr, g, on_leave=leave,
                  places={"lotus": lotus_place, "guild": guild_place}, actions=actions,
                  hotkeys={"f7": silver, "f8": skip, "f9": gift},
                  stop=lambda: bool(quit_) or g.city != here, on_visit=visit,
@@ -2582,6 +2619,11 @@ class GameScreen:
                                     details=details, enabled=why is None),
                          "lotus")
 
+    def at_home(self):
+        """Whether they are where a Lotus of theirs stands, and may go in."""
+        g = self.game
+        return bool(not g.city and g.at_wild_lotus() and g.world.here.lotus_claimed and g.wild_lotus_allowed())
+
     def wild_lotus(self):
         g = self.game
         if not g.wild_lotus_allowed():
@@ -2606,8 +2648,13 @@ class GameScreen:
                 self.check_quests()
                 self.autosave()
             return REBUILD
-        lotus.run(self.scr, g, cook=self.cook, on_progress=self.check_quests, wild=True,
-                  craft=self.craft, party_screen=self)
+        g._in_lotus = True                    # (quests may wait for them to walk in)
+        try:
+            self.check_quests()
+            lotus.run(self.scr, g, cook=self.cook, on_progress=self.check_quests, wild=True,
+                      craft=self.craft, party_screen=self)
+        finally:
+            g._in_lotus = False
         self.refresh()
         return REBUILD
 
@@ -2627,13 +2674,25 @@ class GameScreen:
         return REBUILD
 
     # ---- story
-    def play_convo(self, title, convo):
+    def play_convo(self, title, convo, staged=()):
         """Show a conversation: plays out the first time, a scrollable log
         after that. Remembered for the journal's convo list.
         Fills the whole window; each speaker's picture sits beside their
-        messages."""
+        messages. staged: the cutscenes that act it out instead
+        (cutscenes.staged)."""
         import icons
         self.game.quests.heard(title, convo)
+        if staged:
+            from testcontent.battlehud import patch_ground
+            patch = patch_ground(self.game)
+            for scene, lines, look in staged:
+                if scene != "boar":              # (the first one opens the game, which is dark already)
+                    tui.core.new_place()
+                cutscenes.run(self.scr, lines, story.weapon_of(self.game), scene, look, patch)
+            convo.seen = True
+            self.scr.invalidate()
+            self.refresh()
+            return
         cols, rows = self.scr.size()
         black = tui.Panel(self.scr, 0, 0, cols, rows, border=None,
                           bg="black", layout=screen_sizes.full)
@@ -2737,7 +2796,7 @@ class GameScreen:
         mire.replenish(self.game)
         for q in moved:
             if not q.convo.seen:             # only if the step said something
-                self.play_convo(q.title, q.convo)
+                self.play_convo(q.title, q.convo, staged=cutscenes.staged(q))
             if q.id == "bet" and settling_bet and bet.get("pond_revealed"):
                 self.refresh()
                 tui.focuser(self.patch, "Exploration",
@@ -2812,7 +2871,7 @@ class GameScreen:
             tui.report(self.scr, lines, title="New Quest!",
                        border_color="yellow", timer_fg="yellow")
         if q.convo.lines:
-            self.play_convo(q.title, q.convo)
+            self.play_convo(q.title, q.convo, staged=cutscenes.staged(q))
         tui.toast(self.scr, f"New quest: {q.title}"
                   + (f"\n{q.now}" if q.now else ""), border_color="yellow")
         return q
@@ -2875,7 +2934,7 @@ class GameScreen:
             return panel.run()
         previous = (menu.fg, menu.border_color, menu.title_color, menu.show_cursor)
         with self.scr.lock:
-            menu.fg = menu.border_color = menu.title_color = "gray"
+            menu.fg = menu.border_color = menu.title_color = tui.DISABLED
             menu.show_cursor = False
             menu.redraw_frame()
             menu.draw_list()
@@ -2892,13 +2951,15 @@ class GameScreen:
         g = self.game
         # test build: a world map of every area, fitted together
         from testcontent import sidequests, worldview
-        self.run_map(worldview.WorldMap(
+        view = worldview.WorldMap(
             self.scr, g, info=self.info,
             bounds=lambda c, r: self._cols(c, r)["map"],
             describe_patch=lambda area, x, y: describe_patch(g, area, x, y,
                                                              styled=True),
             describe_area=lambda area: describe_area(g, area),
-            marks=lambda area: sidequests.map_marks(g, area)))
+            marks=lambda area: sidequests.map_marks(g, area))
+        view.gs = self                       # (isomap draws an area with it)
+        self.run_map(view)
 
     def camp(self):
         g = self.game
@@ -3133,18 +3194,27 @@ class GameScreen:
         self.refresh()
         return -1      # back out of the camp menu so the story can go on
 
+    @staticmethod
+    def is_brew(item):
+        """Magical things: in the Lotus these belong to Alchemy, the rest
+        to Craft."""
+        return item in ALCHEMY
+
     def craft_info(self, item):
         r = CRAFT_RECIPES[item]
-        effects = [f"Craft: {r.get('minutes', COST['cook'])} min each"]
+        effects = [f"{'Brew' if self.is_brew(item) else 'Craft'}: {r.get('minutes', COST['cook'])} min each"]
         return station.recipe_details(item, r["needs"], self.game.bag, ITEMS,
                                       effects)
 
-    def craft(self):
-        """The crafting screen (camp or Lotus): recipes | the bench | info."""
+    def craft(self, only=None):
+        """The crafting screen (camp or Lotus): recipes | the bench | info.
+        only: "Craft" or "Alchemy", as the Lotus has a station for each; a
+        camp makes everything in one place."""
+        title = only or "Craft"
         g = self.game
         scr = self.scr
         geom = station.geometry
-        frame = tui.Panel(scr, 0, 0, 1, 1, title="Craft", border="double",
+        frame = tui.Panel(scr, 0, 0, 1, 1, title=title, border="double",
                           border_color="yellow",
                           layout=lambda c, r: geom(c, r)["frame"])
         frame.dim_below = True
@@ -3152,7 +3222,7 @@ class GameScreen:
                              layout=lambda c, r: geom(c, r)["info"])
 
         def draw_bench(p):
-            p.write(p.ih // 2, "( the workbench )", fg="#a07a4a",
+            p.write(p.ih // 2, "( the still )" if only == "Alchemy" else "( the workbench )", fg="#a07a4a",
                     align="center")
         bench = tui.Panel(scr, 0, 0, 1, 1, border=None, on_draw=draw_bench,
                           layout=lambda c, r: geom(c, r)["mid"])
@@ -3164,7 +3234,8 @@ class GameScreen:
                                   details=self.craft_info(item))
 
         def recipe_options():
-            return [option(i) for i in CRAFT_RECIPES if i in g.known_recipes] or [
+            return [option(i) for i in CRAFT_RECIPES if i in g.known_recipes
+                    and (only is None or self.is_brew(i) == (only == "Alchemy"))] or [
                 tui.Option("No recipes discovered", enabled=False,
                            desc="Acquire one of each ingredient to discover recipes.")]
 
@@ -3175,7 +3246,7 @@ class GameScreen:
             most = g.can_craft(item)
             if not most:
                 tui.sfx("error")
-                tui.notify(scr, "Not enough materials.", title="Craft")
+                tui.notify(scr, "Not enough materials.", title=title)
                 return None
             n = tui.NumberTicker(
                 scr, 0, 0, 1, 1, 1, most, value=1, label="Amount", style="amount",
@@ -3188,7 +3259,7 @@ class GameScreen:
             received = g.craft(item, n)
             tui.sfx("coin")
             each = CRAFT_RECIPES[item].get("minutes", COST["cook"])
-            self.timed("crafting", each * n, 1.0 + 0.3 * n,
+            self.timed("brewing" if only == "Alchemy" else "crafting", each * n, 1.0 + 0.3 * n,
                        report=[tui.ReportLine(item, tui.rarity_color(ITEMS[item][1]),
                                               value=f"+{received}" if received else "Left behind")],
                        place=center)
@@ -3502,14 +3573,12 @@ class GameScreen:
 # ================================================================ run
 
 _STARTER_DESCRIPTIONS = {
-    "Dagger": "Fastest and most accurate, with the lightest hits.",
     "Sword": "Accurate strikes at a steady pace. Low stamina cost.",
-    "Dual Blades": "Hit harder than a dagger at a slightly slower pace.",
+    "Dual Blades": "The fastest of all, with the lightest hits.",
     "Greatsword": "Slow, heavy swings. More accurate than an axe.",
     "Axe": "Nearly as strong as a greatsword. Faster, but less accurate.",
     "Hammer": "The hardest hits and the slowest swings.",
     "Spear": "Quick, accurate thrusts that use extra stamina.",
-    "Staff": "Steady strikes that grow stronger with Tenacity.",
     "Bow": "Powerful shots for little stamina, with the lowest accuracy.",
 }
 
@@ -3564,20 +3633,30 @@ def new_game(scr):
     return Game(os.environ.get("CP_SEED"), weapon=weapon)
 
 
-def _start_choice(scr, title, choices):
+def _start_choice(scr, title, choices, at=None):
+    """at: the key the cursor starts on."""
     picked = []
-    opts = [tui.Option(label, lambda key=key: (picked.append(key), -1)[1])
+    opts = [tui.Option(label, lambda key=key: (picked.append(key), -1)[1]) if label else tui.Separator()
             for key, label in choices]
     cols, rows = scr.size()
     w, h = min(cols, 38), len(opts) + 2
-    tui.Menu(scr, (cols - w) // 2, max(0, (rows - h) // 2), w, h, opts,
-             title=title, border_color="yellow", escape_returns=-1).run()
+    menu = tui.Menu(scr, (cols - w) // 2, max(0, (rows - h) // 2), w, h, opts,
+                    title=title, border_color="yellow", escape_returns=-1)
+    keys = [key for key, _ in choices]
+    if at is not None and at in keys:
+        menu.index = keys.index(at)
+        menu.draw()
+    menu.run()
     return picked[0] if picked else None
 
 
 def start_menu(scr, *, test_mode=False):
     import saving
     title = "Clest & Pine: TEST" if test_mode else "Clest & Pine"
+    last = None
+    if tui.core.backend is not None:         # (nobody's weapon and headgear until a game starts)
+        from window import wield
+        wield.game = None
     while True:
         choices = []
         for slot in saving.SLOTS:
@@ -3590,9 +3669,22 @@ def start_menu(scr, *, test_mode=False):
             else:
                 status = "Empty"
             choices.append((slot, f"Slot {slot}   {status}"))
-        slot = _start_choice(scr, title, choices + [(None, "Quit")])
+        if hasattr(tui.core.backend, "skippable"):       # (only the window can show one)
+            choices += [(None, ""), ("cutscenes", "View cutscenes"),
+                        ("weapon", f"Cutscene weapon: {cutscenes.weapon()}"), (None, "")]
+        slot = _start_choice(scr, title, choices + [(None, "Quit")], at=last)
+        last = slot
         if slot is None:
             return None
+        if slot == "cutscenes":
+            cutscenes.gallery(scr)
+            continue
+        if slot == "weapon":
+            picked = _start_choice(scr, "Cutscene weapon", [(name, name) for name in STARTING_WEAPONS],
+                                   at=cutscenes.weapon())
+            if picked:
+                saving.save_demo(cutscene_weapon=picked)
+            continue
         saving.select_slot(slot)
         occupied = any(os.path.exists(path) for path in saving.slot_paths(slot))
         if occupied:
@@ -3603,8 +3695,11 @@ def start_menu(scr, *, test_mode=False):
             if action is None:
                 continue
             if action == "go":
+                tui.core.new_place(loading=True)
                 try:
-                    return saving.load()
+                    game = saving.load()
+                    game.just_loaded = True      # (GameScreen.run opens the Lotus if they are at theirs)
+                    return game
                 except Exception as e:
                     tui.sfx("error")
                     tui.notify(scr, f"Couldn't load the save: {e}", title="Continue")
@@ -3614,6 +3709,7 @@ def start_menu(scr, *, test_mode=False):
             continue
         if occupied and not tui.confirm(scr, f"Replace the save in Slot {slot}?"):
             continue
+        tui.core.new_place(loading=True)
         return game
 
 
@@ -3633,6 +3729,9 @@ def main(*, test_mode=False):
         sound.set_volume(**saving.load_audio())
         sound.init()
         sound.attach(tui)
+        import voices
+        voices.attach(tui)
+        voices.prepare(("Clest", "Pine"))
         if sound.available():
             audio = sound.AreaAudio()
     except Exception:

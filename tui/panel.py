@@ -18,7 +18,7 @@ else:
     import termios
     import tty
 
-from .core import Layer, PulseColor, _sfx, wrap
+from .core import EDGE, Layer, PulseColor, _sfx, soft, wrap
 
 # Optional application-defined word highlighting. Keep this toolkit generic.
 _word_colors = {}
@@ -118,11 +118,20 @@ class Panel(Layer):
     def ih(self):
         return self.h - 2 if self.border else self.h
 
+    @property
+    def edge_color(self):
+        """The border's color on screen. Gray borders are thin and dark, and
+        a double one (the frame around a whole screen) is toned down: the
+        content should be what stands out."""
+        if self.border == "double" or self.border_color in ("gray", "grey"):
+            return soft(self.border_color)
+        return self.border_color
+
     def redraw_frame(self):
         self.fill(" ", self.fg, self.bg)
         if self.border:
             tl, tr, bl, br, hz, vt = BORDERS[self.border]
-            c, bg = self.border_color, self.bg
+            c, bg = self.edge_color, self.bg
             self.put(0, 0, tl + hz * (self.w - 2) + tr, c, bg)
             self.put(0, self.h - 1, bl + hz * (self.w - 2) + br, c, bg)
             for r in range(1, self.h - 1):
@@ -349,7 +358,8 @@ class Bar:
               label="HP",        text before the bar (optional)
               label_fg=None,
               show_value=True,   "40/100" after the bar
-              style="solid",     "solid" or "blocks" (empty part as ░)
+              style="solid",     "solid", "blocks" (empty part as ░) or
+                                 "slim" (half a row high)
               col=0, width=None) width None = fill the rest of the row
 
     bar.set(value): on a drop, the fill drops at once and the lost chunk
@@ -435,9 +445,12 @@ class Bar:
         cells = lambda v: round(max(0.0, min(1.0, v / self.maximum)) * w)
         low = cells(min(self.fill, self.ghost))
         high = cells(max(self.fill, self.ghost))
-        p.write(self.row, "█" * low, fg=self.fg, col=x)
-        p.write(self.row, "█" * (high - low), fg=self.trail, col=x + low)
-        if self.style == "blocks":
+        full = "▀" if self.style == "slim" else "█"
+        p.write(self.row, full * low, fg=self.fg, col=x)
+        p.write(self.row, full * (high - low), fg=self.trail, col=x + low)
+        if self.style == "slim":
+            p.write(self.row, full * (w - high), fg=self.empty, col=x + high)
+        elif self.style == "blocks":
             p.write(self.row, "░" * (w - high), fg=self.empty, col=x + high)
         else:
             p.write(self.row, " " * (w - high), bg=self.empty, col=x + high)

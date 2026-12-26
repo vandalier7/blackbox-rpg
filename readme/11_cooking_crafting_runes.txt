@@ -33,8 +33,8 @@ Crafted items are not consumable by Pine. Game.crafted counts them.
   Twins (3 Raw Iron Ore, 4 Dewsilk), Ironbark Maul (5 Ironbark, 3 Wood),
   Golemfist (2 Lesser Golem Core, 4 Raw Iron Ore), Ember Hatchet (3 Ember
   Shard, 3 Bog Iron, 2 Wood), Reed Pike (5 Reed Fiber, 2 Flint), Heartwood
-  Longbow (2 Heartwood, 2 Dewsilk), Sprite-Glass Staff (6 Sprite Dust,
-  3 Wood), Lily Rod (4 Swamp Lily, 2 Wood), Magma Cleaver (1 Magma Core,
+  Longbow (2 Heartwood, 2 Dewsilk), Sprite-Glass Spear (6 Sprite Dust,
+  3 Wood), Lily Spear (4 Swamp Lily, 2 Wood), Magma Cleaver (1 Magma Core,
   6 Raw Iron Ore, 2 Ember Glass).
   Brews: Health Potion (4 Grass Essence, 1 Glowing Moss), Greater Health
   Potion (Health Potion + Heartwood), Stamina Tonic (Glade Dew + 3 Flower

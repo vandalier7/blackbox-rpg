@@ -59,7 +59,7 @@ class Intents(unittest.TestCase):
 class NextUnlock(unittest.TestCase):
     def test_next_milestone(self):
         self.assertEqual(F.next_unlock(1), (5, "Skill slot"))
-        self.assertEqual(F.next_unlock(5), (8, "Spell slot"))
+        self.assertEqual(F.next_unlock(5), (7, "Spell slot"))
         self.assertIsNone(F.next_unlock(30))
 
     def test_lotus_status_shows_it(self):

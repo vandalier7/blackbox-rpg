@@ -109,7 +109,7 @@ class WorldTests(unittest.TestCase):
         g = T.Game(seed=3)
         stand_at_exit(g, "Lush Expanse", "The City")
         g.enter_city("The City")
-        shots = run_city(g, ["left", "left", "up", "esc"])
+        shots = run_city(g, ["left"]*3 + ["up"]*3 + ["esc"])
         self.assertIn("East Gate", shots[0])
         self.assertIn("Guild Hall", shots[-1])
         # Browsing the reflected layout does not change the canonical save cell.

@@ -109,7 +109,9 @@ EXPLORING  (rules.py, all through mod keys)
   as long as exploring, explores 1/3 as much.
 - HUNT: pick an identified creature (others show ???); x3 its encounter
   rate; explores 1/3 as much. Humans can't be hunted.
-- Resources regrow 20% of the starting amount per day (PLACEHOLDER).
+- Every gathered item rolls its own time to grow back, in game hours: by
+  rarity (rules.REGROW), or a range of its own set in item_editor.py.
+  A range of 0 to 0 never grows back.
 - Map patches get brighter the more they're explored (min light 0.2).
 - STARRED monsters (minibosses) sit on a patch; you discover one by
   exploring its patch (chance = explored^2, sure at 100%). From any patch

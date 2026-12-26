@@ -242,74 +242,85 @@ NEW_PLACES = {
                        offers=["Identify shards", "Carve runes"]),
 }
 
-N = None
-# name -> the city map, same shape as city.py's KINDS/LAYOUT/GATE
+N, R, H, D, S, B, T = None, "road", "house", "dock", "stilts", "boardwalk", "stone"
+G, W = "garden", "water"              # between the places; she can walk there too
+# name -> the city map, same shape as city.py's KINDS/LAYOUT/GATE. One place
+# per patch, streets between them. The window shows x - y from left to right:
+# up to seven of those lines fit beside each other.
 NEW_CITIES = {
     "Gullhaven": dict(           # a fishing port west of the coast
         gate_side="east", gate_to="Saltwind Coast",
         kinds=[
-            [N,      "dock",  "dock",  N,       N,       N],
-            ["dock", "road",  "road",  "house", "house", N],
-            [N,      "house", "road",  "road",  "road",  "road"],
-            [N,      N,       "house", N,       "house", N],
+            [W, D, W, D, N, N, N],
+            [D, B, B, B, H, N, N],
+            [W, H, W, R, G, H, N],
+            [H, R, R, R, R, R, R],
+            [N, G, H, G, H, G, N],
         ],
         layout={
             (1, 0): ["harbor"],
-            (2, 0): ["fishmonger"],
+            (3, 0): ["fishmonger"],
             (0, 1): ["saltworks"],
-            (3, 1): ["trader", "informant"],
-            (4, 1): ["apothecary"],
+            (4, 1): ["trader"],
             (1, 2): ["inn"],
-            (5, 2): ["gate"],
-            (2, 3): ["lotus"],
-            (4, 3): ["guild"],
+            (5, 2): ["apothecary"],
+            (0, 3): ["lotus"],
+            (6, 3): ["gate"],
+            (2, 4): ["guild"],
+            (4, 4): ["informant"],
         },
-        gate=(5, 2),
+        gate=(6, 3),
         lotus=("A salt-crusted lotus in a harbor shed.",
                "Rent a lotus (1 silver for 24 hours)."),
         blurb="A fishing port. Boats, salt and gossip."),
     "Reedhollow": dict(          # a stilt village east of the swamp
         gate_side="west", gate_to="Mucky Swamp",
         kinds=[
-            [N,           "stilts",    "stilts",    N],
-            ["boardwalk", "boardwalk", "stilts",    "stilts"],
-            [N,           "stilts",    "boardwalk", N],
-            [N,           N,           "stilts",    N],
+            [N, N, S, N, N],
+            [N, W, B, S, N],
+            [B, B, B, B, S],
+            [N, S, W, B, W],
+            [N, N, S, B, S],
         ],
         layout={
-            (0, 1): ["gate"],
-            (1, 0): ["peatcutter"],
-            (2, 0): ["cookshop"],
-            (2, 1): ["trader"],
-            (3, 1): ["inn"],
-            (1, 2): ["herbalist"],
-            (2, 3): ["lotus"],
+            (0, 2): ["gate"],
+            (2, 0): ["peatcutter"],
+            (3, 1): ["cookshop"],
+            (4, 2): ["inn"],
+            (1, 3): ["herbalist"],
+            (2, 4): ["lotus"],
+            (4, 4): ["trader"],
         },
-        gate=(0, 1),
+        gate=(0, 2),
         lotus=("A lotus floating under the boardwalk.",
                "Rent a lotus (1 silver for 24 hours)."),
         blurb="Houses on stilts over the swamp. Small and damp."),
     "Cairnmoor": dict(           # a highland fort east of the highlands
         gate_side="west", gate_to="Windworn Highlands",
         kinds=[
-            [N,      "stone", "stone", "stone", N],
-            ["road", "road",  "road",  "stone", "stone"],
-            [N,      "stone", "road",  "road",  "stone"],
-            [N,      N,       "stone", N,       N],
+            [G, T, G, T, N, N, N],
+            [T, R, R, R, T, N, N],
+            [G, R, G, T, G, T, N],
+            [R, R, R, R, R, R, T],
+            [N, G, T, G, R, G, N],
+            [N, N, G, T, R, T, N],
+            [N, N, N, G, T, G, N],
         ],
         layout={
-            (0, 1): ["gate"],
-            (1, 0): ["smeltery"],
-            (2, 0): ["weaponsmith", "armorsmith"],
-            (3, 0): ["runewright"],
-            (3, 1): ["cookshop"],           # (was an empty patch)
-            (4, 1): ["guild"],
-            (1, 2): ["trader", "informant"],
-            (3, 2): ["inn"],
-            (4, 2): ["apothecary"],
-            (2, 3): ["lotus"],
+            (0, 3): ["gate"],
+            (1, 0): ["runewright"],
+            (3, 0): ["smeltery"],
+            (0, 1): ["lotus"],
+            (4, 1): ["weaponsmith"],
+            (3, 2): ["guild"],
+            (5, 2): ["armorsmith"],
+            (6, 3): ["inn"],
+            (2, 4): ["cookshop"],
+            (3, 5): ["trader"],
+            (5, 5): ["informant"],
+            (4, 6): ["apothecary"],
         },
-        gate=(0, 1),
+        gate=(0, 3),
         lotus=("A lotus in the fort's old chapel.",
                "Rent a lotus (1 silver for 24 hours)."),
         blurb="A stone fort on the moor. Ore, steel and runes."),
@@ -766,7 +777,7 @@ def area_enemies(area, patch):
     if known:
         keep = [e for e in known if e in patch.enemies]
         if len(keep) != len(known):
-            known[:] = keep if isinstance(known, list) else known
+            patch.known_enemies = type(known)(keep)      # (a set or a list)
             changed = True
     return changed
 

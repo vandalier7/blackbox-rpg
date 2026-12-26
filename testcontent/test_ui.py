@@ -17,7 +17,8 @@ def scr():
 
 def bottom(screen):
     w, h = screen.size()
-    return "".join(c[0] if c else " " for c in screen._compose(w, h)[h - 1])
+    line = "".join(c[0] if c else " " for c in screen._compose(w, h)[h - 1])
+    return " ".join(line.split())          # key caps have padding
 
 
 class Focus(unittest.TestCase):

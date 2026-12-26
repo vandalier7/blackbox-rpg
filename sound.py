@@ -23,6 +23,7 @@ Install: pip install pygame
 import math
 import os
 import random
+import threading
 import time
 from array import array
 from pathlib import Path
@@ -39,6 +40,7 @@ _ready = False
 _rate = 44100
 _channels = 2
 _cache = {}                # name/path -> pygame Sound (or list of variants)
+_loading = set()           # sound effects that play as soon as they are loaded
 _overrides = {}            # name -> path from the sounds folder / load()
 _sfx_volume = 0.8
 _music_volume = 0.6
@@ -47,6 +49,8 @@ _muted = False
 WAV_TARGET_DB = -25.0    # weighted 200 ms level, before per-cue gains
 WAV_PEAK_DB = -2.0
 SYNTH_TRIM_DB = -6.0
+FIRST = ("move", "select", "back", "open", "close", "talk", "type", "error", "tab")
+LATE = .25               # a sound that took longer than this to load isn't played anymore
 IMPACT_CUES = {"slash", "preciseHit", "strongBluntHit", "bluntHit", "blunt_hit",
                "crash", "crashMagicHit", "buzzMagicHit", "hit"}
 
@@ -75,9 +79,8 @@ def init(sound_dir=SOUND_DIR):
             name, ext = os.path.splitext(f)
             if ext.lower() in (".wav", ".ogg", ".mp3"):
                 _overrides[name] = os.path.join(sound_dir, f)
-    # build the synthesized UI sounds now, off the main thread, so the
-    # first time each one plays doesn't stall the game
-    import threading
+    # load and build every sound effect now, off the main thread, so that
+    # neither the start nor the first time each one plays stalls the game
     threading.Thread(target=_prewarm, daemon=True).start()
     return True
 
@@ -119,12 +122,28 @@ def _level_wav(clip, name):
 
 
 def _prewarm():
-    wavs = [k for k, path in list(_overrides.items()) if str(path).lower().endswith(".wav")]
-    for name in dict.fromkeys(wavs + list(PRESETS)):
-        try:
-            _get(name)
-        except Exception:
-            pass
+    """Every sound effect, those the start menu needs first."""
+    for name in dict.fromkeys((*FIRST, *_overrides, *PRESETS)):
+        _try(name)
+
+
+def _try(name):
+    """_get() that remembers a broken or missing file instead of failing."""
+    try:
+        return _get(name)
+    except Exception:
+        _cache[name] = None
+
+
+def _background(name, then=None):
+    """Load a sound in a thread of its own, then call then(). Returns the thread."""
+    def load():
+        _try(name)
+        if then:
+            then()
+    thread = threading.Thread(target=load, name="sound", daemon=True)
+    thread.start()
+    return thread
 
 
 def available():
@@ -292,13 +311,26 @@ def preload(*names):
 # ------------------------------------------------------------------ playing
 
 def play(name, volume=1.0):
-    """Play a built-in sound name or a file path. Overlaps freely."""
+    """Play a built-in sound name or a file path. Overlaps freely. Never
+    waits: one that isn't loaded yet plays when it is, or not at all if that
+    takes too long."""
     if not _ready or _muted:
         return
-    try:
-        snd = _get(name)
-    except Exception:
+    if name not in _cache:
+        if name not in _loading:
+            asked = time.monotonic()
+            _loading.add(name)
+
+            def ready():
+                _loading.discard(name)
+                if time.monotonic() - asked < LATE:
+                    try:
+                        play(name, volume)
+                    except Exception:    # (the game was closed meanwhile)
+                        pass
+            _background(name, ready)
         return
+    snd = _cache[name]
     if snd is None:
         return
     if isinstance(snd, list):
@@ -310,6 +342,16 @@ def play(name, volume=1.0):
     ch = snd.play()
     if ch is not None:
         ch.set_volume(max(0.0, min(1.0, volume * _sfx_volume)))
+
+
+def play_clip(clip, volume=1.0):
+    """Play a Sound made elsewhere (voices.py). Returns its channel, or None."""
+    if not _ready or _muted:
+        return None
+    ch = clip.play()
+    if ch is not None:
+        ch.set_volume(max(0.0, min(1.0, volume * _sfx_volume)))
+    return ch
 
 
 def load(name, path):
@@ -406,6 +448,18 @@ class AreaAudio:
         self.music_voices = [_FadeChannel(i, 5, fade_db=-40) for i in (0, 1)]
         self.ambient_voices = [_FadeChannel(i, 1) for i in (2, 3, 4, 5)]
         self.current_music = None
+        self.loading = {}            # path -> the thread that loads it
+
+    def _loaded(self, path):
+        """Whether a track can start now. If not, load it in a thread of its
+        own: a whole song takes long enough to hold up the game."""
+        path = str(path)
+        if path in _cache:
+            self.loading.pop(path, None)
+            return True
+        if path not in self.loading:
+            self.loading[path] = _background(path)
+        return False
 
     def _start(self, voices, path, now, loop=False):
         try:
@@ -437,8 +491,8 @@ class AreaAudio:
             if self.due is None:
                 if self.current_music is None or not self.current_music.channel.get_busy():
                     self.due = now + self.rng.uniform(180, 300)
-            elif now >= self.due and not any(
-                    voice.channel.get_busy() for voice in self.music_voices):
+            elif (now >= self.due and self._loaded(self.root / "music" / track) and not any(
+                    voice.channel.get_busy() for voice in self.music_voices)):
                 self.current_music = self._start(self.music_voices, self.root / "music" / track, now)
                 self.due = None
 
@@ -449,7 +503,7 @@ class AreaAudio:
         for name in sorted(desired - self.ambience.keys()):
             available = [v for v in self.ambient_voices
                          if v not in self.ambience.values()]
-            if available:
+            if available and self._loaded(self.root / "ambience" / name):
                 voice = self._start(available, self.root / "ambience" / name,
                                     now, loop=True)
                 if voice is not None:
@@ -466,6 +520,8 @@ class AreaAudio:
         """Stop all audio immediately on exit; never wait for fades."""
         _mixer.music.stop()
         _mixer.stop()
+        for thread in self.loading.values():     # (the mixer must not go away under it)
+            thread.join(timeout=2)
 
 
 def volumes():
@@ -538,4 +594,3 @@ def attach(tui_module, mapping=None):
     core = getattr(tui_module, "core", None)
     if core is not None:
         core.on_sound = on_sound
-    preload()

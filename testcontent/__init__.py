@@ -99,6 +99,10 @@ def install(ns):
             mod.install(game_module)        # gets the game module itself
         if hasattr(mod, "apply"):
             mod.apply(ns)                   # gets game.py's globals()
+    from items import edits
+    edits.apply(ns)                         # what item_editor.py saved goes over it all
+    from quests import made
+    made.apply(ns)                          # and the quests made in quest_editor.py
     return [m.__name__ for m in loaded]
 
 

@@ -6,7 +6,7 @@ This specification supersedes the overlapping stat, accuracy, weapon and speed r
 
 ## Design goal
 
-A player switching from Sword to Dagger should feel the change in turn frequency immediately. Investing in DEX should improve Dagger damage without widening that speed gap every level. Hammer should let Clest trade damage for durability, and Staff should let her trade damage for resistance and a larger SP pool.
+A player switching from Sword to Dual Blades should feel the change in turn frequency immediately. Investing in DEX should improve Dual Blades damage without widening that speed gap every level. Hammer should let Clest trade damage for durability, and the spears that grow with TEN (Lily Spear, Sprite-Glass Spear) should let her trade damage for resistance and a larger SP pool.
 
 **The starter table is authoritative.** The budget formula guides item design. Never use it to recalculate a locked starter at runtime. In particular, the final Hammer accuracy and Spear attack adjustments leave their coefficients intact.
 
@@ -21,10 +21,8 @@ Clest starts with 10 in each attribute. ATK, SPD and ACC below are final values 
 | Axe | 31 | 60 | −10 | 88 | 1.40 | — | — | — | 17 |
 | Hammer | 38 | 20 | −50 | 89 | 1.35 | — | 0.69 | — | 17.6 |
 | Spear | 23 | 80 | +10 | 105 | 1.05 | 1.10 | — | — | 1.5 |
-| Dagger | 16 | 110 | +40 | 108 | 1.02 | 1.08 | — | — | −5 |
 | Dual Blades | 20 | 100 | +30 | 95 | 1.10 | 1.15 | — | — | −2.5 |
 | Bow | 29 | 60 | −10 | 82 | — | 1.50 | — | — | 14 |
-| Staff | 23 | 70 | 0 | 97 | 1.05 | 1.05 | — | 0.72 | −5.2 |
 | Barehanded | 10 | 90 | +20 | 100 | 1.00 | — | — | — | 0 |
 
 The displayed coefficients already include attribute efficiency. Apply it once. Both expressions below produce the same unmodified ATK. Choose one representation.
@@ -73,7 +71,7 @@ For new items, compare the sum of allocated bonuses **before efficiency** with t
 
 **Hammer example.** At SPD 20 and ACC 89, the raw bonus is 0.51, capped at 0.50. Allocate 0.35 to BRU and 0.15 to VIT. The resulting coefficients are 1.35 and 1.15 × 0.60 = 0.69.
 
-**Dagger example.** At SPD 110 and ACC 108 the estimate is 0.05. Its approved bonuses total 0.10. Preserve this hand-tuned value. Surface differences like this in authoring checks without silently rewriting item data.
+**Dual Blades example.** At SPD 100 and ACC 95 the estimate is 0.21. The approved bonuses total 0.25. Preserve this hand-tuned value. Surface differences like this in authoring checks without silently rewriting item data.
 
 ## 4. Accuracy
 
@@ -84,7 +82,7 @@ Use separate base hit calculations by attacker. Apply existing combat modifiers 
 | Clest | clamp(ACC − target EVA, 50, 100) / 100 |
 | Enemy | ACC / (ACC + target EVA), retaining the existing zero-accuracy guard |
 
-ACC may exceed 100. Subtract evasion before clamping. Against EVA 7, Sword hits at 96%, Hammer at 82% and Dagger at 100%. An enemy with 80 ACC against Clest’s 10 EVA retains an 88.89% base chance. Leave other actors’ existing hit rules intact.
+ACC may exceed 100. Subtract evasion before clamping. Against EVA 7, Sword hits at 96%, Hammer at 82% and Spear at 98%. An enemy with 80 ACC against Clest’s 10 EVA retains an 88.89% base chance. Leave other actors’ existing hit rules intact.
 
 ## 5. Speed precision and turn economy
 
@@ -103,7 +101,7 @@ At round end compare Clest with the fastest living enemy. Pine uses SPD for ordi
 2. Preserve both sides’ unspent progress. Enemies share one counter even when the fastest enemy changes.
 3. When eligible and no bonus is pending, subtract one threshold and queue the winner’s bonus for the next round. Carry excess forward. Keep the current limit of one bonus per round.
 
-For example, Dagger at 110 against a lone enemy at 70 earns 40 progress per round. Starting from zero, Clest earns a bonus at the end of round two and takes it in round three. A counter starting at 65 would retain 25 after one such gain.
+For example, Dual Blades at 100 against a lone enemy at 60 earn 40 progress per round. Starting from zero, Clest earns a bonus at the end of round two and takes it in round three. A counter starting at 65 would retain 25 after one such gain.
 
 Scale all flat SPD values, gaps, counters and thresholds once, including Pine, species overrides, gear, skills and temporary effects. Leave percentages, durations and action counts unchanged. For formulas using speed as a probability input, divide the new gap by 10 or rescale the rate equivalently. Preserve any disabled threshold sentinel.
 
@@ -124,9 +122,9 @@ Keep the existing modifier pipeline. New weapon definitions should require data 
 
 | Check | Expected result |
 |---|---|
-| Equip each starter at 10/10/10/10 | All ten rows match section 1, including Hammer ACC 89 and Spear ATK 23. |
+| Equip each starter at 10/10/10/10 | All eight rows match section 1, including Hammer ACC 89 and Spear ATK 23. |
 | Add 20 BRU and 10 VIT to Hammer | 71.90 ATK, 150 HP, 4 DEF. |
-| Add 30 TEN to Staff | 44.60 ATK, 250 SP, 20% RES. |
+| Add 30 TEN to Lily Spear | 43.50 ATK, 250 SP, 20% RES. |
 | Add 10 BRU and 20 DEX to Spear | 55.50 ATK, 80 SPD, 105 ACC, 10 EVA. |
 | Change attributes with gear and effects held fixed | No natural change to SPD, ACC, EVA or critical stats. |
 | Compare the same enemy species at different levels | Identical unmodified SPD, ACC and EVA. |
@@ -142,6 +140,6 @@ Those studies used **Hammer ACC 92 and Spear starting ATK 24**. The approved cha
 
 **Deferred.** Threshold-reducing equipment, multiple bonus actions, legendary effects, companion slots, generalized party rendering and Keeper combat expansion are outside this change. Rarity ceilings are included now.
 
-## Open proposal (2026-12-21)
+## Daggers and staves removed (2026-12-26)
 
-Retire standalone Dagger and keep daggers as paired weapons under Dual Blades. Greatsword covers heavy strikes, Sword offers a balanced option, and Dual Blades favor speed. Review skill eligibility and existing equipment before removing the class. The current balance tables still include Dagger.
+Every dagger is now a pair of Dual Blades and every staff a Spear. Greatsword covers heavy strikes, Sword offers a balanced option, and Dual Blades favor speed. Skills that worked with a dagger work with Dual Blades, and those of the staff with a Spear, except its heavy ones (Bash, Fury, Shatter). The studies above were run while both classes still existed.

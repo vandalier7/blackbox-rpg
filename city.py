@@ -10,7 +10,7 @@ How it works
   patch. The places on the cursor's patch show as icons above the map.
 - Enter on a patch with places: one place goes straight in, several move
   to the icon row (left/right to pick, enter to go, esc/down to go back).
-- Going somewhere walks there: 5 minutes per straight step (no diagonals)
+- Going somewhere walks there: 3 minutes per straight step (no diagonals)
   from the patch you're standing on, with a wait bar. Same patch: no
   time passes. Then the place's screen opens (or "Closed.").
 - Each icon shows when its place closes.
@@ -37,7 +37,7 @@ SELL_ITEM = {"Toasted Radish": 2, "Mud Cake": 3}
 # Valuables fetch this many times their rarity's price. PLACEHOLDER.
 SELL_CLASS = {"Valuable": 4}
 
-STEP_MIN = 5                      # minutes per straight step between patches
+STEP_MIN = 3                      # minutes per straight step between patches
 
 # ---------------------------------------------------------------- data
 
@@ -86,7 +86,7 @@ PLACES = {
         offers=["Rest", "Craft"]),
     "lotus": dict(
         name="Lotus", hours=None,
-        desc="Pine levels up here. Cook, craft, sleep and store too.",
+        desc="The Lotus levels up here. Cook, craft, sleep and store too.",
         offers=["Consume", "Cook", "Craft", "Sleep", "Store",
                 "Upgrade Seeker"]),
     "gate": dict(
@@ -96,37 +96,48 @@ PLACES = {
 }
 
 # The map (PLACEHOLDER layout), same every run. None = not part of the city,
-# so the map doesn't have to be a full rectangle.
-N = None
+# so the map doesn't have to be a full rectangle. One place per patch, with
+# streets between them. This one is mirrored in play, so the window shows
+# x + y from right to left: up to seven of those lines fit beside each other.
+# Every patch can be walked on, the gardens and water between places too.
+N, R, H, G = None, "road", "house", "garden"
 KINDS = [
-    [N,       N,       "house", "house", "house", N],
-    ["road",  "road",  "road",  "road",  "house", N],
-    [N,       "house", "road",  "house", "road",  "house"],
-    [N,       N,       "road",  N,       N,       N],
-    [N,       N,       "house", N,       N,       N],
+    [N, N, N, H, G, H, G],
+    [N, N, H, R, R, R, H],
+    [N, H, G, R, H, G, G],
+    [R, R, R, R, R, R, H],
+    [G, H, G, R, G, H, N],
+    [H, R, R, R, H, N, N],
 ]
 # (x, y) -> the places on that patch, in the order the icons show
 LAYOUT = {
-    (2, 0): ["guild"],
-    (3, 0): ["weaponsmith", "armorsmith"],
-    (4, 0): ["goldsmith"],
-    (0, 1): ["gate"],
-    (4, 1): ["exotic"],
-    (1, 2): ["apothecary"],
-    (2, 2): ["trader", "informant"],
-    (3, 2): ["cookshop"],
-    (5, 2): ["inn"],
-    (2, 4): ["lotus"],
+    (0, 3): ["gate"],
+    (3, 0): ["guild"],
+    (5, 0): ["goldsmith"],
+    (2, 1): ["armorsmith"],
+    (6, 1): ["exotic"],
+    (1, 2): ["cookshop"],
+    (4, 2): ["weaponsmith"],
+    (6, 3): ["informant"],
+    (1, 4): ["trader"],
+    (5, 4): ["apothecary"],
+    (0, 5): ["inn"],
+    (4, 5): ["lotus"],
 }
 INN = next(pos for pos, keys in LAYOUT.items() if "inn" in keys)
-GATE = (0, 1)                      # you arrive here, and leave from here
+GATE = (0, 3)                      # you arrive here, and leave from here
 
 COLORS = {
     "grass": ["#5cb048", "#4fa03e", "#67bd52"],
     "dirt":  ["#a07a4a", "#8f6b3f", "#b08a58"],
     "road":  ["#8a8a8a", "#7a7a7a", "#9a9a9a"],
     "house": ["#c0603a", "#a8502f", "#d0704a"],
+    "garden": ["#3f7a38", "#376c31", "#478640"],
+    "water": ["#3c6a94", "#345e84", "#4476a2"],
 }
+
+
+OPEN_GROUND = {"garden": "Garden", "water": "Footbridge"}      # kinds with no place: their names
 
 
 class CityArea:
@@ -226,7 +237,10 @@ def steps_to(game, patch):
 
 def patch_label(patch):
     keys = LAYOUT.get(tuple(patch), [])
-    return " & ".join(PLACES[k]["name"] for k in keys) if keys else "Street"
+    if keys:
+        return " & ".join(PLACES[k]["name"] for k in keys)
+    x, y = patch
+    return OPEN_GROUND.get(KINDS[y][x], "Street")
 
 
 # ---------------------------------------------------------------- icons
@@ -248,12 +262,22 @@ def icon_cells(key, scale=1):
 
 # ---------------------------------------------------------------- screens
 
+def _look():
+    """testcontent/cityhud.py in the game's own window, None in a terminal."""
+    if tui.core.backend is None:
+        return None
+    from testcontent import cityhud
+    return cityhud
+
+
 HERE_H = 13                        # the Here panel; Actions sits under it
 
 
 def geom(c, r):
     """Like the cooking screen and the Lotus: frame, equal side columns,
     the middle gets the rest."""
+    if _look():
+        return _look().geom(c, r)
     x, y, w, h = screen_sizes.frame(c, r)
     side = max(23, min(30, (w - 2) // 4))
     mx, mw = x + 1 + side, w - 2 - 2 * side
@@ -274,7 +298,6 @@ STOCK = {
         # PLACEHOLDER prices and text. The items are the real weapon items
         # (game.ITEMS); their stats come from weapons.py.
         "Blades": [
-            ("Dagger", 40, "The cheapest one on the stall."),
             ("Dual Blades", 400, "A matched pair, light and quick."),
             ("Sword", 250, "A plain, honest blade."),
             ("Greatsword", 600, "Slow, and it hits like a door."),
@@ -285,7 +308,6 @@ STOCK = {
         ],
         "Reach": [
             ("Spear", 280, "Reach is its own kind of armor."),
-            ("Staff", 200, "A walking stick that means it."),
             ("Bow", 300, "Quiet, and kind to the shoulders."),
         ],
     },
@@ -455,7 +477,7 @@ class _ShopInfo(tui.InfoPanel):
         if category and category[0] not in rows and count(rows + category) <= limit:
             rows[rows.index(name)+1:rows.index(name)+1] = category
         if opt.body and opt.price_label != "Sell price" and count(rows) + 2 <= limit:
-            rows.extend([tui.DetailLine("─" * w, "gray"),
+            rows.extend([tui.DetailLine("─" * w, tui.EDGE),
                          tui.DetailLine(opt.body, "gray")])
         old_summary, old_details = self.summary, self.details
         self.summary, self.details = "", rows
@@ -662,6 +684,7 @@ class _MapPanel(tui.Panel):
         self.painter = worldmap.MapPainter(COLORS, patch_px=5, gap_px=1)
         self._blink_on, self._blink_at = True, 0.0
         self.show_cursor = True            # False while the keys are elsewhere
+        self.look = None                   # draws it in the game's own window
         kw.setdefault("border", "round")
         kw.setdefault("border_color", "gray")
         super().__init__(scr, 0, 0, 1, 1, title="Map",
@@ -669,6 +692,9 @@ class _MapPanel(tui.Panel):
         self.add_ticker(self._tick)
 
     def refresh(self):
+        if self.look:
+            self.look.draw()
+            return
         self.redraw_frame()
         # a gold dot per place, on every patch you're not standing on
         here = self.orient(pos(self.game))
@@ -681,6 +707,8 @@ class _MapPanel(tui.Panel):
                    row=0)
 
     def _tick(self, now):
+        if self.look:
+            return self.look.tick()
         if now - self._blink_at < 0.45:
             return False
         self._blink_at = now
@@ -720,22 +748,31 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
                         border_color="gray", escape_returns=None,
                         layout=at("actions"))
         menu.show_cursor = False         # lit only while you're in it
-    icons = tui.Panel(scr, 0, 0, 1, 1, border="round", border_color="cyan",
-                      layout=at("icons"))
+    look = _look()
+    icons = None if look else tui.Panel(scr, 0, 0, 1, 1, border="round", border_color="cyan",
+                                        layout=at("icons"))
     mp = _MapPanel(scr, area, game, view_spec=view_spec, orient=orient, layout=at("map"))
     ui = {"focus": "map", "icon": 0, "left": False}
+    if look:
+        look = look.CityLook(game, area, mp, info, mp.view_layout, orient)
+        look.ui, mp.look = ui, look
 
     def places_here():
         return LAYOUT.get(tuple(mp.cursor), [])
 
+    def empty_text():
+        return "Nothing here." if tuple(mp.cursor) == tuple(pos(game)) else "Enter: walk here."
+
     def draw_icons():
+        if look:                         # (a strip of the map, drawn with it)
+            return
         now = game.clock.now()
         keys = places_here()
-        icons.title = patch_label(mp.cursor) if keys else "Street"
+        icons.title = patch_label(mp.cursor)
         icons.redraw_frame()
         icons.clear_content()
         if not keys:
-            icons.write(icons.ih // 2, "Nothing here.", fg="gray",
+            icons.write(icons.ih // 2, empty_text(), fg="gray",
                         align="center")
             return
         cw = min(24, max(1, icons.iw // len(keys)))
@@ -762,18 +799,24 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
 
     def draw_left():
         left.clear_content()
-        left.write(0, game.time_text(), fg="gray")
+        when = game.time_text()
+        if look:                         # a narrower panel: the time of day below
+            when, _, stage = when.rpartition("·")
+            left.write(1, stage.strip(), fg="gray")
+            when = when.rstrip()
+        left.write(0, when, fg="gray")
         here = tuple(pos(game))
-        left.write(2, "You are at", fg="gray")
-        left.text(patch_label(here), start_row=3, fg="cyan")
+        top = 3 if look else 2
+        left.write(top, "You are at", fg="gray")
+        left.text(patch_label(here), start_row=top + 1, fg="cyan")
         try:
             import lotus
-            left.write(5, "Funds", fg="gray")
-            left.write(5, lotus.money(game.copper, compact=True), fg="yellow",
+            left.write(top + 3, "Funds", fg="gray")
+            left.write(top + 3, lotus.money(game.copper, compact=True), fg="yellow",
                        align="right")
         except Exception:
             pass
-        help_rows = ["arrows: pick a patch", "enter: go in"] + \
+        help_rows = ["arrows: pick a patch", "enter: go there"] + \
             (["left edge: actions"] if menu else ["esc: leave"]) + \
             [(fn.__doc__ or k).strip() for k, fn in hotkeys.items()
              if not (k.lower().startswith("f") and k[1:].isdigit())]
@@ -796,7 +839,7 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             info.show(patch_label(mp.cursor),
                       "\n".join(lines) + f"\n\n{walk}")
         else:
-            info.show("Street", f"Nothing to do here.\n\n{walk}")
+            info.show(patch_label(mp.cursor), "You're here." if not steps else walk)
 
     def redraw():
         draw_left()
@@ -806,16 +849,25 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
             menu.draw()
         mp.refresh()
 
-    def go(key):
-        patch = tuple(mp.cursor)
+    def walk_to(patch):
+        """Walk to any patch of the city; the time goes by on the way."""
         steps = steps_to(game, patch)
         if steps:
             minutes = steps * STEP_MIN
+            seconds = 0.5 + 0.2 * (steps - 1)
             game.spend(minutes)
-            tui.wait(scr, "walking", seconds=0.5 + 0.2 * (steps - 1), slots=3,
-                     hold=0, status=lambda k: f"+{round(minutes * k)} min")
+            if look:                     # (she is seen walking, with the time below)
+                look.go(look.path(pos(game), patch), minutes, seconds)
+            else:
+                tui.wait(scr, "walking", seconds=seconds, slots=3, hold=0,
+                         status=lambda k: f"+{round(minutes * k)} min")
             game.city_pos = patch
+            if look:
+                look.walk = None
             getattr(game, "save_now", lambda: None)()
+
+    def go(key):
+        walk_to(tuple(mp.cursor))
         # A multi-service patch retains its icon selection across a visit,
         # including when a shop is closed. Single-service patches go back
         # to normal map navigation.
@@ -932,7 +984,10 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
                 step(1, 0)
             elif k in ("enter", " "):
                 if not keys:
-                    tui.sfx("error")
+                    if tuple(mp.cursor) == tuple(pos(game)):
+                        tui.sfx("error")
+                    else:
+                        walk_to(tuple(mp.cursor))
                 elif len(keys) == 1:
                     done = go(keys[0])
                 else:
@@ -959,6 +1014,6 @@ def run(scr, game, on_leave=None, hotkeys=None, places=None,
                 ui["focus"] = "map"
                 tui.sfx("back")
 
-    for panel in (mp, icons, info, left, frame) + ((menu,) if menu else ()):
+    for panel in filter(None, (mp, icons, info, left, frame) + ((menu,) if menu else ())):
         panel.close()
     scr.invalidate()

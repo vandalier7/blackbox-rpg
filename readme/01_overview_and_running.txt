@@ -21,7 +21,7 @@ show the last save time and offer Continue or New game. Compare starting
 ATK, ACC, SPD, ATK growth and SP cost before picking a weapon.
 Esc backs out. Replacing a run requires confirmation after the pick.
 The opening
-story then names that weapon. Old saves and bots default to the Dagger.
+story then names that weapon. Old saves and bots default to Dual Blades.
 
 SAVES
 -----

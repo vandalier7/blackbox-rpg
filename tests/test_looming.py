@@ -161,7 +161,7 @@ class LoomingQuestTests(unittest.TestCase):
 
     def test_dialogue_stays_in_world(self):
         """Clest, Pine and Wren never name menus or keys."""
-        lines = [t for convo in (story.LOOMING_0, story.LOOMING_1,
+        lines = [t for convo in (story.LOOMING_1,
                                  story.LOOMING_2, story.LOOMING_3,
                                  story.LOOMING_4)
                  for t in convo if isinstance(t, tuple)]

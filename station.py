@@ -2,7 +2,21 @@
 import screen_sizes
 import tui
 
+in_lotus = False    # the Lotus's own menus fill the screen (lotus.run sets this)
+
+
+def full_geometry(cols, rows):
+    """list | mid | info over the whole screen, the middle the widest."""
+    x, y, w, h = screen_sizes.full(cols, rows)
+    side = max(24, min(38, (w-2) // 3))
+    mid = w - 4 - 2*side
+    return {"frame": (x, y, w, h), "list": (x+1, y+1, side, h-2),
+            "mid": (x+2+side, y+1, mid, h-2), "info": (x+3+side+mid, y+1, side, h-2)}
+
+
 def geometry(cols, rows):
+    if in_lotus:
+        return full_geometry(cols, rows)
     x, y, w, h = screen_sizes.window(cols, rows)
     inside = w - 4  # frame edges and two one-cell gutters
     mid = min(32, max(12, inside - 30))
@@ -19,6 +33,10 @@ def service_geometry(cols, rows):
     """Roomier left list for material quantities and attribute values."""
     bounds = geometry(cols, rows)
     x, y, w, h = bounds["frame"]
+    if in_lotus:
+        mx, my, mid, _ = bounds["mid"]
+        bounds.update({"window": (mx, my, mid, h-9), "buttons": (mx, y+h-7, mid, 6)})
+        return bounds
     inside = w - 4
     left = min(30, max(12, inside - 47))
     mid = min(26, max(12, inside - left - 25))
@@ -41,7 +59,7 @@ def at(name, service=False):
 
 class Divider(tui.DetailLine):
     def __init__(self):
-        super().__init__("", fg="gray")
+        super().__init__("", fg=tui.EDGE)
 
     def wrap(self, width):
         return [self]

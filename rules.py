@@ -15,7 +15,7 @@ Keys you can modify (mods.add(key, ...)):
     find.nothing         size of the "nothing" slice (share of the range)
     find.chance          success chance after an item is picked
                          (ctx has "item" and "stars")
-    regrow.per_day       share of a resource's starting amount back per day
+    regrow.time          hours until one gathered item is back (ctx: item)
     reveal.need          exploration needed to list an entry (ctx: stars)
     focus.find           chance multiplier when foraging for a class
     focus.encounter      rate multiplier for the enemy you're hunting
@@ -95,9 +95,20 @@ FOCUS = {
     "explore_share": 1 / 3, # forage/hunt explore a third as much
 }
 
+# Every gathered item rolls its own time to grow back: game hours, shortest
+# to longest. (0, 0): it never does. By rarity, unless REGROW_ITEMS has a
+# range for the item (the item editor fills that in).
 REGROW = {
-    "per_day": 0.2,         # PLACEHOLDER share of the starting amount
+    "Trash":     (1, 3),
+    "Common":    (2, 6),
+    "Uncommon":  (24, 48),
+    "Rare":      (72, 168),
+    "Epic":      (240, 240),
+    "Legendary": (720, 720),
 }
+REGROW_ITEMS = {}
+_regrow_rng = random.Random()       # its own, so looking at a patch never
+                                    # changes what the game rolls next
 
 # Patch details list an entry once the patch is explored enough for its
 # stars: 5 stars right away, 4 at 40%, 3 at 60%, 2 at 75%, 1 at 95%.
@@ -387,16 +398,31 @@ def side_gain(patch, mods, rng, ctx=None):
     return explore_gain(patch, mods, rng, ctx) * share
 
 
-def regrow(patch, now, mods, ctx=None):
-    """Bring resources back toward their starting amount over game time."""
-    days = (now - patch.regrown_at) / 86400
-    if days <= 0:
-        return
-    rate = mods.apply("regrow.per_day", REGROW["per_day"], ctx or {})
+def regrow_range(item, rarity):
+    """(shortest, longest) game hours for one of these to grow back."""
+    return REGROW_ITEMS.get(item) or REGROW.get(rarity, REGROW["Common"])
+
+
+def regrow(patch, now, mods, range_of, ctx=None, rng=_regrow_rng):
+    """Bring back what has had its time, and roll a time for every item
+    missing since the last call (so call it right after gathering too).
+    range_of(item): its (shortest, longest) hours."""
+    # a save from before items had their own times: missing since regrown_at
+    since = patch.regrown_at if patch.regrowing is None else now
+    before, patch.regrowing = patch.regrowing or {}, {}
     for item, most in patch.max_resources.items():
-        left = patch.resources.get(item, 0)
-        back = int(most * rate * days)
-        if back and left < most:
-            patch.resources[item] = min(most, left + back)
-    if any(int(m * rate * days) for m in patch.max_resources.values()):
-        patch.regrown_at = now
+        missing = most - patch.resources.get(item, 0)
+        lo, hi = range_of(item)
+        if missing <= 0 or hi <= 0:
+            continue
+        # a range made shorter since counts for what is already growing
+        times = [min(at, now + hi * 3600) for at in before.get(item, ())][:missing]
+        while len(times) < missing:
+            hours = mods.apply("regrow.time", rng.uniform(lo, hi), {**(ctx or {}), "item": item})
+            times.append(round(since + hours * 3600))
+        times.sort()
+        waiting = [at for at in times if at > now]
+        patch.resources[item] = most - len(waiting)
+        if waiting:
+            patch.regrowing[item] = waiting
+    patch.regrown_at = now

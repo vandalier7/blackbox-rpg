@@ -25,8 +25,8 @@ import tui
 import weapons
 from items import armor
 
-MUTED = "#ababab"
-RULE = "#444444"
+MUTED = "gray"
+RULE = tui.EDGE
 TOP = 2                     # rows the tab bar and its rule take
 COL_W, GAP = 32, 3          # widest column, and the space between two
 STAT_COLORS = {"HP": "green", "SP": "yellow", "MP": "cyan"}
@@ -273,15 +273,16 @@ class StatusScreen:
     def growth(self):
         from testcontent import feel
         g, who = self.game, self.who
-        s, need = lotus.state(g), lotus.xp_to_next(who.level)
+        s, need = lotus.state(g), lotus.xp_to_next(lotus.level(g))
         gains = " and ".join(f"+{n} {k}" for k, n in lotus.LEVEL_GAIN.items())
         spots = [
-            Spot("Level", who.level, details=f"Each level gives Pine {gains}, and gives Clest "
+            Spot("Lotus Level", lotus.level(g), details=f"Each level gives Pine {gains}, and gives Clest "
                  f"{weapons.POINTS_PER_LEVEL} Attribute Points and "
-                 f"{weapons.SKILL_POINTS_PER_LEVEL} Skill Point."),
-            Spot("XP", f"{s['xp']:g}/{need}", details="Pine gains XP by consuming materials "
-                 "at a Lotus.", bar=(s["xp"], need, "magenta"))]
-        ahead = feel.next_unlock(who.level)
+                 f"{weapons.SKILL_POINTS_PER_LEVEL} Skill Point. Every {lotus.BONUS_EVERY}th level adds "
+                 f"{lotus.BONUS_POINTS} Attribute Points."),
+            Spot("XP", f"{s['xp']:g}/{need}", details="The Lotus gains XP by consuming "
+                 "materials in its Hearth.", bar=(s["xp"], need, "magenta"))]
+        ahead = feel.next_unlock(lotus.level(g))
         if ahead:
             spots.append(Spot(f"At level {ahead[0]}", ahead[1], "Next unlock",
                               f"Level {ahead[0]}: {ahead[1]}", value_fg="magenta"))
@@ -384,7 +385,7 @@ class StatusScreen:
         if spot.bar:
             now, most, color = spot.bar
             p.bar(row + 1, min(now, most), most, fg=color, show_value=False,
-                  width=width, col=x)
+                  width=width, col=x, style="slim")
 
     def _draw_gear(self, p, gm):
         w = gm["side"]
@@ -405,7 +406,7 @@ class StatusScreen:
 
     def _slot_box(self, p, x, y, h, spot, here):
         w, item = self.gs.SLOT_W, spot.value
-        edge = "yellow" if here else "#555555"
+        edge = "yellow" if here else tui.EDGE
         p.write(y, "╭" + "─" * (w - 2) + "╮", fg=edge, col=x)
         # selected: the item's name instead of the slot's
         name = f" {item if here and item else spot.label} "[:w - 2]

@@ -301,7 +301,7 @@ class WorldMapTests(unittest.TestCase):
             m.run()
         self.assertEqual(m.sel, "The City")
         self.assertEqual(m.area.name, "The City")
-        self.assertEqual((m.cx, m.cy), (4, 1))
+        self.assertEqual((m.cx, m.cy), (5, 3))
         self.assertEqual(m.mode, "world")
 
     def test_city_gate_browses_both_ways(self):
@@ -318,14 +318,14 @@ class WorldMapTests(unittest.TestCase):
     def test_current_city_position_is_reflected_without_mutating_it(self):
         m = self.m
         self.g.city = "The City"
-        self.g.city_pos = (2, 0)  # Guild Hall in canonical coordinates
+        self.g.city_pos = (5, 0)  # the Goldsmith in canonical coordinates
         m.zoom("The City")
-        self.assertEqual((m.cx, m.cy), (3, 0))
-        self.assertEqual(m.describe_city_patch()[0], "Guild Hall")
+        self.assertEqual((m.cx, m.cy), (1, 0))
+        self.assertEqual(m.describe_city_patch()[0], "Goldsmith")
         with patch.object(m.city_painter, "paint", wraps=m.city_painter.paint) as paint:
             m.draw_view()
-            self.assertEqual(paint.call_args.args[1], (3, 0))
-        self.assertEqual(self.g.city_pos, (2, 0))
+            self.assertEqual(paint.call_args.args[1], (1, 0))
+        self.assertEqual(self.g.city_pos, (5, 0))
 
     def test_city_view_resizes(self):
         m = self.m

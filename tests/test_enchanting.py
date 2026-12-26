@@ -151,7 +151,7 @@ class EnchantTests(unittest.TestCase):
         self.assertNotEqual(other, name)
         self.assertEqual(len(self.g.enchanted[other]["slots"]), 1)
         for _ in range(200):     # lifesteal/crit damage need rare+ fodder
-            n = en.pre_enchant(self.g, "Dagger", rng, rarity="Uncommon")
+            n = en.pre_enchant(self.g, "Dual Blades", rng, rarity="Uncommon")
             for slot in self.g.enchanted[n]["slots"]:
                 for e in slot or ():
                     self.assertTrue(en.can_carry(e["e"], e["r"]))

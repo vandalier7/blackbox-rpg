@@ -10,7 +10,7 @@ class QuestInfoTests(unittest.TestCase):
     def setUp(self):
         self.g = game.Game(seed=5)
         self.panel = tui.InfoPanel(tui.Screen(), 0, 0, 27, 16,
-                                   footer=self.g.main_quest_info)
+                                   padding=0, footer=self.g.main_quest_info)
 
     def rows(self):
         p = self.panel

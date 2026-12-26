@@ -23,7 +23,8 @@ class CityFocusTests(unittest.TestCase):
                 return next(keys)
             def visit(screen,game,key,**kwargs):
                 visits.append(key)
-            with patch.object(tui,"read_key",side_effect=read),patch.object(city,"shop_screen",side_effect=visit):
+            with patch.object(tui,"read_key",side_effect=read),patch.object(city,"shop_screen",side_effect=visit),\
+                    patch.dict(city.LAYOUT,{(3,0):["weaponsmith","armorsmith"]}):
                 city.run(scr,g)
             self.assertEqual(visits,["armorsmith","weaponsmith"])
             for snapshot,label in ((snapshots[2],"Armorsmith"),(snapshots[3],"Armorsmith"),
@@ -39,7 +40,7 @@ class CityFocusTests(unittest.TestCase):
 
     def test_single_shop_returns_to_map(self):
         g=game.Game(seed=5)
-        g.city_pos=(4,0)
+        g.city_pos=(5,0)
         scr=tui.Screen(out=io.StringIO())
         scr.size=Mock(return_value=(120,40))
         with patch.object(tui,"read_key",side_effect=["enter","esc"]),patch.object(city,"shop_screen") as visit:

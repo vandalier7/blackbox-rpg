@@ -185,6 +185,7 @@ FOUND = [
     (CLEST, "If I get close enough, I can--"),
     (PINE, "Clest. NOW."),
     (CLEST, "Shit--"),
+    "The water heaves. Thick cords of flesh knot across every way out.",
 ]
 
 AFTER = [
@@ -271,6 +272,26 @@ ROAD = [
     (CLEST, "Can we go sit?"),
     (PINE, "Yeah. Come on."),
     "They turn towards the Lotus.",
+]
+
+# Beaten for the first time, and what comes to them once it has gone badly twice
+LOST = [
+    (PINE, "Clest. Can you hear me?"),
+    (CLEST, "It was moving under his skin, Pine."),
+    "Clest clamps a hand over her mouth. Pine waits.",
+    (CLEST, "I went to hit it and I could see his little face."),
+    (CLEST, "¥...How the hell am I supposed to fight that?"),
+    (PINE, "¥...I don't know."),
+    "He sits down beside her.",
+]
+
+STAKE = [
+    "Pine peels a strand of black flesh off Clest's sleeve.",
+    (PINE, "Look. Where it touched the sap, it's still curled up."),
+    (CLEST, "¥...Give me that."),
+    "She presses the strand into the resin. It shrivels.",
+    (CLEST, "I can drive a stake through the part it drags behind it."),
+    (PINE, "I'll coat it. We need two pieces of wood and some amber resin."),
 ]
 
 LOSS_0 = [

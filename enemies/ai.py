@@ -173,7 +173,7 @@ def run_away(self):
 # gear for that tier): ~85% wins with Clest's points spent by a build,
 # ~60% with them left unspent. Bands 2 and 4 eased after the owner's
 # 100-bot run (Looming Forest 52-68% against its new enemies, most bots
-# still on the Dagger). Starred bosses keep balance.py's own tuning.
+# still on the old Dagger). Starred bosses keep balance.py's own tuning.
 BAND_SCALE = {2: (1.0, 1.0), 4: (1.0, 1.0), 6: (1.0, 1.0), 8: (1.0, 1.0),
               9: (1.0, 1.0), 10: (1.0, 1.0)}
 

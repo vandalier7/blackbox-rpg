@@ -226,13 +226,17 @@ class MireTests(unittest.TestCase):
         view.draw()
         before = scr._compose(*scr.size())
         for target in (b.pine, b.clest):
-            waits = []
-            view.playout_wait = waits.append
-            with patch.object(bv, "shade_target", wraps=bv.shade_target) as shade, \
+            waits, dimmed = [], []
+            def wait(seconds):
+                waits.append(seconds)
+                dimmed.append(any(getattr(v, "unlit", False) and v.pixels for v in scr.layers))
+            view.playout_wait = wait
+            with patch.object(bv.strikes, "Mark", wraps=bv.strikes.Mark) as mark, \
                     patch.object(game.tui, "sfx") as sound, \
                     patch.object(bv, "Reaction", wraps=bv.Reaction) as reaction:
                 view.impact(target)
-                self.assertIs(shade.call_args.args[1], target)
+                self.assertIs(mark.call_args.args[2], target)
+                self.assertTrue(any(dimmed))
                 self.assertAlmostEqual(sum(waits), 41 * bv.SHOT_FRAME)
                 sound.assert_not_called()
                 view._finish_chain()
@@ -253,6 +257,7 @@ class MireTests(unittest.TestCase):
         layer = game.tui.PixelOverlay(0, 0, 40, 20)
         view._layer = lambda: layer
         view.draw = view._start_pops = Mock()
+        view._unhurt = {}
         palette = bv.attack_palette("Constriction", "red")
         with patch.object(game.tui, "sfx") as sound, patch.object(bv, "Reaction"):
             shot = view._strike(self.enemy, self.g.clest, "Constriction",
@@ -316,7 +321,7 @@ class MireTests(unittest.TestCase):
         b.fx.on_status.side_effect = lambda who, name: events.append((who, name))
         turnflow.resolve(b, [pick], bonus=b.clest)
         index = events.index((self.enemy, "Regrowth removed"))
-        self.assertIn("no longer heals", events[index - 1])
+        self.assertIn("no longer heals", events[index + 1])     # the effect, then the words
         self.assertEqual(events[index], (self.enemy, "Regrowth removed"))
         b.clest_act.assert_not_called()
         self.assertFalse(b.statuses.has(self.enemy, "Regrowth"))
@@ -372,7 +377,9 @@ class MireTests(unittest.TestCase):
             scr.render()
             view.draw()
             frame = scr._compose(*size)
-            self.assertTrue(any("Regrowth" in "".join(c[0] for c in row) for row in frame))
+            # Where there is no room for its name it has its tag.
+            self.assertTrue(any(word in "".join(c[0] for c in row)
+                                for row in frame for word in ("Regrowth", "RGR")))
             cells = view._cells(self.enemy)
             w, h = view._size(self.enemy)
             self.assertEqual((len(cells[0]), len(cells)), (w, h))
@@ -396,12 +403,12 @@ class MireTests(unittest.TestCase):
                 view = game.combat.BattleScreen(scr, gs, b)
                 b.say = Mock()
                 try:
-                    with patch.object(heal, "play") as animation:
+                    with patch.object(heal, "healed") as animation:
                         b.opening_effects()
                         b.opening_effects()
                         self.assertEqual(self.enemy.now("HP"), hp + gain)
                         if gain:
-                            animation.assert_called_once_with(view, self.enemy)
+                            animation.assert_called_once_with(view, self.enemy, gain)
                             self.assertIn(f"+{gain} HP", b.say.call_args.args[0])
                         else:
                             animation.assert_not_called()

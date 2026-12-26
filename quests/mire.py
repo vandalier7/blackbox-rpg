@@ -1,8 +1,9 @@
 """A Child in the Mire. Quest state is saved with the party."""
+import cutscenes
 import tui
 from . import Quest, Step
 from . import mire_lines as lines
-from .story import PINE, CLEST, at_own_lotus
+from .story import at_own_lotus
 
 AREA = "Mucky Swamp"
 BOSS = "Mire Parasite"
@@ -121,7 +122,7 @@ QUEST = Quest("mire", "A Child in the Mire", tui.Conversation([]),
              on_done=lambda g: g.bag.add("Ori's Boot")),
         Step("Follow the tracks to a swamp pond.",
              lambda g: swamp(g) and g.world.here.kind == "pond",
-             lines.FOUND + ["The water heaves. Thick cords of flesh knot across every way out."],
+             lines.FOUND,
              on_done=seal),
         Step(goal, lambda g: g.mire.get("dead"), lines.AFTER, skip=victory),
         Step("Bring Ori to the city gate in the Lush Expanse.",
@@ -133,7 +134,7 @@ QUEST = Quest("mire", "A Child in the Mire", tui.Conversation([]),
 def talk(screen, dialogue):
     q = screen.game.quests["mire"]
     q.convo.add(dialogue)
-    screen.play_convo(q.title, q.convo)
+    screen.play_convo(q.title, q.convo, staged=cutscenes.staged(q))
 
 
 def rest(screen):
@@ -174,14 +175,7 @@ def recover(screen, enemy):
     leave_fight(g, enemy)
     m.pop("stake_used", None)
     m["losses"] += 1
-    dialogue = ([(PINE, "Clest. Can you hear me?"),
-                 (CLEST, "It was moving under his skin, Pine."),
-                 "Clest clamps a hand over her mouth. Pine waits.",
-                 (CLEST, "I went to hit it and I could see his little face."),
-                 (CLEST, "¥...How the hell am I supposed to fight that?"),
-                 (PINE, "¥...I don't know."),
-                 "He sits down beside her."] if m["losses"] == 1
-                else LOSSES[(m["losses"] - 2) % len(LOSSES)])
+    dialogue = lines.LOST if m["losses"] == 1 else LOSSES[(m["losses"] - 2) % len(LOSSES)]
     talk(screen, dialogue + stake_reveal(g))
 
 
@@ -196,14 +190,7 @@ def stake_reveal(g):
     m = g.mire
     if m["weak"] >= 2 and not m.get("help"):
         m["help"] = True
-        return [
-            "Pine peels a strand of black flesh off Clest's sleeve.",
-            (PINE, "Look. Where it touched the sap, it's still curled up."),
-            (CLEST, "¥...Give me that."),
-            "She presses the strand into the resin. It shrivels.",
-            (CLEST, "I can drive a stake through the part it drags behind it."),
-            (PINE, "I'll coat it. We need two pieces of wood and some amber resin."),
-        ]
+        return lines.STAKE
     return []
 
 
@@ -277,10 +264,10 @@ def use_stake(b):
     finally:
         b._piercing = False
     if status:
-        b.say("Regrowth removed!\nThe parasite no longer heals at the start of battle.", "alert", "yellow")
         effect = getattr(getattr(b, "fx", None), "on_status", None)
         if effect:
             effect(foe, "Regrowth removed")
+        b.say("Regrowth removed!\nThe parasite no longer heals at the start of battle.", "alert", "yellow")
 
 
 def fight(screen):

@@ -121,12 +121,13 @@ def _enc_convo(convo):
 
 
 def _dec_convo(data, convo=None):
+    import story
     known = _speakers()
     lines = []
     for name, side, text in data["lines"]:
         sp = known.get((name, side)) or (
             tui.NARRATOR if name is None else tui.Speaker(name, side))
-        lines.append((sp, text))
+        lines.append((sp, story.OLD_LINES.get(text, text)))
     convo = convo or tui.Conversation([])
     convo.lines = lines
     convo.heard = data["heard"]
@@ -156,7 +157,8 @@ def _dec_quests(game, data):
         if q is None:                       # a quest that no longer exists
             continue
         q.state, q.step = s["state"], s["step"]
-        _dec_convo(s["convo"], q.convo)
+        if s["state"] != "locked":          # (else nothing is said yet: as the game has it now)
+            _dec_convo(s["convo"], q.convo)
         if q.state == "active":
             q.game = game
         # only mods that can be on right now: the quest's own and the
@@ -263,10 +265,76 @@ def save_audio(levels):
     _write(os.path.join(DIR, "audio.json"), levels)
 
 
+def load_demo():
+    """What was picked in the window's main menu, whatever the slot."""
+    try:
+        with open(os.path.join(DIR, "demo.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_demo(**picked):
+    os.makedirs(DIR, exist_ok=True)
+    _write(os.path.join(DIR, "demo.json"), {**load_demo(), **picked})
+
+
+def renamed_weapons(prog):
+    """Daggers became Dual Blades and staves became Spears (2026-12-26): an
+    old save's names for them, in place. Enchanted copies keep their enchants;
+    one whose new name is taken gets a number, like any other copy."""
+    from items.weapons import RENAMED
+    enchanted = prog["game"].get("enchanted", {})
+    names = dict(RENAMED)                       # old name -> new one
+    taken = set(enchanted) - {n for n in enchanted if enchanted[n]["base"] in RENAMED}
+    for old, data in enchanted.items():
+        if data["base"] in RENAMED:
+            label = f"{RENAMED[data['base']]} +{sum(map(bool, data['slots']))}"
+            new, copy = label, 1
+            while new in taken:
+                copy += 1
+                new = f"{label} ({copy})"
+            taken.add(new)
+            names[old] = new
+
+    def swap(v):
+        if isinstance(v, str):
+            return names.get(v, v)
+        if isinstance(v, list):
+            return [swap(i) for i in v]
+        if isinstance(v, dict):
+            out = {}
+            for k, i in v.items():
+                k, i = names.get(k, k), swap(i)
+                both = k in out and isinstance(i, int) and isinstance(out[k], int)
+                out[k] = out[k] + i if both else i      # (a Dagger and Dual Blades in one bag)
+            return out
+        return v
+    prog["game"], prog["bag"] = swap(prog["game"]), swap(prog["bag"])
+
+
 def erase():
     for p in (RUN, PROGRESS):
         if os.path.exists(p):
             os.remove(p)
+
+
+def _place_in_city(game, old_map):
+    """Stand on a real patch of the city: saves from before the cities were
+    spread out hold a spot on the old map."""
+    from testcontent import old_cities, world
+    spec = world.city_spec(game.city)
+    world.use_city(game.city)
+    pos = getattr(game, "city_pos", None)
+    if pos is not None and old_map:
+        pos = old_cities.move(game.city, pos, spec)
+    x, y = pos or spec["gate"]
+    kinds = spec["kinds"]
+    if not (0 <= y < len(kinds) and 0 <= x < len(kinds[y]) and kinds[y][x]):
+        x, y = spec["gate"]
+    game.city_pos = x, y
+    game.city_layout = old_cities.CITY_LAYOUT
 
 
 def load():
@@ -279,6 +347,7 @@ def load():
         prog = json.load(f)
     if run.get("version") != VERSION or prog.get("version") != VERSION:
         raise ValueError("this save is from another version of the game")
+    renamed_weapons(prog)
 
     migration = None
     if "Saltwind Coast" in g.RULES:
@@ -339,6 +408,8 @@ def load():
     # Older saves stored only a set of camp locations, with no lifetime.
     if isinstance(game.camps, set):
         game.camps = {spot: game.clock.now() + g.CAMP_LIFE for spot in game.camps}
+    if game.city:
+        _place_in_city(game, old_map="city_layout" not in prog["game"])
     game.expire_camps()
     game.reveal_bet_pond()
     # The original pearl quest incorrectly paid cash instead of crediting
@@ -365,6 +436,10 @@ def load():
     if "Saltwind Coast" in g.RULES:      # test build: renamed enemies
         from testcontent import world as expansion
         expansion.rename_enemies(game)
+    from items import edits
+    from testcontent.world import TUTORIAL_AREA, TUTORIAL_RESOURCES
+    edits.refresh_world(game.world, lambda area, item: area != TUTORIAL_AREA
+                        or item in TUTORIAL_RESOURCES)
     game.clest.refresh()
     # Older builds could persist a fallen Keeper without ending the fight.
     # Treat any fallen party member as an unresolved defeat on resume.

@@ -46,6 +46,12 @@ BREW_RECIPES = {
     "Spore Bomb": {"Spore Dust": 4, "Muck Gland": 1},
 }
 
+# Alchemy is purely for magical things: potions, elixirs and the like. These
+# are brewed at the Lotus's Alchemy; everything physical (salves, wraps, oils,
+# bombs, smoke, gear) is made at Craft. A new brew belongs here only if it's magical.
+ALCHEMY = {"Health Potion", "Greater Health Potion", "Stamina Tonic", "Lily Draught", "Ward Draught",
+           "Moss Drop", "Wisp Light Tonic", "Bog Tonic", "Fen Draught", "Heather Draught", "Imp Horn Elixir"}
+
 # Small heals everywhere: one battle heal per area tier, made from that
 # area's own materials, plus MP drinks for Pine. Brewed on the crafting
 # screen like the other brews (discovered by holding every ingredient).

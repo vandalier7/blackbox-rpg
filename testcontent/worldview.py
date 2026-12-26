@@ -196,6 +196,9 @@ class WorldMap(tui.Panel):
     # ---- moving
     def pick_area(self, dx, dy):
         """The area that way, chosen like the skill tree's next node."""
+        from testcontent import isomap, mainhud
+        if mainhud.on():
+            return isomap.toward(self, dx, dy)
         x, y = self.center(self.sel)
         options = []
         for name in self.known():
@@ -210,23 +213,23 @@ class WorldMap(tui.Panel):
                 options.append((align < 0.5, dist / align, name))
         return min(options)[2] if options else None
 
-    def zoom(self, name, cell=None):
-        self.city_spec = None
+    def opened(self, name, cell=None):
+        """What zoom() opens: (area, city spec, its orientation, cell)."""
+        spec = orient = None
         if name in self.world.areas:
             area = self.world.areas[name]
         else:
             import city
             src, _, side, _ = worldfit.cities(self.world)[name]
-            self.city_spec, self.city_orient = worldfit.city_view(name, worldfit.OPPOSITE[side])
-            self.city_spec["gate_to"] = src
-            area = city.CityArea(name, self.city_spec)
+            spec, orient = worldfit.city_view(name, worldfit.OPPOSITE[side])
+            spec["gate_to"] = src
+            area = city.CityArea(name, spec)
             if cell is None:
                 pos = getattr(self.game, "city_pos", None)
-                if self.game.city == name and pos is not None and area.inside(*self.city_orient(pos)):
-                    cell = self.city_orient(pos)
+                if self.game.city == name and pos is not None and area.inside(*orient(pos)):
+                    cell = orient(pos)
                 else:
-                    cell = self.city_spec["gate"]
-        self.mode, self.area, self.sel = "area", area, name
+                    cell = spec["gate"]
         if cell is None:
             if area is self.world.area:
                 cell = (self.world.x, self.world.y)
@@ -235,7 +238,14 @@ class WorldMap(tui.Panel):
                 ox, oy = self.world.origins[name]
                 cell = min(((x, y) for _, _, x, y in self.seen_cells(name)),
                            key=lambda c: abs(c[0] + ox + .5 - mx) + abs(c[1] + oy + .5 - my))
-        self.cx, self.cy = cell
+        return area, spec, orient, cell
+
+    def zoom(self, name, cell=None):
+        tui.core.new_place()
+        area, self.city_spec, orient, (self.cx, self.cy) = self.opened(name, cell)
+        if orient:
+            self.city_orient = orient
+        self.mode, self.area, self.sel = "area", area, name
         self.camera = self.target = self.center(name)
         self.duration = 0.0
 
@@ -247,26 +257,34 @@ class WorldMap(tui.Panel):
         if area.inside(nx, ny) and (self.reveal_all or area.patch(nx, ny).seen):
             self.cx, self.cy = nx, ny
             return True
+        beyond = self.beyond(side)
+        if beyond:
+            self.zoom(*beyond)
+        return bool(beyond)
+
+    def beyond(self, side):
+        """(place, cell) behind the exit at the cursor on that side, or None."""
+        area = self.area
         target = area.exit_at(self.cx, self.cy, side)
         if target and target in self.cities():
             _, _, direction, _ = worldfit.cities(self.world)[target]
             spec, _ = worldfit.city_view(target, worldfit.OPPOSITE[direction])
-            self.zoom(target, spec["gate"])
-            return True
+            return target, spec["gate"]
         if target and target in self.world.areas and target in self.known():
             other = self.world.areas[target]
             x, y = other.entry_from(area.name)
             if not self.reveal_all and not other.patch(x, y).seen:
                 seen = [(c[2], c[3]) for c in self.seen_cells(target)]
                 x, y = min(seen, key=lambda c: abs(c[0] - x) + abs(c[1] - y))
-            self.zoom(target, (x, y))
-            return True
-        return False
+            return target, (x, y)
 
     # ---- drawing
     def draw_view(self):
         if self.mode == "world":
-            self.draw_world()
+            from testcontent import isomap
+            if not isomap.world_map(self):
+                self.glass = self.art = None
+                self.draw_world()
         else:
             self.draw_area()
 
@@ -376,6 +394,10 @@ class WorldMap(tui.Panel):
         if len(controls) > self.iw:
             controls = "arrows  enter  esc"
         self.write(line + 1, controls[:self.iw], fg="gray", align="center")
+        self.tell_about_pick()
+
+    def tell_about_pick(self):
+        """The picked area or city, in the Info panel."""
         info_key = (self.sel, self.reveal_all)
         if self.info is not None and getattr(self, "_info_key", None) != info_key:
             self._info_key = info_key          # only when it changes, not every pulse
@@ -397,6 +419,9 @@ class WorldMap(tui.Panel):
             self.write(row, " " * width, bg=color, col=col)
 
     def draw_area(self):
+        from testcontent import isomap
+        if isomap.look_around(self):
+            return
         self._ring_cells = None
         area = self.area
         painter = self.city_painter if self.city_spec is not None else self.painter
@@ -509,9 +534,13 @@ class WorldMap(tui.Panel):
                     tui.sfx("move")
                 else:
                     tui.sfx("error")
+            elif k == "e" and tui.core.backend is not None:
+                from testcontent import isomap
+                tui.sfx("move" if isomap.toggle_percent(self) else "error")
             elif k in ("esc", "q"):
                 tui.sfx("back")
                 if self.mode == "area":
+                    tui.core.new_place()
                     self.mode = "world"
                     self._info_key = None
                     continue

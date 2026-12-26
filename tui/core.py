@@ -38,6 +38,29 @@ def _sfx(event):
             pass
 
 
+# Voice hooks, the same way: voices.attach(tui) sets them.
+on_voice = None     # (name, chars, times, end) -> something with stop(), or None
+on_cast = None      # (names): who is about to talk
+
+
+def say(name, chars, times, end):
+    """Say a line out loud. None if nobody has a voice for it."""
+    if on_voice is not None:
+        try:
+            return on_voice(name, chars, times, end)
+        except Exception:
+            pass
+    return None
+
+
+def cast(names):
+    if on_cast is not None:
+        try:
+            on_cast(names)
+        except Exception:
+            pass
+
+
 sfx = _sfx   # public: tui.sfx("error") plays a UI sound from game code
 
 # Profiler hooks (profiler.py sets them when enabled):
@@ -47,12 +70,18 @@ frame_hook = None
 thread_hook = None
 
 
+# Where the game shows itself. None: the terminal. window/app.py puts its
+# Window here, which takes over the size, the frames and the keys.
+backend = None
+
 _size_cache = [0.0, (80, 24)]
 
 
 def terminal_size(max_age=0.25):
     """The terminal's (cols, rows), checked at most every max_age seconds:
     on Windows asking the console costs about half a millisecond."""
+    if backend is not None:
+        return backend.size()
     now = time.monotonic()
     if now - _size_cache[0] >= max_age:
         _size_cache[1] = tuple(shutil.get_terminal_size((80, 24)))
@@ -81,6 +110,22 @@ _NAMED = {"black": 0, "red": 1, "green": 2, "yellow": 3,
 INHERIT = "inherit"   # bg only: take the background of whatever is below
 
 
+# The game's own shades for the named colors, so it looks the same in every
+# terminal. "gray" is readable secondary text; DISABLED is what can't be
+# picked, EDGE the quiet lines around and between things.
+PALETTE = {
+    "red": "#e0564f", "green": "#4fc47f", "yellow": "#f2c84b",
+    "blue": "#4f8fe6", "magenta": "#c678dd", "cyan": "#4db8d9",
+    "white": "#e8e8ea", "gray": "#9c9ca6", "grey": "#9c9ca6",
+    "bright_red": "#ff7a70", "bright_green": "#6fe39b",
+    "bright_yellow": "#ffe07a", "bright_blue": "#7ab0ff",
+    "bright_magenta": "#e09cf2", "bright_cyan": "#7fd8f2",
+    "bright_white": "#ffffff",
+}
+DISABLED = "#62626c"
+EDGE = "#4a4a54"
+
+
 @dataclass(frozen=True)
 class PulseColor:
     """A smooth grayscale sheen, with a phase offset per character."""
@@ -94,6 +139,34 @@ class PulseColor:
         k = (1.0 + math.cos(2.0 * math.pi * phase)) / 2.0
         v = round(self.low + (self.high - self.low) * k)
         return f"#{v:02x}{v:02x}{v:02x}"
+
+
+@dataclass(frozen=True)
+class GlowColor(PulseColor):
+    """One color that slowly fades down and back up. It asks for attention
+    (points to spend, low HP) or marks what has the keys."""
+    color: str = "#f2c84b"
+    dim: float = 0.45           # brightness at the bottom of the cycle
+    period: float = 2.4
+
+    def at(self, now):
+        # few steps, so a glow costs few terminal writes
+        k = round(4 + 4 * math.cos(2.0 * math.pi * now / self.period)) / 8
+        return _dim_color(self.color, factor=self.dim + (1 - self.dim) * k)
+
+
+def glow(color, dim=0.45, period=2.4):
+    return color if isinstance(color, PulseColor) else \
+        GlowColor(color=color or "white", dim=dim, period=period)
+
+
+def soft(color, k=0.55):
+    """A color toned down, for frames that shouldn't outshine their content."""
+    if color is None or isinstance(color, PulseColor):
+        return color
+    if color in ("gray", "grey"):
+        return EDGE
+    return _dim_color(color, factor=k)
 
 
 
@@ -111,6 +184,8 @@ def _color_code(color, bg=False):
             r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
             return f"{48 if bg else 38};2;{r};{g};{b}"
         name = color.lower()
+        if name in PALETTE:
+            return _color_code(PALETTE[name], bg)
         bright = False
         if name in ("gray", "grey"):
             name, bright = "black", True
@@ -135,8 +210,14 @@ _ANSI_RGB = ((0,0,0), (205,49,49), (13,188,121), (229,229,16),
              (102,102,102), (241,76,76), (35,209,139), (245,245,67),
              (59,142,234), (214,112,214), (41,184,219), (255,255,255))
 
+FADE_SECONDS = 0            # how long a popup or a new screen fades in
+FADE_STEPS = 5
+
+
 @lru_cache(maxsize=4096)
 def _dim_color(color, background=False, factor=None):
+    if isinstance(color, PulseColor):    # caught between two frames of its glow
+        color = color.at(0.0)
     if color is None or color == INHERIT:
         if background:
             return color if factor is None else "#000000"
@@ -154,8 +235,8 @@ def _dim_color(color, background=False, factor=None):
         rgb = tuple(int(color[i:i+2], 16) for i in (1, 3, 5))
     else:
         name = color.lower()
-        if name in ('gray', 'grey'):
-            rgb = _ANSI_RGB[8]
+        if name in PALETTE:
+            rgb = tuple(int(PALETTE[name][i:i+2], 16) for i in (1, 3, 5))
         else:
             bright = name.startswith('bright')
             if bright:
@@ -221,7 +302,12 @@ class Layer:
         self.dim_below = False
         self.spotlight = None  # (x, y, width, height, outside brightness)
         self.layout = None
+        self.art = None        # high-res art for a window (window/art.py)
+        self.terminal_only = False     # a window over its own art leaves it out
+        self.glass = None      # there: 0 see-through .. 1 solid (None: solid)
         self._pulse_cells = set()
+        self._sheen = False        # a fast pulse, not only slow glows?
+        self._shown_at = None      # when dim_below was first drawn (fade in)
         self._inherit = False      # any cell with an INHERIT background?
         self.grid = [[None] * w for _ in range(h)]
 
@@ -240,6 +326,7 @@ class Layer:
     def clear(self):
         """Make the whole layer transparent."""
         self._pulse_cells.clear()
+        self._sheen = False
         self._inherit = False
         self.grid = [[None] * self.w for _ in range(self.h)]
 
@@ -249,6 +336,7 @@ class Layer:
         _sgr(style)
         cell = (ch, style)
         self._pulse_cells.clear()
+        self._sheen = False
         self._inherit = bg == INHERIT
         self.grid = [[cell] * self.w for _ in range(self.h)]
 
@@ -269,6 +357,7 @@ class Layer:
         self.grid[y][start:end] = [(ch, style) for ch in text[start - x:end - x]]
         pulse = self._pulse_cells
         if isinstance(fg, PulseColor):
+            self._sheen = self._sheen or not isinstance(fg, GlowColor)
             pulse.update((cx, y) for cx in range(start, end))
         elif pulse:
             pulse.difference_update((cx, y) for cx in range(start, end))
@@ -305,6 +394,7 @@ class Layer:
                     _sgr(st)
                 dest[tx] = cell
                 if isinstance(st[0], PulseColor):
+                    self._sheen = self._sheen or not isinstance(st[0], GlowColor)
                     pulse.add((tx, ty))
                 elif pulse:
                     pulse.discard((tx, ty))
@@ -415,6 +505,21 @@ class PixelOverlay(Layer):
             back[sy][sx] = cell
 
 
+def _darken(cells, factor):
+    """Composed cells at a lower brightness."""
+    dimmed = {}                       # each style dims once per frame
+
+    def dim(cell):
+        ch, st = cell
+        new = dimmed.get(st)
+        if new is None:
+            new = dimmed[st] = (_dim_color(st[0], factor=factor),
+                                _dim_color(st[1], True, factor=factor),
+                                *st[2:])
+        return ch, new
+    return [list(map(dim, row)) for row in cells]
+
+
 # ---------------------------------------------------------------- screen
 
 class Screen:
@@ -437,6 +542,8 @@ class Screen:
         self._size_at = 0.0
         self.frame_effect = None
         self.brightness = 1.0
+        self._fade_at = None      # a new screen started fading in then
+        self._fading = False      # the last frame was part of a fade
 
     # layer management
     def add(self, layer, z=None):
@@ -460,8 +567,8 @@ class Screen:
         render, even blank ones. A panel's empty inside then really
         overwrites whatever the terminal shows there (stray text from
         another program, a warning, etc.)."""
-        if self._front is None:
-            return
+        if self._front is None or backend is not None:
+            return                   # (a window shows only what we draw)
         for yy in range(max(0, y), min(self.h, y + h)):
             row = self._front[yy]
             for xx in range(max(0, x), min(self.w, x + w)):
@@ -469,8 +576,18 @@ class Screen:
 
     def invalidate(self):
         """Wipe the whole terminal and redraw everything on the next
-        render (use when switching to a completely different screen)."""
+        render (use when switching to a completely different screen).
+        The new screen fades in quickly."""
         self._front = None
+        self._fade_at = time.monotonic()
+
+    def _fade(self, since, now):
+        """0..1 progress of a fade in, in FADE_STEPS steps. Only the
+        background thread can finish one, so without it there is none."""
+        if not self.background or since is None or now - since >= FADE_SECONDS:
+            return 1.0
+        self._fading = True
+        return (1 + int((now - since) / FADE_SECONDS * FADE_STEPS)) / (FADE_STEPS + 1)
 
     def raise_layer(self, layer):
         """Put a layer (and anything attached to it) on top of everything."""
@@ -496,24 +613,36 @@ class Screen:
                 self.on_tick(now)
             changed = [layer.animate(now) for layer in list(self.layers)
                        if layer.visible]
-            frame = int(now * 16)
+            # glows are slow: a third of the frames a sheen gets will do
+            sheen = any(layer.visible and layer._pulse_cells and layer._sheen
+                        for layer in self.layers)
+            frame = int(now * 16) if sheen else int(now * 6)
             pulsing = (frame != self._pulse_frame and
                        any(layer.visible and layer._pulse_cells for layer in self.layers))
             self._pulse_frame = frame
             resized = (self._front is not None
                        and self.size() != (self.w, self.h))
-            if any(changed) or pulsing or resized:
+            if any(changed) or pulsing or resized or self._fading:
                 self.render()
 
     # drawing
     def _compose(self, W, H):
         back = [[BLANK] * W for _ in range(H)]
         now = time.monotonic()
+        self._fading = False
+        # A window draws the effects itself when they play over its art.
+        art = backend is not None and any(l.visible and l.art for l in self.layers)
         for layer in self.layers:
-            if not layer.visible:
+            if not layer.visible or art and layer.terminal_only:
                 continue
             if layer.dim_below:
-                back = [list(map(_dim_cell, row)) for row in back]
+                if layer._shown_at is None:
+                    layer._shown_at = now
+                k = self._fade(layer._shown_at, now)
+                if k >= 1:
+                    back = [list(map(_dim_cell, row)) for row in back]
+                else:
+                    back = _darken(back, 1 - 0.65 * k)
             if layer.spotlight is not None:
                 x, y, w, h, factor = layer.spotlight
                 for r, row in enumerate(back):
@@ -521,9 +650,10 @@ class Screen:
                         if x <= c < x + w and y <= r < y + h:
                             continue
                         ch, st = cell
-                        row[c] = (" ", ("black", "black", False)) if factor <= 0 else (ch, (_dim_color(st[0], factor=factor), _dim_color(st[1], True, factor=factor), *st[2:]))
+                        row[c] = (" ", ("black", "black", False)) if factor <= 0 else (ch, (_dim_color(st[0], factor=factor), st[1] if art and st[1] is None else _dim_color(st[1], True, factor=factor), *st[2:]))
             if isinstance(layer, PixelOverlay):
-                layer._composite(back, W, H, now)
+                if not art:
+                    layer._composite(back, W, H, now)
                 continue
             x0 = layer.x
             c0, c1 = max(0, -x0), min(layer.w, W - x0)
@@ -556,24 +686,13 @@ class Screen:
                         if st[1] == INHERIT:
                             cell = (cell[0], (st[0], brow[sx][1][1], *st[2:]))
                         brow[sx] = cell
-        if self.frame_effect and W and H:
+        if self.frame_effect and W and H and not (
+                art and hasattr(self.frame_effect, "shift")):   # (the window moves it all)
             back = self.frame_effect(back)
         if self.brightness <= 0:
             return [[(" ", ("black", "black", False))] * W for _ in range(H)]
-        if self.brightness < 1:
-            factor = self.brightness
-            dimmed = {}                       # each style dims once per frame
-
-            def dim(cell):
-                ch, st = cell
-                new = dimmed.get(st)
-                if new is None:
-                    new = dimmed[st] = (_dim_color(st[0], factor=factor),
-                                        _dim_color(st[1], True, factor=factor),
-                                        *st[2:])
-                return ch, new
-            back = [list(map(dim, row)) for row in back]
-        return back
+        factor = self.brightness * self._fade(self._fade_at, now)
+        return _darken(back, factor) if factor < 1 else back
 
     def fade_from_black(self, seconds=1.2, frames=24):
         """Fade the composed scene, including art and all panel backgrounds."""
@@ -602,6 +721,10 @@ class Screen:
             self._front = [[BLANK] * W for _ in range(H)]
 
         back = self._compose(W, H)
+        if backend is not None:
+            self._front = back
+            backend.present(self, back)
+            return
         current = None
         front = self._front
         add = out.append
@@ -656,15 +779,18 @@ class Terminal:
 
     def __enter__(self):
         self._old = None
-        if IS_WIN:
+        if backend is not None:
+            pass
+        elif IS_WIN:
             _enable_windows_vt()
         else:
             self._fd = sys.stdin.fileno()
             self._old = termios.tcgetattr(self._fd)
             tty.setcbreak(self._fd)
         # alt screen, hide cursor, no autowrap
-        sys.stdout.write(f"{ESC}[?1049h{ESC}[?25l{ESC}[?7l")
-        sys.stdout.flush()
+        if backend is None:
+            sys.stdout.write(f"{ESC}[?1049h{ESC}[?25l{ESC}[?7l")
+            sys.stdout.flush()
         global _current_screen
         self.screen = Screen()
         _current_screen = self.screen
@@ -698,8 +824,9 @@ class Terminal:
             self._thread.join(timeout=1)
             self.screen.background = False
         _current_screen = None
-        sys.stdout.write(f"{ESC}[0m{ESC}[?7h{ESC}[?25h{ESC}[?1049l")
-        sys.stdout.flush()
+        if backend is None:
+            sys.stdout.write(f"{ESC}[0m{ESC}[?7h{ESC}[?25h{ESC}[?1049l")
+            sys.stdout.flush()
         if self._old is not None:
             termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old)
         return False
@@ -727,11 +854,20 @@ _UNIX_SEQ = {"[A": "up", "[B": "down", "[C": "right", "[D": "left",
 
 def poll_key():
     """Read one already-pending terminal key, or None."""
+    if backend is not None:
+        return read_key(resize=False) if backend.key_ready() else None
     try:
         ready = msvcrt.kbhit() if IS_WIN else select.select([sys.stdin.fileno()], [], [], 0)[0]
         return read_key(resize=False) if ready else None
     except (OSError, ValueError):
         return None
+
+
+def new_place(loading=False):
+    """Another place comes next. The game's window fades to it; a terminal
+    shows it right away. `loading`: it's a whole game, which may take longer."""
+    if hasattr(backend, "new_place"):
+        backend.new_place(loading)
 
 
 def read_key(resize=True):
@@ -751,6 +887,14 @@ def _read_key(resize=True):
     Also returns 'resize' if the terminal size changes while waiting
     (turn off with resize=False)."""
     size = terminal_size()
+    if backend is not None:
+        while not backend.key_ready():
+            if resize and terminal_size() != size:
+                return "resize"
+            if _current_screen is not None and not _current_screen.background:
+                _current_screen.tick()
+            time.sleep(0.01)
+        return backend.next_key()
     if IS_WIN:
         while not msvcrt.kbhit():
             if resize and terminal_size() != size:

@@ -38,7 +38,7 @@ class ActiveSkillsTest(unittest.TestCase):
         self.assertEqual((s["roar"].sp, s["roar"].cooldown), (5, 4))
         for key, weapon, scale, stat, coeff in (
                 ("bash", "Greatsword", 1.3, "BRU", 0.8),
-                ("precise", "Dagger", 0.9, "DEX", 0.5),
+                ("precise", "Dual Blades", 0.9, "DEX", 0.5),
                 ("slam", "Sword", 0.5, "VIT", 1)):
             atk = weapons.weapon_for(weapon).atk(START)
             self.assertAlmostEqual(s[key].damage(START, weapon, defense=99),

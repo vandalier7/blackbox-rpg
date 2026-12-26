@@ -1,18 +1,15 @@
-"""Reusable cheat items. Keep these out of the normal inventory catalog."""
+"""Reusable cheat items. Keep these out of the normal inventory catalog (but
+for BAG: those go in the bag, and nothing in the world drops or sells them)."""
 
 LEVEL = "Cheat: Level Up"
 LOTUS = "Cheat: Lotus Warp"
 WILDS = "Cheat: Wilds Warp"
 ITEMS = {
-    LEVEL: ("Cheat", "red", "Give Pine one level and Clest her normal level rewards."),
+    LEVEL: ("Cheat", "red", "Puts one in the bag. Consumed at the Lotus, it gives exactly the XP missing to its next level."),
     LOTUS: ("Cheat", "red", "Travel to any revealed Lotus, claimed or unclaimed."),
     WILDS: ("Cheat", "red", "Choose any wild area and tile, even beyond the fog."),
 }
-
-
-def level_up(game):
-    import lotus
-    lotus.grant_xp(game, lotus.xp_to_next(game.pine.level))
+BAG = {LEVEL: ("Cheat", "Legendary", "Consumed at the Lotus, it gives exactly the XP missing to its next level.")}
 
 
 def revealed_lotuses(world):

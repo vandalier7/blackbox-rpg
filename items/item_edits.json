@@ -1,0 +1,10 @@
+{
+ "materials": {
+  "Amber Resin": {
+   "desc": "Sticky, warm-colored sap."
+  },
+  "Rune Shard": {
+   "desc": "A chip off a standing stone. Hums."
+  }
+ }
+}

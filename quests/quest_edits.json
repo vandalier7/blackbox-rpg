@@ -1,0 +1,811 @@
+{
+ "people": {},
+ "scenes": {
+  "s1": {
+   "name": "New quest: start",
+   "place": "meadow",
+   "look": "day",
+   "patch": null,
+   "cast": [
+    {
+     "who": "Pine",
+     "x": -11,
+     "left": false
+    },
+    {
+     "who": "Clest",
+     "x": 11,
+     "left": true
+    }
+   ],
+   "things": [],
+   "lines": [
+    {
+     "who": "Pine",
+     "text": "",
+     "place": null,
+     "stand": {},
+     "roll": true,
+     "looks": {},
+     "do": []
+    }
+   ]
+  },
+  "s2": {
+   "name": "A Purple Seed: 1",
+   "place": "hut",
+   "look": "dawn",
+   "patch": "thicket",
+   "cast": [
+    {
+     "who": "Pine",
+     "x": -11,
+     "left": false
+    },
+    {
+     "who": "Clest",
+     "x": 11,
+     "left": true
+    }
+   ],
+   "things": [],
+   "lines": [
+    {
+     "who": "Pine",
+     "text": "",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": []
+    }
+   ]
+  },
+  "purple_seed_1": {
+   "name": "Not today",
+   "place": "hut",
+   "look": "dusk",
+   "patch": null,
+   "cast": [
+    {
+     "who": "Pine",
+     "x": -106,
+     "left": false
+    },
+    {
+     "who": "Clest",
+     "x": -80,
+     "left": false
+    }
+   ],
+   "things": [
+    {
+     "thing": "hearth",
+     "x": 36,
+     "y": -6,
+     "front": false,
+     "from": 0,
+     "to": null
+    },
+    {
+     "thing": "light",
+     "x": 36,
+     "y": -9,
+     "front": false,
+     "from": 0,
+     "to": null
+    }
+   ],
+   "lines": [
+    {
+     "who": null,
+     "text": "They step inside. In the middle of the room, the bloom lights up.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": null,
+       "do": "sound",
+       "at": 0.1,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "name": "home_door",
+       "loud": 0.5
+      },
+      {
+       "who": "Clest",
+       "do": "walk",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "to": 6,
+       "pace": 30,
+       "face": "ahead"
+      },
+      {
+       "who": "Pine",
+       "do": "walk",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "to": -20,
+       "pace": 30,
+       "face": "ahead"
+      },
+      {
+       "who": null,
+       "do": "wakes",
+       "at": 2.2,
+       "word": null,
+       "long": null,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "¥...Why's it doing that?",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": null,
+       "do": "wakes",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0
+      },
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 1
+      },
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": 0.0,
+       "word": "doing",
+       "long": null,
+       "keep": 0,
+       "way": "left"
+      }
+     ]
+    },
+    {
+     "who": null,
+     "text": "The seed slips out of Pine's pocket by itself. It drifts across the room, and the bloom closes over it.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": null,
+       "do": "swallow",
+       "at": 0.3,
+       "word": null,
+       "long": null,
+       "keep": 40,
+       "thing": "seed",
+       "on": "Pine",
+       "then": "is planted"
+      },
+      {
+       "who": "Pine",
+       "do": "down",
+       "at": 0.2,
+       "word": null,
+       "long": 0.7,
+       "keep": 0
+      },
+      {
+       "who": "Pine",
+       "do": "lean",
+       "at": 0.9,
+       "word": null,
+       "long": 0.8,
+       "keep": 0,
+       "much": -1
+      },
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.8,
+       "word": null,
+       "long": 0.7,
+       "keep": 0,
+       "much": -1
+      },
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": 1.5,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "way": "right"
+      },
+      {
+       "who": "Clest",
+       "do": "hop",
+       "at": 1.5,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "high": 2,
+       "times": 1
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "¥...",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "shut",
+       "at": 0.4,
+       "word": null,
+       "long": 0.12,
+       "keep": 0
+      },
+      {
+       "who": "Clest",
+       "do": "shut",
+       "at": 0.7,
+       "word": null,
+       "long": 0.12,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "What was THAT?",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "THAT": "shake"
+     },
+     "do": [
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": -0.2,
+       "word": "THAT",
+       "long": null,
+       "keep": 0,
+       "way": "left"
+      },
+      {
+       "who": "Clest",
+       "do": "hop",
+       "at": 0.0,
+       "word": "THAT",
+       "long": null,
+       "keep": 0,
+       "high": 3,
+       "times": 1
+      },
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": "THAT",
+       "long": null,
+       "keep": 0,
+       "much": 2
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "¥...A seed.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "seed": "wave"
+     },
+     "do": [
+      {
+       "who": "Pine",
+       "do": "shut",
+       "at": 0.0,
+       "word": null,
+       "long": 0.5,
+       "keep": 0
+      },
+      {
+       "who": "Pine",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": -1
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "What seed?",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 2
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "From the swamp. It was in what was left of that thing.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "the swamp": "green"
+     },
+     "do": [
+      {
+       "who": "Pine",
+       "do": "down",
+       "at": 0.0,
+       "word": "It was",
+       "long": null,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "And you KEPT it?",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "KEPT": "shake red"
+     },
+     "do": [
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 2
+      },
+      {
+       "who": "Clest",
+       "do": "hop",
+       "at": 0.0,
+       "word": "KEPT",
+       "long": null,
+       "keep": 0,
+       "high": 3,
+       "times": 1
+      },
+      {
+       "who": "Clest",
+       "do": "tight",
+       "at": 0.0,
+       "word": "KEPT",
+       "long": 0.4,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "I was going to tell you.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Pine",
+       "do": "shut",
+       "at": 0.4,
+       "word": null,
+       "long": 0.5,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "When?",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 1
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "Not today.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "Not today": "wave dim"
+     },
+     "do": [
+      {
+       "who": "Pine",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 1
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "¥...",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "shut",
+       "at": 0.3,
+       "word": null,
+       "long": 0.12,
+       "keep": 0
+      },
+      {
+       "who": "Clest",
+       "do": "down",
+       "at": 0.5,
+       "word": null,
+       "long": null,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "Get it out.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": 0.1,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "way": "right"
+      },
+      {
+       "who": "Clest",
+       "do": "hand",
+       "at": 0.1,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "far": 11,
+       "high": 7
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "I can't. It's taken root.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "taken root": "wave green"
+     },
+     "do": [
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": 0.5,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "way": "left"
+      },
+      {
+       "who": "Pine",
+       "do": "shut",
+       "at": 0.0,
+       "word": "It's",
+       "long": 0.6,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "It's been a SECOND.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "SECOND": "shake"
+     },
+     "do": [
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 1
+      },
+      {
+       "who": "Clest",
+       "do": "hop",
+       "at": 0.0,
+       "word": "SECOND",
+       "long": null,
+       "keep": 0,
+       "high": 3,
+       "times": 1
+      },
+      {
+       "who": "Clest",
+       "do": "tight",
+       "at": 0.0,
+       "word": "SECOND",
+       "long": 0.4,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "I'm aware.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Pine",
+       "do": "nod",
+       "at": 0.2,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "times": 1
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "Pine, that thing was inside him.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "that thing": "red"
+     },
+     "do": [
+      {
+       "who": "Clest",
+       "do": "down",
+       "at": 0.0,
+       "word": "inside",
+       "long": null,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "I know.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Pine",
+       "do": "down",
+       "at": 0.3,
+       "word": null,
+       "long": null,
+       "keep": 0
+      },
+      {
+       "who": "Clest",
+       "do": "down",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "¥...",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": 0.5,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "way": "right"
+      }
+     ]
+    },
+    {
+     "who": "Clest",
+     "text": "If it moves, I'm cutting it.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {
+      "cutting it": "red"
+     },
+     "do": [
+      {
+       "who": "Clest",
+       "do": "lean",
+       "at": 0.0,
+       "word": null,
+       "long": null,
+       "keep": 0,
+       "much": 1
+      }
+     ]
+    },
+    {
+     "who": "Pine",
+     "text": "If it moves, I'll hand you the knife.",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": [
+      {
+       "who": "Clest",
+       "do": "turn",
+       "at": 0.0,
+       "word": "I'll",
+       "long": null,
+       "keep": 0,
+       "way": "left"
+      },
+      {
+       "who": "Pine",
+       "do": "nod",
+       "at": 0.0,
+       "word": "I'll",
+       "long": null,
+       "keep": 0,
+       "times": 1
+      }
+     ]
+    }
+   ]
+  },
+  "s3": {
+   "name": "A Purple Seed: 2",
+   "place": "meadow",
+   "look": "day",
+   "patch": null,
+   "cast": [
+    {
+     "who": "Pine",
+     "x": -11,
+     "left": false
+    },
+    {
+     "who": "Clest",
+     "x": 11,
+     "left": true
+    }
+   ],
+   "things": [],
+   "lines": [
+    {
+     "who": "Pine",
+     "text": "",
+     "place": null,
+     "stand": {},
+     "roll": false,
+     "looks": {},
+     "do": []
+    }
+   ]
+  }
+ },
+ "quests": [
+  {
+   "id": "purple_seed",
+   "title": "A Purple Seed",
+   "desc": "Pine picked up a purple seed from the remains of the Mire Parasite. Its uses are unknown.",
+   "kind": "main",
+   "after": "mire",
+   "area": null,
+   "city": null,
+   "place": null,
+   "giver": null,
+   "hint": "",
+   "scene": null,
+   "steps": [
+    {
+     "kind": "home",
+     "goal": null,
+     "scene": "purple_seed_1",
+     "copper": 0,
+     "items": {},
+     "n": 1,
+     "plant": "Unusual Seed"
+    },
+    {
+     "kind": "look",
+     "goal": null,
+     "scene": "s3",
+     "copper": 0,
+     "items": {},
+     "n": 1,
+     "plant": null
+    }
+   ]
+  }
+ ],
+ "added": [
+  "purple_seed",
+  "purple_seed_1"
+ ]
+}

@@ -187,11 +187,11 @@ def fight(g, enemy, policy=None, can_run=True, max_rounds=200):
 
 # ------------------------------------------------------------------ setup
 
-def new_game(seed, weapon="Dagger", attrs=None, gear=(), ward=False):
+def new_game(seed, weapon="Dual Blades", attrs=None, gear=(), ward=False):
     g = G.Game(seed=seed)
     g.started = True
     if weapon != "Barehanded":
-        g.bag.take("Dagger")
+        g.bag.take("Dual Blades")
         g.equipment["Clest"]["Weapon"] = weapon
     for item in gear:
         g.equipment["Clest"][armor.ARMOR[item].slot] = item
@@ -302,7 +302,7 @@ class Bot:
     def __init__(self, name, build, seed, days, loan=True, hoard=True):
         self.name, self.build, self.seed, self.days = name, build, seed, days
         self.g = g = new_game(seed)
-        g.equipment["Clest"]["Weapon"] = "Dagger"
+        g.equipment["Clest"]["Weapon"] = "Dual Blades"
         self.rng = random.Random(f"bot:{seed}")
         self.hoard = hoard
         self.fights = []

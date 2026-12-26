@@ -60,13 +60,14 @@ BODIES = {
               "come from runes.",
     "Regenerate": "Adds a stack of Regen: a little HP back at the end of every round. "
                   "It can go on Clest or Pine.",
-    "Spell Capacity": "Pine can only know so many spells. Levels open more slots (the "
+    "Spell Capacity": "Pine can only know so many spells. Lotus levels open more slots (the "
                       "Lotus shows when the next one comes).",
     "Cooking": "Cook at a camp or a Lotus. Food gives buffs, and some foods heal a little "
                "at once.",
     "Recipe Discovery": "Picking up a new material can teach you what it's used in.",
     "Crafting": "Craft at a camp, a Lotus or an inn's workbench: brews, oils, throwables, "
-                "camp gear, armor, bags and charms. After you've made something a few "
+                "camp gear, armor, bags and charms. In a Lotus, potions, elixirs and other "
+                "magical things are brewed at Alchemy instead. After you've made something a few "
                 "times, you make two at once.",
     "Enchanting": "Gear can take enchants for extra effects.",
     "Food": "Eating gives buffs that last a while. Too many of one kind and the oldest "
@@ -84,27 +85,27 @@ BODIES = {
                           "goods. While you owe him, sales pay the debt first.",
     "Lotus Rental": "A city Lotus is rented by the day. Wild Lotuses are free once "
                     "claimed.",
-    "Consumption": "Pine levels up by eating items at a Lotus. Rarer things are worth "
+    "Consumption": "The Lotus levels up by consuming items in its Hearth. Rarer things are worth "
                    "more XP.",
-    "Keeper Leveling": "Pine's levels raise his HP and MP and give Clest attribute and "
+    "Lotus Leveling": "Lotus levels raise Pine's HP and MP and give Clest attribute and "
                        "skill points. Some levels open skill and spell slots.",
-    "Attributes": "Each time Pine levels up, Clest gets 3 points to spend at a Lotus.",
+    "Attributes": "Each time the Lotus levels up, Clest gets 3 points to spend at a Lotus.",
     "Brutality": "Raises brute force damage.",
     "Dexterity": "Raises damage with finesse weapons.",
     "Vitality": "Raises health and defense.",
     "Tenacity": "Raises stamina and resistance.",
-    "Skill Points": "One skill point a Pine level. Spend them on the skill webs at a "
+    "Skill Points": "One skill point a Lotus level. Spend them on the skill webs at a "
                     "Lotus. Runes are learned from the bag and cost no points.",
     "Skills": "Skills cost SP and have cooldowns. Some need certain weapons. Some hit "
               "more than one enemy. [Sweeping Blow] and <Thornburst> can hit the whole pack. [Piercing Thrust] hits one extra foe.",
     "Loadout": "Only equipped skills and spells can be used in battle. Slots grow "
-               "with Pine's levels. Change either loadout at a Lotus. Learned spells "
+               "with the Lotus's levels. Change either loadout at a Lotus. Learned spells "
                "do not take up slots until equipped.",
     "Guild Quests": "The Guild Hall has jobs. Take one, do it, come back for the reward.",
     "Starred Monsters": "A ★ marks a boss or miniboss: much tougher, with a trick of its "
                         "own. At half HP it gets furious. Prepare before you fight one.",
     "Tracks": "Tracks on the map point toward a starred monster.",
-    "Claiming a Lotus": "A wild Lotus can be claimed for free: level Pine there without "
+    "Claiming a Lotus": "A wild Lotus can be claimed for free: level it up there without "
                         "rent.",
     "Rune Crucible": "At a Lotus, the Rune Crucible fuses materials into rune items. "
                      "Their effect stays hidden until you learn one.",

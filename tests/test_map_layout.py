@@ -70,7 +70,7 @@ class MapLayoutTests(unittest.TestCase):
                     cells = self.screen._compose(*size)
                     region = [row[menu.x:menu.x+menu.w]
                               for row in cells[menu.y:menu.y+menu.h]]
-                    self.assertTrue(all(cell[1][0] == "gray"
+                    self.assertTrue(all(cell[1][0] == tui.DISABLED
                                         for row in region for cell in row
                                         if cell[0].strip()))
                     self.assertFalse(any(cell[1][1] == "yellow"

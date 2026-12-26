@@ -17,9 +17,9 @@ class WeaponBalance(unittest.TestCase):
         for name, atk, spd, acc in [
             ("Sword", 22, 70, 103), ("Greatsword", 32, 40, 94),
             ("Axe", 31, 60, 88), ("Hammer", 38, 20, 89),
-            ("Spear", 23, 80, 105), ("Dagger", 16, 110, 108),
+            ("Spear", 23, 80, 105),
             ("Dual Blades", 20, 100, 95), ("Bow", 29, 60, 82),
-            ("Staff", 23, 70, 97), (None, 10, 90, 100),
+            (None, 10, 90, 100),
         ]:
             with self.subTest(name=name):
                 self.equip(name)
@@ -31,7 +31,7 @@ class WeaponBalance(unittest.TestCase):
     def test_investment(self):
         for name, attrs, expected in [
             ("Hammer", dict(BRU=30, VIT=20), dict(ATK=71.9, HP=150, DEF=4)),
-            ("Staff", dict(TEN=40), dict(ATK=44.6, SP=250, RES=20)),
+            ("Lily Spear", dict(TEN=40), dict(ATK=43.5, SP=250, RES=20)),
             ("Spear", dict(BRU=20, DEX=30), dict(ATK=55.5, SPD=80, ACC=105, EVA=10)),
         ]:
             self.equip(name)
@@ -42,7 +42,7 @@ class WeaponBalance(unittest.TestCase):
     def test_catalog(self):
         for w, rarity, *_ in weapons.NEW_WEAPONS + weapons.SHOP_WEAPONS:
             self.assertIsNone(w.budget_warning(rarity), w.name)
-        self.assertTrue(weapons.WEAPONS["Dagger"].budget_warning("Common"))
+        self.assertTrue(weapons.WEAPONS["Dual Blades"].budget_warning("Common"))
         for w in weapons.WEAPONS.values():
             before = self.c.derived(weapon=w)
             after = self.c.derived(dict.fromkeys(weapons.ATTRS, 40), weapon=w)

@@ -17,6 +17,7 @@ else:
     import termios
     import tty
 
+from . import core
 from .core import _sfx, read_key, wrap
 from .panel import BORDERS, Panel
 
@@ -99,6 +100,15 @@ def _typed(text):
     return "".join(chars), waits, fast
 
 
+def timeline(waits, fast, speed):
+    """Seconds into a line at which each letter appears, and when it's over."""
+    at, times = 0.0, []
+    for wait, quick in zip(waits, fast):
+        times.append(at)
+        at += (1 / speed) / (ELLIPSIS_SPEEDUP if quick else 1) + wait
+    return times, at
+
+
 def _cut_off(text):
     """True if the line ends in "--": the next speaker cuts in at once."""
     return text.replace("\u00a5", "").rstrip().endswith("--")
@@ -140,7 +150,9 @@ class ConversationPanel(Panel):
         panel_kw.setdefault("border", "round")
         super().__init__(screen, x, y, w, h, title=title,
                          on_draw=lambda p: p.draw_convo(), **panel_kw)
+        self._voice = None              # the line being said out loud
         if not self.finished:
+            core.cast({s.name for s, _ in conversation.lines if s.name})
             self._start(conversation.heard)   # earlier lines already shown
         self.add_ticker(self._type_tick)
 
@@ -152,6 +164,8 @@ class ConversationPanel(Panel):
         self._chars, self._waits, self._fast = _typed(text)
         self._auto = _cut_off(text) and i + 1 < len(self.convo.lines)
         self._next_at = time.monotonic()
+        self._voice = core.say(self.convo.lines[i][0].name, self._chars,
+                               *timeline(self._waits, self._fast, self.speed))
 
     @property
     def typing(self):
@@ -176,7 +190,7 @@ class ConversationPanel(Panel):
             self.shown += 1
             self._next_at += ((1 / self.speed) / (ELLIPSIS_SPEEDUP if fast else 1)
                               + self._waits[self.shown - 1])
-            if not ch.isspace():
+            if not ch.isspace() and self._voice is None:
                 self._talk += 1
                 if self._talk % 2:
                     _sfx("talk")
@@ -185,6 +199,8 @@ class ConversationPanel(Panel):
 
     def _finish(self):
         self.finished = True
+        if self._voice is not None:
+            self._voice.stop()
         self.convo.seen = True
         self.index = len(self.convo.lines) - 1
         rows = self._rows()
@@ -310,6 +326,7 @@ class ConversationPanel(Panel):
                 self.blit(i + pcol, i + r, [prow],
                           clip=(i, i, i + self.iw, i + self.ih - 1))
         hint = ("↑↓ scroll   enter: close" if self.finished
+                else "enter: next   hold esc: skip" if hasattr(core.backend, "skippable")
                 else "enter: next   esc: skip")
         self.write(self.ih - 1, hint, fg="gray", align="center")
         if self.border and self.h > 3:
@@ -326,7 +343,11 @@ class ConversationPanel(Panel):
             with self.screen.lock:
                 self.draw_convo()
                 self.screen.render()
+            if hasattr(core.backend, "skippable"):   # (a stray Esc must not end a talk)
+                core.backend.skippable = not self.finished
             key = read_key()
+            if key == "skip":
+                key = "esc"
             k = key.lower() if len(key) == 1 else key
             if k == "resize":
                 continue

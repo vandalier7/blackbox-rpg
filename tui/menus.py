@@ -17,7 +17,7 @@ else:
     import termios
     import tty
 
-from .core import _color_code, _sfx, read_key, wrap
+from .core import DISABLED, EDGE, _color_code, _sfx, read_key, wrap
 from .panel import BORDERS, Panel, LetterColors, letter_style
 
 # ---------------------------------------------------------------- info panel
@@ -69,19 +69,40 @@ class InfoPanel(Panel):
         info.show("Short summary.", "Longer details...\nMore lines.")
     """
 
-    def __init__(self, screen, x, y, w, h, title="Info", divider_fg="gray",
-                 summary_fg=None, details_fg="gray", footer=None,
-                 padding=0, center_headings=False, **panel_kw):
+    HOLD, STEP = 3.0, 0.9     # seconds text too long to fit waits, and per row
+
+    def __init__(self, screen, x, y, w, h, title="Info", divider_fg=EDGE,
+                 summary_fg="white", details_fg="gray", footer=None,
+                 padding=1, center_headings=False, **panel_kw):
         self.divider_fg = divider_fg
         self.summary_fg, self.details_fg = summary_fg, details_fg
         self.summary, self.details = "", ""
         self.footer = footer  # optional callable returning (heading, body)
         self.padding, self.center_headings = padding, center_headings
         self.align = "left"             # or "center"
+        self.headroom = 0               # rows left free above the text
+        self._text, self._since, self._over = None, 0.0, 0
+        self._offset = 0
         panel_kw.setdefault("border", "round")
         panel_kw.setdefault("border_color", "gray")
         super().__init__(screen, x, y, w, h, title=title,
                          on_draw=lambda p: p._draw_info(), **panel_kw)
+        self.add_ticker(self._scroll_tick)
+
+    def _scroll_at(self, now):
+        """Rows a text too long for the panel has rolled up by: it waits,
+        rolls to the end, waits there and starts over."""
+        if self._over <= 0:
+            return 0
+        cycle = 2 * self.HOLD + self._over * self.STEP
+        t = (now - self._since) % cycle - self.HOLD
+        return max(0, min(self._over, int(t / self.STEP) + 1 if t >= 0 else 0))
+
+    def _scroll_tick(self, now):
+        if self._over <= 0 or self._scroll_at(now) == self._offset:
+            return False
+        self._draw_info()
+        return True
 
     def show(self, summary="", details=""):
         self.summary, self.details = summary or "", details or ""
@@ -96,7 +117,7 @@ class InfoPanel(Panel):
         if self.iw <= 0 or self.ih <= 0:
             return
 
-        pad = min(self.padding, max(0, (self.iw - 12) // 2))
+        pad = min(self.padding, max(0, (self.iw - 18) // 2))
         width = self.iw - 2 * pad
         heading_align = "center" if self.center_headings else "left"
 
@@ -132,6 +153,8 @@ class InfoPanel(Panel):
             if top:
                 self.write(top - 1, "─" * width, fg=self.divider_fg, col=pad)
             limit = max(0, top - 1)
+        head = min(self.headroom, limit)
+        limit -= head
 
         lines = []
         if self.summary:
@@ -142,13 +165,27 @@ class InfoPanel(Panel):
             if self.summary:
                 lines.append((DetailLine("─" * width, self.divider_fg), "left"))
             if isinstance(self.details, str):
+                # an empty line of its own keeps the text off the rule
                 lines.extend((DetailLine(line, self.details_fg), self.align)
                              for line in wrap(self.details, width))
             else:
                 lines.extend((row, heading_align if row.bold else "left")
                              for line in self.details for row in line.wrap(width))
-        for row, (line, align) in enumerate(lines[:limit]):
-            line.draw(self, row, align, pad, width)
+        text = [(line.text, line.value) for line, _ in lines]
+        now = time.monotonic()
+        if text != self._text:
+            self._text, self._since = text, now
+        # too long: roll it, with arrows on the right border like a menu
+        self._over = len(lines) - limit if len(lines) > limit > 2 else 0
+        self._offset = self._scroll_at(now)
+        if self.border and limit > 2:
+            vt = BORDERS[self.border][5]
+            for y, sign, more in ((head + 1, "▲", self._offset > 0),
+                                  (head + limit, "▼", self._offset < self._over)):
+                self.put(self.w - 1, y, sign if more else vt,
+                         "yellow" if more else self.edge_color, self.bg)
+        for row, (line, align) in enumerate(lines[self._offset:self._offset + limit]):
+            line.draw(self, head + row, align, pad, width)
 
 
 # ---------------------------------------------------------------- number ticker
@@ -260,7 +297,7 @@ class Option:
 # rarity -> color. Pass one of these names as an item's rarity, or pass
 # any color directly ("#ff9f43", "red", 208...).
 RARITY_COLORS = {
-    "trash": "gray", "common": None, "uncommon": "bright_green",
+    "trash": "#8f8f7f", "common": None, "uncommon": "bright_green",
     "rare": "cyan", "epic": "magenta", "legendary": "yellow",
 }
 
@@ -474,6 +511,8 @@ class Menu(Panel):
                     # (black <-> the bar's yellow), even while selected
                     fg = _mix("#000000", FADE_BAR, p * 0.8)
                 # Material names remain readable and colored when selected.
+                if not opt.enabled:            # here, but nothing to pick
+                    fg, bg = "#a4a4ae", "#34343c"
                 self.write(row, f"{self.marker} ".ljust(self.iw - dot_w),
                            fg=fg, bg=bg)
                 for col, text, color in segs:
@@ -491,18 +530,16 @@ class Menu(Panel):
             else:
                 for col, text, color in segs:
                     if not opt.enabled:
-                        color = "gray"
+                        color = DISABLED
                     self.write(row, text, fg=color, col=2 + col)
 
-        # scroll arrows on the right border
+        # scroll arrows on the right border, bright when there is more
         if self.border and self.h > 3:
             vt = BORDERS[self.border][5]
-            first, last = 1 + self.list_row, self.h - 2
-            self.put(self.w - 1, first, "▲" if self.top > 0 else vt,
-                     self.border_color, self.bg)
-            self.put(self.w - 1, last,
-                     "▼" if self.top + rows < len(self.options) else vt,
-                     self.border_color, self.bg)
+            for y, sign, more in ((1 + self.list_row, "▲", self.top > 0),
+                                  (self.h - 2, "▼", self.top + rows < len(self.options))):
+                self.put(self.w - 1, y, sign if more else vt,
+                         "yellow" if more else self.edge_color, self.bg)
 
     def draw_desc(self):
         if self.desc_panel is None:
@@ -629,10 +666,10 @@ class HMenu(Menu):
                 self.write(row, items[i], fg="gray", col=x)
             elif i == self.index:
                 self.write(row, items[i], col=x, bg=self.hl_bg,
-                           fg=self.hl_fg if opt.enabled else "gray")
-            else:
-                self.write(row, items[i], col=x,
-                           fg=None if opt.enabled else "gray")
+                           fg=self.hl_fg if opt.enabled else DISABLED)
+            else:                             # a button waiting to be picked
+                self.write(row, items[i], col=x, bg="#2c2c34",
+                           fg="white" if opt.enabled else DISABLED)
             x += widths[i] + self.gap
         if self.top > 0:
             self.write(row, "‹", fg="gray", col=0)
@@ -692,25 +729,49 @@ class TabbedMenu(Menu):
             return True
         return False
 
+    def tabs_shown(self):
+        """The run of tabs (first, last + 1) that fits, around the open one."""
+        size = [len(tab.name) + 3 for tab in self.tabs]
+        if sum(size) - 1 <= self.iw:
+            return 0, len(self.tabs)
+        first = last = self.tab
+        room = self.iw - 4 - size[self.tab]        # "< " and " >" at the ends
+        while True:
+            if last + 1 < len(size) and size[last + 1] <= room:
+                last += 1
+                room -= size[last]
+            elif first > 0 and size[first - 1] <= room:
+                first -= 1
+                room -= size[first]
+            else:
+                return first, last + 1
+
     def draw_tabs(self):
         self.write(0, " " * self.iw)
-        x = 0
-        for i, tab in enumerate(self.tabs):
-            label = f" {tab.name} "
+        first, last = self.tabs_shown()
+        x = 2 if first else 0
+        for i in range(first, last):
+            label = f" {self.tabs[i].name} "
             if i == self.tab:
-                style = letter_style(tab.name)
+                style = letter_style(self.tabs[i].name)
                 self.write(0, label, fg=self.hl_fg,
                            bg="#343434" if style else self.hl_bg, col=x)
             else:
-                self.write(0, label, fg="gray", col=x)
+                # one color for every waiting tab, whatever its name
+                self.put(self.ix + x, self.ix, label[:max(0, self.iw - x)],
+                         "gray", self.bg)
             x += len(label) + 1
-        hz = BORDERS[self.border][4] if self.border else "─"
-        self.write(1, hz * self.iw, fg=self.border_color)
+        if first:
+            self.write(0, "<", fg="yellow")
+        if last < len(self.tabs):
+            self.write(0, ">", fg="yellow", col=self.iw - 1)
+        hz = "─"
+        self.write(1, hz * self.iw, fg=EDGE)
         if self.border:   # join the divider to the side borders
-            tees = {"single": "├┤", "round": "├┤", "heavy": "┣┫",
+            tees = {"single": "├┤", "round": "├┤", "heavy": "┠┨",
                     "double": "╟╢", "ascii": "++"}[self.border]
-            self.put(0, 2, tees[0], self.border_color, self.bg)
-            self.put(self.w - 1, 2, tees[1], self.border_color, self.bg)
+            self.put(0, 2, tees[0], self.edge_color, self.bg)
+            self.put(self.w - 1, 2, tees[1], self.edge_color, self.bg)
 
     def draw(self):
         self.draw_tabs()

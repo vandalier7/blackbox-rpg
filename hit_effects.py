@@ -21,6 +21,7 @@ def screen_frame(dx, dy, band=None):
                 row = [(" ", ("#ffffff", "#ffffff", False))] * w
             shifted.append(row)
         return shifted
+    apply.shift, apply.band = (dx, dy), band      # for a window's own picture
     return apply
 
 

@@ -18,6 +18,7 @@ def shade_target(view, who, layer):
 def overlay(view, who):
     """Dim the receiver only, keeping the source artwork untouched."""
     shade = view._layer()
+    shade.terminal_only = True     # (a window's effects glow instead)
     try:
         shade_target(view, who, shade)
         layer = view._layer()

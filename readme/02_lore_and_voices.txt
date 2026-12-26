@@ -121,6 +121,18 @@ DIALOGUE PLACEMENT
   Use PINE_R throughout the group scene. Switch back to PINE when the
   two of them are speaking alone again. Narration does not count.
 
+NARRATION AND WHAT IS SHOWN
+---------------------------
+- Owner's rule: never take narration literally for the visuals. A narration
+  line tells; the cutscene only sets the mood. If it says "Hollis empties the
+  satchel onto a bench. Coin, ledgers, a broken lock.", she just takes the
+  satchel. No pouring, no bench, no things laid out.
+- Show only what the talk can't do without: who is there, who looks at whom,
+  one simple action at a time.
+- No stacks of coins in new scenes. Money goes from hand to hand; the words
+  and the sound say how much. (Older scenes keep theirs.)
+- Reuse the scenery and props there are before drawing new ones.
+
 HOW THEY TALK IN THE GAME NOW (from the dialogue pass)
 ------------------------------------------------------
 - Opening: Pine "Shithead, I'm saying, we don't have money!" / Clest "NOOOOO

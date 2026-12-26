@@ -48,9 +48,9 @@ formula (Greatsword +8), not its whole ATK. Wrong weapon = unusable.
 Cooldowns count Clest's turns incl. extra speed turns; the cast turn
 doesn't count.
  Ring 1 (confirmed)
-  Bash (BRU)          BRU x2 + WAM + 5 (test build x2.5). Greatsword/Axe/Hammer/Staff. 6 SP, cd 2
+  Bash (BRU)          BRU x2 + WAM + 5 (test build x2.5). Greatsword/Axe/Hammer. 6 SP, cd 2
   Precise Strike (DEX) DEX x2 + WAM + 5, +70 crit (80% total).
-                      Sword/Dagger/Dual Blades/Bow/Spear. 8 SP, cd 2
+                      Sword/Dual Blades/Bow/Spear. 8 SP, cd 2
   Body Slam (VIT)     VIT x1.5 + DEF; Stuns 1 enemy turn on hit. Any. 10 SP, cd 4
   Roar (TEN)          2 turns: BRU + BRU x missing-HP fraction (+70% at 30% HP).
                       No stack; bonus fixed at cast. Any. 5 SP, cd 4

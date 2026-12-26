@@ -2,38 +2,120 @@
 import story
 import tui
 from .engine import Quest, Step
+from .story import CLEST, GUILD, PINE, PINE_R
 
 # ================================================================ gates
 # Gate quests: a boss blocks the way into the next area, and the way stays
 # shut until it is beaten. A hard stat check, aimed at ~65% for a ready
 # party (Pine lv 3, points spent, armor) still on its starting weapon
-# (owner's 100-bot run: 42% at HP 300, so HP is now 250). For now the quest's
-# details are told in narration, not dialogue. DRAFT text.
+# (owner's 100-bot run: 42% at HP 300, so HP is now 250).
 
 from enemies.catalog import GATE_BOSS, GATE_ENEMY
 
 GATE_AREA, GATE_TO = "Lush Expanse", "Looming Forest"
 
+CHIEF = tui.Speaker("Bandit Chief", side="left", color="red")
+
 EAST_ROAD_0 = [
-    "Word at the Guild: the east road into the Looming Forest is shut.",
-    "Bandits have turned a wagon across it and call it a toll gate. "
-    "Their chief takes a silver a head, and the price goes up every time "
-    "someone pays.",
-    "Two men guard the chief. He opens with a heavy blow and "
-    "fights harder once he's hurt.",
-    "Go in ready: Pine levelled, Clest's points spent, a skill learned, "
-    "something better than cloth on her back.",
+    "Clest tears into a loaf of bread on the Guild Hall steps.",
+    (CLEST, "...Oh. I forgot bread could taste like this."),
+    (PINE, "It's just bread."),
+    (CLEST, "It's good bread. And I'm allowed an opinion with my mouth "
+            "full."),
+    (PINE, "Technically, no."),
+    (CLEST, "Technically, I don't care. So what now? Another commission?"),
+    (PINE, "The board's empty. I was thinking the Looming Forest."),
+    (CLEST, "The dark one? Half the city won't go near it."),
+    (PINE, "Scared?"),
+    (CLEST, "Of trees? Please. I'm asking why you want to."),
+    (PINE, "Better materials. They sell for more."),
+    (CLEST, "...Now you're speaking my language."),
+    "The receptionist comes out with a notice and a hammer.",
+    (GUILD, "The Looming Forest? Not by the east road, you're not."),
+    (CLEST, "Why not?"),
+    (GUILD, "Bandits. They turned a wagon across it and they're calling it "
+            "a toll gate."),
+    (PINE_R, "How much?"),
+    (GUILD, "Five silver a head. And it goes up every time somebody pays."),
+    (PINE_R, "Who'd pay that?"),
+    (GUILD, "Nobody yet."),
+    (CLEST, "Five silver. EACH."),
+    (PINE_R, "So, ten."),
+    (CLEST, "I can COUNT, Pine."),
+    (PINE_R, "Is anyone doing something about it?"),
+    (GUILD, "I'm putting up a notice."),
+    "She nails it to the door. It says the road is closed.",
+    (CLEST, "...That's it?"),
+    (GUILD, "The last ones who argued came back without their boots. Their "
+            "chief swings first, and he swings hard. And he only gets worse "
+            "once he's bleeding."),
+    (PINE, "No."),
+    (CLEST, "I didn't say anything."),
+    (PINE, "You stopped chewing."),
+    (CLEST, "I've been rich for ONE loaf of bread, Pine."),
+    (PINE, "I know. So we get ready first. I like my boots."),
+    (CLEST, "\"Ready.\" Is that near \"later\"?"),
+    (PINE, "Same road."),
+    (CLEST, "...Fine. Ready. THEN I hit him."),
 ]
 EAST_ROAD_1 = [
-    "The wagon is right where the Guild said, wheels in the air.",
-    "The chief sits on the axle, counting someone else's coins. He looks "
-    "up, then past them, at the road behind.",
-    "Two men step out from behind the wagon. The chief stands.",
+    "The wagon lies across the road, wheels in the air.",
+    (CLEST, "Three. Two behind the wagon, one on top."),
+    (PINE, "I only see the one."),
+    (CLEST, "The other two are breathing. Walk in front of me."),
+    (PINE, "Why?"),
+    (CLEST, "You're the Seeker."),
+    (PINE, "...Again?"),
+    (CLEST, "Stand wide. And don't smile."),
+    (PINE, "Was I smiling?"),
+    "The chief sits on the axle, counting someone else's coins.",
+    (CHIEF, "That's far enough. Six silver a head."),
+    (PINE_R, "We heard five."),
+    (CHIEF, "Somebody paid."),
+    "He looks Pine up and down.",
+    (CHIEF, "Big lad. You the Seeker?"),
+    (PINE_R, "People keep asking me that."),
+    (CHIEF, "Then pay for your Keeper and walk on. Twelve silver."),
+    (PINE_R, "And if we don't have it?"),
+    (CHIEF, "Boots."),
+    (PINE_R, "...These are my good ones."),
+    (CHIEF, "Hers too. Where'd she go?"),
+    "There is nobody behind Pine.",
+    (CLEST, "Here."),
+    (CHIEF, "...Your Keeper's armed."),
+    (PINE_R, "About that."),
+    (CLEST, "He's the Keeper."),
+    (CHIEF, "HA! Seven a head, then. One for the joke."),
+    (CLEST, "Pine. It went up again."),
+    (PINE_R, "I heard."),
+    (CLEST, "Can I?"),
+    (PINE_R, "Mind the first swing."),
+    "Two men step out from behind the wagon. The chief stands. There is a "
+    "lot of him.",
 ]
 EAST_ROAD_2 = [
     "The chief goes down hard. His men scatter into the brush.",
-    "The wagon gets dragged off the road. East, the trees close in: the "
-    "Looming Forest.",
+    (CLEST, "ROAD'S OPEN!"),
+    (PINE_R, "I think they know."),
+    (PINE_R, "You were right behind him, you know."),
+    (CLEST, "So?"),
+    (PINE_R, "So you could've just hit him. You said \"here.\""),
+    (CLEST, "...He called me the Keeper."),
+    (PINE_R, "And?"),
+    (CLEST, "And I wanted him LOOKING."),
+    (PINE_R, "Mhm. ...What are you doing?"),
+    (CLEST, "Boots."),
+    (PINE_R, "They won't fit either of us."),
+    (CLEST, "That's not why."),
+    (CHIEF, "...Those are my good ones."),
+    (PINE_R, "That's what I said."),
+    (CLEST, "Push!"),
+    (PINE, "I am pushing."),
+    (CLEST, "You're LEANING."),
+    "The wagon scrapes off the road. East, the trees close in.",
+    (CLEST, "...It really is dark in there."),
+    (PINE, "Scared?"),
+    (CLEST, "Walk."),
 ]
 
 

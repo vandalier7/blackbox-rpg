@@ -175,7 +175,7 @@ class BattleSkillTests(unittest.TestCase):
 
     # ---- 4: Precise Strike
     def test_precise_strike_crit_chance(self):
-        self.wield("Dagger")
+        self.wield("Dual Blades")
         self.assertAlmostEqual(self.b.crit_chance(self.c, self.e, 0.70), 0.80)
         self.b.rng.random.side_effect = [0.0, 0.75]   # hit, crit under 80%
         hp = self.e.now("HP")
@@ -263,7 +263,7 @@ class SkillPanelTests(unittest.TestCase):
         self.assertFalse(bs.skills.big())
         b.cooldowns["bash"] = 2
         bs.skills.draw()
-        text = "".join(c[0] for c in self.cells(size, bs, 1))
+        text = "".join(c[0] for c in self.cells(size, bs, 0))
         self.assertIn("··", text)
         self.assertNotIn("Bash", text)
         b.finish(); bs.close()

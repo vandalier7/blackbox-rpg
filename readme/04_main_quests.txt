@@ -87,8 +87,9 @@ service in brackets, e.g. "(Lotus: Skills)"; dialogue never does.
 
 5b. east_road - "The East Road"  [TEST]  (testcontent/sidequests.py, gates)
    A gate quest. Bandits hold the road into the Looming Forest; the forest
-   is shut (travel.allowed) until their chief is beaten. Details are told
-   in narration for now (DRAFT text), not dialogue.
+   is shut (travel.allowed) until their chief is beaten. The toll: five
+   silver a head, and it goes up. Opens on the Guild Hall steps (the bread
+   talk, once the start of "looming"); looming now begins with Wren.
    a. Go to the east road (the Lush Expanse exit into the Looming Forest).
    b. Defeat the * Bandit Chief there ("Fight the Bandit Chief" at the top
       of Actions). A human boss, Lv 4, kit Ambush + Enrage, no free first
@@ -121,7 +122,16 @@ service in brackets, e.g. "(Lotus: Skills)"; dialogue never does.
       (Game.humans_unlocked()).
    d. Bring the satchel back to Hollis: +60 copper. Hollis explains every
       village keeps a hearth that never goes out (rest free, no wood).
-   -> NO NEXT QUEST YET. This is the end of the written main story.
+   -> next "steel" ("Something in the Steel"), then "mire" ("A Child in the
+      Mire"); neither is described here yet, see quests/main.py and mire.py
+
+purple_seed - "A Purple Seed"   (after "mire"; made with the quest
+   editor's own steps and actions: quests/quest_adds.json, open it there)
+   a. Go inside your Wild Lotus. As they walk in, the bloom (the Hearth)
+      takes the Unusual Seed out of Pine's pocket and it is planted at once.
+      Clest is still shaken by Ori; she learns there that he kept it.
+   b. Look at the seed in the Hearth (Seed).
+   -> NO NEXT QUEST YET. How long the seed grows and what it gives: open.
 
 QUEST SKIPPING
 --------------

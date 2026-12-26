@@ -59,8 +59,8 @@ HIT, DAMAGE AND MITIGATION
 
 SP
 --
-- Ordinary attack: 3 SP (Barehanded, Sword, Dagger, Dual Blades, Bow,
-  Staff) or 4 SP (Greatsword, Axe, Spear, Hammer), varied -1/0/+1. Needs
+- Ordinary attack: 3 SP (Barehanded, Sword, Dual Blades, Bow)
+  or 4 SP (Greatsword, Axe, Spear, Hammer), varied -1/0/+1. Needs
   at least the base cost; never takes more SP than she has (Claude's
   choice, the doc left it open). Mod combat.attack_sp.
 - Clest regains 1 SP per round. Enemies regain 3 SP per round

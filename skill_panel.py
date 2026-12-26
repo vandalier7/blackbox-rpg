@@ -15,6 +15,8 @@ its name). The panel is always shown in battle; picking Skill moves the
 cursor into it.
 """
 
+import time
+
 import active_skills
 import battle_skills
 import skillweb
@@ -69,8 +71,9 @@ def marks(total, left):
 class SkillPanel(tui.Panel):
     """The skill list. layout gives (x, y, w, h) for the free space."""
 
-    def __init__(self, screen, battle, layout, info=None, bg=None):
+    def __init__(self, screen, battle, layout, info=None, bg=None, header=True):
         self.b = battle
+        self.header = int(header)     # else the box around it has the title
         self.info = info
         self.index = 0
         self.focused = False
@@ -125,7 +128,9 @@ class SkillPanel(tui.Panel):
         self.clear_content()
         keys = self.keys()
         slots = self.b.clest.skill_slots()
-        self.write(0, f"Skills {len(keys)}/{slots}", fg="gray", align="center")
+        top = self.header
+        if top:
+            self.write(0, f"Skills {len(keys)}/{slots}", fg="gray", align="center")
         if not keys:
             self.write(2, "None equipped.", fg="gray")
             self.write(3, "Equip skills at", fg="gray")
@@ -134,8 +139,10 @@ class SkillPanel(tui.Panel):
         self.index = min(self.index, len(keys) - 1)
         big = self.big()
         size, step, text_x = (3, 2, 4) if big else (2, 1, 3)
-        for i, key in enumerate(keys):
-            y = 1 + i * step
+        rows = (self.ih - top) // step
+        first = max(0, self.index - rows + 1) if self.focused else rolled(len(keys), rows)
+        for i, key in list(enumerate(keys))[first:]:
+            y = top + (i - first) * step
             if y + step - 1 >= self.ih:
                 break
             sk = active_skills.SKILLS[key]
@@ -150,6 +157,9 @@ class SkillPanel(tui.Panel):
                 self._marks(y + 1, text_x, text, ready, a, b)
             elif ready or selected or not total:
                 self._name(y, text_x, f"{(i+1)%10} {sk.name}", name_fg, selected)
+                cost = str(battle_skills.sp_cost(self.b, sk))
+                if not selected and text_x + 3 + len(sk.name) + len(cost) <= self.iw:
+                    self.write(y, cost, fg=GREY if not ready else "#eaba49", align="right")
             else:
                 self.write(y, f"{(i+1)%10} ", fg=GREY, col=text_x)
                 self._marks(y, text_x + 2, text, ready, a, b)
@@ -232,3 +242,55 @@ class SkillPanel(tui.Panel):
             self.focused = False
             with self.screen.lock:
                 self.draw()
+
+
+# Pine's side: what a spell does picks the color of its square.
+HEALS, SHIELDS, BOOSTS, HARMS, HINDERS = "#5fdc7a", "#5cc8ff", "#f7d354", "#ff7a4d", "#d977e6"
+SPELL_COLORS = {
+    "Ward": SHIELDS, "Sanctuary": SHIELDS,
+    "Regenerate": HEALS, "Mend": HEALS, "Soothe": HEALS, "Tidecall": HEALS, "Renew": HEALS,
+    "Kindle": BOOSTS, "Haste": BOOSTS,
+    "Thornburst": HARMS, "Drain": HARMS,
+    "Sap": HINDERS, "Snare": HINDERS,
+}
+
+
+class SpellPanel(tui.Panel):
+    """Pine's equipped spells, always on show: the number that casts it, its
+    name and its MP. Grey when he can't pay for it."""
+
+    def __init__(self, screen, battle, layout, cost):
+        self.b, self.cost = battle, cost
+        super().__init__(screen, 0, 0, 1, 1, border=None, layout=layout,
+                         on_draw=lambda p: self.draw())
+        self.draw()
+
+    def draw(self):
+        if self.iw <= 0 or self.ih <= 0:
+            return
+        self.clear_content()
+        pine = self.b.pine
+        names = pine.equipped_spells()
+        if not names:
+            for i, text in enumerate(("None equipped.", "Equip spells at", "a Lotus.")):
+                self.write(i, text, fg="gray")
+            return
+        first = rolled(len(names), self.ih)
+        for row, i in enumerate(range(first, min(len(names), first + self.ih))):
+            name, cost = names[i], self.cost(self.b, names[i])
+            ready = pine.alive and pine.now("MP") >= cost
+            color = SPELL_COLORS.get(name, SHIELDS) if ready else GREY
+            SkillPanel._pixels(self, 0, row, {(x, y): color for x in range(2) for y in range(2)}, 2)
+            price = str(cost)
+            self.write(row, f"{(i+1)%10} {name}"[:self.iw-4-len(price)],
+                       fg=None if ready else GREY, col=3)
+            self.write(row, price, fg="#55b5f6" if ready else GREY, align="right")
+
+
+def rolled(count, rows, now=None):
+    """First row on show when a list is longer than its box: the start and
+    the end take turns."""
+    if count <= rows:
+        return 0
+    now = time.monotonic() if now is None else now
+    return (count - rows) * (int(now / 3) % 2)

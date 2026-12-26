@@ -24,8 +24,9 @@ _stack = []                 # menus running, innermost last
 _hints = {"layer": None}
 
 FOCUS_BORDER = "heavy"
-QUIET_BORDER = "#555555"
+QUIET_BORDER = tui.EDGE
 QUIET_BAR = "#3c3c3c"
+KEY_CAP = "#34343e"
 
 
 # ================================================================ focus
@@ -39,23 +40,28 @@ def _style(menu, focus):
         return
     if not hasattr(menu, "_ui_base"):
         menu._ui_base = (menu.border, menu.border_color, menu.title)
+        menu._ui_title_color = menu.title_color
     border, color, title = menu._ui_base
-    if focus:
-        menu.border, menu.border_color = FOCUS_BORDER, color or "white"
-        menu.title = f"> {title}" if title else ">"
-    else:
-        menu.border, menu.border_color, menu.title = border, QUIET_BORDER, title
-    try:
-        menu.redraw_frame()
-        menu.draw()
-    except Exception:
-        pass
+    with menu.screen.lock:               # never shown half drawn
+        if focus:
+            menu.border, menu.border_color = FOCUS_BORDER, tui.glow(color or "white", 0.6)
+            menu.title_color = menu._ui_title_color or color
+            menu.title = f"> {title}" if title else ">"
+        else:
+            menu.border, menu.border_color, menu.title = border, QUIET_BORDER, title
+            menu.title_color = "gray"
+        try:
+            menu.redraw_frame()
+            menu.draw()
+        except Exception:
+            pass
 
 
 def _restore(menu):
     base = getattr(menu, "_ui_base", None)
     if base:
         menu.border, menu.border_color, menu.title = base
+        menu.title_color = menu._ui_title_color
 
 
 def draw_list(self):
@@ -74,17 +80,6 @@ def draw_list(self):
         finally:
             self.hl_fg, self.hl_bg = saved
     return _orig["draw_list"](self)
-
-
-def draw_tabs(self):
-    """Keep the selected category visible even with a full bag at 80 columns."""
-    _orig["tabs"](self)
-    if sum(len(t.name) + 3 for t in self.tabs) - 1 <= self.iw:
-        return
-    self.write(0, " " * self.iw)
-    label = f"< {self.current.name} >"
-    self.write(0, label, col=max(0, (self.iw - len(label)) // 2),
-               fg=self.hl_fg, bg=self.hl_bg if _focused(self) else QUIET_BAR)
 
 
 def hide_declaration_menus(view):
@@ -149,16 +144,41 @@ def _frame(screen):
     return (cols - fw) // 2, (rows - fh) // 2, fw, fh
 
 
+def _split_hint(part):
+    """(key, what it does) of one hint: "Esc back", "Right edge: next tab"."""
+    sep = ": " if ": " in part else " "
+    key, _, what = part.partition(sep)
+    return key, what
+
+
+def _put_hints(layer, text):
+    """Every key looks like a key cap, what it does is plain text after it."""
+    parts = [_split_hint(p) for p in text.split("   ") if p.strip()]
+    size = lambda: sum(len(k) + len(w) + 3 for k, w in parts) + 2 * len(parts)
+    while len(parts) > 2 and size() > layer.w - 4:
+        parts.pop(-2)                      # the way out always stays
+    x = max(1, (layer.w - size()) // 2)
+    layer.put(x, 0, " " * size())
+    x += 1
+    for key, what in parts:
+        layer.put(x, 0, f" {key} ", fg="white", bg=KEY_CAP)
+        layer.put(x + len(key) + 3, 0, what, fg="gray")
+        x += len(key) + len(what) + 5
+
+
 def _show_text(screen, text, error=False, full=False):
     """full: the screen fills the whole window, not just the dashboard."""
     layer = _hints["layer"]
     if layer is not None and _hints.get("screen") is not None:
         _hints["screen"].remove(layer)
     fx, fy, fw, fh = (0, 0, *screen.size()) if full else _frame(screen)
-    text = f" {text} "[:max(0, fw - 4)]
     layer = tui.core.Layer(fx, fy + fh - 1, fw, 1)
-    layer.put(max(1, (fw - len(text)) // 2), 0, text,
-              fg="#ff6b6b" if error else "#9a9a9a", bold=error)
+    layer.glass = 0
+    if error:
+        text = f" {text} "[:max(0, fw - 4)]
+        layer.put(max(1, (fw - len(text)) // 2), 0, text, fg="#ff6b6b", bold=True)
+    else:
+        _put_hints(layer, text)
     screen.add(layer, 10 ** 5)
     _hints["layer"], _hints["screen"] = layer, screen
 
@@ -166,9 +186,11 @@ def _show_text(screen, text, error=False, full=False):
 PANEL_HINTS = {
     "MapPanel": "Arrows: pick a patch   Enter: go there   Esc: back",
     "MapBrowser": "Arrows: look around   Esc: back",
+    "WorldMap": "Arrows: look around   Enter: open   Esc: back",
     "SkillWebView": "Arrows: move   Enter: zoom in / learn   Esc: back",
     "SkillPanel": "Up/Down move   1-9/0 seek   Enter use   Esc back   F speed",
     "StatusScreen": "Arrows move   Right edge: next tab   Esc back",
+    "BloomPanel": "Arrows: look around   Esc: back",
 }
 
 
@@ -177,9 +199,11 @@ def _panel_run(orig):
     def run(self, *a, **kw):
         screen = getattr(self, "screen", None) or getattr(self, "scr", None)
         text = PANEL_HINTS.get(type(self).__name__)
+        if type(self).__name__ == "WorldMap" and tui.core.backend is None:
+            text = None                      # (there it writes its own)
         if screen is None or text is None:
             return orig(self, *a, **kw)
-        _show_text(screen, text, full=type(self).__name__ == "SkillWebView")
+        _show_text(screen, text, full=type(self).__name__ in ("SkillWebView", "BloomPanel"))
         try:
             return orig(self, *a, **kw)
         finally:
@@ -191,18 +215,7 @@ def _panel_run(orig):
 
 
 def _show_hints(menu, error=None):
-    screen = menu.screen
-    layer = _hints["layer"]
-    if layer is not None:
-        screen.remove(layer)
-    fx, fy, fw, fh = _frame(screen)
-    text = f" ! {error} " if error else f" {hints_for(menu)} "
-    text = text[:max(0, fw - 4)]
-    layer = tui.core.Layer(fx, fy + fh - 1, fw, 1)
-    x = max(1, (fw - len(text)) // 2)
-    layer.put(x, 0, text, fg="#ff6b6b" if error else "#9a9a9a", bold=bool(error))
-    screen.add(layer, 10 ** 5)
-    _hints["layer"], _hints["screen"] = layer, screen
+    _show_text(menu.screen, f"! {error}" if error else hints_for(menu), error=bool(error))
 
 
 def _hide_hints():
@@ -235,7 +248,7 @@ def menu_error_reason(self):
 # ================================================================ party cards
 # The main screen's Clest and Pine panels: grouped, top-aligned, and the
 # things that need doing stand out (points to spend, a level ready, low HP).
-MUTED = "#ababab"
+MUTED = "gray"
 
 
 def draw_member(self, p, who):
@@ -260,8 +273,8 @@ def draw_member(self, p, who):
             n = who.skill_points
             notices.append(f"{n} skill point{'s' if n != 1 else ''}")
     else:
-        subtitle = f"Level {who.level}"
-        xp, need = lotus.state(g)["xp"], lotus.xp_to_next(who.level)
+        subtitle = f"Lotus Lv {lotus.level(g)}"
+        xp, need = lotus.state(g)["xp"], lotus.xp_to_next(lotus.level(g))
         if xp >= need:
             notices.append("Level up at Lotus")
     p.write(0, subtitle if len(subtitle) <= width else subtitle[:width-3] + "...",
@@ -275,7 +288,7 @@ def draw_member(self, p, who):
     def gauge(row, key, now, most, color):
         pair(row, key, f"{now:g}/{most:g}", color)
         p.bar(row + 1, min(now, most), most, fg=color, show_value=False,
-              col=pad, width=width)
+              col=pad, width=width, style="slim")
         return row + 2
 
     full = width >= 19 and p.ih >= 13
@@ -309,10 +322,10 @@ def draw_member(self, p, who):
     else:
         if full:
             row += int(spare >= 1)
-            p.write(row, "Growth", col=pad, bold=True)
+            p.write(row, "Lotus", col=pad, bold=True)
             row += 1
         row = gauge(row, "XP", xp, need, "magenta")
-        nxt = feel.next_unlock(who.level)
+        nxt = feel.next_unlock(lotus.level(g))
         if full and nxt and not notices:
             for line in tui.wrap(f"Lv {nxt[0]}  {nxt[1]}", width):
                 if row >= p.ih - 3 - bool(tags):
@@ -358,8 +371,6 @@ def install(game_module=None):
     _hints["module"] = game_module
     _orig.update(draw_list=M.Menu.draw_list, run=M.Menu.run, _close=M.Menu._close)
     M.Menu.draw_list = draw_list
-    _orig["tabs"] = M.TabbedMenu.draw_tabs
-    M.TabbedMenu.draw_tabs = draw_tabs
     M.Menu.run = run
     M.Menu._close = _close
     # a disabled option, picked: say why (wraps the "error" beep)
@@ -374,7 +385,8 @@ def install(game_module=None):
     import skillweb
     import skill_panel
     import status_tabs
-    for cls in (worldmap.MapPanel, worldmap.MapBrowser, skillweb.SkillWebView,
+    from testcontent import lotusmenus, worldview
+    for cls in (lotusmenus.BloomPanel, worldmap.MapPanel, worldmap.MapBrowser, worldview.WorldMap, skillweb.SkillWebView,
                 skill_panel.SkillPanel, status_tabs.StatusScreen):
         if "run" in cls.__dict__:
             cls.run = _panel_run(cls.__dict__["run"])

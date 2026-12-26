@@ -111,7 +111,7 @@ class ArmorTests(unittest.TestCase):
         self.assertEqual(lotus.money(10123), "1 gold 1 silver 23 copper")
         self.assertEqual(lotus.money(10123, compact=True), "1g 1s 23c")
         self.c.attrs["DEX"] = 25
-        self.assertIn("ATK 32.2", city._stats_line("Dagger", self.c))
+        self.assertIn("ATK 37.2", city._stats_line("Dual Blades", self.c))
         scr=tui.Screen(out=io.StringIO())
         scr.size=Mock(return_value=(80,24))
         self.g.main_quest_info=lambda: ("Main Quest", "A Bet in the Lush Expanse\nReveal the pond and search for pearls.")

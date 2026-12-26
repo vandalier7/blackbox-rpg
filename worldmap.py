@@ -54,6 +54,7 @@ class Patch:
         self.star_known = False
         self.star_dead = False
         self.regrown_at = 0.0      # game time of the last regrowth
+        self.regrowing = None      # item -> when each missing one is back (rules.regrow)
 
 
     # ---- saving: what the run is made of, and how far you've got
@@ -71,7 +72,8 @@ class Patch:
                 "seen": self.seen,
                 "known_resources": sorted(self.known_resources),
                 "known_enemies": sorted(self.known_enemies),
-                "regrown_at": self.regrown_at, "lotus_claimed": self.lotus_claimed,
+                "regrown_at": self.regrown_at, "regrowing": self.regrowing,
+                "lotus_claimed": self.lotus_claimed,
                 "star_known": self.star_known, "star_dead": self.star_dead}
 
     def restore(self, config, progress=None):
@@ -88,6 +90,7 @@ class Patch:
         self.known_resources = set(p.get("known_resources", ()))
         self.known_enemies = set(p.get("known_enemies", ()))
         self.regrown_at = p.get("regrown_at", 0.0)
+        self.regrowing = p.get("regrowing")
         self.lotus = config.get("lotus", False)
         self.lotus_inhabitant = config.get("lotus_inhabitant")
         self.lotus_claimed = p.get("lotus_claimed", False)
@@ -917,6 +920,9 @@ class MapPanel(tui.Panel):
                     self.close()
                     self.screen.render()
                     return
+            elif k == "e" and tui.core.backend is not None:
+                from testcontent import isomap
+                tui.sfx("move" if isomap.toggle_percent(self) else "error")
             elif k in ("esc", "q"):
                 tui.sfx("back")
                 self.close()

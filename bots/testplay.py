@@ -360,7 +360,7 @@ GATES = {"Lush Expanse": "Bandit Chief"}
 class Journey:
     CITY_MINUTES = 240
 
-    def __init__(self, build, seed, days, start="Dagger", personality="Steady"):
+    def __init__(self, build, seed, days, start="Dual Blades", personality="Steady"):
         self.build, self.seed, self.days = build, seed, days
         self.personality = personality
         self.p = PERSONALITIES[personality]
@@ -1076,10 +1076,10 @@ def tune(fights=60):
 
 # First weapon (New Game pick) -> what the bot buys next, same class.
 UPGRADES = {
-    "Dagger": ["Obsidian Fang"], "Sword": ["Bog Iron Sword", "Thornbrand"],
-    "Dual Blades": ["Dewsilk Twins"], "Greatsword": ["Bog Iron Greatsword"],
+    "Sword": ["Bog Iron Sword", "Thornbrand"],
+    "Dual Blades": ["Obsidian Fang", "Dewsilk Twins"], "Greatsword": ["Bog Iron Greatsword"],
     "Axe": ["Ember Hatchet"], "Hammer": ["Ironbark Maul", "Golemfist"],
-    "Spear": ["Reed Pike"], "Staff": ["Sprite-Glass Staff"],
+    "Spear": ["Reed Pike", "Sprite-Glass Spear"],
     "Bow": ["Heartwood Longbow"],
 }
 OPENING_BUILDS = {"BRU": {"BRU": 3}, "DEX": {"DEX": 3},

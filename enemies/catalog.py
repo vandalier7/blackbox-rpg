@@ -14,7 +14,7 @@ BASE_ENEMIES = {
                     "spd": 50, "evasion": 4, "sp": 40,
                     "drops": {"Rock Essence": (1.0, 1),
                               "Lesser Golem Core": (0.25, 1)}},
-    "Flower Overgrowth": {"accuracy": 105, "level": (4, 4), "hp": 120, "atk": 20,
+    "Flower Overgrowth": {"boss_portrait": "flowerOvergroth", "accuracy": 105, "level": (4, 4), "hp": 120, "atk": 20,
                           "defense": 1, "spd": 100, "evasion": 8, "sp": 40,
                           "starred": True, "skill": "Thorny Battlefield",
                           "rarity": "Uncommon",
@@ -40,7 +40,7 @@ HUMANS = {
                 "spd": 110, "evasion": 13, "sp": 30, "role": "DEX",
                 "coin": (4, 10),
                 "drops": {"Amber Resin": (0.4, 2), "Grass Sprite Bulb": (0.3, 2)},
-                "gear": {"Bow": 0.12, "Dagger": 0.08, "Leather Boots": 0.06,
+                "gear": {"Bow": 0.12, "Dual Blades": 0.05, "Leather Boots": 0.06,
                          "Leather Leggings": 0.05}},
     # VIT: armored, slow, outlasts you
     "Deserter": {"accuracy": 85, "level": (1, 12), "hp": 90, "atk": 10, "defense": 5,
@@ -54,7 +54,7 @@ HUMANS = {
                    "spd": 90, "evasion": 9, "sp": 40, "resistance": 10.0, "role": "TEN",
                    "coin": (6, 16),
                    "drops": {"Glowing Moss": (0.4, 2)},
-                   "gear": {"Staff": 0.12, "Hammer": 0.05, "Leather Cap": 0.05}},
+                   "gear": {"Spear": 0.10, "Hammer": 0.05, "Leather Cap": 0.05}},
 }
 
 # Scripted Pair. PLACEHOLDER stats and loot until the roles get their own kits.
