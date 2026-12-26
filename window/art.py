@@ -111,6 +111,20 @@ def ring(reach):
     return [(round(reach*math.cos(a*math.pi/12)), round(reach*math.sin(a*math.pi/12))) for a in range(24)]
 
 
+def soften(picture, reach):
+    """A premultiplied picture, blurred. (Plain pygame has no blur of its own.)"""
+    steps = range(-2*reach, 2*reach+1)
+    parts = [math.exp(-(k/reach)**2/2) for k in steps]
+    for across, down in ((1, 0), (0, 1)):
+        out = pygame.Surface(picture.get_size(), pygame.SRCALPHA)
+        for k, part in zip(steps, parts):
+            faint = picture.copy()
+            faint.fill((round(255*part/sum(parts)),)*4, special_flags=pygame.BLEND_RGBA_MULT)
+            out.blit(faint, (k*across, k*down), special_flags=pygame.BLEND_RGBA_ADD)
+        picture = out
+    return picture
+
+
 def shaking(frame, digit, peak):
     """Where the shake has a crit's digit at a frame (in cells): side to side,
     neighbours against each other. Only as long as it is swollen."""
@@ -1225,7 +1239,7 @@ class Painter:
             dark = words.copy()
             for ox, oy in ring(edge) + ring(edge/2):
                 dark.blit(words, (ox, oy), special_flags=pygame.BLEND_RGBA_MAX)
-            dark = pygame.transform.gaussian_blur(dark, soft)
+            dark = soften(dark, soft)
             dark.fill((*(round(c*POP_SHADE) for c in color[:3]), 255), special_flags=pygame.BLEND_RGBA_MULT)
             words.fill((*color[:3], 255), special_flags=pygame.BLEND_RGBA_MULT)
             dark.blit(words, (0, 0), special_flags=pygame.BLEND_PREMULTIPLIED)

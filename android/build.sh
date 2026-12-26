@@ -26,6 +26,7 @@ rm -f ./*.apk
 p4a apk --color never --sdk-dir "$ANDROID_HOME" --ndk-dir "$ANDROID_HOME/ndk/28.2.13676358" \
     --android-api 35 --ndk-api 24 --arch "$ARCH" --storage-dir "$WORK/store" --dist-name clest \
     --bootstrap sdl2 --requirements python3,pygame,setuptools --local-recipes "$HERE/android/recipes" \
+    --add-source "$HERE/android/java" --android-entrypoint org.keptsought.LogActivity \
     --private stage --package org.keptsought.clestandpine --name 'Clest &amp; Pine' \
     --version "0.$NUMBER" --numeric-version "$NUMBER" --icon "$HERE/android/icon.png" \
     --orientation landscape --orientation landscape-reverse --presplash-color '#0C0C0C'

@@ -5,7 +5,10 @@ window.app.Window). The game gets a part of the screen as its display and
 draws on it as on the PC; what is left of the screen, at both sides, holds the
 keys. A touch becomes the same key event a keyboard sends."""
 
+import cProfile
+import io
 import os
+import pstats
 import time
 
 import pygame
@@ -13,7 +16,9 @@ import pygame
 from window import app, text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TALLEST = 1080                      # a sharper screen gets this many rows, scaled up: less to draw
+TALLEST = 720                       # a sharper screen gets this many rows, scaled up: less to draw
+LOOK_AT = 300, 2000                 # at these pictures, what takes the time goes into the log
+LOOK = 40                           # that many pictures long
 SIDE = .30                          # each side's share of the height, at least
 REPEAT, EVERY = .35, .04            # a held key repeats, as on the PC
 BACK, FACE, DOWN, INK = (12, 12, 12), (34, 34, 42), (78, 92, 140), (214, 214, 220)
@@ -57,6 +62,9 @@ class Phone(app.Window):
         self.fonts = {}
         self.speed = [time.monotonic(), 0, 0., 0.]     # since when; pictures, seconds spent, the slowest
         self.speed_text = ""
+        self.pictures = 0
+        self.watch = None               # the profiler, while it runs
+        self.told = 0                   # when the speed went into the log last
         super().__init__(None)
         pygame.key.set_repeat(0)        # (held keys repeat here)
 
@@ -76,6 +84,7 @@ class Phone(app.Window):
         wide = min(w - 2*side, max(app.MIN_COLS*cw, round(h * 1.5)))
         self.side = (w - wide) // 2
         self.lay_out()
+        print(f"window {w}x{h}, game {wide}x{h}, {pygame.display.get_driver()}")
         return self.real.subsurface((self.side, 0, wide, h))
 
     def toggle_fullscreen(self):
@@ -245,12 +254,23 @@ class Phone(app.Window):
             self.draw_keys()
             self._stale = True
         began = time.monotonic()
-        drawn = super().frame(now)
+        if self.watch is None and self.pictures in LOOK_AT:
+            self.watch = cProfile.Profile()
+        if self.watch:
+            self.watch.enable()
+        try:
+            drawn = super().frame(now)
+        finally:
+            if self.watch:
+                self.watch.disable()
         ended = time.monotonic()
         if dirty and not drawn:
             pygame.display.flip()
         speed = self.speed
         if drawn:
+            self.pictures += 1
+            if self.watch and self.pictures - LOOK in LOOK_AT:
+                self.report()
             speed[1] += 1
             speed[2] += ended - began
             speed[3] = max(speed[3], ended - began)
@@ -259,11 +279,29 @@ class Phone(app.Window):
                 self.speed_text = (f"{speed[1]/(ended - speed[0]):.0f} fps "
                                    f"{1000*speed[2]/speed[1]:.0f}/{1000*speed[3]:.0f} ms")
                 self.dirty = True
+                if ended - self.told >= 10:
+                    self.told = ended
+                    self.note(f"speed: {self.speed_text}")
             self.speed = [ended, 0, 0., 0.]
         return drawn
 
+    def report(self):
+        words = io.StringIO()
+        pstats.Stats(self.watch, stream=words).sort_stats("tottime").print_stats(25)
+        self.watch = None
+        self.note(f"what {LOOK} pictures took:\n{words.getvalue()}")
 
-def show_error(words, where):
+    @staticmethod
+    def note(words):
+        """Into the log file, if there is one (main.py's note, without needing main.py)."""
+        try:
+            with open(os.environ["CLEST_LOG"], "a", encoding="utf-8") as f:
+                f.write(words + "\n")
+        except (KeyError, OSError):
+            pass
+
+
+def show_error(words):
     """The error on the screen, to take a screenshot of. A tap closes it."""
     pygame.display.init()
     pygame.font.init()

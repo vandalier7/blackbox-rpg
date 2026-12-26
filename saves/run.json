@@ -3854,7 +3854,8 @@
         "Bandit": 0.044,
         "Deserter": 0.035,
         "Crag Hawk": 0.214,
-        "Stone Warden": 0.126
+        "Stone Warden": 0.126,
+        "Rock Sprite": 0.223
        },
        "lotus": false,
        "day_vulnerability": 0.17,
@@ -3875,7 +3876,8 @@
         "Bandit": 0.05,
         "Deserter": 0.041,
         "Crag Hawk": 0.176,
-        "Stone Warden": 0.144
+        "Stone Warden": 0.144,
+        "Rock Sprite": 0.194
        },
        "lotus": false,
        "day_vulnerability": 0.17,
@@ -3985,7 +3987,8 @@
         "Bandit": 0.038,
         "Deserter": 0.039,
         "Crag Hawk": 0.185,
-        "Stone Warden": 0.11
+        "Stone Warden": 0.11,
+        "Rock Sprite": 0.25
        },
        "lotus": false,
        "day_vulnerability": 0.21,
@@ -4027,7 +4030,8 @@
         "Bandit": 0.047,
         "Deserter": 0.055,
         "Crag Hawk": 0.143,
-        "Stone Warden": 0.115
+        "Stone Warden": 0.115,
+        "Rock Sprite": 0.265
        },
        "lotus": false,
        "day_vulnerability": 0.23,
@@ -4136,7 +4140,8 @@
         "Bandit": 0.034,
         "Deserter": 0.045,
         "Crag Hawk": 0.214,
-        "Stone Warden": 0.129
+        "Stone Warden": 0.129,
+        "Rock Sprite": 0.225
        },
        "lotus": false,
        "day_vulnerability": 0.16,
@@ -4252,7 +4257,8 @@
         "Bandit": 0.042,
         "Deserter": 0.041,
         "Crag Hawk": 0.183,
-        "Stone Warden": 0.144
+        "Stone Warden": 0.144,
+        "Rock Sprite": 0.264
        },
        "lotus": false,
        "day_vulnerability": 0.21,
@@ -4272,7 +4278,8 @@
         "Bandit": 0.035,
         "Deserter": 0.058,
         "Crag Hawk": 0.218,
-        "Stone Warden": 0.112
+        "Stone Warden": 0.112,
+        "Rock Sprite": 0.183
        },
        "lotus": false,
        "day_vulnerability": 0.23,
@@ -4335,7 +4342,8 @@
         "Bandit": 0.037,
         "Deserter": 0.049,
         "Crag Hawk": 0.141,
-        "Stone Warden": 0.131
+        "Stone Warden": 0.131,
+        "Rock Sprite": 0.204
        },
        "lotus": false,
        "day_vulnerability": 0.21,
@@ -4380,7 +4388,8 @@
         "Bandit": 0.033,
         "Deserter": 0.04,
         "Crag Hawk": 0.215,
-        "Stone Warden": 0.141
+        "Stone Warden": 0.141,
+        "Rock Sprite": 0.18
        },
        "lotus": false,
        "day_vulnerability": 0.19,
@@ -4495,7 +4504,8 @@
         "Bandit": 0.044,
         "Deserter": 0.047,
         "Crag Hawk": 0.162,
-        "Stone Warden": 0.153
+        "Stone Warden": 0.153,
+        "Rock Sprite": 0.232
        },
        "lotus": false,
        "day_vulnerability": 0.22,
@@ -4529,7 +4539,8 @@
         "Bandit": 0.031,
         "Deserter": 0.056,
         "Crag Hawk": 0.155,
-        "Stone Warden": 0.125
+        "Stone Warden": 0.125,
+        "Rock Sprite": 0.204
        },
        "lotus": false,
        "day_vulnerability": 0.21,
@@ -4550,7 +4561,8 @@
         "Bandit": 0.044,
         "Deserter": 0.031,
         "Crag Hawk": 0.199,
-        "Stone Warden": 0.1
+        "Stone Warden": 0.1,
+        "Rock Sprite": 0.205
        },
        "lotus": false,
        "day_vulnerability": 0.19,
@@ -4613,7 +4625,8 @@
         "Bandit": 0.034,
         "Deserter": 0.055,
         "Crag Hawk": 0.191,
-        "Stone Warden": 0.142
+        "Stone Warden": 0.142,
+        "Rock Sprite": 0.242
        },
        "lotus": false,
        "day_vulnerability": 0.23,
@@ -4689,7 +4702,8 @@
         "Bandit": 0.049,
         "Deserter": 0.033,
         "Crag Hawk": 0.158,
-        "Stone Warden": 0.158
+        "Stone Warden": 0.158,
+        "Rock Sprite": 0.241
        },
        "lotus": false,
        "day_vulnerability": 0.23,
@@ -4750,7 +4764,8 @@
         "Bandit": 0.044,
         "Deserter": 0.054,
         "Crag Hawk": 0.177,
-        "Stone Warden": 0.123
+        "Stone Warden": 0.123,
+        "Rock Sprite": 0.256
        },
        "lotus": false,
        "day_vulnerability": 0.22,
@@ -4771,7 +4786,8 @@
         "Bandit": 0.036,
         "Deserter": 0.056,
         "Crag Hawk": 0.193,
-        "Stone Warden": 0.136
+        "Stone Warden": 0.136,
+        "Rock Sprite": 0.187
        },
        "lotus": false,
        "day_vulnerability": 0.22,
@@ -4813,7 +4829,8 @@
         "Bandit": 0.039,
         "Deserter": 0.033,
         "Crag Hawk": 0.183,
-        "Stone Warden": 0.131
+        "Stone Warden": 0.131,
+        "Rock Sprite": 0.246
        },
        "lotus": false,
        "day_vulnerability": 0.25,
@@ -4889,7 +4906,8 @@
         "Bandit": 0.048,
         "Deserter": 0.032,
         "Crag Hawk": 0.16,
-        "Stone Warden": 0.136
+        "Stone Warden": 0.136,
+        "Rock Sprite": 0.228
        },
        "lotus": false,
        "day_vulnerability": 0.22,
@@ -5107,7 +5125,8 @@
         "Bandit": 0.047,
         "Deserter": 0.051,
         "Crag Hawk": 0.172,
-        "Stone Warden": 0.137
+        "Stone Warden": 0.137,
+        "Rock Sprite": 0.265
        },
        "lotus": false,
        "day_vulnerability": 0.21,

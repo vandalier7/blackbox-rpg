@@ -3,12 +3,13 @@
  "world": {
   "area": "Lush Expanse",
   "x": 5,
-  "y": 4,
+  "y": 2,
   "areas": {
    "Lush Expanse": {
     "known_enemies": [
      "Muddle Sprite",
-     "Rock Sprite"
+     "Rock Sprite",
+     "Grass Sprite"
     ],
     "grid": [
      [
@@ -149,7 +150,7 @@
        },
        "explored": 0.0,
        "explores": 0,
-       "seen": false,
+       "seen": true,
        "known_resources": [],
        "known_enemies": [],
        "regrown_at": 0.0,
@@ -166,7 +167,7 @@
        },
        "explored": 0.0,
        "explores": 0,
-       "seen": false,
+       "seen": true,
        "known_resources": [],
        "known_enemies": [],
        "regrown_at": 0.0,
@@ -265,7 +266,7 @@
        },
        "explored": 0.0,
        "explores": 0,
-       "seen": false,
+       "seen": true,
        "known_resources": [],
        "known_enemies": [],
        "regrown_at": 0.0,
@@ -284,8 +285,8 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
-       "regrowing": null,
+       "regrown_at": 245760.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -300,8 +301,8 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
-       "regrowing": null,
+       "regrown_at": 246960.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -317,8 +318,8 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
-       "regrowing": null,
+       "regrown_at": 248160.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": true,
        "star_dead": true
@@ -393,13 +394,15 @@
         "Wood": 136,
         "Amber Resin": 17
        },
-       "explored": 0.0,
+       "explored": 0.11785571720245169,
        "explores": 0,
        "seen": true,
        "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 0.0,
-       "regrowing": null,
+       "known_enemies": [
+        "Grass Sprite"
+       ],
+       "regrown_at": 244560.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -416,7 +419,7 @@
        "known_enemies": [
         "Muddle Sprite"
        ],
-       "regrown_at": 210300.0,
+       "regrown_at": 234960.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -434,7 +437,7 @@
        "known_enemies": [
         "Rock Sprite"
        ],
-       "regrown_at": 210480.0,
+       "regrown_at": 233760.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -503,8 +506,8 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 124800.0,
-       "regrowing": null,
+       "regrown_at": 242160.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -518,9 +521,11 @@
        "explores": 0,
        "seen": true,
        "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 123600.0,
-       "regrowing": null,
+       "known_enemies": [
+        "Grass Sprite"
+       ],
+       "regrown_at": 243600.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -536,7 +541,7 @@
        "known_enemies": [
         "Rock Sprite"
        ],
-       "regrown_at": 172140.0,
+       "regrown_at": 234960.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -20369,7 +20374,7 @@
        "HP"
       ]
      },
-     0.7666666666666657
+     0.8666666666666655
     ],
     [
      {
@@ -20378,7 +20383,7 @@
        "SP"
       ]
      },
-     0.7666666666666657
+     0.8666666666666655
     ],
     [
      {
@@ -20387,7 +20392,7 @@
        "HP"
       ]
      },
-     0.15466666666666606
+     0.16266666666666585
     ],
     [
      {
@@ -20396,7 +20401,7 @@
        "MP"
       ]
      },
-     0.22166666666667
+     0.2266666666666699
     ]
    ]
   },
@@ -20525,7 +20530,7 @@
     "__t": [
      "Lush Expanse",
      5,
-     4
+     2
     ]
    }
   },
@@ -20566,7 +20571,7 @@
    "statuses": {},
    "dead": true
   },
-  "speed_cheat": true
+  "speed_cheat": false
  },
  "steel_knife_reward": true,
  "bag": {
@@ -20588,7 +20593,8 @@
    "Spear": 1,
    "Axe": 1,
    "Rock Essence": 2,
-   "Lesser Golem Core": 1
+   "Lesser Golem Core": 1,
+   "Grass Sprite Bulb": 1
   },
   "ever": [
    "Amber Resin",
@@ -20644,11 +20650,11 @@
   ],
   "stats": {
    "HP": [
-    69,
+    50,
     100
    ],
    "SP": [
-    55,
+    29,
     100
    ]
   },
@@ -20665,11 +20671,11 @@
   "level": 2,
   "stats": {
    "HP": [
-    68,
+    57,
     88
    ],
    "MP": [
-    39,
+    28,
     55
    ]
   },
@@ -25484,6 +25490,15 @@
       ]
      ]
     }
+   },
+   "purple_seed": {
+    "state": "locked",
+    "step": 0,
+    "mods_on": [],
+    "convo": {
+     "heard": 0,
+     "lines": []
+    }
    }
   },
   "talks": [
@@ -30008,11 +30023,11 @@
      3316772556,
      2323689540,
      2742358814,
-     25
+     200
     ]
    },
    null
   ]
  },
- "clock": 231780.0
+ "clock": 248160.0
 }

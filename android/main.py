@@ -10,6 +10,18 @@ import traceback
 HOME = os.environ.get("ANDROID_PRIVATE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "phone_home")
 HOME = os.path.join(HOME, "clest_and_pine")
 os.makedirs(HOME, exist_ok=True)
+
+
+def note(words):
+    """Write to the log file (LogActivity.java makes it), as well as Android's own log."""
+    print(words, file=sys.stderr)
+    try:
+        with open(os.environ["CLEST_LOG"], "a", encoding="utf-8") as f:
+            f.write(words + "\n")
+    except (KeyError, OSError):
+        pass
+
+
 os.environ.setdefault("SDL_ANDROID_TRAP_BACK_BUTTON", "1")
 os.environ.setdefault("SDL_IOS_ORIENTATIONS", "LandscapeLeft LandscapeRight")     # (SDL's hint for Android too)
 os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "1")
@@ -23,8 +35,15 @@ def play():
 
 
 def start():
+    note(f"game: Python {sys.version}")
+    import faulthandler
+    if "CLEST_LOG" in os.environ:           # a crash below Python says where, too
+        faulthandler.enable(open(os.environ["CLEST_LOG"], "a", encoding="utf-8"))
+    import pygame
+    note(f"game: pygame {pygame.version.ver}, SDL {pygame.version.SDL}")
     from window import app
     import phone
+    note("game: loaded, opening the window")
     app.Window = phone.Phone
     app.run(play)
 
@@ -36,12 +55,10 @@ if __name__ == "__main__":
         pass
     except BaseException:
         words = traceback.format_exc()
-        print(words, file=sys.stderr)
+        note(words)
         try:
-            with open(os.path.join(HOME, "crash_log.txt"), "w", encoding="utf-8") as f:
-                f.write(words)
-        except OSError:
-            pass
-        import phone
-        phone.show_error(words, HOME)
+            import phone
+            phone.show_error(words)
+        except BaseException:
+            note(traceback.format_exc())
     sys.exit(0)

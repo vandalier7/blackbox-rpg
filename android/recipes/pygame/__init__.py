@@ -48,6 +48,9 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
                 sdl2_image_includes += f"-I{include_dir} "
 
             setup_template = "\n".join(line for line in setup_template.split("\n") if not line.startswith("_sdl2."))
+            # pygame 2.6.1's list for Android forgets these two; without them its pictures can't load
+            setup_template = setup_template.replace(
+                "surface src_c/surface.c", "surface src_c/simd_blitters_sse2.c src_c/simd_blitters_avx2.c src_c/surface.c")
             setup_file = setup_template.format(
                 sdl_includes=(
                     " -I" + join(self.ctx.bootstrap.build_dir, 'jni', 'SDL', 'include') +
@@ -67,6 +70,8 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
         env['USE_SDL2'] = '1'
         env["PYGAME_CROSS_COMPILE"] = "TRUE"
         env["PYGAME_ANDROID"] = "TRUE"
+        # Without this pygame is compiled without any optimization, many times slower
+        env["CFLAGS"] = env.get("CFLAGS", "") + " -O3 -DNDEBUG"
         return env
 
 
