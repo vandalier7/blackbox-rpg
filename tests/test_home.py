@@ -391,6 +391,31 @@ class HomeTests(unittest.TestCase):
         finally:
             tui.core.backend = backend
 
+    def test_level_up_sounds_when_the_flower_opens(self):
+        from testcontent import lotusmenus
+        backend, tui.core.backend = tui.core.backend, None
+        heard, before = [], tui.core.on_sound
+        try:
+            tui.core.on_sound = heard.append
+            for start, end in (((9, 45), (10, 0)), ((9, 45), (10, 30)), ((2, 0), (5, 0))):
+                have = [*start, 0]
+                bloom = lotusmenus.BloomPanel(tui.Screen(out=io.StringIO()), lambda: tuple(have), lotus.xp_to_next,
+                                              lotus.rewards, lambda: ("", ""), layout=lambda c, r: (0, 0, 78, 40))
+                have[:2] = end
+                heard.clear()
+                frames = 0
+                while bloom.shown < end[0]:
+                    self.assertEqual(heard, [])
+                    bloom.step(1/60, frames/60)
+                    frames += 1
+                self.assertEqual(heard, ["quest"])               # (in the very step that opens it, once)
+                self.assertLess(frames/60, 1.6)
+                for i in range(120):
+                    bloom.step(1/60, 9)
+                self.assertEqual((bloom.shown, heard), (bloom.where()[0], ["quest"]))
+        finally:
+            tui.core.backend, tui.core.on_sound = backend, before
+
     def test_enter_sits_down_and_h_pats(self):
         lotus.state(self.g)["furniture"] = {"couch": None}
         self.g.pine.level = 5

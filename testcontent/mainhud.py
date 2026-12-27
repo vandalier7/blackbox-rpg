@@ -1,8 +1,10 @@
-"""The main screen in the game's own window (demo.py).
+"""The screens around the main menu in the game's own window (demo.py).
 
-Actions, Clest and Pine on the left, the patch with its picture in the
-middle, Info and Quests on the right. The terminal keeps the layout in
-game.py: setup() swaps the drawing of one GameScreen, nothing else.
+The main menu itself is mainmenu.py. Travel, Map, Bag, Journal and the camp
+keep this layout: the screen on the left and in the middle, Info and Quests on
+the right. The panels for the actions, Clest, Pine and the patch are still
+drawn but not shown. The terminal keeps the layout in game.py: setup() swaps
+the drawing of one GameScreen, nothing else.
 """
 import time
 
@@ -74,10 +76,15 @@ def member_box(gs, c, r, i):
 
 
 def popup_layout(gs, x, y, w, h):
-    """Small menus open beside the names in Actions, not over them."""
+    """Small menus open beside the button they came from, not over it."""
     def layout(c, r):
         fx, fy, fw, fh = gs._cols(c, r)["frame"]
-        beside = 12 if gs.patch.visible else 0      # (a battle has its own places)
+        if gs.home.shown:
+            from testcontent import mainmenu as menu
+            _, row, _, _ = gs.home.places.get(gs.hud.get("button"), (0, 6, 0, 0))
+            return (min(int(menu.LEFT + menu.BOTH) + 2 + max(0, x-6), max(1, c - w - 1)),
+                    max(1, min(round(row) + max(0, y-7), r - h - 4)), w, h)
+        beside = 0 if gs.fighting else 12           # (a battle has its own places)
         return (fx + min(x + beside, max(1, fw - w - 1)),
                 fy + min(y, max(1, fh - h - 1)), w, h)
     return layout
@@ -121,6 +128,9 @@ def setup(gs):
 
     def info_show(summary="", details=""):
         gs.info.summary, gs.info.details = summary or "", details or ""
+        if gs.home.shown:                          # (a small menu on the main menu: its help line)
+            words = details if isinstance(details, str) else "\n".join(line.text for line in details)
+            gs.home.say(" ".join(f"{summary or ''}\n{words or ''}".split()))
         picture = gs.hud.pop("preview", None)      # (isomap.tell asks for one)
         gs.info.art = [picture] if picture else None
         gs.info.headroom = picture["rows"] + 1 if picture else 0
@@ -130,6 +140,8 @@ def setup(gs):
     def refresh_all():
         with gs.scr.lock:
             gs.hud["wide_info"] = False
+            gs.home.sync()
+            gs.home.renew()
             draw_quests(gs, gs.quests)
             refresh()
             from testcontent import ahead
@@ -150,6 +162,8 @@ def setup(gs):
     for p in (gs.bg, gs.info, gs.patch, gs.header, gs.quests, *gs.members):
         p.apply_layout(*size)
         p.redraw_frame()
+    from testcontent import mainmenu
+    mainmenu.setup(gs)
 
 
 # ---------------------------------------------------------------- info, quests

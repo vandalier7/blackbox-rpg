@@ -38,7 +38,8 @@ WAYS = {pygame.K_UP: "up", pygame.K_w: "up", pygame.K_DOWN: "down", pygame.K_s: 
 def key_name(event):
     """What tui.read_key calls this key; "" for one it doesn't know."""
     if event.key in NAMES:
-        return NAMES[event.key]
+        name = NAMES[event.key]
+        return "" if core.BUILT and name in core.FUNCTION_KEYS else name
     typed = getattr(event, "unicode", "")
     return typed if typed.isprintable() else ""
 

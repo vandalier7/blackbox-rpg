@@ -24,10 +24,17 @@ def worn():
     """The folder of what she has on her head now, or None."""
     if getattr(_here, "off", 0):
         return None
+    if hasattr(_here, "other"):
+        return _here.other
     try:
         name = wield.game.equipment["Clest"].get("Headgear")
     except (AttributeError, KeyError):       # (no game yet, or something that only looks like one)
         return None
+    return folder(name)
+
+
+def folder(name):
+    """The pictures of her with this headgear on, or None."""
     if not name:
         return None
     from items.armor import ARMOR            # (enchanted ones are in it too)
@@ -42,6 +49,17 @@ def off():
         yield
     finally:
         _here.off -= 1
+
+
+@contextmanager
+def wearing(look):
+    """Whatever is drawn inside of it shows her with this folder's headgear
+    (None: nothing), whoever plays: the saves on the first menu."""
+    _here.other = look
+    try:
+        yield
+    finally:
+        del _here.other
 
 
 def kept(size):

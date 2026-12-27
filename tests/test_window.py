@@ -52,6 +52,40 @@ class WindowTests(unittest.TestCase):
         whole.toggle_fullscreen()
         self.assertFalse(whole.display.get_flags() & pygame.FULLSCREEN)
 
+    def test_her_status_screen_shows_what_she_has_equipped(self):
+        """Gear: Clest herself between the slots, whole with every weapon."""
+        from window import wield
+        g = game.Game(seed=5)
+        g.save_now = Mock()
+        self.addCleanup(setattr, wield, "game", wield.game)
+        wield.game = g
+        gear, pictures = g.equipment["Clest"], []
+        for size in ((1280, 800), (1920, 1080)):
+            self.window.display = pygame.display.set_mode(size)
+            self.window.fit()
+
+            def read():
+                figure = [x for x in self.screen.layers if x.visible and x.art][-1]
+                kinds = [item["kind"] for item in figure.art]
+                self.assertEqual(kinds, ["paper", "figure"])
+                area = pygame.Rect(50, 50, figure.w*self.window.grid.cw, figure.h*self.window.grid.ch)
+                target = pygame.Surface(area.inflate(100, 100).size)
+                target.fill((1, 2, 3))
+                with patch.object(art, "glow", return_value=pygame.Surface((1, 1))), \
+                        patch.object(self.window.painter, "shadow"):
+                    self.window.painter.figure(target, area, figure.art[1], 0, 0)
+                shown = pygame.mask.from_threshold(target, (1, 2, 3), (1, 1, 1))
+                shown.invert()
+                parts = shown.get_bounding_rects()
+                self.assertTrue(area.contains(parts[0].unionall(parts)), (gear["Weapon"], size))
+                pictures.append(pygame.image.tobytes(target, "RGB"))
+                return "esc"
+            for name in ("Sword", "Greatsword", "Axe", "Dual Blades", "Spear", "Bow", "Hammer"):
+                gear["Weapon"] = name
+                with patch.object(tui, "read_key", read):
+                    game.GameScreen(self.screen, g).member_window(g.clest, "yellow")
+        self.assertEqual(len(set(pictures)), 14)
+
     def test_a_resize_to_the_same_size_keeps_the_picture(self):
         self.window._latest = latest = [], None
         pygame.event.post(pygame.event.Event(pygame.VIDEORESIZE, size=(1280, 800), w=1280, h=800))
@@ -370,6 +404,92 @@ class WindowTests(unittest.TestCase):
         self.assertIn("Dusk", self.words(gs.header)[-1])
         self.assertIsNone(gs.info.footer)
         self.assertIn("Main", "".join(self.words(gs.quests)))
+
+    def test_the_main_menu_has_a_button_for_everything(self):
+        g, gs = self.main()
+        roles = lambda: [o.role for o in gs.menu_options()]
+        usual = ["Clest", "Pine", "Explore", "Hunt", "Travel", "Camp", "Map", "Bag", "Journal", "Settings"]
+        self.assertEqual(roles(), usual)
+        waits = tui.Option("Talk to Nan", lambda: None)
+        waits.fade = True
+        listed = game.GameScreen.menu_options
+        with patch.object(game.GameScreen, "menu_options", lambda s: [waits, tui.Separator()] + listed(s)):
+            g, gs = self.main()
+            self.assertEqual(roles(), ["Talk to Nan"] + usual)
+            for size in ((1280, 800), (1200, 800), (1920, 1080)):
+                self.window.display = pygame.display.set_mode(size)
+                self.window.fit()
+                cols, rows = self.screen.size()
+                front = gs.home.items(cols, rows)[1]
+                boxes = [tile["box"] for tile in front["tiles"]] + [front["quest"]["box"], front["explored"]["box"]]
+                for i, (x, y, w, h) in enumerate(boxes):
+                    self.assertTrue(x >= 0 and y >= 0 and x+w <= cols and y+h <= rows, size)
+                    for x2, y2, w2, h2 in boxes[:i]:
+                        self.assertTrue(x+w <= x2 or x2+w2 <= x or y+h <= y2 or y2+h2 <= y, size)
+                self.window.frame()
+
+    def press(self, gs, *keys):
+        """The main menu with these keys pressed in it."""
+        menu = gs.action_menu(gs.menu_options(), 0)
+        for key in keys:
+            self.window.keys.put(key)
+        return menu, menu.run()
+
+    def test_arrows_go_over_the_buttons_and_around(self):
+        g, gs = self.main()
+        menu, result = self.press(gs, "esc")
+        self.assertEqual((menu.selected.role, result), ("Explore", -1))
+        for keys, role in ((("right",), "Hunt"), (("down", "down", "left"), "Map"), (("down", "down"), "Clest"),
+                           (("up",), "Journal"), (("right", "right"), "Journal")):
+            self.assertEqual(self.press(gs, *keys, "esc")[0].selected.role, role)
+
+    def test_explore_opens_the_cards(self):
+        from testcontent import explorehud
+        g, gs = self.main()
+        with patch.object(game.GameScreen, "allowed", lambda *a: True), \
+                patch.object(explorehud, "run", Mock(return_value=None)) as opened:
+            self.press(gs, "enter", "esc")
+            g.world.here.explored = 1                # nothing left to explore: there are still cards
+            self.press(gs, "enter", "esc")
+        self.assertEqual(opened.call_count, 2)
+
+    def test_screens_cover_the_main_menu_and_give_it_back(self):
+        g, gs = self.main()
+        home, seen = gs.home, []
+        look = lambda *a, **k: seen.append((home.shown, gs.info.visible, gs.quests.visible))
+        self.assertEqual((home.shown, gs.info.visible, gs.patch.visible), (True, False, False))
+        with patch.object(tui.TabbedMenu, "run", look):
+            gs.inventory()
+        with patch.object(combat.BattleScreen, "run", lambda s: look() or "run"):
+            gs.fight("Grass Sprite")
+        self.assertEqual(seen, [(False, True, True), (False, True, False)])
+        self.assertEqual((home.shown, gs.info.visible, gs.bg.visible, gs.fighting), (True, False, False, False))
+        g.city = "The City"
+        gs.refresh()
+        self.assertFalse(home.shown)
+
+    def test_only_esc_on_the_main_menu_asks_to_quit(self):
+        g, gs = self.main()
+        for i, option in enumerate(gs.menu_options()):
+            found = gs.menu_options()
+            found[i].enabled, found[i].fn = True, lambda: -1      # (a screen left after a change)
+            menu = gs.action_menu(found, 0)
+            menu.index = i
+            self.window.keys.put("enter")
+            self.assertEqual(menu.run(), game.REBUILD, option.role)
+
+    def test_nothing_is_drawn_under_the_main_menu(self):
+        g, gs = self.main()
+        scene = art.Scene(self.screen)
+        self.assertEqual([item["kind"] for _, items in scene.hosts for item in items], ["scene", "front"])
+
+    def test_the_tour_after_the_bet_points_at_the_new_places(self):
+        g, gs = self.main()
+        shown = []
+        with patch.object(tui, "focuser", lambda spot, title, text: shown.append((title, spot.x, spot.y, spot.w))):
+            gs.patch_tour()
+        self.assertEqual([title for title, *_ in shown], ["Exploration", "Resources and enemies"])
+        self.assertTrue(all(w > 20 for *_, w in shown))
 
     def test_quests_make_room_for_long_info(self):
         g, gs = self.main()

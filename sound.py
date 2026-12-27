@@ -237,6 +237,10 @@ PRESETS = {
     "close":  lambda: tone(700, 440, ms=50, wave="tri", volume=0.25),
     "hit":    lambda: mix(tone(0, ms=140, wave="noise", volume=0.35),
                           tone(170, 50, ms=160, volume=0.4)),
+    # something heavy comes down: a thump far below the crack of it
+    "slam":   lambda: mix(tone(95, 32, ms=420, wave="sine", volume=0.75, attack_ms=1),
+                          tone(150, 40, ms=170, wave="square", volume=0.22, attack_ms=1),
+                          tone(0, ms=230, wave="noise", volume=0.3, attack_ms=1)),
     "heal":   lambda: chain(*[tone(f, ms=55, wave="sine", volume=0.3)
                               for f in (523, 659, 784, 1047)]),
     "coin":   lambda: chain(tone(988, ms=60, volume=0.2),
@@ -569,7 +573,7 @@ UI_SOUNDS = {
     "type": "type", "delete": "delete", "open": "open", "close": "close",
     "shake": "hit", "bar_up": "heal", "wait_done": "coin",
     "job_done": "coin", "talk": "talk",
-    "hit": "hit", "heal": "heal", "coin": "coin",   # game code: tui.sfx(...)
+    "hit": "hit", "slam": "slam", "heal": "heal", "coin": "coin",   # game code: tui.sfx(...)
     "quest": "quest", "encounter": "encounter", "victory": "victory",
     "quest_new": "quest_new", "quest_step": "quest_step",
     "dawn": "dawn", "night": "night",  # one-shot time-of-day transitions

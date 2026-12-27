@@ -26,8 +26,7 @@ EDGE, QUIET = (70, 70, 84), (120, 120, 132)
 
 KEYS = {"up": pygame.K_UP, "down": pygame.K_DOWN, "left": pygame.K_LEFT, "right": pygame.K_RIGHT,
         "enter": pygame.K_RETURN, "esc": pygame.K_ESCAPE, "tab": pygame.K_TAB,
-        "back": pygame.K_BACKSPACE, "space": pygame.K_SPACE,
-        **{f"F{i}": getattr(pygame, f"K_F{i}") for i in range(1, 13)}}
+        "back": pygame.K_BACKSPACE, "space": pygame.K_SPACE}
 WAYS = ("up", "down", "left", "right")
 SHOWN = {"enter": "Enter", "esc": "Esc", "tab": "Tab", "back": "Del", "space": "Space",
          "abc": "ABC", "pad": "Arrows", "shift": "Aa"}
@@ -117,10 +116,8 @@ class Phone(app.Window):
                     for j, ch in enumerate(row):
                         put(ch, part, j*a, h*.08 + i*high, a, high)
             y = h*.08 + 4*high
-            put("pad", lefts, 0, y, side*.6, high)
-            put("shift", lefts, side*.6, y, side*.4, high)
-            put("F1", lefts, 0, y + high, side*.5, high)
-            put("F8", lefts, side*.5, y + high, side*.5, high)
+            put("shift", lefts, 0, y, side, high)
+            put("pad", lefts, 0, y + high, side, high)
             put("space", rights, 0, y, side*.6, high)
             put("back", rights, side*.6, y, side*.4, high)
             put("esc", rights, 0, y + high, side*.4, high)

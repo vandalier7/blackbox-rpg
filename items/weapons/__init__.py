@@ -4,6 +4,7 @@ import math
 
 from .base import Weapon, BASE_SPD, SPEED_SCALE, START_ATTR
 from . import barehanded, sword, greatsword, axe, dual_blades, spear, bow, hammer
+from .legends import LEGENDS
 
 ATTRS = ("BRU", "DEX", "VIT", "TEN")
 ATTR_NAMES = dict(zip(ATTRS, ("Brutality", "Dexterity", "Vitality", "Tenacity")))
@@ -59,7 +60,7 @@ ITEMS = {name: data for m in _STARTERS for name, data in m.ITEMS.items()}
 _CRAFTABLE = (sword, dual_blades, hammer, axe, spear, bow, greatsword)
 NEW_WEAPONS = [row for m in _CRAFTABLE for row in m.NEW_WEAPONS]
 SHOP_WEAPONS = [row for m in _CRAFTABLE for row in getattr(m, "SHOP_WEAPONS", ())]
-WEAPONS.update({weapon.name: weapon for weapon, *_ in NEW_WEAPONS + SHOP_WEAPONS})
+WEAPONS.update({weapon.name: weapon for weapon, *_ in NEW_WEAPONS + SHOP_WEAPONS + LEGENDS})
 
 # Weapon recipes: weapon -> materials. PLACEHOLDER amounts.
 WEAPON_RECIPES = {name: needs for m in _CRAFTABLE for name, needs in m.WEAPON_RECIPES.items()}

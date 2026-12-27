@@ -29,6 +29,7 @@ MUTED = "gray"
 RULE = tui.EDGE
 TOP = 2                     # rows the tab bar and its rule take
 COL_W, GAP = 32, 3          # widest column, and the space between two
+RATINGS_W, FIGURE_W = 18, 30    # Gear in the window: the slimmest Combat column, and the room Clest needs
 STAT_COLORS = {"HP": "green", "SP": "yellow", "MP": "cyan"}
 
 
@@ -95,24 +96,28 @@ class StatusScreen:
     def geom(self, cols, rows):
         x, y, w, h = screen_sizes.frame(cols, rows)
         iw, ih = w - 2, h - 2
-        group = self.gs.SLOT_W * 2 + 2 + self.body_w
-        side = max(20, min(round(iw * 0.24), (iw - group - 2) // 2))
-        area = iw - 2 * side - 2                 # between the two side columns
-        avail = ih - TOP
+        avail, body_w, body_h = ih - TOP, self.body_w, self.body_h
+        group = self.gs.SLOT_W * 2 + 2 + body_w
+        side = left = max(20, min(round(iw * 0.24), (iw - group - 2) // 2))
+        if self.pictured:                        # she takes all there is between the slots
+            left = max(RATINGS_W, min(side, iw - side - 2 - self.gs.SLOT_W * 2 - 2 - FIGURE_W))
+            body_w, body_h = iw - left - side - 2 - self.gs.SLOT_W * 2 - 2, avail
+            group = self.gs.SLOT_W * 2 + 2 + body_w
+        area = iw - left - side - 2              # between the two side columns
         sh = max(4, min(self.gs.SLOT_H, avail // 4))
-        lx = side + 1 + max(0, (area - group) // 2)
+        lx = left + 1 + max(0, (area - group) // 2)
         ry = TOP + max(0, (avail - 4 * sh) // 2)
-        return {"x": x + 1, "y": y + 1, "iw": iw, "ih": ih, "side": side,
+        return {"x": x + 1, "y": y + 1, "iw": iw, "ih": ih, "side": side, "left": left,
                 "content": iw - side - 1, "sh": sh, "lx": lx,
                 "bx": lx + self.gs.SLOT_W + 1,
-                "rx": lx + self.gs.SLOT_W + 1 + self.body_w + 1,
+                "rx": lx + self.gs.SLOT_W + 1 + body_w + 1, "body": (body_w, body_h),
                 "ry": ry, "ly": ry + sh // 2,
-                "by": TOP + max(0, (avail - self.body_h) // 2)}
+                "by": TOP + max(0, (avail - body_h) // 2)}
 
     def _body_box(self, c, r):
         gm = self.geom(c, r)
-        return (gm["x"] + gm["bx"], gm["y"] + gm["by"], self.body_w,
-                max(1, min(self.body_h, gm["ih"] - gm["by"])))
+        w, h = gm["body"]
+        return (gm["x"] + gm["bx"], gm["y"] + gm["by"], w, max(1, min(h, gm["ih"] - gm["by"])))
 
     def _info_box(self, c, r):
         gm = self.geom(c, r)
@@ -388,7 +393,10 @@ class StatusScreen:
                   width=width, col=x, style="slim")
 
     def _draw_gear(self, p, gm):
-        w = gm["side"]
+        w = gm["left"]
+        if self.pictured:                        # with what she has on now
+            import icons
+            self.body.art = [{"kind": "paper"}, {"kind": "figure", "cells": icons.portrait(["clest"])}]
         p.write(TOP + 1, "Combat", fg=self.color, bold=True, col=1)
         for i, (key, value, *_text) in enumerate(self._ratings()):
             p.write(TOP + 3 + i, key, fg="gray", col=1)
@@ -551,7 +559,11 @@ class StatusScreen:
         """Returns None if a bag was sent here and nothing changed, else -1."""
         sent = self.preferred
         scr = self.screen
-        frames = self.gs._body_frames(self.who.name)
+        # In the window: Clest as she is everywhere else, holding and wearing
+        # what is equipped. The terminal has no room for that and keeps the
+        # full-body line art (GameScreen.BODIES).
+        self.pictured = self.clest and tui.core.backend is not None
+        frames = None if self.pictured else self.gs._body_frames(self.who.name)
         self.body_w = max((len(r) for r in frames[0]), default=0) if frames else 24
         self.body_h = len(frames[0]) if frames else 1
         with scr.lock:
@@ -562,7 +574,7 @@ class StatusScreen:
                                       footer=self.game.main_quest_info, layout=self._info_box)
             if frames:
                 self.body.play(frames, 100)
-            else:
+            elif not self.pictured:
                 self.body.write(0, "(no full-body art yet)", fg="gray")
         keys = {"w": "up", "s": "down", "a": "left", "d": "right"}
         try:

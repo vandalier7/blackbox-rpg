@@ -40,10 +40,10 @@ class BagTests(unittest.TestCase):
         g.bag.items.update({"Wood": 100, "Ley Vine": 3})
         with tempfile.TemporaryDirectory() as d, patch.multiple(
                 saving, DIR=d, RUN=d+"/run.json", PROGRESS=d+"/progress.json"):
-            g.bag.capacity = 20          # a bag bigger than the default
+            g.bag.capacity = 30          # a bag bigger than the default
             saving.save(g)
             loaded = saving.load()
-            self.assertEqual(loaded.bag.capacity, 20)
+            self.assertEqual(loaded.bag.capacity, 30)
             with open(saving.PROGRESS, encoding="utf-8") as f:
                 data = json.load(f)
             data["bag"].pop("capacity")

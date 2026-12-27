@@ -20,6 +20,7 @@ import random
 import pygame
 
 from . import moves, wield
+from .front import Backdrop
 from .loading import Shelf
 from .places import PLACES, moving
 from .text import PAPER
@@ -401,6 +402,7 @@ class Land:
         self.facing = {}                     # where Clest last went
         self.trip = None                     # the last hop, for the time in the strip
         self.showing = {}                    # which scenery, and the one before it
+        self.backdrop = Backdrop()           # what the main menu adds to a scenery
 
     def top(self, x, y):
         """The far corner of a patch's top, before the camera."""
@@ -488,7 +490,8 @@ class Land:
     def view(self, target, area, item, now):
         """Only the scenery of a patch, as a picture on a panel: {"kind":
         "scene", "patch": kind, "look": ..., "light": 0..1,
-        "rows": how many rows of the panel it takes (all of them)}"""
+        "rows": how many rows of the panel it takes (all of them); "front": it
+        lies behind the main menu, with a "fire" or a "lotus" on it}"""
         grid = self.painter.grid
         px = max(1, grid.cw // 2)
         if item.get("rows"):
@@ -500,6 +503,10 @@ class Land:
         drifting(p, item["patch"], item["look"], now, light / SCENERY_LIGHT)
         if item.get("places"):               # a city's buildings (town.py)
             self.painter.town().shown(p, item, now)
+        if item.get("front"):                # behind the main menu (front.py)
+            self.backdrop.draw(self, p, item, now)
+        if item.get("cards"):                # behind Explore's cards (cards.py)
+            self.painter.deck().under(p, area, item["cards"], now)
         big = pygame.transform.scale(p.s, (p.w*px, p.h*px))
         target.blit(big, area, (0, 0, *area.size))
 

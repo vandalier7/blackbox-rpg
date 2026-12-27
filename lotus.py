@@ -298,10 +298,12 @@ def rent(scr, game):
 
 def consumable(item):
     """Pine can eat any item that isn't gear and wasn't crafted or cooked
-    (so raw materials, valuables like a Pond Pearl, uncooked bulbs...)."""
+    (so raw materials, valuables like a Pond Pearl, uncooked bulbs...).
+    A material always counts, also one that trash can be made into."""
     import game as g
     return (item in g.ITEMS and g.ITEMS[item][0] != "Quest" and item not in g.EQUIP
-            and item not in g.RECIPES and item not in getattr(g, "CRAFT_RECIPES", {}))
+            and (g.ITEMS[item][0] == "Material"
+                 or item not in g.RECIPES and item not in getattr(g, "CRAFT_RECIPES", {})))
 
 
 def xp_for(game, item, rarity, times):
@@ -631,9 +633,8 @@ def run(scr, game, cook=None, on_progress=None, wild=False, craft=None, party_sc
             tui.sfx("heal")
             tui.toast(scr, f"Consumed {n}: +{gained:g} XP",
                       border_color="cyan")
-            if levels:                    # the flower that opens says it all
+            if levels:                    # the flower that opens says it all, with its sound
                 bloom.grow()
-                tui.sfx("quest")
                 draw_status()
             # Let a quest advance immediately at the point of consumption;
             # return to the services list if its permissions changed.

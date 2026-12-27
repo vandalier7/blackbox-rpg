@@ -137,6 +137,7 @@ class BloomPanel(tui.Panel):
     HEAD = 3                                 # rows above the plant
     ANCHOR = .36                             # how far down the page the Lotus's own level is
     FRAME = 1/15
+    SLOWEST = .5                             # levels a second the stem grows at the least
     FLOWER = (".##...##.", "####.####", "###***###", ".#*****#.", "###***###", "####.####", ".##...##.")
     PETALS = 9                               # drifting by
 
@@ -172,12 +173,16 @@ class BloomPanel(tui.Panel):
 
     def step(self, dt, now):
         """The stem runs after what the Lotus was fed. The window calls this
-        for every picture."""
+        for every picture. The level up sounds here, with the flower of the
+        last level it reaches."""
         goal, self.fed = self.where()
         was, gap = self.shown, goal - self.shown
-        self.shown = goal if abs(gap) < .004 else self.shown + gap*(1 - math.exp(-dt*2.6))
+        self.shown = goal if gap <= dt*self.SLOWEST else min(goal, was + max(
+            gap*(1 - math.exp(-dt*2.6)), dt*self.SLOWEST))
         if int(self.shown) > int(was):
             self.opened = int(self.shown), now
+            if int(self.shown) == int(goal):
+                tui.sfx("quest")
 
     def age(self, lv, now):
         """Seconds since this level's flower opened."""

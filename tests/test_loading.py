@@ -142,7 +142,14 @@ class LoadingTests(unittest.TestCase):
     def test_continue_goes_dark_before_the_save_is_read(self):
         import saving
         order, saved = [], Mock()
-        with patch.object(game, "_start_choice", side_effect=[1, "go"]), \
+        from testcontent import slotmenu
+
+        def pick(menu, buttons, at=None):
+            menu.cards = [slotmenu.card(1)]
+            return 1
+        with patch.object(slotmenu, "card", return_value={"slot": 1, "state": "empty"}), \
+                patch.object(slotmenu.SlotMenu, "pick", autospec=True, side_effect=pick), \
+                patch.object(game, "_start_choice", return_value="go"), \
                 patch.object(game.os.path, "exists", return_value=True), \
                 patch.object(game.os.path, "getmtime", return_value=0), \
                 patch.object(saving, "exists", return_value=True), \

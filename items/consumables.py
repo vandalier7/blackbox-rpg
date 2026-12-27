@@ -58,6 +58,7 @@ ALCHEMY = {"Health Potion", "Greater Health Potion", "Stamina Tonic", "Lily Drau
 # name: (rarity, description, effect, recipe). Effects as in
 # items.BATTLE_EFFECTS, plus "mp": MP restored to Pine.
 BREWS = {
+    "Bandage": ("Common", "Clean cloth, boiled and rolled tight.\nRestores 15 HP.", {"heal": 15}, {"Frayed Cloth": 4}),
     # Lush Expanse / Looming Forest
     "Herb Poultice": ("Common", "Crushed grass in a cloth wrap. Restores 15 HP.",
                       {"heal": 15}, {"Grass Essence": 2}),
@@ -135,6 +136,8 @@ OILS = {
 
 # Throwables Pine uses in battle (Pine > Inventory): debuffs on the enemy.
 THROWABLES = {
+    "Caltrops": ("Common", "Bent nails with a grudge.\nThe enemy is Slowed (SPD -40) for 2 turns.",
+                 {"slow": 2}, {"Rusty Bits": 5}),
     "Bitter Dust": ("Common", "Sulfur and grit in the eyes and mouth.\n"
                     "The enemy deals 20% less damage for 3 turns.", {"blunt": 3},
                     {"Sulfur": 1, "Flint": 2}),

@@ -133,8 +133,8 @@ def toast(screen, message, seconds=3.0, border_color="green", width=None,
     state = {"dx": None, "k": None}
 
     def base(c, r):
-        # stack upward from the bottom-right corner
-        below = 0
+        # stack upward from the bottom-right corner, over what the screen keeps there
+        below = getattr(screen, "toast_room", 0)
         for other in _toasts:
             if other is p:
                 break
@@ -188,9 +188,9 @@ def toast(screen, message, seconds=3.0, border_color="green", width=None,
             dx = round((cols - base(cols, rows)[0]) * u * u)
         else:
             dx = 0
-        if dx != state["dx"]:
+        x, y = base(cols, rows)
+        if dx != state["dx"] or y != p.y:
             state["dx"] = dx
-            x, y = base(cols, rows)
             p.move_to(x + dx, y)
             changed = True
         # blinking: full colour -> black -> full colour, once a second

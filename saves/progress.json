@@ -3,13 +3,14 @@
  "world": {
   "area": "Lush Expanse",
   "x": 5,
-  "y": 2,
+  "y": 4,
   "areas": {
    "Lush Expanse": {
     "known_enemies": [
      "Muddle Sprite",
      "Rock Sprite",
-     "Grass Sprite"
+     "Grass Sprite",
+     "Flower Sprite"
     ],
     "grid": [
      [
@@ -204,8 +205,8 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 0.0,
-       "regrowing": null,
+       "regrown_at": 350220.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -301,7 +302,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 246960.0,
+       "regrown_at": 350220.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -311,15 +312,27 @@
        "resources": {
         "Flower Essence": 24,
         "Grass Essence": 8,
-        "Glowing Moss": 10
+        "Glowing Moss": 7
        },
-       "explored": 0.0,
-       "explores": 0,
+       "explored": 1,
+       "explores": 21,
        "seen": true,
-       "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 248160.0,
-       "regrowing": {},
+       "known_resources": [
+        "Flower Essence",
+        "Glowing Moss",
+        "Grass Essence"
+       ],
+       "known_enemies": [
+        "Flower Sprite"
+       ],
+       "regrown_at": 422820.0,
+       "regrowing": {
+        "Glowing Moss": [
+         440645,
+         468711,
+         509871
+        ]
+       },
        "lotus_claimed": false,
        "star_known": true,
        "star_dead": true
@@ -437,7 +450,7 @@
        "known_enemies": [
         "Rock Sprite"
        ],
-       "regrown_at": 233760.0,
+       "regrown_at": 424020.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -473,9 +486,11 @@
        "explores": 0,
        "seen": true,
        "known_resources": [],
-       "known_enemies": [],
-       "regrown_at": 127200.0,
-       "regrowing": null,
+       "known_enemies": [
+        "Grass Sprite"
+       ],
+       "regrown_at": 436140.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -490,8 +505,8 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 126000.0,
-       "regrowing": null,
+       "regrown_at": 437100.0,
+       "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
        "star_dead": false
@@ -506,7 +521,7 @@
        "seen": true,
        "known_resources": [],
        "known_enemies": [],
-       "regrown_at": 242160.0,
+       "regrown_at": 429420.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -524,7 +539,7 @@
        "known_enemies": [
         "Grass Sprite"
        ],
-       "regrown_at": 243600.0,
+       "regrown_at": 428220.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -541,7 +556,7 @@
        "known_enemies": [
         "Rock Sprite"
        ],
-       "regrown_at": 234960.0,
+       "regrown_at": 427020.0,
        "regrowing": {},
        "lotus_claimed": false,
        "star_known": false,
@@ -558,7 +573,7 @@
        "known_enemies": [
         "Rock Sprite"
        ],
-       "regrown_at": 231780.0,
+       "regrown_at": 437280.0,
        "regrowing": {},
        "lotus_claimed": true,
        "star_known": false,
@@ -20306,26 +20321,36 @@
  "game": {
   "known_recipes": {
    "__s": [
+    "Amber Candy",
+    "Bedroll",
+    "Caltrops",
+    "Health Potion",
+    "Herb Poultice",
     "Moss Broth",
     "Moss Drop",
     "Muck Oil",
     "Mud Cake",
+    "Petal Feint Rune",
     "Resin Torch",
+    "Rock Essence",
     "Sprite-Glass Spear",
     "Stone Skin Rune",
     "Toasted Radish",
-    "Ward Rune"
+    "Ward Rune",
+    "Wild Berries",
+    "Wood",
+    "Woven Satchel"
    ]
   },
   "pending_recipe_discoveries": [],
   "equipment": {
    "Clest": {
-    "Weapon": "Greatsword"
+    "Weapon": "Bow"
    },
    "Pine": {}
   },
   "starting_weapon": "Dual Blades",
-  "copper": 418,
+  "copper": 426,
   "trader_material_sales": 100,
   "trader_repayment_version": 1,
   "cooked": {
@@ -20374,7 +20399,7 @@
        "HP"
       ]
      },
-     0.8666666666666655
+     0.43333333333333346
     ],
     [
      {
@@ -20383,7 +20408,7 @@
        "SP"
       ]
      },
-     0.8666666666666655
+     0.43333333333333346
     ],
     [
      {
@@ -20392,7 +20417,7 @@
        "HP"
       ]
      },
-     0.16266666666666585
+     0.5386666666666743
     ],
     [
      {
@@ -20401,7 +20426,16 @@
        "MP"
       ]
      },
-     0.2266666666666699
+     0.5866666666666718
+    ],
+    [
+     {
+      "__t": [
+       "Pine",
+       "MP+"
+      ]
+     },
+     0.20833333333333393
     ]
    ]
   },
@@ -20413,7 +20447,20 @@
    "done": true,
    "pond_revealed": true
   },
-  "camps": {},
+  "camps": {
+   "__d": [
+    [
+     {
+      "__t": [
+       "Lush Expanse",
+       5,
+       2
+      ]
+     },
+     440220.0
+    ]
+   ]
+  },
   "city": null,
   "last_city": "The City",
   "city_layout": 2,
@@ -20426,7 +20473,8 @@
   },
   "city_visits": {
    "trader": 2,
-   "guild": 3
+   "guild": 3,
+   "lotus": 1
   },
   "debts": {
    "Merchandise Trader": 0
@@ -20453,10 +20501,11 @@
   "cart_bandit_beaten": true,
   "satchel_returned": true,
   "started": true,
-  "loadout_visits": 3,
+  "loadout_visits": 4,
   "met": {
    "__s": [
     "Flower Overgrowth",
+    "Flower Sprite",
     "Grass Sprite",
     "Mire Parasite",
     "Muddle Sprite",
@@ -20464,7 +20513,17 @@
    ]
   },
   "noticed": {
-   "__s": []
+   "__s": [
+    "Chipped Pebbles",
+    "Flower Essence",
+    "Frayed Cloth",
+    "Glowing Moss",
+    "Grass Essence",
+    "Rusty Bits",
+    "Snapped Twigs",
+    "Squashed Berries",
+    "Wild Berries"
+   ]
   },
   "enchanted": {
    "Bandit's Knife +1": {
@@ -20530,7 +20589,7 @@
     "__t": [
      "Lush Expanse",
      5,
-     2
+     4
     ]
    }
   },
@@ -20538,10 +20597,84 @@
   "silver_trader_visits": 0,
   "lotus": {
    "until": 144000.0,
-   "xp": 0,
-   "consumed": {},
+   "xp": 1,
+   "consumed": {
+    "Lesser Golem Core": 1,
+    "Muck Gland": 1,
+    "Glowing Moss": 7,
+    "Thorn Barb": 2,
+    "Cheat: Level Up": 2
+   },
    "visits": 1,
-   "bonuses": []
+   "bonuses": [
+    5
+   ],
+   "grown": {
+    "Room": 1,
+    "Garden": 1
+   },
+   "furniture": {
+    "workbench": [
+     4,
+     -1,
+     0
+    ],
+    "cookfire": [
+     2,
+     -1,
+     0
+    ],
+    "nest": [
+     -1,
+     -1,
+     1
+    ],
+    "couch": [
+     -1,
+     5,
+     0
+    ],
+    "rack": [
+     -1,
+     2,
+     0
+    ],
+    "dummy": [
+     1,
+     7,
+     0
+    ],
+    "mold": [
+     3,
+     -1,
+     0
+    ],
+    "table": [
+     6,
+     1,
+     0
+    ],
+    "maw": [
+     5,
+     -1,
+     0
+    ],
+    "still": [
+     3,
+     7,
+     0
+    ],
+    "stool": [
+     0,
+     1,
+     0
+    ]
+   },
+   "seed": {
+    "name": "Unusual Seed",
+    "at": 437100.0,
+    "seen": false
+   }
   },
   "silver_lotus_visits": 0,
   "pearl_trade_greeted": false,
@@ -20554,7 +20687,8 @@
    "runes": {
     "r_flame_edge": 1,
     "r_cinder_guard": 1
-   }
+   },
+   "bags": []
   },
   "mire": {
    "rested": true,
@@ -20569,32 +20703,61 @@
    "losses": 0,
    "weak": 0,
    "statuses": {},
-   "dead": true
+   "dead": true,
+   "returned": true
   },
-  "speed_cheat": false
+  "speed_cheat": false,
+  "draws": {
+   "pity": {
+    "Uncommon": 0
+   },
+   "luck": 0,
+   "sharp": 0,
+   "legends": {
+    "__s": []
+   },
+   "found": {},
+   "seen": {
+    "__s": [
+     "Chipped Pebbles",
+     "Dropped Coins",
+     "Dry Kindling",
+     "Flower Essence",
+     "Frayed Cloth",
+     "Glowing Moss",
+     "Grass Essence",
+     "Rusty Bits",
+     "Snapped Twigs",
+     "Squashed Berries",
+     "Wild Berries"
+    ]
+   }
+  }
  },
  "steel_knife_reward": true,
  "bag": {
   "items": {
    "Toasted Radish": 2,
-   "Glowing Moss": 1,
-   "Thorn Barb": 2,
-   "Bandit's Knife +1": 1,
    "Sprite Dust": 1,
    "Muddle Residue": 7,
-   "Ori's Boot": 1,
-   "Unusual Seed": 1,
-   "Muck Gland": 1,
-   "Dual Blades": 1,
    "Kindle Rune": 1,
    "Ward Rune": 1,
-   "Hammer": 1,
-   "Bow": 1,
-   "Spear": 1,
    "Axe": 1,
-   "Rock Essence": 2,
-   "Lesser Golem Core": 1,
-   "Grass Sprite Bulb": 1
+   "Rock Essence": 3,
+   "Grass Sprite Bulb": 1,
+   "Chipped Pebbles": 17,
+   "Rusty Bits": 9,
+   "Snapped Twigs": 28,
+   "Wild Berries": 12,
+   "Flower Essence": 33,
+   "Wood": 10,
+   "Grass Essence": 28,
+   "Squashed Berries": 21,
+   "Greatsword": 1,
+   "Bandit's Knife +1": 1,
+   "Dual Blades": 1,
+   "Hammer": 1,
+   "Spear": 1
   },
   "ever": [
    "Amber Resin",
@@ -20602,10 +20765,14 @@
    "Bandit's Knife (Quest)",
    "Bandit's Knife +1",
    "Bow",
+   "Cheat: Level Up",
+   "Chipped Pebbles",
    "Cinder Guard Rune",
    "Dual Blades",
    "Flame Edge Rune",
+   "Flower Essence",
    "Glowing Moss",
+   "Grass Essence",
    "Grass Sprite Bulb",
    "Greatsword",
    "Hammer",
@@ -20618,16 +20785,20 @@
    "Ori's Boot",
    "Resin Torch",
    "Rock Essence",
+   "Rusty Bits",
+   "Snapped Twigs",
    "Spear",
    "Sprite Dust",
+   "Squashed Berries",
    "Thorn Barb",
    "Toasted Radish",
    "Trader's Satchel",
    "Unusual Seed",
    "Ward Rune",
+   "Wild Berries",
    "Wood"
   ],
-  "capacity": 16
+  "capacity": 25
  },
  "clest": {
   "level": 1,
@@ -20637,7 +20808,7 @@
    "VIT": 10,
    "TEN": 10
   },
-  "points": 3,
+  "points": 17,
   "active_skills": {
    "__s": [
     "r_cinder_guard",
@@ -20650,11 +20821,11 @@
   ],
   "stats": {
    "HP": [
-    50,
+    48,
     100
    ],
    "SP": [
-    29,
+    75,
     100
    ]
   },
@@ -20668,15 +20839,15 @@
   "spd": 80,
   "resistance": 0.0,
   "accuracy_rating": 90.0,
-  "level": 2,
+  "level": 6,
   "stats": {
    "HP": [
-    57,
-    88
+    107,
+    120
    ],
    "MP": [
-    28,
-    55
+    57,
+    75
    ]
   },
   "drops": {},
@@ -23587,11 +23758,11 @@
     }
    },
    "mire": {
-    "state": "active",
-    "step": 6,
+    "state": "done",
+    "step": 8,
     "mods_on": [],
     "convo": {
-     "heard": 189,
+     "heard": 243,
      "lines": [
       [
        null,
@@ -24537,6 +24708,276 @@
        null,
        "center",
        "They leave."
+      ],
+      [
+       null,
+       "center",
+       "Nessa stands just outside the city gate, watching the road through the Lush Expanse. As soon as she sees them, she runs to meet them."
+      ],
+      [
+       "Nessa",
+       "left",
+       "You found--"
+      ],
+      [
+       null,
+       "center",
+       "She sees Ori wrapped in Pine's coat."
+      ],
+      [
+       "Nessa",
+       "left",
+       "\u00a5Is he asleep?"
+      ],
+      [
+       null,
+       "center",
+       "Clest tries to answer, but no words come out."
+      ],
+      [
+       "Pine",
+       "right",
+       "No."
+      ],
+      [
+       "Pine",
+       "right",
+       "I'm sorry."
+      ],
+      [
+       null,
+       "center",
+       "Nessa takes her son into her arms. For a long while, nobody speaks."
+      ],
+      [
+       "Nessa",
+       "left",
+       "\u00a5..."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Did you tell him?"
+      ],
+      [
+       "Clest",
+       "right",
+       "What?"
+      ],
+      [
+       "Nessa",
+       "left",
+       "That he wasn't in trouble."
+      ],
+      [
+       "Clest",
+       "right",
+       "I told him."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Did he hear you?"
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5...I don't know."
+      ],
+      [
+       null,
+       "center",
+       "Clest holds out the boy's left boot. Nessa takes it."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Oh."
+      ],
+      [
+       null,
+       "center",
+       "She holds the boot against Ori."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Thank you for bringing him home."
+      ],
+      [
+       "Pine",
+       "right",
+       "I'm sorry we couldn't--"
+      ],
+      [
+       "Nessa",
+       "left",
+       "Please."
+      ],
+      [
+       null,
+       "center",
+       "Pine falls silent."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Just\u00a5... thank you."
+      ],
+      [
+       null,
+       "center",
+       "Clest looks away."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Your payment. I--"
+      ],
+      [
+       "Clest",
+       "right",
+       "No."
+      ],
+      [
+       "Nessa",
+       "left",
+       "But you went all that way--"
+      ],
+      [
+       "Clest",
+       "right",
+       "Keep it."
+      ],
+      [
+       null,
+       "center",
+       "Later, on the long road through the wilds, back to their Lotus."
+      ],
+      [
+       "Clest",
+       "right",
+       "Pine."
+      ],
+      [
+       "Pine",
+       "left",
+       "Mm?"
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "I said we'd bring him like it was\u00a5..."
+      ],
+      [
+       "Pine",
+       "left",
+       "Like what?"
+      ],
+      [
+       "Clest",
+       "right",
+       "Nothing."
+      ],
+      [
+       null,
+       "center",
+       "They walk a little further."
+      ],
+      [
+       "Clest",
+       "right",
+       "I don't know. I just said it. Like it was easy."
+      ],
+      [
+       "Pine",
+       "left",
+       "It wasn't."
+      ],
+      [
+       "Clest",
+       "right",
+       "I know."
+      ],
+      [
+       null,
+       "center",
+       "Pine adjusts the strap on his shoulder."
+      ],
+      [
+       "Clest",
+       "right",
+       "She was waiting for him."
+      ],
+      [
+       "Pine",
+       "left",
+       "Yeah."
+      ],
+      [
+       "Clest",
+       "right",
+       "All that time."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5..."
+      ],
+      [
+       null,
+       "center",
+       "Clest kicks a stone off the path."
+      ],
+      [
+       "Clest",
+       "right",
+       "I should've said something else."
+      ],
+      [
+       "Pine",
+       "left",
+       "What?"
+      ],
+      [
+       "Clest",
+       "right",
+       "I don't know."
+      ],
+      [
+       null,
+       "center",
+       "They walk in silence for a while."
+      ],
+      [
+       "Clest",
+       "right",
+       "Pine."
+      ],
+      [
+       "Pine",
+       "left",
+       "Hm?"
+      ],
+      [
+       "Clest",
+       "right",
+       "Can we go sit?"
+      ],
+      [
+       "Pine",
+       "left",
+       "Yeah. Come on."
+      ],
+      [
+       null,
+       "center",
+       "They turn towards the Lotus."
       ]
      ]
     }
@@ -25492,12 +25933,158 @@
     }
    },
    "purple_seed": {
-    "state": "locked",
-    "step": 0,
+    "state": "active",
+    "step": 1,
     "mods_on": [],
     "convo": {
-     "heard": 0,
-     "lines": []
+     "heard": 29,
+     "lines": [
+      [
+       null,
+       "center",
+       "They step inside. In the middle of the room, the bloom lights up."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5...It doesn't usually do that."
+      ],
+      [
+       "Clest",
+       "right",
+       "Mm."
+      ],
+      [
+       null,
+       "center",
+       "The seed slips out of Pine's pocket by itself. It drifts across the room, and the bloom closes over it."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "What was that?"
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5...A seed."
+      ],
+      [
+       "Clest",
+       "right",
+       "From where?"
+      ],
+      [
+       "Pine",
+       "left",
+       "The swamp. It was in what was left of that thing."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "You brought it home."
+      ],
+      [
+       "Pine",
+       "left",
+       "I was going to tell you."
+      ],
+      [
+       "Clest",
+       "right",
+       "When?"
+      ],
+      [
+       "Pine",
+       "left",
+       "Not today."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "Get it out."
+      ],
+      [
+       "Pine",
+       "left",
+       "I can't. It's taken root."
+      ],
+      [
+       "Clest",
+       "right",
+       "Pine. That was inside him."
+      ],
+      [
+       "Pine",
+       "left",
+       "I know."
+      ],
+      [
+       "Clest",
+       "right",
+       "Then get it OUT."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "He was seven."
+      ],
+      [
+       null,
+       "center",
+       "Pine comes over to her."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5...If it moves, we cut it out."
+      ],
+      [
+       "Clest",
+       "right",
+       "I'm holding the knife."
+      ],
+      [
+       "Pine",
+       "left",
+       "You're holding the knife."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "Can we still sit?"
+      ],
+      [
+       "Pine",
+       "left",
+       "Yeah. Sit."
+      ]
+     ]
     }
    }
   },
@@ -28442,7 +29029,7 @@
     "title": "A Child in the Mire",
     "quest": "mire",
     "convo": {
-     "heard": 189,
+     "heard": 243,
      "lines": [
       [
        null,
@@ -29388,6 +29975,430 @@
        null,
        "center",
        "They leave."
+      ],
+      [
+       null,
+       "center",
+       "Nessa stands just outside the city gate, watching the road through the Lush Expanse. As soon as she sees them, she runs to meet them."
+      ],
+      [
+       "Nessa",
+       "left",
+       "You found--"
+      ],
+      [
+       null,
+       "center",
+       "She sees Ori wrapped in Pine's coat."
+      ],
+      [
+       "Nessa",
+       "left",
+       "\u00a5Is he asleep?"
+      ],
+      [
+       null,
+       "center",
+       "Clest tries to answer, but no words come out."
+      ],
+      [
+       "Pine",
+       "right",
+       "No."
+      ],
+      [
+       "Pine",
+       "right",
+       "I'm sorry."
+      ],
+      [
+       null,
+       "center",
+       "Nessa takes her son into her arms. For a long while, nobody speaks."
+      ],
+      [
+       "Nessa",
+       "left",
+       "\u00a5..."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Did you tell him?"
+      ],
+      [
+       "Clest",
+       "right",
+       "What?"
+      ],
+      [
+       "Nessa",
+       "left",
+       "That he wasn't in trouble."
+      ],
+      [
+       "Clest",
+       "right",
+       "I told him."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Did he hear you?"
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5...I don't know."
+      ],
+      [
+       null,
+       "center",
+       "Clest holds out the boy's left boot. Nessa takes it."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Oh."
+      ],
+      [
+       null,
+       "center",
+       "She holds the boot against Ori."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Thank you for bringing him home."
+      ],
+      [
+       "Pine",
+       "right",
+       "I'm sorry we couldn't--"
+      ],
+      [
+       "Nessa",
+       "left",
+       "Please."
+      ],
+      [
+       null,
+       "center",
+       "Pine falls silent."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Just\u00a5... thank you."
+      ],
+      [
+       null,
+       "center",
+       "Clest looks away."
+      ],
+      [
+       "Nessa",
+       "left",
+       "Your payment. I--"
+      ],
+      [
+       "Clest",
+       "right",
+       "No."
+      ],
+      [
+       "Nessa",
+       "left",
+       "But you went all that way--"
+      ],
+      [
+       "Clest",
+       "right",
+       "Keep it."
+      ],
+      [
+       null,
+       "center",
+       "Later, on the long road through the wilds, back to their Lotus."
+      ],
+      [
+       "Clest",
+       "right",
+       "Pine."
+      ],
+      [
+       "Pine",
+       "left",
+       "Mm?"
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "I said we'd bring him like it was\u00a5..."
+      ],
+      [
+       "Pine",
+       "left",
+       "Like what?"
+      ],
+      [
+       "Clest",
+       "right",
+       "Nothing."
+      ],
+      [
+       null,
+       "center",
+       "They walk a little further."
+      ],
+      [
+       "Clest",
+       "right",
+       "I don't know. I just said it. Like it was easy."
+      ],
+      [
+       "Pine",
+       "left",
+       "It wasn't."
+      ],
+      [
+       "Clest",
+       "right",
+       "I know."
+      ],
+      [
+       null,
+       "center",
+       "Pine adjusts the strap on his shoulder."
+      ],
+      [
+       "Clest",
+       "right",
+       "She was waiting for him."
+      ],
+      [
+       "Pine",
+       "left",
+       "Yeah."
+      ],
+      [
+       "Clest",
+       "right",
+       "All that time."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5..."
+      ],
+      [
+       null,
+       "center",
+       "Clest kicks a stone off the path."
+      ],
+      [
+       "Clest",
+       "right",
+       "I should've said something else."
+      ],
+      [
+       "Pine",
+       "left",
+       "What?"
+      ],
+      [
+       "Clest",
+       "right",
+       "I don't know."
+      ],
+      [
+       null,
+       "center",
+       "They walk in silence for a while."
+      ],
+      [
+       "Clest",
+       "right",
+       "Pine."
+      ],
+      [
+       "Pine",
+       "left",
+       "Hm?"
+      ],
+      [
+       "Clest",
+       "right",
+       "Can we go sit?"
+      ],
+      [
+       "Pine",
+       "left",
+       "Yeah. Come on."
+      ],
+      [
+       null,
+       "center",
+       "They turn towards the Lotus."
+      ]
+     ]
+    }
+   },
+   {
+    "title": "A Purple Seed",
+    "quest": "purple_seed",
+    "convo": {
+     "heard": 29,
+     "lines": [
+      [
+       null,
+       "center",
+       "They step inside. In the middle of the room, the bloom lights up."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5...It doesn't usually do that."
+      ],
+      [
+       "Clest",
+       "right",
+       "Mm."
+      ],
+      [
+       null,
+       "center",
+       "The seed slips out of Pine's pocket by itself. It drifts across the room, and the bloom closes over it."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "What was that?"
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5...A seed."
+      ],
+      [
+       "Clest",
+       "right",
+       "From where?"
+      ],
+      [
+       "Pine",
+       "left",
+       "The swamp. It was in what was left of that thing."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "You brought it home."
+      ],
+      [
+       "Pine",
+       "left",
+       "I was going to tell you."
+      ],
+      [
+       "Clest",
+       "right",
+       "When?"
+      ],
+      [
+       "Pine",
+       "left",
+       "Not today."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "Get it out."
+      ],
+      [
+       "Pine",
+       "left",
+       "I can't. It's taken root."
+      ],
+      [
+       "Clest",
+       "right",
+       "Pine. That was inside him."
+      ],
+      [
+       "Pine",
+       "left",
+       "I know."
+      ],
+      [
+       "Clest",
+       "right",
+       "Then get it OUT."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "He was seven."
+      ],
+      [
+       null,
+       "center",
+       "Pine comes over to her."
+      ],
+      [
+       "Pine",
+       "left",
+       "\u00a5...If it moves, we cut it out."
+      ],
+      [
+       "Clest",
+       "right",
+       "I'm holding the knife."
+      ],
+      [
+       "Pine",
+       "left",
+       "You're holding the knife."
+      ],
+      [
+       "Clest",
+       "right",
+       "\u00a5..."
+      ],
+      [
+       "Clest",
+       "right",
+       "Can we still sit?"
+      ],
+      [
+       "Pine",
+       "left",
+       "Yeah. Sit."
       ]
      ]
     }
@@ -29399,635 +30410,635 @@
    3,
    {
     "__t": [
-     4017692752,
-     3247851465,
-     717485772,
-     1642995691,
-     657930510,
-     3282860128,
-     2198130111,
-     4188762202,
-     2241433885,
-     185800944,
-     389782920,
-     2506798258,
-     1189233563,
-     183613005,
-     4124295644,
-     3685846871,
-     25250820,
-     3888402862,
-     1470405258,
-     141841379,
-     1728672304,
-     1561153175,
-     3980177830,
-     1498047009,
-     31354854,
-     892038317,
-     418538621,
-     4093169385,
-     879009013,
-     1378490656,
-     3377190135,
-     1137283157,
-     3860104857,
-     2949686725,
-     384993650,
-     1375429532,
-     4040660665,
-     2015412477,
-     1406945692,
-     2465157641,
-     3266214866,
-     563685180,
-     318666905,
-     3715503773,
-     2934267553,
-     1579240339,
-     213960,
-     2643171759,
-     1753435893,
-     1572463830,
-     539365956,
-     1429058604,
-     3881750714,
-     2994540055,
-     81873011,
-     2249173526,
-     3910490089,
-     299587502,
-     3634682503,
-     4245645201,
-     30374652,
-     1374111270,
-     1188446129,
-     110500339,
-     3248635723,
-     2970595279,
-     4053997863,
-     568617176,
-     2031928522,
-     3198900247,
-     528783855,
-     1250660808,
-     3057787643,
-     754918783,
-     2397660926,
-     2319978325,
-     1608106415,
-     792490881,
-     2267602095,
-     903596137,
-     1377440435,
-     2578859552,
-     2009892395,
-     194373952,
-     2656969679,
-     129351218,
-     1604276773,
-     158319157,
-     2372615510,
-     1946597006,
-     3580496751,
-     766508089,
-     3747320797,
-     1287938129,
-     2256438437,
-     2742274963,
-     3522889832,
-     132984473,
-     2738584266,
-     1267229880,
-     3976130306,
-     3255209748,
-     1910825606,
-     588095954,
-     961732259,
-     2903766249,
-     1975016782,
-     2407474312,
-     810800161,
-     2516219933,
-     2925700755,
-     289053195,
-     2073006778,
-     1104112437,
-     3748964230,
-     2992246010,
-     1256746612,
-     673188434,
-     3555251605,
-     1234464878,
-     3134819255,
-     2453995505,
-     3654944259,
-     3992771901,
-     1851732577,
-     4045292424,
-     4268272904,
-     2417004099,
-     3929451825,
-     260094252,
-     1301293637,
-     1493679055,
-     3066442579,
-     3427543786,
-     3702571041,
-     2080508545,
-     1340722265,
-     3732014361,
-     2905472446,
-     560232939,
-     2980074548,
-     3535790120,
-     3176159588,
-     4111216954,
-     3428427124,
-     3897825417,
-     2550631711,
-     2093504293,
-     714618536,
-     2226340600,
-     3309785639,
-     1759549294,
-     2932691558,
-     1361787152,
-     2063631136,
-     885671934,
-     3034895322,
-     907786815,
-     2491906254,
-     1459979834,
-     215481261,
-     4129173942,
-     2064751969,
-     1173824033,
-     2808629495,
-     524828913,
-     1095297689,
-     3287651689,
-     1719180900,
-     3032408173,
-     2946858357,
-     778740012,
-     2678015447,
-     41751230,
-     1377167792,
-     751971254,
-     4094865994,
-     1410402027,
-     3220200472,
-     2107160816,
-     3590753552,
-     1709994821,
-     1823795444,
-     445350068,
-     1837299527,
-     2589700634,
-     4271754371,
-     1258823142,
-     2279370945,
-     527220818,
-     3450953440,
-     69307419,
-     4168059243,
-     267307323,
-     192508385,
-     2525645289,
-     2410873772,
-     3475648115,
-     3436142244,
-     2072811780,
-     2941743639,
-     1665354759,
-     487270542,
-     714603313,
-     3362009911,
-     426916075,
-     4030795870,
-     1877793581,
-     4093479600,
-     354822652,
-     142388399,
-     2020205046,
-     1117860956,
-     2784883148,
-     3036205594,
-     849966768,
-     233072077,
-     442289203,
-     2365167211,
-     2042542184,
-     274358526,
-     4037237939,
-     4257186267,
-     3847435173,
-     4240952545,
-     3434576739,
-     3998609454,
-     471947678,
-     3435291536,
-     635829337,
-     3882207605,
-     4201017787,
-     1504330839,
-     1486071185,
-     1025471269,
-     2563799975,
-     2642485799,
-     739939495,
-     286485266,
-     1025814565,
-     1653704005,
-     932390792,
-     2241659486,
-     358327671,
-     1929127475,
-     1719624676,
-     2225493777,
-     2353025333,
-     3240754483,
-     2599118899,
-     511787078,
-     579500254,
-     1746628178,
-     603708603,
-     812866667,
-     3312236723,
-     1025638946,
-     2178981364,
-     775629596,
-     1538212948,
-     2806369735,
-     3047274301,
-     1542401774,
-     2601719711,
-     966727529,
-     1644102611,
-     967316533,
-     3646095690,
-     3075921096,
-     47072937,
-     41877225,
-     2437838163,
-     1586782202,
-     2108444301,
-     2223111177,
-     473711746,
-     2772211817,
-     2888888775,
-     569637210,
-     3767886640,
-     4100556261,
-     529441479,
-     3479001834,
-     867115213,
-     2753480355,
-     1769703942,
-     3306135105,
-     483471734,
-     1779094256,
-     4132560651,
-     3046216257,
-     1422585027,
-     2796302025,
-     1608344952,
-     4077455616,
-     3149049725,
-     1417385154,
-     3709800571,
-     1507088082,
-     2525189655,
-     567823787,
-     11359615,
-     2306549793,
-     1309161861,
-     3736844802,
-     1837607123,
-     4281044715,
-     2842644596,
-     907290906,
-     2735635585,
-     824350589,
-     1025926044,
-     2807696239,
-     3477340781,
-     2938485074,
-     3163726781,
-     861064126,
-     2004445483,
-     2631107414,
-     2895737802,
-     4165787855,
-     1969485493,
-     3048382883,
-     4093582235,
-     809696015,
-     131939731,
-     709697754,
-     175362745,
-     3227536559,
-     2300635232,
-     2211739510,
-     2717574794,
-     1391750016,
-     3250880587,
-     916989365,
-     3218448147,
-     1116969107,
-     2103925036,
-     3551942269,
-     3134415804,
-     1546272449,
-     1655782346,
-     350454527,
-     1611019272,
-     3539434065,
-     3955433770,
-     1202923212,
-     1513809102,
-     3958654653,
-     2635122507,
-     2275671253,
-     1417380568,
-     2585662222,
-     3644974327,
-     4249716731,
-     1770980856,
-     3526781336,
-     1973313892,
-     4124305079,
-     1173458216,
-     4001120875,
-     3803068362,
-     477072261,
-     1617591668,
-     1461713943,
-     3195486697,
-     2544895770,
-     1132891367,
-     2378850622,
-     4127809498,
-     2158285353,
-     4176193901,
-     3279323063,
-     1665182684,
-     2257527948,
-     3327963835,
-     24647950,
-     1769798728,
-     959698130,
-     2085851107,
-     3590925915,
-     571809591,
-     2993274280,
-     128333275,
-     2463183522,
-     4147523260,
-     3501754618,
-     4255672168,
-     1141510207,
-     3148930361,
-     1750865878,
-     223185803,
-     3897007617,
-     2539578667,
-     939816863,
-     1377384940,
-     2496234294,
-     1671158331,
-     1364455506,
-     482366448,
-     2326827794,
-     1598291490,
-     3898812059,
-     379922925,
-     2701218589,
-     1321443644,
-     2915508771,
-     4271031743,
-     3274787457,
-     1054545396,
-     2133930656,
-     3405603705,
-     3910448210,
-     4128339506,
-     3820660134,
-     483579594,
-     4180747956,
-     4165497441,
-     2785301651,
-     3908557518,
-     2499668682,
-     408439452,
-     1513134742,
-     585809023,
-     1849442849,
-     1780144304,
-     3412535059,
-     1085949401,
-     2941680920,
-     241722185,
-     2585904088,
-     1431206441,
-     805414293,
-     2040124806,
-     2280770720,
-     1234538744,
-     1373348084,
-     3213436060,
-     2540221875,
-     512142583,
-     497711886,
-     205148809,
-     1399283193,
-     1927664121,
-     3046439498,
-     890845982,
-     3873735087,
-     2800095375,
-     475506750,
-     3208099351,
-     965602209,
-     1722292601,
-     3409184945,
-     2002495646,
-     3709295364,
-     2915971505,
-     4205922380,
-     3609923483,
-     3336547228,
-     645857947,
-     111588303,
-     416802889,
-     215083124,
-     567988797,
-     3636105998,
-     2707860777,
-     2713499048,
-     1656552605,
-     4072106434,
-     3797711335,
-     1397760985,
-     3457378479,
-     1835780423,
-     822497559,
-     26426981,
-     936496140,
-     2877928375,
-     1822660859,
-     4114002400,
-     4195263857,
-     2248382021,
-     3867518611,
-     3281519295,
-     1469811407,
-     1533836229,
-     1428511600,
-     2934819214,
-     112681315,
-     2833959016,
-     3096013489,
-     3506885162,
-     2754717218,
-     956322556,
-     987862590,
-     3678474763,
-     2028860473,
-     103915434,
-     160831333,
-     1989302858,
-     1384525453,
-     268147744,
-     1320093628,
-     1743078859,
-     456767139,
-     3034883261,
-     1261063508,
-     1943973353,
-     1432048384,
-     4088057204,
-     1775746946,
-     1517029670,
-     2298616682,
-     1047347406,
-     1693526985,
-     1864203114,
-     3514308242,
-     3742651562,
-     4108809595,
-     2266495315,
-     767826758,
-     1765283696,
-     3458378745,
-     2456361374,
-     4165118673,
-     2828912776,
-     3501908182,
-     2867824886,
-     4153592101,
-     1536690184,
-     913750400,
-     1635292560,
-     1579248314,
-     2607149469,
-     755861826,
-     1018067578,
-     2007496587,
-     1074636874,
-     2385402910,
-     352821113,
-     3001651592,
-     1384994557,
-     3776433399,
-     3466711013,
-     2901153011,
-     180064172,
-     355537908,
-     488319643,
-     3831767111,
-     1113736634,
-     249457846,
-     3788802689,
-     2314679290,
-     474650242,
-     1533158976,
-     4056950968,
-     805808709,
-     991504837,
-     388363096,
-     3566076625,
-     3270976773,
-     2664612413,
-     1807491719,
-     2316121871,
-     2405429350,
-     4106916801,
-     1596760832,
-     3903212805,
-     930123968,
-     1834302565,
-     2633532357,
-     2322057154,
-     1395133801,
-     133892729,
-     3848833170,
-     2402356,
-     2531391039,
-     183923613,
-     1676242854,
-     1772428891,
-     1847344507,
-     3974372493,
-     2917843785,
-     2833264849,
-     366015613,
-     9544237,
-     1427695631,
-     2362295397,
-     552167689,
-     912404268,
-     3202078668,
-     1670266385,
-     1516538304,
-     3343097453,
-     1792757674,
-     2020918253,
-     1393260117,
-     436526652,
-     1990632197,
-     277578832,
-     3584660222,
-     994802710,
-     1276920006,
-     4029505722,
-     1805201059,
-     2391857720,
-     1000521113,
-     89185144,
-     426075186,
-     2040125580,
-     3173545510,
-     1895906729,
-     1357921671,
-     3878464028,
-     3146356056,
-     392083723,
-     3293400555,
-     823883484,
-     3723347302,
-     3146280309,
-     2958117048,
-     3371426784,
-     3316772556,
-     2323689540,
-     2742358814,
-     200
+     2589477120,
+     70388532,
+     3040865498,
+     2569736085,
+     2123743762,
+     820637851,
+     1785762240,
+     2059742028,
+     189410628,
+     2790976743,
+     4096237542,
+     961076115,
+     2729147917,
+     1171837518,
+     1043141645,
+     2849247824,
+     3321061093,
+     2288576739,
+     2178961380,
+     3400900524,
+     1338402293,
+     2426014784,
+     492460801,
+     2484264249,
+     2613398549,
+     3477149815,
+     2183031764,
+     2902899844,
+     1125110816,
+     1992981943,
+     3092659500,
+     89427595,
+     3230171508,
+     3512239969,
+     2108935143,
+     2439175702,
+     2625701159,
+     2921326702,
+     3656026403,
+     814521629,
+     4014323458,
+     119486752,
+     2838828902,
+     3553649793,
+     4196550559,
+     1399258141,
+     3844648433,
+     1490939375,
+     465946997,
+     4143417485,
+     2356202137,
+     804831331,
+     2130805187,
+     3807772487,
+     1706019954,
+     649466778,
+     1068893001,
+     1749911192,
+     1245786790,
+     3126261042,
+     4292390024,
+     2092696731,
+     3158097597,
+     3212778677,
+     3646459761,
+     3976778808,
+     1898505809,
+     3828674923,
+     658223613,
+     2004240768,
+     1207514233,
+     1889454176,
+     757816199,
+     1411682470,
+     306175962,
+     2609879375,
+     3213940744,
+     2601509101,
+     4097087719,
+     462162481,
+     1618525163,
+     400048682,
+     4291056081,
+     270808957,
+     2774497674,
+     1969167218,
+     3391413002,
+     1574561134,
+     791019575,
+     491814118,
+     3379048352,
+     508539225,
+     1206118982,
+     1261510823,
+     1820390196,
+     1375590088,
+     3760173485,
+     3403460462,
+     489277029,
+     810477611,
+     1754616047,
+     241183497,
+     1124138596,
+     2321171374,
+     3241037079,
+     490302316,
+     478553319,
+     1975910002,
+     3638542725,
+     3186052735,
+     2228137690,
+     3463250985,
+     3493378759,
+     1976982245,
+     3492748567,
+     1528395764,
+     1893805792,
+     3756106111,
+     3048353445,
+     1534075310,
+     617462364,
+     1928481421,
+     3258107143,
+     2266971807,
+     4138568253,
+     3982315290,
+     692215087,
+     1150168783,
+     2541403200,
+     355413259,
+     1108976669,
+     3656622462,
+     1347464437,
+     2519221599,
+     3106463525,
+     630826862,
+     2604415761,
+     1782088869,
+     3189603233,
+     1490911824,
+     3882986506,
+     1269806027,
+     3362752789,
+     883000391,
+     204828780,
+     464173493,
+     1266716606,
+     536319224,
+     392737416,
+     3870307159,
+     2417257456,
+     1426386057,
+     1716252734,
+     3696544529,
+     2475823109,
+     104398703,
+     2573683584,
+     4220753119,
+     1535469912,
+     2759484620,
+     741010307,
+     806255806,
+     2030306506,
+     342775449,
+     3171988000,
+     866251420,
+     934119949,
+     2281102579,
+     3699074025,
+     645677920,
+     1615183958,
+     4220661329,
+     3720743578,
+     2741842714,
+     1161894066,
+     1039291228,
+     375962424,
+     534545976,
+     3895306823,
+     569718037,
+     2283267803,
+     1610574369,
+     1666841889,
+     1127077873,
+     2697402948,
+     1319528015,
+     1884617358,
+     2591500946,
+     447645734,
+     2853530389,
+     4226883547,
+     2472368966,
+     1612972942,
+     4282005054,
+     3358137835,
+     2157584315,
+     2487674956,
+     504589503,
+     785201879,
+     2494027752,
+     2651829721,
+     504238103,
+     1508564921,
+     2255607122,
+     2578312300,
+     3356354709,
+     2238182378,
+     3077447520,
+     1899080039,
+     2556837360,
+     626103497,
+     1489584802,
+     2950074048,
+     729633956,
+     161777375,
+     2027300901,
+     800015262,
+     2284503777,
+     3096580575,
+     959858339,
+     2092227552,
+     1549737287,
+     1542480309,
+     798537039,
+     987947938,
+     4255795283,
+     3982868433,
+     3157883080,
+     3486008775,
+     528857279,
+     2098235287,
+     2336772326,
+     2242417292,
+     3992426637,
+     4020610624,
+     3699510408,
+     1767839339,
+     4239272559,
+     3201446750,
+     183176304,
+     1578189194,
+     1021547810,
+     2054254644,
+     1703279907,
+     3143063825,
+     448517299,
+     362612713,
+     3059362739,
+     1155991686,
+     1377499938,
+     2237129046,
+     2949184316,
+     1202996981,
+     53441854,
+     381177858,
+     496948529,
+     1983525709,
+     4014712994,
+     679685281,
+     1243797320,
+     310438944,
+     272915600,
+     98821382,
+     1497775692,
+     132700504,
+     1547056102,
+     472194488,
+     3035553126,
+     3748702891,
+     822270157,
+     1115680503,
+     2506647650,
+     4105726852,
+     2120278826,
+     381931438,
+     2421372318,
+     971456689,
+     3699979828,
+     531788283,
+     2621305838,
+     876224251,
+     1107386631,
+     3865654051,
+     3031552199,
+     485507995,
+     4056829273,
+     4097731977,
+     3403531760,
+     3734789057,
+     2147272514,
+     1276303883,
+     1392912586,
+     2196137604,
+     1219257041,
+     551884298,
+     1292270492,
+     3237048674,
+     722673424,
+     3805795252,
+     3838823821,
+     3447360198,
+     2408250133,
+     1703097682,
+     2429355273,
+     1959035995,
+     1386868557,
+     1329308171,
+     997371750,
+     2673331381,
+     1046325936,
+     246875827,
+     804965602,
+     2348133019,
+     2645952419,
+     2593653871,
+     1989109224,
+     3219421356,
+     3338792459,
+     1208158396,
+     2731354878,
+     2827512610,
+     4015067962,
+     2970282970,
+     557219061,
+     1346011512,
+     135222792,
+     2894049704,
+     3517826663,
+     1257267001,
+     48940511,
+     3668390123,
+     2824108247,
+     2765331350,
+     3738863330,
+     4079452452,
+     547274003,
+     2203378409,
+     874329403,
+     2466559479,
+     656741752,
+     1150207744,
+     1129737399,
+     1796894192,
+     3230802711,
+     2852139498,
+     3597385155,
+     1986876361,
+     2285840861,
+     2775751159,
+     418089906,
+     3978493939,
+     4221731770,
+     418713022,
+     3471584781,
+     810134579,
+     3194062988,
+     1876958649,
+     3791185817,
+     3138086890,
+     4268113183,
+     3883884218,
+     1847044664,
+     363633108,
+     700151237,
+     3960181902,
+     4123359276,
+     2685826300,
+     3784613013,
+     816520230,
+     288706782,
+     3520913454,
+     4102487912,
+     1779100763,
+     1221008888,
+     3855711610,
+     1473560079,
+     3524152691,
+     2358083993,
+     4062550951,
+     3561478092,
+     341242965,
+     2326187729,
+     3705886045,
+     2416956113,
+     2148041601,
+     869870885,
+     3668858744,
+     3609678659,
+     3034489597,
+     220860193,
+     2344625027,
+     272354815,
+     3775279318,
+     4071031069,
+     2935635973,
+     3592397426,
+     3468238498,
+     1223440511,
+     4126279593,
+     3634250515,
+     3435973643,
+     3900193568,
+     4020795253,
+     2682298985,
+     2025674406,
+     1741065097,
+     3350521621,
+     1887957828,
+     9625819,
+     1556178033,
+     4284208786,
+     3561832557,
+     900652374,
+     25798749,
+     3558752759,
+     641080188,
+     1329193722,
+     838567245,
+     3878073889,
+     710604523,
+     3004568432,
+     3845214368,
+     149418331,
+     978352515,
+     723386599,
+     2457213313,
+     1844594139,
+     2309262165,
+     3224539500,
+     1425686101,
+     1977505945,
+     413503097,
+     4106289750,
+     2258572730,
+     3550795548,
+     1507621149,
+     2275585982,
+     4159536847,
+     2390926342,
+     2701374279,
+     3026767167,
+     3105855740,
+     3635179526,
+     895827643,
+     3534118766,
+     317252055,
+     4081974843,
+     849285119,
+     3670832787,
+     2654872762,
+     2244217132,
+     2255509285,
+     2248645660,
+     3287159379,
+     1943457999,
+     2995839457,
+     3977809837,
+     511660633,
+     1098867060,
+     536050612,
+     2023021686,
+     3922547322,
+     1432868169,
+     1157783532,
+     890620964,
+     3993790858,
+     3804087009,
+     1732965739,
+     3569686798,
+     2329006343,
+     3682924971,
+     1424625005,
+     2603633895,
+     2354849796,
+     2914176437,
+     3358286210,
+     3175319424,
+     3217865126,
+     1271339355,
+     2646424840,
+     3915716264,
+     4001161602,
+     4015759497,
+     3263479408,
+     3319334170,
+     1073072230,
+     2423379750,
+     116754452,
+     3574094103,
+     1835043859,
+     190770525,
+     1533603878,
+     1095170297,
+     2827822178,
+     1368430501,
+     3697829246,
+     2898355104,
+     2033632210,
+     623103995,
+     4081427860,
+     1496801524,
+     3157908884,
+     80174608,
+     3130892848,
+     3105624222,
+     3210057680,
+     3062913646,
+     233797697,
+     921353926,
+     3412015024,
+     2955992434,
+     1137107964,
+     1522428002,
+     3283144764,
+     3798060729,
+     2971038100,
+     2626145568,
+     2526123645,
+     98837865,
+     3061476668,
+     4139091954,
+     1775344325,
+     2821692971,
+     2495583526,
+     1129213819,
+     3080722383,
+     101587392,
+     2696318658,
+     2494670805,
+     1430224794,
+     3218976852,
+     3766406218,
+     70200300,
+     1366073142,
+     2578048124,
+     3209762960,
+     961184959,
+     3711728080,
+     915276838,
+     2075898170,
+     875909383,
+     1690325826,
+     3119636302,
+     4206477178,
+     3449382897,
+     3750112558,
+     167217666,
+     3384363519,
+     3896386913,
+     417865285,
+     1707992328,
+     505399865,
+     633226536,
+     2492966388,
+     279356314,
+     3463740164,
+     158874739,
+     1776845148,
+     1344756362,
+     1924287063,
+     839657342,
+     1865001596,
+     1731282208,
+     1614355414,
+     1535861947,
+     1046422442,
+     2090687768,
+     3945589229,
+     3559038346,
+     774475281,
+     806262140,
+     821363721,
+     3839883658,
+     914294739,
+     440885789,
+     2030112998,
+     689912929,
+     1090043905,
+     1436823000,
+     3079648039,
+     17956726,
+     4247848068,
+     1837187693,
+     4137712752,
+     1383867201,
+     610612487,
+     924465476,
+     4232988972,
+     1903837662,
+     4251137539,
+     76099877,
+     1453517671,
+     2158551033,
+     86287829,
+     1360631648,
+     1034515256,
+     3010376067,
+     3650691590,
+     3729929751,
+     934236752,
+     1858682267,
+     3720858919,
+     3138427265,
+     3578142831,
+     1213493130,
+     4035835419,
+     3639961045,
+     681187347,
+     2486367682,
+     1030454102,
+     562003149,
+     3013531279,
+     1847453577,
+     134855458,
+     1812546921,
+     3964869011,
+     601681298,
+     1326228966,
+     1209231779,
+     2239742246,
+     2424305275,
+     3954841639,
+     2275748861,
+     2207595042,
+     514
     ]
    },
    null
   ]
  },
- "clock": 248160.0
+ "clock": 437280.0
 }

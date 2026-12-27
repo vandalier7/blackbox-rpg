@@ -266,6 +266,7 @@ class Seeker(Fighter):
         import skillweb
         pine = getattr(self.game, "pine", None)
         earned = ((pine.level if pine else 1) - 1) * weapons.SKILL_POINTS_PER_LEVEL
+        earned += getattr(self.game, "draws", {}).get("pages", 0)     # Seeker's Pages (testcontent/draws.py)
         return earned - sum(skillweb.learn_cost(k) for k in self.active_skills)
 
 

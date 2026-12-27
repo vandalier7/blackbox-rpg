@@ -834,6 +834,12 @@ class Terminal:
 
 # ---------------------------------------------------------------- input
 
+# The game as others get it (an .exe; android/main.py sets it for the phone):
+# without the function keys, which are for testing, and without the cutscenes
+# on the first menu.
+BUILT = getattr(sys, "frozen", False)
+FUNCTION_KEYS = {f"f{i}" for i in range(1, 13)}
+
 _COMMON = {"\r": "enter", "\n": "enter", "\x7f": "backspace",
            "\x08": "backspace", "\t": "tab", "\x1b": "esc"}
 
@@ -850,6 +856,10 @@ _UNIX_SEQ = {"[A": "up", "[B": "down", "[C": "right", "[D": "left",
              "OP": "f1", "OQ": "f2", "OR": "f3", "OS": "f4", "[15~": "f5",
              "[17~": "f6", "[18~": "f7", "[19~": "f8", "[20~": "f9",
              "[21~": "f10", "[23~": "f11", "[24~": "f12"}
+
+if BUILT:
+    _WIN_SPECIAL = {code: key for code, key in _WIN_SPECIAL.items() if key not in FUNCTION_KEYS}
+    _UNIX_SEQ = {code: key for code, key in _UNIX_SEQ.items() if key not in FUNCTION_KEYS}
 
 
 def poll_key():

@@ -274,7 +274,7 @@ class Bag:
     """name -> amount, with item info from ITEMS. Remembers every item
     it has ever held (that's what makes ??? turn into a name)."""
 
-    DEFAULT_CAPACITY = 16   # was 8; raised 2026-12-18 (bots filled it in under a day)
+    DEFAULT_CAPACITY = 25   # was 8, then 16; raised 2026-12-27 (trash goes in the bag now)
 
     def __init__(self, on_acquire=None, capacity=DEFAULT_CAPACITY):
         self.items = {}
@@ -1793,6 +1793,20 @@ class GameScreen:
         return self.game.mods.apply("action.allowed", True,
                                     {"action": action})
 
+    def action_menu(self, opts, last):
+        """The menu run() waits in. The game's own window has another one
+        (testcontent/mainmenu.py)."""
+        menu = tui.Menu(self.scr, 2, 3, self.ACT_W, len(opts) + 2, opts,
+                        title="Actions", border="round", border_color="yellow",
+                        fade=True,
+                        desc_panel=self.info, escape_returns=-1,
+                        layout=self.action_layout(len(opts)))
+        menu.handle_key = lambda k: self.hotkey(k, menu)
+        # stay on the same option after the menu is rebuilt
+        if last < len(opts) and opts[last].selectable:
+            menu.index = last
+        return menu
+
     def explored_out(self, opt):
         """Explore greys out once the patch is 100% explored."""
         if opt.enabled and self.game.world.here.explored >= 1.0:
@@ -1973,16 +1987,7 @@ class GameScreen:
             for o in opts:                   # story checks after any action
                 if getattr(o, "fn", None):
                     o.fn = self._then_check(o.fn)
-            menu = tui.Menu(self.scr, 2, 3, self.ACT_W, len(opts) + 2, opts,
-                            title="Actions", border="round", border_color="yellow",
-                            fade=True,
-                            desc_panel=self.info, escape_returns=-1,
-                            layout=self.action_layout(len(opts)))
-            self.menu = menu
-            menu.handle_key = lambda k, menu=menu: self.hotkey(k, menu)
-            # stay on the same option after the menu is rebuilt
-            if last < len(opts) and opts[last].selectable:
-                menu.index = last
+            self.menu = menu = self.action_menu(opts, last)
             result = menu.run()
             last = menu.index
             if result == REBUILD:
@@ -2798,17 +2803,7 @@ class GameScreen:
             if not q.convo.seen:             # only if the step said something
                 self.play_convo(q.title, q.convo, staged=cutscenes.staged(q))
             if q.id == "bet" and settling_bet and bet.get("pond_revealed"):
-                self.refresh()
-                tui.focuser(self.patch, "Exploration",
-                            "This bar shows how much of the patch you've explored. "
-                            "The pond is at 100% because Kroy and Mia shared "
-                            "their findings with you.",
-                            region=lambda: self._patch_focus.get("exploration"))
-                tui.focuser(self.patch, "Resources and enemies",
-                            "Exploring reveals what you can gather and which enemies "
-                            "live here. More filled dots mean more supplies or more "
-                            "frequent encounters.",
-                            region=lambda: self._patch_focus.get("findings"))
+                self.patch_tour()
             if q.state == "done":
                 tui.sfx("quest")
                 tui.toast(self.scr, q.completion_message(),
@@ -2825,6 +2820,20 @@ class GameScreen:
         if self.story_fight():
             moved += self.check_quests()
         return moved
+
+    def patch_tour(self):
+        """After the bet: what the patch panel shows."""
+        self.refresh()
+        tui.focuser(self.patch, "Exploration",
+                    "This bar shows how much of the patch you've explored. "
+                    "The pond is at 100% because Kroy and Mia shared "
+                    "their findings with you.",
+                    region=lambda: self._patch_focus.get("exploration"))
+        tui.focuser(self.patch, "Resources and enemies",
+                    "Exploring reveals what you can gather and which enemies "
+                    "live here. More filled dots mean more supplies or more "
+                    "frequent encounters.",
+                    region=lambda: self._patch_focus.get("findings"))
 
     def story_fight(self):
         """A fight the story starts on its own (story.story_fight says
@@ -3633,14 +3642,15 @@ def new_game(scr):
     return Game(os.environ.get("CP_SEED"), weapon=weapon)
 
 
-def _start_choice(scr, title, choices, at=None):
-    """at: the key the cursor starts on."""
+def _start_choice(scr, title, choices, at=None, near=None):
+    """at: the key the cursor starts on. near: (column, row) of its middle, else the screen's."""
     picked = []
     opts = [tui.Option(label, lambda key=key: (picked.append(key), -1)[1]) if label else tui.Separator()
             for key, label in choices]
     cols, rows = scr.size()
     w, h = min(cols, 38), len(opts) + 2
-    menu = tui.Menu(scr, (cols - w) // 2, max(0, (rows - h) // 2), w, h, opts,
+    x, y = near or (cols / 2, rows / 2)
+    menu = tui.Menu(scr, max(0, min(cols - w, int(x - w/2))), max(0, min(rows - h, int(y - h/2))), w, h, opts,
                     title=title, border_color="yellow", escape_returns=-1)
     keys = [key for key, _ in choices]
     if at is not None and at in keys:
@@ -3651,6 +3661,20 @@ def _start_choice(scr, title, choices, at=None):
 
 
 def start_menu(scr, *, test_mode=False):
+    """The saves, then Continue or New game: returns the Game, None to quit.
+    The window shows each save as a picture (testcontent/slotmenu.py)."""
+    if not hasattr(tui.core.backend, "skippable"):
+        return _start_menu(scr, test_mode, None)
+    from testcontent import slotmenu
+    saves = slotmenu.SlotMenu(scr, "Clest & Pine: TEST" if test_mode else "Clest & Pine")
+    try:
+        return _start_menu(scr, test_mode, saves)
+    finally:
+        with scr.lock:
+            saves.close()
+
+
+def _start_menu(scr, test_mode, saves):
     import saving
     title = "Clest & Pine: TEST" if test_mode else "Clest & Pine"
     last = None
@@ -3659,7 +3683,7 @@ def start_menu(scr, *, test_mode=False):
         wield.game = None
     while True:
         choices = []
-        for slot in saving.SLOTS:
+        for slot in saving.SLOTS if saves is None else ():
             run, progress = saving.slot_paths(slot)
             if os.path.exists(run) and os.path.exists(progress):
                 stamp = time.localtime(os.path.getmtime(progress))
@@ -3669,10 +3693,12 @@ def start_menu(scr, *, test_mode=False):
             else:
                 status = "Empty"
             choices.append((slot, f"Slot {slot}   {status}"))
-        if hasattr(tui.core.backend, "skippable"):       # (only the window can show one)
-            choices += [(None, ""), ("cutscenes", "View cutscenes"),
-                        ("weapon", f"Cutscene weapon: {cutscenes.weapon()}"), (None, "")]
-        slot = _start_choice(scr, title, choices + [(None, "Quit")], at=last)
+        if saves is None:
+            slot = _start_choice(scr, title, choices + [(None, "Quit")], at=last)
+        else:
+            if not tui.core.BUILT:           # (for looking at them while making the game)
+                choices += [("cutscenes", "View cutscenes"), ("weapon", f"Cutscene weapon: {cutscenes.weapon()}")]
+            slot = saves.pick(choices + [(None, "Quit")], at=last)
         last = slot
         if slot is None:
             return None
@@ -3691,7 +3717,7 @@ def start_menu(scr, *, test_mode=False):
             actions = [("new", "New game"), (None, "Back")]
             if saving.exists():
                 actions.insert(0, ("go", "Continue"))
-            action = _start_choice(scr, f"Slot {slot}", actions)
+            action = _start_choice(scr, f"Slot {slot}", actions, near=saves and saves.words())
             if action is None:
                 continue
             if action == "go":

@@ -101,7 +101,7 @@ def main_screen(gs):
     if isomap.fits(w.area):
         item = isomap.land(gs, w.area, lambda patch: patch.seen, (w.x, w.y), None)
         items = with_previews(gs, item, kinds_of(w.area), inside(gs, "map"))
-        items.insert(1, (gs.header.art[0], (gs.header.iw, gs.header.ih)))
+        items.insert(1, (gs.home.scene(), gs.scr.size()))
     ask(g, "place", items[:3] + exits(gs, w.area, (w.x, w.y)) + items[3:])
 
 

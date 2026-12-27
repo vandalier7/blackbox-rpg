@@ -65,4 +65,5 @@ FOOD_SELL = {"Moss Broth": 3, "Amber Candy": 9, "Grilled Cap": 2,
 # then its buff runs as before. For Pine, SP means MP.
 FOOD_NOW = {"Toasted Radish": ("HP", 6), "Mud Cake": ("SP", 6),
             "Moss Broth": ("HP", 12), "Amber Candy": ("SP", 10),
-            "Grilled Cap": ("HP", 10), "Kelp Crisps": ("SP", 8), "Lily Tea": ("SP", 8)}
+            "Grilled Cap": ("HP", 10), "Kelp Crisps": ("SP", 8), "Lily Tea": ("SP", 8),
+            "Wild Berries": ("SP", 5)}

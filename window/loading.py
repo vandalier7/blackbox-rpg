@@ -10,7 +10,7 @@ import threading
 import time
 from collections import OrderedDict
 
-MADE_OF = ("land", "town", "world", "scene", "arena", "home", "stage")    # the kinds that take time to make
+MADE_OF = ("land", "town", "world", "scene", "arena", "home", "stage", "slots")    # the kinds that take time to make
 
 
 class Shelf:

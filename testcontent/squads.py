@@ -362,6 +362,9 @@ def make_pack(game, names, levels):
             _scale(e, *ADD_SCALE)
         return [lead] + adds
     group = [lead] + [combat.make_enemy(n, game.rng, levels) for n in names[1:]]
+    dealt = _pending.get("dealt")
+    if dealt:
+        group = [combat.make_enemy(n, game.rng, (level, level)) for n, level in dealt]
     if len(group) > 1:
         table = PACK_SCALE_HIGH if levels and levels[0] >= HIGH_BAND else PACK_SCALE
         hp_x, atk_x = table.get(len(group), (1.0, 1.0))
@@ -1199,7 +1202,12 @@ def _fight(orig):
         area = g.world.area.name
         band = levels or _gm["module"].AREA_LEVELS.get(area)
         names = [enemy_name]
-        if pair_keeper(enemy_name) or enemy_name in ADDS or (
+        dealt = _pending.get("dealt")             # Explore's cards say how many, and their levels
+        if dealt:
+            names = [name for name, _ in dealt]
+            if len(names) == 1 and levels is None:
+                levels = dealt[0][1], dealt[0][1]
+        elif pair_keeper(enemy_name) or enemy_name in ADDS or (
                 not humans.is_human(enemy_name) and opening is None):
             names = pick_pack(g, enemy_name, band)
         if len(names) == 1:
@@ -1217,7 +1225,20 @@ def _fight(orig):
     return fight
 
 
-_pending = {"names": None, "battle": None}
+def fight_dealt(gs, dealt):
+    """A fight against exactly these: [(enemy, level)], at most MAX_ENEMIES.
+    A human brings along whoever always comes with them."""
+    import humans
+    if len(dealt) == 1 and (humans.is_human(dealt[0][0]) or dealt[0][0] in ADDS):
+        return gs.fight(dealt[0][0])
+    _pending["dealt"] = list(dealt)
+    try:
+        return gs.fight(dealt[0][0])
+    finally:
+        _pending["dealt"] = None
+
+
+_pending = {"names": None, "battle": None, "dealt": None}
 _gm = {"module": None, "game": None}
 
 

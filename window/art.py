@@ -16,6 +16,10 @@ kinds: "field"  sky and ground over the whole layer; look: a name in FIELDS;
        "world"  the whole world as small tilted blocks (window/atlas.py)
        "scene"  the scenery of one kind of patch alone, as a picture on a
                 panel or on its first rows
+       "front"  the main menu's buttons over a "scene" (window/front.py);
+                testcontent/mainmenu.py builds it
+       "slots"  the saves on the first menu, each with Clest in its patch
+                (window/slots.py); testcontent/slotmenu.py builds it
        "arena"  a battlefield (window/arena.py), one for each kind of patch
        "home"   the Lotus from inside or outside, with whoever walks there
                 (window/home.py); testcontent/homehud.py builds it
@@ -31,6 +35,7 @@ kinds: "field"  sky and ground over the whole layer; look: a name in FIELDS;
        "pop"    a number that floats up
        "paper"  a terminal panel's background, for a panel with pictures
        "portrait" a sprite at half size; "icon_at" a picture beside a word
+       "figure" Clest with what she has equipped, in the middle of her box
        "swoop"  a card flying across the whole screen; at: 0 to 1, which its
                 owner moves on (no new picture needed: it is read every frame)
        "speed"  the speed bar: value 1 is full, more is spillover. A wave pushes
@@ -52,7 +57,7 @@ from . import hats, moves, wield
 from .text import PAPER, rgb
 
 
-HUD = ("paper", "portrait", "bar", "icon_at", "swoop", "speed")
+HUD = ("paper", "portrait", "figure", "bar", "icon_at", "swoop", "speed")
 # The looks a "field" can have. To add one, copy an entry and change it.
 # dim makes all of it darker: it stays behind what matters.
 FIELDS = {
@@ -83,6 +88,7 @@ FIELDS = {
              "clouds": (196, 104, 104), "dim": .44,
              "bright": {"stars": ((130, 62, 104), (230, 190, 190))}},
 }
+WHOLE = ("scene", "paper")   # these leave nothing of their layer uncovered
 SOLID = 1                    # boxes hide the art unless they ask for less
 
 # Damage numbers move in few, held frames, like the sprites.
@@ -157,6 +163,9 @@ class Scene:
             beneath = any(not item.get("over") for item in art or ())
             if art:
                 started = True
+                if (layer.x <= 0 and layer.y <= 0 and layer.x+layer.w >= cols and layer.y+layer.h >= rows
+                        and any(item["kind"] in WHOLE and not item.get("rows") for item in art)):
+                    self.hosts.clear()       # nothing beneath it can be seen
                 self.hosts.append(((layer.x+edge, layer.y+edge, layer.w-2*edge, layer.h-2*edge),
                                    list(art)))
             if not started:
@@ -251,7 +260,7 @@ class Painter:
         self.seen = {}               # (who, status) -> (number, when it changed)
         self.sheet = None
         self.shake = None            # a heavy hit (attacks.Shake), until it is over
-        self.lands = self.towns = self.arenas = self.atlas = self.homes = self.blooms = self.stages = None
+        self.lands = self.towns = self.arenas = self.atlas = self.homes = self.blooms = self.stages = self.fronts = self.dealt = self.saves = None
         self.last = time.monotonic()
 
     def draw(self, target, scene, now):
@@ -265,7 +274,7 @@ class Painter:
                 area = pygame.Rect(x*cw, y*ch, w*cw, h*ch)
                 target.set_clip(area)
                 debris = next((item for item in items if item["kind"] == "debris"), None)
-                for kind in ("land", "town", "world", "scene", "arena", "home", "stage", "bloom", "field", "sprite", "meter", "statuses", "arrow", *HUD, "pop"):
+                for kind in ("land", "town", "world", "scene", "arena", "home", "stage", "bloom", "field", "sprite", "meter", "statuses", "arrow", *HUD, "front", "slots", "cards", "pop"):
                     if kind == "sprite" and debris and not over:
                         self.crowd(target, area, items, debris, still, now, dt)
                         continue
@@ -352,7 +361,9 @@ class Painter:
         from .cutscene import Stages
         from .home import Homes
         from .land import Land
+        from .slots import Slots
         from .town import Town
+        self.saves = self.saves or Slots(self)
         self.homes, self.stages = self.homes or Homes(self), self.stages or Stages(self)
         self.lands, self.towns = self.lands or Land(self), self.towns or Town(self)
         self.arenas, self.atlas = self.arenas or Arenas(self), self.atlas or Atlas(self)
@@ -362,7 +373,7 @@ class Painter:
         kind = item["kind"]
         return (self.lands.sign if kind == "land" else self.towns.sign if kind == "town" else
                 self.atlas.sign if kind == "world" else self.lands.view_sign if kind == "scene" else
-                self.homes.sign if kind == "home" else self.stages.sign if kind == "stage" else self.arenas.sign)(item, size)
+                self.homes.sign if kind == "home" else self.saves.sign if kind == "slots" else self.stages.sign if kind == "stage" else self.arenas.sign)(item, size)
 
     def sign_of_life(self, target, since):
         """A small lotus that bobs in the dark while pictures are made."""
@@ -380,7 +391,7 @@ class Painter:
         kind = item["kind"]
         return (self.lands.prepare if kind == "land" else self.towns.prepare if kind == "town" else
                 self.atlas.prepare if kind == "world" else self.lands.prepare_view if kind == "scene" else
-                self.homes.prepare if kind == "home" else self.stages.prepare if kind == "stage" else self.arenas.grounds)(item, size)
+                self.homes.prepare if kind == "home" else self.saves.prepare if kind == "slots" else self.stages.prepare if kind == "stage" else self.arenas.grounds)(item, size)
 
     def land(self, target, area, item, now, dt):
         """A map's tilted land (land.py)."""
@@ -411,6 +422,29 @@ class Painter:
             from .land import Land
             self.lands = Land(self)
         self.lands.view(target, area, item, now)
+
+    def front(self, target, area, item, now, dt):
+        """The main menu (front.py)."""
+        if self.fronts is None:
+            from .front import Front
+            self.fronts = Front(self)
+        self.fronts.draw(target, area, item, now, dt)
+
+    def slots(self, target, area, item, now, dt):
+        """The saves on the first menu (slots.py)."""
+        if self.saves is None:
+            self.open()
+        self.saves.draw(target, area, item, now, dt)
+
+    def deck(self):
+        if self.dealt is None:
+            from .cards import Cards
+            self.dealt = Cards(self)
+        return self.dealt
+
+    def cards(self, target, area, item, now, dt):
+        """Explore's cards (cards.py)."""
+        self.deck().draw(target, area, item, now, dt)
 
     def arena(self, target, area, item, now, dt):
         """A battlefield (arena.py)."""
@@ -1092,6 +1126,25 @@ class Painter:
             target.set_clip(old)
             return
         target.blit(big, (x - side, y - top))
+
+    def figure(self, target, area, item, now, dt):
+        """Clest in the middle of her box, weapon and all. She is the same size
+        with every weapon, her pixels as big as those of the items' pictures, and
+        steps aside only for a weapon that wouldn't fit."""
+        wide, tall = wield.room()
+        px = max(1, min(self.grid.cw, area.w//wide, area.h//tall))
+        big, _, side, top = self.with_weapon(item["cells"], px)
+        high = big.get_height() - top
+        shown = big.get_bounding_rect()      # (without the empty space around it)
+        x = area.centerx - big.get_width()//2
+        x += max(0, area.x - x - shown.x) - max(0, x + shown.right - area.right)
+        ground = min(area.bottom - px, max(area.centery + high//2, area.y + tall*px))
+        light = glow(high, (40, 42, 60))           # (or her dark outline is lost on the dark paper)
+        target.blit(light, light.get_rect(center=(area.centerx, ground - high//2)), special_flags=pygame.BLEND_RGB_ADD)
+        self.shadow(target, x + side, ground, big.get_width() - 2*side)
+        breath = round((.5 + .5*math.sin(now*2.2)) * px * .45)       # (as in a battle)
+        target.blit(pygame.transform.scale(big, (big.get_width(), big.get_height() + breath)),
+                    (x, ground - big.get_height() - breath))
 
     def icon_at(self, target, area, item, now, dt):
         """A small picture two cells wide, beside a word. With w and h it is

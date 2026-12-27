@@ -38,10 +38,10 @@ class Inventory(unittest.TestCase):
             self.assertIn("Pine", frames[2])
             self.assertIn("Bags 0/3", frames[2])
             self.assertIn("Woven Satchel", frames[3])
-            self.assertIn("Slots   0/20", frames[4])
+            self.assertIn("Slots   0/29", frames[4])
             self.assertEqual(fat.bags_on(self.g), ["Woven Satchel"])
             self.keys("down", "enter", "enter", "enter", "esc", status=True)
-            self.assertEqual(self.g.bag.capacity, 16)
+            self.assertEqual(self.g.bag.capacity, 25)
             self.assertEqual(self.g.bag.take("Woven Satchel"), True)
 
     def test_cancel_redirect_does_not_equip(self):
@@ -64,7 +64,7 @@ class Inventory(unittest.TestCase):
         self.assertIsNone(inv.change_bag(g, 1, "Woven Satchel"))
         self.assertIsNone(inv.change_bag(g, 1, None))
         self.assertEqual(before, g.bag.items)
-        self.assertEqual(g.bag.capacity, 32)
+        self.assertEqual(g.bag.capacity, 41)
         self.assertEqual(fat.bags_on(g)[1], "Reed Pack")
 
     def test_using_supplies_without_camp(self):

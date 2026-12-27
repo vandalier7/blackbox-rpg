@@ -41,6 +41,8 @@ def start():
         faulthandler.enable(open(os.environ["CLEST_LOG"], "a", encoding="utf-8"))
     import pygame
     note(f"game: pygame {pygame.version.ver}, SDL {pygame.version.SDL}")
+    from tui import core
+    core.BUILT = True                       # (no function keys, no cutscenes on the first menu)
     from window import app
     import phone
     note("game: loaded, opening the window")

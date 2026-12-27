@@ -24,8 +24,9 @@ BODIES = {
                  "Tools and banes work while carried. Equip a bag to open Status > Pine.",
     "Item Rarity": "Names are coloured by rarity: Common, Uncommon, Rare, Epic, Legendary. "
                    "Rarer things sell for more and turn up less.",
-    "Foraging": "Forage looks for one kind of thing (materials, food...). Only that kind "
-                "turns up, but much more often. It takes as long as exploring.",
+    "Foraging": "The banners under Explore look for one kind of thing: materials, food, "
+                "treasure, gear or secrets. That kind turns up much more often, but the patch "
+                "is explored more slowly. Materials always brings wood.",
     "Camping": "A camp is a fire you can cook, craft and rest by. Villages have a hearth "
                "that is always lit.",
     "Building a Camp": "Build Camp costs wood and lights a fire that lasts 12 hours.",
@@ -78,9 +79,11 @@ BODIES = {
     "Travel Interruptions": "Something can jump you on the road. You fight, then carry "
                             "on.",
     "Map": "The map shows the patches you've seen and what you know about them.",
-    "Exploring": "Explore searches a patch: it finds materials, meets enemies, and fills "
-                 "in what you know about the patch. A fully explored patch can't be "
-                 "explored again.",
+    "Exploring": "A draw costs SP and time and deals four cards: finds, news or enemies. "
+                 "Every enemy card joins the fight, and the cards behind them open once you "
+                 "win. Trash can be crafted into something useful. Dots at the top glow "
+                 "brighter as a rare find gets closer. Without enough SP you can still "
+                 "draw, but you find commons at most.",
     "Merchandise Trader": "The city trader buys anything but trash and sells common "
                           "goods. While you owe him, sales pay the debt first.",
     "Lotus Rental": "A city Lotus is rented by the day. Wild Lotuses are free once "

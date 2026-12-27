@@ -320,6 +320,16 @@ def reach_of(name):
     return max(0, *(s.get_bounding_rect().right - SIDE - 16 for s in layers(name)))
 
 
+def room(_found=[]):
+    """How wide and how high a box must be for her with any weapon, in pixels
+    of her picture."""
+    if not _found:
+        boxes = [pygame.Rect(SIDE, TOP, 16, 16).unionall([s.get_bounding_rect() for s in layers(name)
+                                                          if s.get_bounding_rect()]) for name in LOOKS]
+        _found += max(b.w for b in boxes), max(b.h for b in boxes)
+    return tuple(_found)
+
+
 def body(name, s):
     """Her 16x16 picture without the hands that float now, and (in the
     picture for the terminal) without the weapon."""
