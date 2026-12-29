@@ -298,6 +298,53 @@ class Phone(app.Window):
             pass
 
 
+def choose(options):
+    """Big buttons, one for each option. Returns the number of the one tapped, None for the back button."""
+    pygame.display.init()
+    pygame.font.init()
+    w, h = pygame.display.get_desktop_sizes()[0]
+    w, h = max(w, h), min(w, h)
+    if h > TALLEST:
+        w, h = round(w * TALLEST / h), TALLEST
+    screen = pygame.display.set_mode((w, h), pygame.FULLSCREEN | pygame.SCALED)
+    face = pygame.font.Font(os.path.join(HERE, "fonts", "CascadiaMono-Bold.ttf"), round(h * .045))
+    wide, high, gap = round(w * .34), round(h * .28), round(w * .03)
+    left = (w - len(options)*wide - (len(options)-1)*gap) // 2
+    boxes = [pygame.Rect(left + i*(wide+gap), (h-high)//2, wide, high) for i in range(len(options))]
+    pressed = None
+
+    def draw():
+        screen.fill(BACK)
+        for i, (words, box) in enumerate(zip(options, boxes)):
+            pygame.draw.rect(screen, DOWN if i == pressed else FACE, box, border_radius=round(h * .02))
+            pygame.draw.rect(screen, EDGE, box, 2, border_radius=round(h * .02))
+            pic = face.render(words, True, INK)
+            screen.blit(pic, pic.get_rect(center=box.center))
+        pygame.display.flip()
+
+    draw()
+    pygame.event.clear()
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key in (pygame.K_AC_BACK, pygame.K_ESCAPE):
+                return None
+            at = None
+            if event.type in (pygame.FINGERDOWN, pygame.FINGERUP):
+                at = event.x*w, event.y*h
+            elif event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP) and not getattr(event, "touch", False):
+                at = event.pos
+            if at:
+                there = next((i for i, box in enumerate(boxes) if box.collidepoint(at)), None)
+                if event.type in (pygame.FINGERDOWN, pygame.MOUSEBUTTONDOWN):
+                    pressed = there
+                elif there is not None and there == pressed:
+                    return there
+                else:
+                    pressed = None
+            draw()
+        pygame.time.wait(15)
+
+
 def show_error(words):
     """The error on the screen, to take a screenshot of. A tap closes it."""
     pygame.display.init()

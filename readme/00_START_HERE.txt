@@ -58,6 +58,8 @@ FILES IN THIS FOLDER
                              saving, how the test build hooks in
   21_fatten_plan.txt         [TEST] the agreed plan to make growth pay off:
                              heals, rest, oils, runes per area, bosses
+  ../RTB_DESIGN.md           the real-time battle (realtime.py): the owner's
+                             rules, proposals, open questions, build order
 
 STATE OF THE REPO (important)
 -----------------------------

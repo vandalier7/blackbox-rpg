@@ -23,7 +23,7 @@ import math
 
 import pygame
 
-from . import attacks, bud, homeware, moves, wield
+from . import attacks, bud, homeware, moves, strides, wield
 from .art import glow
 from .hand import OVER, hand
 from .homeware import GLINTS, H, W, WARES, WATER
@@ -738,6 +738,11 @@ class Homes:
         pygame.draw.ellipse(shade, (0, 0, 0, 60 if wet else 100), shade.get_rect())
         shade = pygame.transform.scale(shade, (15*px, 7*px))
         target.blit(shade, (x - 15*px//2, y - 7*px//2 + (px if wet else 0)))
+        if who.name == "clest" and who.moving and not wet and not who.squish:
+            sole = next((c for c in (s.get_at((i, feet-1)) for i in range(s.get_width())) if c.a), strides.INK)
+            strides.draw(target, big.subsurface((0, 0, big.get_width(), (feet-1)*px)), who,
+                         x, y + px - round(who.z*px), px, big.get_width()//px//2 - 8, feet-1-strides.SOLES, sole)
+            return
         hop = round(who.lift()*(1 if wet else 2)*px)
         nod = px if not who.moving and not patted and math.sin(now*2.2 + (who.name == "pine")*2) > .3 else 0
         wide = big.get_width()

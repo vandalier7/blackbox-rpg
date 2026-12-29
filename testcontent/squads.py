@@ -481,27 +481,42 @@ class as_pine:
 
     def __enter__(self):
         b, d = self.b, self.b.__dict__
-        self.saved = (d["clest"], b.ward, b.regen, b.defending, b.say)
+        self.saved = self._slots()
+        say, changed, impact = b.say, b.changed, b.impact
         d["clest"] = b.pine
         b.ward, b.regen, b.defending = b.pine_ward, b.pine_regen, False
-        say = b.say
-        def describe(text, *args, **kwargs):
-            # Effects use the recipient's slots. Rendering needs the real
-            # Seeker and both characters' current barriers and regeneration.
-            recipient = (d["clest"], b.ward, b.regen, b.defending, b.say)
-            b.pine_ward, b.pine_regen = b.ward, b.regen
-            d["clest"], b.ward, b.regen, b.defending, b.say = self.saved
-            try:
-                return say(str(text).replace("Clest", "Pine"), *args, **kwargs)
-            finally:
-                d["clest"], b.ward, b.regen, b.defending, b.say = recipient
-        b.say = describe
+        b.say = self._as_drawn(lambda text, *a, **k: say(
+            str(text).replace("Clest", "Pine"), *a, **k))
+        b.changed, b.impact = self._as_drawn(changed), self._as_drawn(impact)
         return b
 
+    def _slots(self):
+        b = self.b
+        return (b.__dict__["clest"], b.ward, b.regen, b.defending, b.say, b.changed, b.impact)
+
+    def _put(self, slots):
+        b = self.b
+        (b.__dict__["clest"], b.ward, b.regen, b.defending,
+         b.say, b.changed, b.impact) = slots
+
+    def _as_drawn(self, hook):
+        """A screen hook may draw. Effects use the recipient's slots, but the
+        screen needs the real Seeker and both characters' current barriers
+        and regeneration: they are back in place while the hook runs."""
+        def run(*args, **kwargs):
+            b, recipient = self.b, self._slots()
+            b.pine_ward, b.pine_regen = b.ward, b.regen
+            self._put(self.saved)
+            try:
+                return hook(*args, **kwargs)
+            finally:
+                self._put(recipient)
+        return run
+
     def __exit__(self, *exc):
-        b, d = self.b, self.b.__dict__
+        b = self.b
         b.pine_ward, b.pine_regen = b.ward, b.regen
-        d["clest"], b.ward, b.regen, b.defending, b.say = self.saved
+        self._put(self.saved)
 
 
 def cast_on(b, spell, who=None):

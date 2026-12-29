@@ -23,7 +23,7 @@ import enchanting
 import humans
 import lotus
 from items import armor, cheats, foods, materials, quest_items, tools, valuables, weapons
-from items.foods import BUFFS, FOODS, RECIPES
+from items.foods import BUFFS, FOOD_NOW, FOODS, RECIPES
 from items.tools import CRAFT_RECIPES
 from items.consumables import ALCHEMY, BATTLE_ITEMS
 import city
@@ -340,6 +340,11 @@ class Bag:
                                           rarity=rarity, desc=desc,
                                           details=k if stacked else ""))
         return out
+
+
+def some(food):
+    """"a Mud Cake", but "Wild Berries"."""
+    return food if food.endswith("s") else f"a {food}"
 
 
 class Game(QuestProgression):
@@ -907,7 +912,7 @@ class Game(QuestProgression):
         if not self.bag.take(food):
             return None
         self.eaten[(name, food)] = self.ate(name, food) + 1
-        lines = [f"{name} eats a {food}."]
+        lines = [f"{name} eats {some(food)}."]
         buff = FOODS.get(food)
         if buff:
             b = BUFFS[buff]
@@ -3402,6 +3407,19 @@ class GameScreen:
             """Picking a food: Feed -> Clest or Pine."""
             fed = []
 
+            stat, n = FOOD_NOW.get(food) or (BUFFS[FOODS[food]]["stat"], 0)
+
+            def gain(name):
+                """How much of its stat it restores at once."""
+                m = g.member(name)
+                return min(n, m.most(stat) - m.now(stat)) if stat in m.stats else 0
+
+            def no_use(name):
+                """Why it does nothing for them. SP is only Clest's, MP only Pine's."""
+                if stat not in g.member(name).stats:
+                    return f"{name} has no {stat}."
+                return f"{name}'s {stat} is already full." if food not in FOODS and gain(name) <= 0 else ""
+
             def give(name):
                 def run():
                     lines = g.feed(name, food)
@@ -3423,8 +3441,10 @@ class GameScreen:
                                       for s in m.stats)
                     opts.append(tui.Option(
                         name, give(name),
-                        desc=f"Feed {name} a {food}.",
-                        details=stats + (f"\n{buff} x{stacks}" if buff
+                        desc=no_use(name) or f"Feed {name} {some(food)}.",
+                        enabled=not no_use(name),
+                        details=(f"+{gain(name)} {stat}\n" if gain(name) else "") +
+                        stats + (f"\n{buff} x{stacks}" if buff
                                          else "") +
                         ("\n(full: the oldest gets replaced)" if full
                          and BUFFS[buff]["max"] > 1 else
@@ -3435,8 +3455,10 @@ class GameScreen:
                 return -1 if fed else None      # fed: close this menu too
 
             def run():
+                full = [no_use(name) for name in ("Clest", "Pine")]
                 tui.Menu(self.scr, 10, 7, 14, 4, [
-                    tui.Option("Feed", who_menu, desc=f"Give someone a {food}.",
+                    tui.Option("Feed", who_menu, enabled=not all(full),
+                               desc=" ".join(full) if all(full) else f"Give someone {some(food)}.",
                                details="Then pick Clest or Pine."),
                     tui.Option("Back", lambda: -1, desc="Never mind."),
                 ], title="Use", border_color="cyan",
@@ -3457,7 +3479,7 @@ class GameScreen:
                         tui.notify(self.scr, "<Ward> already learned.")
                     o.fn = learn
                     o.details = "Quest item. Learn <Ward>, then equip it at a Lotus."
-                if getattr(o, "name", None) in FOODS:
+                if getattr(o, "name", None) in FOODS or getattr(o, "name", None) in FOOD_NOW:
                     o.fn = feed(o.name)
                     o.details = (o.details + "\n\n" if o.details else "") + \
                         "enter: feed"

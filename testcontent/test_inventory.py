@@ -44,6 +44,40 @@ class Inventory(unittest.TestCase):
             self.assertEqual(self.g.bag.capacity, 25)
             self.assertEqual(self.g.bag.take("Woven Satchel"), True)
 
+    def test_wild_berries_can_be_eaten(self):
+        g = self.g
+        g.bag.add("Wild Berries", 3)
+        g.clest.stats["SP"][0] = 50
+        with patch.object(tui, "report") as told:
+            self.keys("enter", "enter", "enter", "esc", "esc")
+        self.assertEqual((g.clest.now("SP"), g.bag.count("Wild Berries")), (55, 2))
+        self.assertEqual(told.call_args[0][1], ["Clest eats Wild Berries.", "Clest +5 SP"])
+
+    def test_full_bars_say_so_and_keep_the_berries(self):
+        self.g.bag.add("Wild Berries")
+        frames = self.keys("enter", "enter", "esc", "esc")
+        self.assertIn("already full", " ".join(frames[1].split()))
+        self.assertEqual(self.g.bag.count("Wild Berries"), 1)
+        self.g.clest.stats["SP"][0] = 50                 # SP is only Clest's
+        frames = self.keys("enter", "enter", "down", "enter", "esc", "esc", "esc")
+        self.assertIn("Pine has no SP", " ".join(frames[3].split()))
+        self.assertEqual(self.g.bag.count("Wild Berries"), 1)
+
+    def test_sp_food_does_nothing_for_pine(self):
+        from items.foods import FOOD_NOW
+        g = self.g
+        for food, (stat, _) in FOOD_NOW.items():
+            g.pine.stats["MP"][0] = 10
+            g.bag.add(food)
+            g.feed("Pine", food)
+            self.assertEqual(g.pine.now("MP"), 10, food)
+
+    def test_bandage_from_the_bag(self):
+        self.g.bag.add("Bandage")
+        self.g.clest.stats["HP"][0] = 40
+        self.keys("enter", "enter", "enter", "esc", "esc", "esc")
+        self.assertEqual((self.g.clest.now("HP"), self.g.bag.count("Bandage")), (55, 0))
+
     def test_cancel_redirect_does_not_equip(self):
         self.g.bag.add("Reed Pack")
         self.keys("enter", "enter", "esc", "esc", "esc")

@@ -1,0 +1,43 @@
+{
+ "weapon": "Bow",
+ "skills": {
+  "Sword": [
+   "Perfect Guard",
+   "Bloodrush",
+   "Swordfall"
+  ],
+  "Dual Blades": [
+   "Cross Assault",
+   "Riposte",
+   "Blindside"
+  ],
+  "Greatsword": [
+   "Ground Slam",
+   "Reprisal",
+   "Blood Price"
+  ],
+  "Axe": [
+   "Stunning Lunge",
+   "Reel In",
+   "Bloodbath"
+  ],
+  "Hammer": [
+   "Seismic Heart",
+   "Ground Slam",
+   "Home Run"
+  ],
+  "Spear": [
+   "Impale",
+   "Aftermath",
+   "Harpoon"
+  ],
+  "Bow": [
+   "Arrow Rain",
+   "Ricochet",
+   "Hunter's Mark"
+  ],
+  "Universal": [
+   "Venom"
+  ]
+ }
+}

@@ -34,6 +34,15 @@ def play():
     game.main()
 
 
+def fight():
+    """The real-time fight, with the touch controls."""
+    import saving
+    saving.DIR = os.path.join(HOME, "saves")
+    import realtime
+    from window import touch_controls
+    realtime.Fight(full=True, controls=touch_controls.Touch(phone=True)).run()
+
+
 def start():
     note(f"game: Python {sys.version}")
     import faulthandler
@@ -45,7 +54,13 @@ def start():
     core.BUILT = True                       # (no function keys, no cutscenes on the first menu)
     from window import app
     import phone
-    note("game: loaded, opening the window")
+    which = phone.choose(("Clest & Pine", "Real-time fight"))
+    if which is None:
+        return
+    note(f"game: loaded, opening the window for choice {which}")
+    if which == 1:
+        fight()
+        return
     app.Window = phone.Phone
     app.run(play)
 

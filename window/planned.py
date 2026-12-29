@@ -25,6 +25,7 @@ import math
 from collections import namedtuple
 
 from cutscenes import SPEED
+from tui.censor import clean
 from tui.talk import _typed, timeline
 
 from . import figures, gestures as g, home, moves, spoken, stage
@@ -331,7 +332,7 @@ def when(line, do):
     word = do.get("word")
     if word:
         chars, waits, fast = _typed(line.get("text", ""))
-        spot = "".join(chars).find(word)
+        spot = "".join(chars).find(clean(word))
         if spot >= 0:
             at += timeline(waits, fast, SPEED)[0][spot]
     return max(0., at)

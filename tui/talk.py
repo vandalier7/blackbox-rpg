@@ -18,6 +18,7 @@ else:
     import tty
 
 from . import core
+from .censor import clean
 from .core import _sfx, read_key, wrap
 from .panel import BORDERS, Panel
 
@@ -76,7 +77,7 @@ def _typed(text):
     The dots of an ellipsis ("...") are flagged fast: they type, and wait,
     ELLIPSIS_SPEEDUP times quicker. A "¥" pause is never sped up."""
     chars, waits = [], []
-    for ch in text:
+    for ch in clean(text):
         if ch == "\u00a5":
             if waits:
                 waits[-1] += 0.45

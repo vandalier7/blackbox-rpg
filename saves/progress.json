@@ -20345,7 +20345,7 @@
   "pending_recipe_discoveries": [],
   "equipment": {
    "Clest": {
-    "Weapon": "Bow"
+    "Weapon": "Greatsword"
    },
    "Pine": {}
   },
@@ -20688,7 +20688,10 @@
     "r_flame_edge": 1,
     "r_cinder_guard": 1
    },
-   "bags": []
+   "bags": [],
+   "passives": [
+    "p_heavy_hands"
+   ]
   },
   "mire": {
    "rested": true,
@@ -20753,11 +20756,11 @@
    "Wood": 10,
    "Grass Essence": 28,
    "Squashed Berries": 21,
-   "Greatsword": 1,
    "Bandit's Knife +1": 1,
    "Dual Blades": 1,
    "Hammer": 1,
-   "Spear": 1
+   "Spear": 1,
+   "Bow": 1
   },
   "ever": [
    "Amber Resin",
@@ -20803,21 +20806,24 @@
  "clest": {
   "level": 1,
   "attrs": {
-   "BRU": 10,
+   "BRU": 27,
    "DEX": 10,
    "VIT": 10,
    "TEN": 10
   },
-  "points": 17,
+  "points": 0,
   "active_skills": {
    "__s": [
+    "bash",
+    "crush",
     "r_cinder_guard",
     "r_flame_edge"
    ]
   },
   "loadout": [
    "r_flame_edge",
-   "r_cinder_guard"
+   "r_cinder_guard",
+   "bash"
   ],
   "stats": {
    "HP": [

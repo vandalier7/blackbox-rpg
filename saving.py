@@ -265,6 +265,21 @@ def save_audio(levels):
     _write(os.path.join(DIR, "audio.json"), levels)
 
 
+def load_rtb():
+    """RTB loadouts are independent of campaign slots."""
+    try:
+        with open(os.path.join(DIR, "rtb.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_rtb(settings):
+    os.makedirs(DIR, exist_ok=True)
+    _write(os.path.join(DIR, "rtb.json"), settings)
+
+
 def load_demo():
     """What was picked in the window's main menu, whatever the slot."""
     try:

@@ -282,8 +282,31 @@ PRESETS = {
 }
 
 
+def _pitched(clip, cents):
+    """Resample one cue on the loader thread. Keep the mixer channels together."""
+    if isinstance(clip, list):
+        return [_pitched(item, cents) for item in clip]
+    if clip is None or _mixer.get_init()[1] != -16:
+        return clip
+    samples = array("h", clip.get_raw())
+    frames = len(samples)//_channels
+    ratio = 2**(cents/1200)
+    out = array("h")
+    for n in range(int((frames-1)/ratio)):
+        position = n*ratio
+        i = int(position)
+        f = position-i
+        for k in range(i*_channels, (i+1)*_channels):
+            out.append(round(samples[k]+f*(samples[k+_channels]-samples[k])))
+    return _mixer.Sound(buffer=out)
+
+
 def _get(name):
     if name in _cache:
+        return _cache[name]
+    if isinstance(name, tuple):
+        cue, cents = name
+        _cache[name] = _pitched(_get(cue), cents)
         return _cache[name]
     snd = None
     path = _overrides.get(name)
@@ -314,12 +337,14 @@ def preload(*names):
 
 # ------------------------------------------------------------------ playing
 
-def play(name, volume=1.0):
+def play(name, volume=1.0, *, cents=0):
     """Play a built-in sound name or a file path. Overlaps freely. Never
     waits: one that isn't loaded yet plays when it is, or not at all if that
     takes too long."""
     if not _ready or _muted:
         return
+    if cents:
+        name = (name, cents)
     if name not in _cache:
         if name not in _loading:
             asked = time.monotonic()
@@ -339,6 +364,8 @@ def play(name, volume=1.0):
         return
     if isinstance(snd, list):
         snd = random.choice(snd)
+    if isinstance(name, tuple):
+        name = name[0]
     if name in PRESETS and name not in _overrides:
         volume *= 10 ** (SYNTH_TRIM_DB / 20)
     if name == "hit":

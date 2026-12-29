@@ -293,9 +293,7 @@ def feed(self, name, food):
     if lines and now:
         who = self.member(name)
         stat, n = now
-        if stat not in who.stats:
-            stat = {"SP": "MP", "MP": "SP"}.get(stat, stat)
-        if stat in who.stats:
+        if stat in who.stats:                            # (SP is Clest's, MP is Pine's)
             before = who.now(stat)
             who.change(stat, n)
             got = who.now(stat) - before

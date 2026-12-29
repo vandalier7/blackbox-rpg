@@ -332,6 +332,31 @@ class PineIsBack(unittest.TestCase):
         SQ.item_on(b, "Health Potion", b.pine)
         self.assertGreater(b.pine.now("HP"), 10)
 
+    def test_a_hit_through_pines_ward_draws_the_real_clest(self):
+        for size in ((138, 44), (76, 23)):
+            for ward in (5, 500):                   # it breaks, it holds
+                g, b = pack(["Bark Sprite"], (2, 4))
+                scr = tui.Screen(out=io.StringIO())
+                scr.size = lambda: size
+                s = combat.BattleScreen(scr, testing.GameScreen(scr, g), b)
+                clest, e = b.clest, b.enemies[0]
+                b.pine.stats["HP"] = [200, 200]
+                b.pine_ward, b.ward = ward, 7
+                e.intent, e.intent_target, e.atk = "attack", b.pine, 40
+                e.stats["SP"][0] = 99
+                draw, drawn = s.draw, []
+                s.draw = lambda: (drawn.append((b.clest, b.ward)), draw())
+                with patch.object(b, "hits", lambda a, d: True), \
+                        patch("time.sleep"), patch.object(tui, "read_key", lambda *a: "enter"):
+                    b.play_turn(e)
+                s.close()
+                self.assertTrue(drawn)
+                self.assertTrue(all(who is clest and w == 7 for who, w in drawn))
+                self.assertIs(b.clest, clest)
+                self.assertEqual(b.ward, 7)         # hers is untouched
+                self.assertEqual(b.pine.now("HP") < 200, ward == 5)
+                self.assertLess(b.pine_ward, ward)
+
     def test_player_picks_pines_turn(self):
         g, b = pack(["Bark Sprite"], (2, 4))
         g.bag.add("Health Potion")

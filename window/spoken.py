@@ -8,6 +8,8 @@ By themselves: WORDS IN CAPITALS shake, [a skill] waves in gold, 5 copper and 1 
 import math
 import re
 
+from tui.censor import clean
+
 COLORS = {
     "red": (244, 108, 92), "gold": (250, 206, 92), "yellow": (240, 232, 96), "green": (126, 212, 116),
     "blue": (112, 174, 248), "pink": (252, 146, 196), "silver": (164, 206, 250), "copper": (240, 156, 98),
@@ -159,6 +161,7 @@ def dressed(act, line, chars):
     out = [(None, None)]*len(chars)
     spans = [(m.span(), how) for what, how in ALWAYS for m in what.finditer(chars)]
     for words, how in WORDS.get(act, {}).get(line, {}).items():
+        words = clean(words)             # (as the line is)
         at = chars.find(words)
         if at >= 0:
             spans.append(((at, at+len(words)), how))

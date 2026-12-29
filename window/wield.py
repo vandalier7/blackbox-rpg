@@ -135,6 +135,46 @@ def warhammer(to, x, y, deg, near=4, long=16):
     turned(to, x, y, deg, paint)
 
 
+# The hammer as a solid block, for when it comes down up or down the screen.
+def block(to, cx, cy, yaw, long=7, wide=7, high=11):
+    """A hammer's head around (cx, cy): its top and the two sides that face us."""
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    ahead, right = (c, -.5*s), (s, .5*c)     # one pixel along u and v on the screen
+
+    def put(u, v, h, key):
+        to[round(cx + u*ahead[0] + v*right[0]), round(cy + u*ahead[1] + v*right[1] - .88*h)] = key
+
+    steps = [i/24 for i in range(-12, 13)]
+    front, side = (1 if s < 0 else -1)*long/2, (1 if c > 0 else -1)*wide/2
+    for i in steps:
+        for j in range(4*high+1):
+            h = j/4 - high/2
+            band = "g" if 1.2 < abs(h) - high/2 + 3.6 < 2.5 else None        # its two rings
+            put(front, i*wide, h, band or "d")
+            put(i*long, side, h, band or "m")
+    for i in steps:
+        for k in steps:
+            put(i*long, k*wide, high/2, "l")
+
+
+def crushing(to, x, y, cx, cy, yaw):
+    """The hammer from a hand at (x, y) to its head around (cx, cy)."""
+    shaft = {}
+    long = math.hypot(cx-x, cy-y)
+    for i in range(round(4*long)+20):
+        q = (i/4 - 4)/long
+        px, py = x + (cx-x)*q, y + (cy-y)*q
+        shaft[round(px), round(py)] = "h"
+        if q > .3:                           # (thicker where it is closer to the head)
+            shaft[round(px), round(py)+1] = "h"
+    away = math.sin(math.radians(yaw)) > 0   # it goes away from us: the shaft is on our side of the head
+    if not away:
+        to.update(shaft)
+    block(to, cx, cy, yaw)
+    if away:
+        to.update({spot: key for spot, key in shaft.items() if math.hypot(spot[0]-cx, spot[1]-cy) > 3})
+
+
 THINBLADE = {"down": (0, 0, ("ff3..", "ff...", ".41..", "...1.", "....2")), "front": (0, -1, ("..3..", "ff...", "ff112", "..4..")),
              "up": (0, -3, ("....2", "...1.", ".31..", "ff...", "ff4..")), "back": (-3, 0, ("...ff", "..3ff", "..14.", ".1...", "2...."))}
 

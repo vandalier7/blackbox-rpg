@@ -279,8 +279,9 @@ _wrap_words = None
 
 def wrap(text, width):
     """Word-wrap text, keeping explicit newlines and fitting named entities intact."""
+    from .censor import clean          # (censor needs core: import late)
     lines = []
-    for para in str(text).split("\n"):
+    for para in clean(str(text)).split("\n"):
         if _wrap_words:
             para = _wrap_words.sub(
                 lambda m: m.group().replace(" ", "\u00a0")

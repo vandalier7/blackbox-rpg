@@ -62,7 +62,8 @@ FOOD_SELL = {"Moss Broth": 3, "Amber Candy": 9, "Grilled Cap": 2,
              "Kelp Crisps": 2, "Lily Tea": 8}
 
 # Food heals a little the moment it's eaten (still not usable in battle),
-# then its buff runs as before. For Pine, SP means MP.
+# then its buff runs as before. SP is only
+# Clest's and MP only Pine's (owner, 2026-12-27).
 FOOD_NOW = {"Toasted Radish": ("HP", 6), "Mud Cake": ("SP", 6),
             "Moss Broth": ("HP", 12), "Amber Candy": ("SP", 10),
             "Grilled Cap": ("HP", 10), "Kelp Crisps": ("SP", 8), "Lily Tea": ("SP", 8),

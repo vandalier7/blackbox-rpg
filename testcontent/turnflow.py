@@ -191,6 +191,8 @@ def choose(view, actor, previous):
             from .inventory import battle_inventory
             def targeted(kind, name, ally=False, enemy=False):
                 def select():
+                    if kind == "item" and set(SQ.item_effect(name)) == {"sp"}:
+                        return done((kind, name), b.clest)      # (Pine has no SP to fill)
                     if ally or enemy:
                         return target_choice((kind, name), name, ally="all" if ally and enemy else ally)
                     return done((kind, name))

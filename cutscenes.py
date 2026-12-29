@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import tui
 import voices
+from tui.censor import clean
 from tui.talk import AUTO_DELAY, _cut_off, _typed, timeline
 
 SPEED = 45                                   # characters per second, as in every talk
@@ -152,7 +153,7 @@ class Play:
     def when(self, words):
         """The second at which the typing reaches these words."""
         _, chars, times, _ = self.timed[self.line]
-        return times[max(0, chars.find(words))]
+        return times[max(0, chars.find(clean(words)))]
 
     def shown(self, now):
         """How many letters are there."""

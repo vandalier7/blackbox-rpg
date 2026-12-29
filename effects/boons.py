@@ -346,6 +346,7 @@ STATUSES = {
     "Berserk": (surge, "#e8283c"), "Enraged": (surge, "#ff5a26"),
     "Last Stand": (surge, "#ff4f86"), "Kindled": (surge, "#ffb52e"),
     "Flame Edge": (surge, "#ff7a1f"),
+    "Perfect Guard": (parry, "#ffca34"),
     "Riposte": (parry, "#9adcff"), "Counter": (parry, "#f7c948"),
     "Counterguard": (parry, "#f7c948"), "Deflect": (parry, "#c9b8ff"),
     "Thorn Coat": (thorns, "#6fcf4f"), "Thorn Armor": (thorns, "#c98a4a"),
